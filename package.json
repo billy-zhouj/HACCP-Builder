@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "tsx --test tests/sop-templates.test.ts tests/allergen-library.test.ts tests/standards-version.test.ts",
+    "test": "tsx --test tests/sop-templates.test.ts tests/allergen-library.test.ts tests/standards-version.test.ts tests/compliance-claims.test.ts",
     "typecheck": "tsc --noEmit",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",

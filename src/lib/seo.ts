@@ -9,7 +9,7 @@ export const SITE_NAME = "HACCP 计划生成器";
 export const SITE_TITLE = "HACCP 计划生成器——面向中国中小食品企业的 HACCP 计划工具";
 
 export const SITE_DESCRIPTION =
-  "为任何食品企业编制正式的 HACCP 计划（Codex/NACMCF 5 个预备步骤 + 7 项原则）：危害分析、CCP 判定、配方与过敏原控制、召回规划，以及可供审计的直接导出——符合国际公认的 HACCP 实施框架。";
+  "按 Codex/NACMCF 的 5 个预备步骤与 7 项原则，引导中国中小食品企业编制结构完整的 HACCP 计划：危害分析、CCP 判定、致敏物质控制、召回规划，并逐条标注 GB 14881-2025、GB 2760-2024、GB 7718-2025 等国标条款，支持导出 Word。";
 
 export const SITE_KEYWORDS = [
   "HACCP",

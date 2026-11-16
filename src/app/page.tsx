@@ -24,12 +24,12 @@ export default function HomePage() {
           HACCP 计划生成器——面向中国中小食品企业运营者
         </p>
         <h1 className="mt-4 text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
-          一步一步构建符合国际标准的 HACCP 计划
+          一步一步构建结构完整、可经受审核的 HACCP 计划
         </h1>
         <div className="mx-auto mt-5 max-w-2xl space-y-3 text-left text-base leading-relaxed text-slate-600">
           <p>
-            本向导严格遵循 <strong className="text-slate-700">Codex Alimentarius / NACMCF</strong> 的 HACCP
-            框架，引导您逐步完成<strong className="text-slate-700">5 个预备步骤</strong>与<strong className="text-slate-700">7 项核心原则</strong>，一步一步构建符合国际标准（包括加拿大 CFIA、美国 FDA 水产品、果汁以及美国农业部 FSIS 肉禽 HACCP 法定要求）的 HACCP 计划。
+            本向导按 <strong className="text-slate-700">Codex Alimentarius / NACMCF</strong> 的 HACCP
+            框架组织，引导您逐步完成<strong className="text-slate-700">5 个预备步骤</strong>与<strong className="text-slate-700">7 项核心原则</strong>，产出危害分析、CCP 判定、预防控制与配套 SOP 齐备的计划文档，并标注各条对应的国标条款。
           </p>
           <p className="pt-2 text-slate-500">
             如需要为多个产品分别建立计划，逐个添加产品，即可自动生成各自的工艺流程、配方与危害分析。
@@ -66,7 +66,38 @@ export default function HomePage() {
         ))}
       </div>
 
-      <p className="mt-20 text-center text-xs text-slate-400">
+      <div className="mx-auto mt-16 max-w-3xl rounded-lg border border-slate-200 bg-slate-50 p-5 text-left">
+        <h2 className="text-sm font-semibold text-slate-700">本工具覆盖什么、不覆盖什么</h2>
+        <div className="mt-3 grid gap-4 text-xs leading-relaxed text-slate-600 sm:grid-cols-2">
+          <div>
+            <p className="font-medium text-slate-700">已覆盖</p>
+            <ul className="mt-1.5 space-y-1">
+              <li>· Codex/NACMCF 的 5 个预备步骤与 7 项原则结构</li>
+              <li>· GB 14881-2025 食品生产通用卫生规范（前提方案与卫生管理条款）</li>
+              <li>· GB 2760-2024 食品添加剂使用（限量查表顺序与复配规则）</li>
+              <li>· GB 7718-2025 致敏物质八类强制标示</li>
+              <li>· 9 CFR 416 卫生标准操作程序（出口美国肉禽企业的 SSOP 要求）</li>
+              <li>· 召回计划、供应商验证、模拟召回等配套程序</li>
+            </ul>
+          </div>
+          <div>
+            <p className="font-medium text-slate-700">不覆盖（须另行专业处理）</p>
+            <ul className="mt-1.5 space-y-1">
+              <li>· 美国 FDA 水产品（21 CFR 123）、果汁（21 CFR 120）专项 HACCP 要求</li>
+              <li>· 美国 FSIS 肉禽 HACCP（9 CFR 417，与本工具的 SSOP 部分不同）</li>
+              <li>· 加拿大 CFIA 相关要求</li>
+              <li>· GFSI 基准认证（BRCGS / IFS / FSSC 22000 / SQF）的条款符合性</li>
+              <li>· 关键限值的工艺验证（如热穿透试验、杀菌强度计算）</li>
+              <li>· 出口目标市场的注册、备案与口岸要求</li>
+            </ul>
+          </div>
+        </div>
+        <p className="mt-3 border-t border-slate-200 pt-3 text-xs text-slate-500">
+          上述未覆盖项不是"将来再说"的路线图，而是本工具<strong className="text-slate-600">当前不承担</strong>的判断。需要时请咨询对应市场的合规顾问或认证机构。
+        </p>
+      </div>
+
+      <p className="mt-10 text-center text-xs text-slate-400">
         本工具仅协助起草 HACCP 计划，不能替代贵企业负责食品安全的主管人员、食品安全顾问或相关机构的审核。
       </p>
     </main>
