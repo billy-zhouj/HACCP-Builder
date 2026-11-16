@@ -86,8 +86,23 @@ export default function FormulationsPage({ params }: { params: { id: string } })
         所选产品的原料级详细信息。此处的过敏原标记会自动在危害分析步骤建议交叉接触危害，并驱动过敏原控制 SOP 中该产品的过敏原声明。
       </p>
 
-      <GuidancePanel title="美国与加拿大优先过敏原">
-        共有：牛奶、鸡蛋、鱼类、甲壳贝类、坚果、花生、小麦、大豆、芝麻。加拿大还要求：芥末、小麦以外的麸质来源（大麦、黑麦、燕麦、黑小麦），以及添加亚硫酸盐 ≥10 ppm。
+      <GuidancePanel title="致敏物质：三套法域，范围不同">
+        <p>
+          <strong>中国（GB 7718-2025，2027-03-16 实施）：</strong>八类强制标示——含麸质的谷物、
+          甲壳纲类动物、鱼类、蛋类、花生、大豆、乳及乳制品、坚果及其果仁类。芝麻与亚硫酸盐
+          <strong>不在八类之内</strong>，属自愿标示。标示方式：配料表中加粗或下划线，或在配料表
+          临近位置用「致敏物质（提示）」等引导词。
+        </p>
+        <p className="mt-2">
+          <strong>Codex：</strong>八类 + 芝麻；添加亚硫酸盐 ≥10 mg/kg 亦需标示。
+        </p>
+        <p className="mt-2">
+          <strong>美国（Big 9）：</strong>在八类基础上加芝麻，小麦按「wheat」表述。
+          加拿大另要求芥末、小麦以外的麸质来源（大麦、黑麦、燕麦、黑小麦）与添加亚硫酸盐 ≥10 ppm。
+        </p>
+        <p className="mt-2 text-slate-500">
+          出口产品须按<strong>目标市场</strong>选择清单，不能只按中国八类勾选。
+        </p>
       </GuidancePanel>
 
       <ProductSelector products={products} activeProductId={activeId} onSelect={setActiveId} />
