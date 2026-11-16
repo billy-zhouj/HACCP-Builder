@@ -4,8 +4,22 @@
  *
  * The major categories (大类) and subcategories (子类) follow the food
  * classification system in GB 2760-2024《食品安全国家标准 食品添加剂使用标准》
- * Appendix E (16 major categories, "大类—亚类" two-digit level). IDs mirror
- * the GB 2760 category codes so they are traceable back to the standard.
+ * 附录 E（16 个大类，"大类—亚类"两级编码）。ID 与 GB 2760-2024 的食品分类号保持一致，
+ * 以便回溯到标准原文。
+ *
+ * 版本口径：GB 2760-2024 于 **2025-02-08 实施**，代替 GB 2760-2014（已废止）。
+ * 引用添加剂限量时**必须**带年份，不得只写"GB 2760"——两个版本的分类号与限量
+ * 均有实质差异，例如：
+ *   - 12.03 由"醋"改为"食醋"；
+ *   - 12.05 由"酱及酱制品"改为"酿造酱"；
+ *   - 删除配制食醋（12.03.02）、配制酱油（12.04.02）、配制酱（12.05.02），
+ *     分别并入液体复合调味料（12.10.03）与半固体复合调味料（12.10.02）；
+ *   - 面糊/裹粉/煎炸粉由 06.03.02.04 调整为 06.11。
+ * 因此本表的类目名以 2024 版为准；若企业执行的是旧版配方，须先完成分类映射
+ * 再查限量。
+ *
+ * 用途：产品创建时选择 + 驱动「收货（原料接收）」步骤的危害建议，其余步骤仍按
+ * 工艺步骤名称匹配（见 hazardLibrary.ts）。
  * Only the 收货（原料接收）step consumes these categories for hazard
  * suggestions; other steps keep the step-name based library
  * (see hazardLibrary.ts).
@@ -155,7 +169,7 @@ export const FOOD_CATEGORIES: FoodCategory[] = [
     subcategories: [
       { id: "12.01", label: "盐及代盐制品" },
       { id: "12.02", label: "鲜味剂和增味剂" },
-      { id: "12.03", label: "醋" },
+      { id: "12.03", label: "食醋" },
       { id: "12.04", label: "酱油" },
       { id: "12.05", label: "酿造酱" },
       { id: "12.07", label: "料酒及制品" },

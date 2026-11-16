@@ -10,6 +10,14 @@
  * (receiving, mixing/formulation, packaging, and allergen changeover/
  * rework) — a HACCP-Builder addition with no equivalent in the reference
  * app, since ingredient-level formulation data doesn't exist there.
+ *
+ * 添加剂限量的出处口径：本文件里凡涉及"添加剂超标/超量/超范围"的化学性危害，
+ * 其限值一律指 GB 2760-2024《食品安全国家标准 食品添加剂使用标准》附录 A 表 A.1
+ * （该版 **2025-02-08 实施**，代替已废止的 GB 2760-2014）。判定"是否超标"时按
+ * 附录 E 的食品分类号定位，并注意：同一功能的防腐剂/抗氧化剂/相同色泽着色剂
+ * 混合使用时，各自用量占其最大使用量的比例之和不得超过 1——单一品种都不超、
+ * 加总超了同样不合格。引用时**必须带年份**，不得只写"GB 2760"，两版分类号与
+ * 限量均有实质差异。
  */
 
 export type HazardTypeKey = "BIOLOGICAL" | "CHEMICAL" | "PHYSICAL" | "RADIOLOGICAL";
