@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import ProductSelector from "@/components/ProductSelector";
 import DecisionTreeGuide from "@/components/DecisionTreeGuide";
-import { evaluateDecisionTree, describeAnswerPath, type DecisionTreeAnswers } from "@/lib/ccpDecisionTree";
+import { evaluateDecisionTree, controlLabels, toAnswers, describeAnswerPath, type DecisionTreeAnswers } from "@/lib/ccpDecisionTree";
 
 interface Hazard {
   id: string;
@@ -28,15 +28,6 @@ interface ProductData {
   id: string;
   name: string;
   processSteps: Step[];
-}
-
-function toAnswers(h: Hazard): DecisionTreeAnswers {
-  return {
-    q1CanBeControlledByPrp: h.ccpQ1CanBeControlledByPrp,
-    q2HasSpecificControlMeasures: h.ccpQ2HasSpecificControlMeasures,
-    q3WillLaterStepPreventOrEliminate: h.ccpQ3WillLaterStepPreventOrEliminate,
-    q4CanStepPreventOrEliminate: h.ccpQ4CanStepPreventOrEliminate,
-  };
 }
 
 export default function CcpDeterminationPage({ params }: { params: { id: string } }) {
@@ -96,14 +87,14 @@ export default function CcpDeterminationPage({ params }: { params: { id: string 
       </p>
       <label className="mt-2 flex items-center gap-2 text-xs text-slate-600">
         <input type="checkbox" checked={showAll} onChange={(e) => setShowAll(e.target.checked)} />
-        显示所有危害（不仅限于标记为重大的）
+        显示所有危害（默认显示显著危害及已开始判定的危害）
       </label>
 
       <ProductSelector products={products} activeProductId={activeId} onSelect={setActiveId} />
 
       {active &&
         [...active.processSteps].sort((a, b) => a.order - b.order).map((step) => {
-          const hazards = step.hazards.filter((h) => showAll || h.requiresPreventiveControl);
+          const hazards = step.hazards.filter((h) => showAll || h.requiresPreventiveControl || h.ccpQ1CanBeControlledByPrp != null);
           if (hazards.length === 0) return null;
           return (
             <div key={step.id} className="mb-6 rounded-lg border border-slate-200 bg-white p-4">
@@ -130,14 +121,14 @@ export default function CcpDeterminationPage({ params }: { params: { id: string 
                       <p className="mt-1 text-xs text-slate-500">{describeAnswerPath(answers) || "暂无作答"}</p>
                       <p
                         className={`mt-1 inline-block rounded-full px-2 py-0.5 text-xs font-semibold ${
-                          result.status === "CCP"
-                            ? "bg-red-100 text-red-700"
-                            : result.status === "NOT_A_CCP"
-                            ? "bg-slate-200 text-slate-700"
-                            : "bg-amber-100 text-amber-700"
+                          result.controlStatus === "UNCONTROLLED"
+                            ? "bg-red-700 text-white"
+                            : result.controlStatus === "CCP" ? "bg-blue-100 text-blue-800"
+                            : result.controlStatus === "PRP" ? "bg-slate-200 text-slate-700"
+                            : "bg-amber-100 text-amber-800"
                         }`}
                       >
-                        {result.status}
+                        {controlLabels[result.controlStatus]}
                       </p>
                       {result.reason && <p className="mt-1 text-xs text-slate-600">{result.reason}</p>}
 

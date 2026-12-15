@@ -148,7 +148,48 @@ export const DECISION_TREE_PRINCIPLES: { title: string; body: string }[] = [
  * Runs the answers so far through the decision tree and returns either the
  * final classification or the next question that still needs an answer.
  */
-export function evaluateDecisionTree(answers: DecisionTreeAnswers): DecisionResult {
+export const controlLabels = {
+  NOT_EVALUATED: "待判定",
+  PRP: "非 CCP · 前提方案控制",
+  PENDING_DOWNSTREAM: "非 CCP · 后续控制待确认",
+  CCP: "CCP · 本步骤控制",
+  UNCONTROLLED: "危害未受控 · 须修改工艺或产品并重新分析",
+} as const;
+
+export type ControlStatus = keyof typeof controlLabels;
+export interface StoredAnswers {
+  ccpQ1CanBeControlledByPrp: boolean | null;
+  ccpQ2HasSpecificControlMeasures: boolean | null;
+  ccpQ3WillLaterStepPreventOrEliminate: boolean | null;
+  ccpQ4CanStepPreventOrEliminate: boolean | null;
+}
+
+export function toAnswers(h: StoredAnswers): DecisionTreeAnswers {
+  return {
+    q1CanBeControlledByPrp: h.ccpQ1CanBeControlledByPrp ?? null,
+    q2HasSpecificControlMeasures: h.ccpQ2HasSpecificControlMeasures ?? null,
+    q3WillLaterStepPreventOrEliminate: h.ccpQ3WillLaterStepPreventOrEliminate ?? null,
+    q4CanStepPreventOrEliminate: h.ccpQ4CanStepPreventOrEliminate ?? null,
+  };
+}
+
+// CCP 是步骤属性；控制状态按答案推导，不把旧记录的 NOT_A_CCP 当成已受控。
+export function evaluateDecisionTree(answers: DecisionTreeAnswers): DecisionResult & { controlStatus: ControlStatus } {
+  const result = evaluateStep(answers);
+  let controlStatus: ControlStatus;
+  switch (result.reasonKey) {
+    case null: controlStatus = "NOT_EVALUATED"; break;
+    case "controlled-by-prp": controlStatus = "PRP"; break;
+    case "no-specific-control-at-step":
+    case "later-step-should-be-ccp": controlStatus = "PENDING_DOWNSTREAM"; break;
+    case "step-can-prevent-or-eliminate": controlStatus = "CCP"; break;
+    case "no-control-possible": controlStatus = "UNCONTROLLED"; break;
+    default: throw new Error(`未映射的判定原因：${result.reasonKey}`);
+  }
+  return { ...result, controlStatus };
+}
+
+function evaluateStep(answers: DecisionTreeAnswers): DecisionResult {
   const {
     q1CanBeControlledByPrp,
     q2HasSpecificControlMeasures,

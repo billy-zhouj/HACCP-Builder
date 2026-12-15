@@ -4,11 +4,13 @@ import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import { PaymentOptions } from "@/components/PaymentOptions";
 
+import { evaluateDecisionTree, toAnswers, type StoredAnswers } from "@/lib/ccpDecisionTree";
+
 interface PlanSummary {
   id: string;
   name: string;
   isPaid: boolean;
-  products: { id: string; processSteps: { hazards: { ccpStatus: string }[] }[] }[];
+  products: { id: string; name: string; processSteps: { name: string; hazards: (StoredAnswers & { id: string; description: string; ccpStatus: string })[] }[] }[];
   sops: { id: string }[];
   recallContacts: { id: string }[];
   mockRecallRecords: { id: string }[];
@@ -35,6 +37,12 @@ function ReviewExportInner({ params }: { params: { id: string } }) {
 
   if (loading || !plan) return <p className="text-sm text-slate-500">加载中…</p>;
 
+  const reviews = plan.products.flatMap(p => p.processSteps.flatMap(s => s.hazards.map(h => ({
+    id: h.id, text: `${p.name} / ${s.name}：${h.description}`,
+    state: evaluateDecisionTree(toAnswers(h)).controlStatus,
+  }))));
+  const unresolved = reviews.filter(r => r.state === "UNCONTROLLED");
+  const pending = reviews.filter(r => r.state === "PENDING_DOWNSTREAM");
   const totalHazards = plan.products.reduce((sum, p) => sum + p.processSteps.reduce((s, st) => s + st.hazards.length, 0), 0);
   const totalCcps = plan.products.reduce(
     (sum, p) =>
@@ -53,6 +61,18 @@ function ReviewExportInner({ params }: { params: { id: string } }) {
 
       {message && <p className="mt-3 rounded-md border border-brand-200 bg-brand-50 p-2 text-sm text-brand-800">{message}</p>}
 
+      {unresolved.length > 0 && (
+        <section role="alert" className="mt-4 rounded-lg bg-red-50 p-4 text-red-900">
+          <strong>危害未受控：{unresolved.length} 项。请修改步骤、工艺或产品并重新分析，当前计划不应批准。</strong>
+          <ul>{unresolved.map(r => <li key={r.id}>{r.text}</li>)}</ul>
+        </section>
+      )}
+      {pending.length > 0 && (
+        <details className="mt-4 rounded-lg bg-amber-50 p-4 text-amber-900">
+          <summary>后续控制待确认：{pending.length} 项。请逐项核实后续控制措施。</summary>
+          <ul>{pending.map(r => <li key={r.id}>{r.text}</li>)}</ul>
+        </details>
+      )}
       <dl className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
         {[
           ["产品", plan.products.length],

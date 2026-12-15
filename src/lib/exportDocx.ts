@@ -31,7 +31,7 @@ import type {
 } from "@prisma/client";
 import type { FacilityProfile } from "@/types";
 import { getTemplate } from "@/lib/sopTemplates";
-import { evaluateDecisionTree } from "@/lib/ccpDecisionTree";
+import { evaluateDecisionTree, controlLabels, toAnswers } from "@/lib/ccpDecisionTree";
 import { parseFacilityProfilePartial } from "@/lib/safeJsonParse";
 
 type PlanWithRelations = Plan & {
@@ -300,12 +300,7 @@ type StepWithHazards = ProcessStep & { hazards: Hazard[] };
 /** Re-runs the 2022 decision tree from the stored answers (same engine as
  *  the API routes), so the exported worksheets always reflect the answers. */
 function evaluateCcpStatus(h: Hazard): "NOT_EVALUATED" | "NOT_A_CCP" | "CCP" | "PRW" {
-  return evaluateDecisionTree({
-    q1CanBeControlledByPrp: h.ccpQ1CanBeControlledByPrp,
-    q2HasSpecificControlMeasures: h.ccpQ2HasSpecificControlMeasures,
-    q3WillLaterStepPreventOrEliminate: h.ccpQ3WillLaterStepPreventOrEliminate,
-    q4CanStepPreventOrEliminate: h.ccpQ4CanStepPreventOrEliminate,
-  }).status;
+  return evaluateDecisionTree(toAnswers(h)).status;
 }
 
 /** CCP numbering per product (step order): CCP-1, CCP-2, … / PRW-1, …
@@ -380,7 +375,7 @@ function hazardAnalysisTable(steps: StepWithHazards[]): Table {
 }
 
 function ccpDeterminationTable(steps: StepWithHazards[]): Table {
-  const widths = pctToDxa([12, 20, 14, 16, 16, 14, 8]);
+  const widths = pctToDxa([11, 18, 13, 15, 15, 13, 15]);
   const ccpNumbers = assignCcpNumbers(steps);
   const dataRows = steps.flatMap(
     (s): TableRow[] =>
@@ -395,15 +390,8 @@ function ccpDeterminationTable(steps: StepWithHazards[]): Table {
         )
         .map(
           (h): TableRow => {
-            const status = evaluateCcpStatus(h);
-            let ccpNo: string;
-            if (ccpNumbers.has(h.id)) {
-              ccpNo = ccpNumbers.get(h.id)!;
-            } else if (status === "NOT_A_CCP") {
-              ccpNo = "非 CCP";
-            } else {
-              ccpNo = "待判定";
-            }
+            const { status, controlStatus } = evaluateDecisionTree(toAnswers(h));
+            const ccpNo = ccpNumbers.get(h.id) ?? controlLabels[controlStatus];
             return new TableRow({
               children: [
                 cell(`${s.order}. ${s.name}`, { widthDxa: widths[0] }),
@@ -412,7 +400,7 @@ function ccpDeterminationTable(steps: StepWithHazards[]): Table {
                 cell(ynText(h.ccpQ2HasSpecificControlMeasures), { widthDxa: widths[3] }),
                 cell(ynText(h.ccpQ3WillLaterStepPreventOrEliminate), { widthDxa: widths[4] }),
                 cell(ynText(h.ccpQ4CanStepPreventOrEliminate), { widthDxa: widths[5] }),
-                cell(ccpNo, { bold: status === "CCP", widthDxa: widths[6] }),
+                cell(ccpNo, { bold: status === "CCP" || controlStatus === "UNCONTROLLED", widthDxa: widths[6] }),
               ],
             });
           }
@@ -439,7 +427,7 @@ function ccpDeterminationTable(steps: StepWithHazards[]): Table {
         "Q2. 本步骤是否存在针对该已识别显著危害的特定控制措施？",
         "Q3. 后续步骤是否将预防或消除该已识别显著危害，或将其降至可接受水平？",
         "Q4. 本步骤是否可针对该已识别显著危害加以预防或消除，或将其降至可接受水平？c",
-        "CCP 编号",
+        "CCP 编号或控制状态",
       ],
       widths
     ),
