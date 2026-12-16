@@ -1,0 +1,449 @@
+
+[T1]
+R1 ["HACCP Plan: ROP of Raw Meat and Poultry Sold to Consumers\nEstablishment Name and Address", "HACCP Plan: ROP of Raw Meat and Poultry Sold to Consumers\nEstablishment Name and Address"]
+R2 ["Products:", "List the final products for this process. If menu flexibility is a concern, discuss with the regulatory authority how best to build that flexibility into this plan."]
+R3 ["Ingredients:", "Provide a list of product names (such as acidified sushi rice, salad dressings, beef medallions) and ingredients, including the proteins and any marinades. To allow for menu flexibility, include all raw major and minor ingredients that might be used occasionally with this process (such as seasonal menu items). If making sausages, what type and diameter of edible sausage casing will be used? Exact recipes will be required for processes such as canning, fermentation, or curing. For more information, refer to the section of this manual that covers the specific process in which you are interested. "]
+R4 ["Packaging Spec’s:", "How will the finished product be packaged (vacuum, modified atmosphere, controlled atmosphere, canned, bottled, cartoned, bagged, or wrapped)? What type of ROP film will be used)? "]
+R5 ["Labeling Req's:", "What information must be on the package label? What allergens are present in the product that must be specifically identified on the label? Packaging and use-by dates? If product may or will be sold to consumers for home use, what safe handling instructions are required? (If the consumer must maintain temperature control, or must cook or reheat to a certain temperature, those instructions must be included on the label along with a consume- or discard-by date). Provide an example of the label that will be used. "]
+R6 ["Intended Use:", "Is the product displayed and sold refrigerated, or frozen? Is the finished product ready-to-eat, or will it be subjected to full cooking at point of use (such as by the consumer) or as an ingredient in a recipe? Describe the typical consumer – general population, or high-risk population? Is the product used in-house only, sold for consumers’ home use, or both? Is the finished product used in-house in another recipe? "]
+R7 ["Time/Shelf Life:", "What is the shelf life for each product? Is the product stored refrigerated, frozen, or at room temperature? If refrigerated or frozen, what are the required temperatures? If different products have different shelf-life and storage temperatures, list those as separate line-items. Refer to the section of this manual pertaining to your process for further guidance on shelf life. "]
+
+
+[T2]
+R1 ["PROCESS DESCRIPTION"]
+R2 ["Summarize briefly how this process is used. Is the product used in-house only, or is it sold for customer use off premises? Describe or provide a diagram of the space where this process will be conducted. Is there a dedicated work area, or a procedure to prevent the possibility of cross contamination?"]
+
+
+[T3]
+R1 ["MAJOR EQUIPMENT LIST (Include make, model, and link to specification sheet)", "MAJOR EQUIPMENT LIST (Include make, model, and link to specification sheet)", "MAJOR EQUIPMENT LIST (Include make, model, and link to specification sheet)", "MAJOR EQUIPMENT LIST (Include make, model, and link to specification sheet)", "MAJOR EQUIPMENT LIST (Include make, model, and link to specification sheet)"]
+R2 ["Grinder", "", "", "", ""]
+R3 ["Mixer", "", "", "", ""]
+R4 ["Thermometers/Temperature Measuring Device", "Thermometers/Temperature Measuring Device", "Thermometers/Temperature Measuring Device", "Thermometers/Temperature Measuring Device", ""]
+R5 ["Electronic Cooler Temperature Logger", "Electronic Cooler Temperature Logger", "Electronic Cooler Temperature Logger", "Electronic Cooler Temperature Logger", ""]
+R6 ["pH Meter", "pH Meter", "", "", ""]
+R7 ["Scale", "Scale", "", "", ""]
+R8 ["Smokehouse", "Smokehouse", "", "", ""]
+R9 ["Vacuum Packaging Machine", "Vacuum Packaging Machine", "Vacuum Packaging Machine", "", ""]
+R10 ["Assorted Food Grade Measuring Containers, Utensils, Lugs, Totes", "Assorted Food Grade Measuring Containers, Utensils, Lugs, Totes", "Assorted Food Grade Measuring Containers, Utensils, Lugs, Totes", "Assorted Food Grade Measuring Containers, Utensils, Lugs, Totes", "Assorted Food Grade Measuring Containers, Utensils, Lugs, Totes"]
+R11 ["", "", "", "", ""]
+R12 ["Add Other Equipment As Needed, e.g., Sous Vide Cooking Systems, Stuffers, Dehydrators, etc.", "Add Other Equipment As Needed, e.g., Sous Vide Cooking Systems, Stuffers, Dehydrators, etc.", "Add Other Equipment As Needed, e.g., Sous Vide Cooking Systems, Stuffers, Dehydrators, etc.", "Add Other Equipment As Needed, e.g., Sous Vide Cooking Systems, Stuffers, Dehydrators, etc.", "Add Other Equipment As Needed, e.g., Sous Vide Cooking Systems, Stuffers, Dehydrators, etc."]
+R13 ["", "", "", "", ""]
+R14 ["", "", "", "", ""]
+R15 ["", "", "", "", ""]
+
+
+[T4]
+R1 ["HACCP TEAM", "HACCP TEAM"]
+R2 ["Which staff members will be trained and have HACCP responsibilities? Who will be responsible for training team members and maintaining the HACCP plan?", "Which staff members will be trained and have HACCP responsibilities? Who will be responsible for training team members and maintaining the HACCP plan?"]
+R3 ["Title", "Role"]
+R4 ["Example: Executive Chef", "HACCP Team Leader"]
+R5 ["", "HACCP Team Member"]
+R6 ["", "HACCP Team Member"]
+R7 ["", "HACCP Team Member"]
+R8 ["", "HACCP Team Member"]
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+[T5]
+R1 ["PROCESS FLOW DIAGRAM"]
+R2 ["Verify that this diagram accurately represents your process, and modify as necessary using inserted text boxes and arrows. Or, you may provide your own process flow diagram on a separate sheet of paper. Each step of the process must be represented.\nThe steps in the Hazard Analysis and of the Standard Operating Procedure below must exactly match the steps described in the Flow Diagram."]
+
+
+
+FLOW DIAGRAM
+
+Refrigerated/Frozen							Non-refrigerated Ingredients,
+ Packaging
+
+Hazard Analysis Table: ROP of Raw Meat and Poultry Sold to Consumers
+Establishment Name:
+
+[T6]
+R1 ["HAZARD ANALYSIS", "HAZARD ANALYSIS", "HAZARD ANALYSIS", "HAZARD ANALYSIS", "HAZARD ANALYSIS", "HAZARD ANALYSIS"]
+R2 ["Process Step", "What are the potential hazards?\nB: Biological\nC: Chemical\nP: Physical", "Is this hazard significant at this step?", "What is the justification of your decision on significance (likelihood/severity)?", "What preventive measures can be used to \ncontrol the hazard(s)?", "Is this step a CCP?\n"]
+R3 ["Receiving Raw Meats & Poultry (1)", "B: Multiplication of pathogens, Salmonella, and E. coli O157:H7, Campylobacter; Trichinella, etc.", "No", "Fresh meat, poultry are known to contain these pathogens – controlled in later steps", "Approved suppliers, Letters of Guaranty\nInspected at receiving for proper temperature; undamaged ", "No"]
+R4 ["Receiving Raw Meats & Poultry (1)", "C: None identified", "", "Fresh meat, poultry are known to contain these pathogens – controlled in later steps", "Approved suppliers, Letters of Guaranty\nInspected at receiving for proper temperature; undamaged ", "No"]
+R5 ["Receiving Raw Meats & Poultry (1)", "P: None identified", "", "Fresh meat, poultry are known to contain these pathogens – controlled in later steps", "Approved suppliers, Letters of Guaranty\nInspected at receiving for proper temperature; undamaged ", "No"]
+R6 ["Receiving Packaging Materials (2)", "C: Deleterious Chemicals", "No", "Approved supplier, purchase specifications, inspection upon receipt provide control", "Approved suppliers; Letters of Guaranty; inspected at receiving - undamaged", "No"]
+R7 ["Receiving Packaging Materials (2)", "P: Foreign Material", "No", "Approved supplier, purchase specifications, inspection upon receipt provide control", "Approved suppliers; Letters of Guaranty; inspected at receiving - undamaged", "No"]
+R8 ["Receiving Packaging Materials (2)", "B: None identified ", "", "Approved supplier, purchase specifications, inspection upon receipt provide control", "Approved suppliers; Letters of Guaranty; inspected at receiving - undamaged", "No"]
+R9 ["Cold Storage of Raw Meats & Poultry (3)", "B: Multiplication or cross contamination: Pathogens, Salmonella, and E. coli O157:H7, Campylobacter, etc.", "No", "Potential for growth and/or cross contamination from improper refrigeration and storage controlled by storage SOP and SSOP", "All meat, poultry stored immediately in cooler or freezer upon delivery; SSOP; proper storage procedures", "No"]
+R10 ["Cold Storage of Raw Meats & Poultry (3)", "C: None identified ", "", "Potential for growth and/or cross contamination from improper refrigeration and storage controlled by storage SOP and SSOP", "All meat, poultry stored immediately in cooler or freezer upon delivery; SSOP; proper storage procedures", "No"]
+R11 ["Cold Storage of Raw Meats & Poultry (3)", "P: None identified ", "", "Potential for growth and/or cross contamination from improper refrigeration and storage controlled by storage SOP and SSOP", "All meat, poultry stored immediately in cooler or freezer upon delivery; SSOP; proper storage procedures", "No"]
+R12 ["Dry Storage of Packaging Materials (4)", "B: Biological", "No", "Proper storage, SSOP are followed and provide proper control", "Proper storage procedures\nSSOP", "No"]
+R13 ["Dry Storage of Packaging Materials (4)", "P: Foreign Material", "No", "Proper storage, SSOP are followed and provide proper control", "Proper storage procedures\nSSOP", "No"]
+R14 ["Dry Storage of Packaging Materials (4)", "C: None identified ", "", "Proper storage, SSOP are followed and provide proper control", "Proper storage procedures\nSSOP", "No"]
+R15 ["Preparation #1, Vacuum Packing & Labeling (5)", "B: Multiplication or cross contamination: Salmonella, and E. coli O157:H7, Campylobacter, Listeria monocytogenes; Shigella, Staph, Norovirus, Hepatitis A", "Yes", "Short handling time limits potential growth of pathogens; hazard is controlled by proper cooking as directed by safe handling instructions (consumer label).\n\nEmployee Health/Hygiene Policies provide control over worker-transmitted contamination.\nImproper labeling results in outdated & potentially unsafe products", "Minimize time product is in the temp. danger zone\nSSOP, Employee Health & Hygienic Practices\nSubsequent kill step - all but Clostridium spores\nLabel product: name; date packed; use-by date; and storage, handling, and cooking instructions for consumer", "Yes\nCCP 1"]
+R16 ["Preparation #1, Vacuum Packing & Labeling (5)", "C: None identified ", "", "Short handling time limits potential growth of pathogens; hazard is controlled by proper cooking as directed by safe handling instructions (consumer label).\n\nEmployee Health/Hygiene Policies provide control over worker-transmitted contamination.\nImproper labeling results in outdated & potentially unsafe products", "Minimize time product is in the temp. danger zone\nSSOP, Employee Health & Hygienic Practices\nSubsequent kill step - all but Clostridium spores\nLabel product: name; date packed; use-by date; and storage, handling, and cooking instructions for consumer", "Yes\nCCP 1"]
+R17 ["Preparation #1, Vacuum Packing & Labeling (5)", "P: None identified ", "", "Short handling time limits potential growth of pathogens; hazard is controlled by proper cooking as directed by safe handling instructions (consumer label).\n\nEmployee Health/Hygiene Policies provide control over worker-transmitted contamination.\nImproper labeling results in outdated & potentially unsafe products", "Minimize time product is in the temp. danger zone\nSSOP, Employee Health & Hygienic Practices\nSubsequent kill step - all but Clostridium spores\nLabel product: name; date packed; use-by date; and storage, handling, and cooking instructions for consumer", "Yes\nCCP 1"]
+R18 ["Cold Storage for Sale (6)", "B: Multiplication of pathogens, Salmonella, and E. coli O157:H7, Campylobacter, Listeria, Clostridium botulinum, etc.", "Yes", "Potential growth of pathogens, spores and possible toxin formation (C. Bot) if proper temperatures are not maintained. Controlled in-house by proper refrigeration or freezing; requires safe handling and storage instructions on consumer product label.", "Monitor use-by dates and\nProper cold holding\nSSOP, Proper storage procedures", "Yes\nCCP 2"]
+R19 ["Cold Storage for Sale (6)", "C: Botulinum toxin formation", "Yes", "Potential growth of pathogens, spores and possible toxin formation (C. Bot) if proper temperatures are not maintained. Controlled in-house by proper refrigeration or freezing; requires safe handling and storage instructions on consumer product label.", "Monitor use-by dates and\nProper cold holding\nSSOP, Proper storage procedures", "Yes\nCCP 2"]
+R20 ["Cold Storage for Sale (6)", "P: None identified ", "", "Potential growth of pathogens, spores and possible toxin formation (C. Bot) if proper temperatures are not maintained. Controlled in-house by proper refrigeration or freezing; requires safe handling and storage instructions on consumer product label.", "Monitor use-by dates and\nProper cold holding\nSSOP, Proper storage procedures", "Yes\nCCP 2"]
+
+HACCP Summary Table: ROP of Raw Meat and Poultry Sold to Consumers
+Establishment Name:
+
+[T7]
+R1 ["HACCP SUMMARY (CCP Audit Table)", "HACCP SUMMARY (CCP Audit Table)", "HACCP SUMMARY (CCP Audit Table)", "HACCP SUMMARY (CCP Audit Table)", "HACCP SUMMARY (CCP Audit Table)", "HACCP SUMMARY (CCP Audit Table)", "HACCP SUMMARY (CCP Audit Table)", "HACCP SUMMARY (CCP Audit Table)", "HACCP SUMMARY (CCP Audit Table)", "HACCP SUMMARY (CCP Audit Table)", "HACCP SUMMARY (CCP Audit Table)"]
+R2 ["(1) Critical Control Point", "(2) Hazard Description", "(3) Critical Limits", "Monitoring", "Monitoring", "Monitoring", "Monitoring", "Monitoring", "(8) Corrective Action", "(9) Verification Activities", "(10) Record Keeping"]
+R3 ["(1) Critical Control Point", "(2) Hazard Description", "(3) Critical Limits", "(4) What", "(5) How", "(5) How", "(6) Frequency", "(7) Who", "(8) Corrective Action", "(9) Verification Activities", "(10) Record Keeping"]
+R4 ["CCP 1\nProduct Labeling", "Pathogens", "Use-by date, safe handling, storage, and cooking instructions present on label", "Label contents", "Label contents", "Visual inspection", "Each batch", "Who is responsible for monitoring the critical limits at this step?", "What actions are required if a critical limit is not met at this step?", "What actions are taken to ensure procedures are followed, corrective actions are effective, and measurements are accurate at this step? Who does this, and how often?", "List the forms that are used to document monitoring data and verifications at this step."]
+R5 ["CCP 2a, 2b\nFrozen/\nCold Storage", "Pathogens", "<41°F.", "Cooler temperature", "Cooler temperature", "Stem thermometer in cooler", "2x daily, a.m. and p.m.", "Who is responsible for monitoring the critical limits at this step?", "What actions are required if a critical limit is not met at this step?", "What actions are taken to ensure procedures are followed, corrective actions are effective, and measurements are accurate at this step? Who does this, and how often?", "List the forms that are used to document monitoring data and verifications at this step."]
+R6 ["CCP 2a, 2b\nFrozen/\nCold Storage", "Pathogens", "Product date mark not expired", "Date mark", "Date mark", "Examine label", "Each package", "Who is responsible for monitoring the critical limits at this step?", "What actions are required if a critical limit is not met at this step?", "What actions are taken to ensure procedures are followed, corrective actions are effective, and measurements are accurate at this step? Who does this, and how often?", "List the forms that are used to document monitoring data and verifications at this step."]
+
+Approved by:                                                                   Date:
+
+
+Standard Operating Procedures: ROP of Raw Meat and Poultry Sold to Consumers
+Establishment Name:
+Only food establishment employees trained in the use of this process and who have a thorough understanding of the HACCP plan shall conduct this process.
+Receiving Raw Meats: What must the receiving employee check or look for on each incoming shipment of refrigerated foods to ensure that they are acceptable for use, i.e., safe and not contaminated? Consider temperature at receipt as well as the condition of the packages? For what reasons would a shipment be rejected?
+Receiving Non-Refrigerated Ingredients and Packaging Materials: What must the receiving employee check or look for on each incoming shipment of non-refrigerated foods, ingredients, and packaging materials to ensure that they are acceptable for use, i.e., safe and not contaminated? Consider condition of the packages. For what reasons would a shipment be rejected?
+Cold Storage: What are the required storage procedures to ensure the food is properly refrigerated and protected from contamination?
+Dry Storage: What are the required procedures to ensure materials are properly stored and protected from contamination?
+Preparation #1, Vacuum Packaging & Labeling (CCP 1): Label content must include safe storage, handling, and cooking instructions for the consumer. Provide instructions for an employee to follow as they are preparing to vacuum package a product. How will they package/seal appropriately, control time and temperature, label the product, determine the expiration date, and any other concerns you may have for this process?
+Critical Limit: What critical limits must be monitored and met at this step to keep the product safe? If product will be sold for consumer use, what safe storage, handling, and cooking instructions will be provided on the label for consumers?
+Monitoring: What must the employee do, or how will measurements be made, to ensure that each critical limit has been met? What records will be maintained to demonstrate compliance with the critical limits? Provide a copy of the consumer label to the regulatory authority with this HACCP plan for review.
+Corrective Action: For each critical limit, provide instructions to be followed if the critical limit is not met.
+Verification: How will management ensure that procedures are being followed correctly, required records are being maintained, and corrective actions are effective? Who is responsible, and how often will this activity occur?
+Cold Storage for Sale to Consumer (CCP 2a, 2b): What are the instructions for properly storing the vacuum packaged products? Consider temperature abuse and cross contamination.
+Critical Limit: What critical limits must be monitored and met at this step to keep the product safe?
+Monitoring: What must the employee do, or how will measurements be made, to ensure that each critical limit has been met? What records will be maintained to demonstrate compliance with the critical limits?
+Corrective Action: For each critical limit, provide instructions to be followed if the critical limit is not met.
+Verification: How will management ensure that procedures are being followed correctly, required records are being maintained, and corrective actions are effective? Who is responsible, and how often will this activity occur?
+References:
+A Retail Food Establishment Guide for Developing a HACCP Plan, April 2014, Association of Food and Drug Officials, https://ag.utah.gov/documents/Retail_Food_Establishment_Guide_for_Developing_a_HACCP_Plan.pdf
+FDA 2022 Model Food Code, https://www.fda.gov/media/164194/download
+Special Processes at Retail (FD 312), FDA – Office of Training, Education and Development (OTED)
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Sanitation Standard Operating Procedures (SSOP) - Template
+Cleaning and Sanitizing Procedure (Pre-Operational)
+Properly cleaned and sanitized food contact surfaces are critical to ensuring a safe, sanitary operation. The use of approved cleaners and sanitizers in accordance with the manufacturer’s label instructions will reduce levels of pathogenic organisms to prevent cross contamination of the product. Detergent cleaners suspend and help remove various food soils. Chemical sanitizers reduce the number of pathogens and other microorganisms.
+The clean-up process must be completed in accordance with the following general procedure. Be sure to add any specific cleaning, sanitizing, and pre-operational inspection instructions required for the equipment used in your HACCP process or processes – such as the vacuum packaging machine.
+Pre-cleaning – equipment and utensils shall be pre-flushed, presoaked, or scraped as necessary to eliminate excessive food debris.
+Washing – equipment and utensils shall be effectively washed to remove or completely loosen soils using a manual or mechanical means. Only approved chemicals are to be used in this process. Mix concentration according to the manufacturer’s recommendations.
+Rinsing – washed utensils and equipment shall be rinsed to remove abrasives and to remove or dilute cleaning chemicals with water.
+Sanitizing – after being washed and rinsed, equipment and utensils must be sanitized with an approved chemical by immersion, manual swabbing, brushing or pressure spraying methods. Concentration and exposure times are important to ensure the effectiveness of the chemical. Refer to the manufacturer’s label for concentrations and times.
+Air drying - all utensils and equipment shall be air dried and inspected to ensure good repair before the next use.
+Ensure that an appropriate chemical test kit such as chlorine, quaternary ammonia, iodine, etc. test strips is available and routinely used to ensure that accurate concentrations of the sanitizing solutions are being used. What is the required chemical and concentration? How is this measured? How often is this measured?
+Record results/findings/activities including sanitizer strength and corrective actions on Sanitation Log, along with initials of the person who performed cleaning and sanitizing, with date and time. Periodic verification review is to be documented by management.
+Frequency of Cleaning (Operational)
+Equipment, food contact surfaces, and utensils shall be cleaned in a time frame as follows:
+Before each use with a different type of raw animal food, including beef, fish, lamb, pork or poultry;
+Each time there is a change from working with raw foods to working with ready-to-eat foods;
+Between uses with raw fruits or vegetables and with potentially hazardous foods.
+At any time during the operation when contamination may have occurred;
+If used with TCS Foods, throughout the day at least once every four hours;
+Utensils and equipment used to prepare food must be cleaned at least once every four hours when in use.
+Slicers, grinders, stuffers, choppers and injectors must be disassembled for cleaning and sanitizing after each use, and must be inspected for any maintenance issues when reassembled for use.
+Before using or storing a food temperature measuring device;
+Equipment used for storage of packaged or un-packaged food, including coolers, and the equipment is cleaned at a frequency necessary to eliminate soil residue.
+For ice bins, at a frequency necessary to preclude accumulation of soil or mold.
+Cooking equipment shall be cleaned at a frequency to prevent the accumulation of food residues.
+Non-food-contact surfaces of equipment shall be cleaned at a frequency necessary to prevent the accumulation of soil residues.
+Provide a diagram of the kitchen showing where the special process is to be conducted. The concern is to show how the process and product will be protected to prevent cross contamination. It is understood that many retail kitchens may not have dedicated space in which to conduct their special processes, so explanation must be provided to detail how the process and product will be protected from cross contamination through other means such as physical barriers or separation in time and space with sanitation controls from other activities in the kitchen.
+
+Employee Hygienic Practices - Template
+Hands are to be thoroughly washed for 10 to 15 seconds in a hand sink with soap and water, paying particular attention to the areas underneath the fingernails and between the fingers by scrubbing thoroughly with a fingernail brush. Dry with single-use towels. Hand washing is to be done at the following times:
+Changing or putting on gloves
+After using the toilet, in the toilet room
+After coughing, sneezing, using a tissue, using tobacco, eating or drinking
+After handling soiled equipment or utensils
+Immediately before engaging in food preparation activities
+During food preparation activities necessary to remove soil and prevent cross contamination
+When switching between raw and ready-to-eat foods
+Every four hours of continuous use in a single activity
+Other times as needed to maintain good sanitation
+Fingernails must be kept trimmed, filed, free of nail polish, and maintained so the edges are cleanable and not rough. Artificial nails are prohibited.
+Eating and drinking are prohibited in areas where contamination of exposed food, clean equipment, utensils, unwrapped single service and single-use articles could occur. A food employee may drink from a closed beverage container so long as it is handled and stored in a way that prevents contamination.
+Effective hair restraints and beard covers (as appropriate) must be worn in processing areas.
+Smoking and other uses of tobacco are prohibited. If smoking is allowed only in a designated location, include the information in this section.
+Clean outer clothing must be worn each day and changed as often as necessary throughout the day (when moving from a raw food operation to a ready-to-eat food operation.
+Smocks and aprons used by employees are to be hung in a designated area (where?) when not in use. They are not to be worn in the toilet area, eating areas, or locker rooms, or when taking a break.
+Footwear is to be kept clean.
+No jewelry (except a wedding band or other plain ring) is allowed during the handling of food.
+Bare-hand contact with ready-to-eat food is prohibited. Employees must use gloved hands, deli paper, tongs, or other appropriate utensils to handle ready-to-eat foods.
+All employees are required to follow the establishment’s Employee Health Policy regarding notification of management when experiencing listed symptoms, diagnoses, or exposures, and regarding required exclusions and restrictions.
+THE NEXT TWO PAGES PROVIDE A MODEL EMPLOYEE HEALTH POLICY AGREEMENT WHICH MAY BE USED AS A POSTING AND AS DOCUMENTATION OF EMPLOYEE TRAINING.
+Food Employee Health Policy Agreement
+(Retail Food Establishment name) is committed to ensuring the health and safety of our employees and customers, and complying with all health department regulations. The purpose of the Food Employee Health Policy is to protect consumers by ensuring that all food employees notify the person-in-charge (PIC), when experiencing any listed condition so that proper steps are taken to prevent the transmission of foodborne illness.
+POLICY
+All food employees experiencing any of the following symptoms shall report this to their PIC:
+Diarrhea
+Vomiting
+Jaundice
+Sore throat with fever
+Lesions (boils, infected wounds, burns) containing pus on the hand or wrist.
+Food employees shall also notify their PIC whenever diagnosed by a healthcare provider with any of the following diseases that can be transmitted through food, or when they have had a significant exposure to any of these illnesses:
+Salmonellosis (non-typhoid Salmonella)
+Salmonella typhi (typhoid fever)
+Hepatitis A virus
+Shigellosis
+Norovirus
+Escherichia coli (EHEC or STEC)
+Examples of significant exposures include:
+A member of the employee’s household is diagnosed with any of the above illnesses.
+The employee or a member of their household works in, or attended a conference or other setting where there has been a confirmed outbreak of one of the above illnesses.
+EXCLUSION, RESTRICTION, AND REINSTATEMENT (RETURN TO WORK)
+If a food employee has diarrhea, vomiting, jaundice, or sore throat with fever; or if a food employee has, or has been exposed to Norovirus, Salmonella typhi (typhoid fever), non-typhoid Salmonellosis, Shigella spp. infection, E. coli infection (Escherichia coli O157:H7 or other EHEC/STEC infection), or Hepatitis A, the PIC will determine whether to exclude* that employee, or to restrict** that employee from food-handling duties. The PIC will refer to the FDA’s Employee Health and Personal Hygiene Handbook or specific guidance regarding excluding, restricting, and reinstating (return to work). In the case of most of the specified illnesses, an employee who has been excluded or restricted may not return to work until they have been asymptomatic for at least 24 hours, depending on the diagnosis. If an employee has been diagnosed with Hepatitis A, they must provide written clearance from a medical professional prior to returning to work.
+If a food employee has an infected cut, wound, or lesion containing pus on the hand or wrist, that wound must be covered with an impermeable bandage and a single use glove. If not covered in this manner, the employee will be restricted** from work.
+*An excluded employee is not allowed to come to work.
+**A restricted employee’s duties will not include handling of food.
+FOOD EMPLOYEE RESPONSIBILITY
+All food employees shall follow the reporting requirements specified above involving symptoms, diagnoses and high-risk conditions. All food employees shall comply with any work restrictions or exclusions that are imposed upon them as required by the FDA Model Food Code. Compliance with this health policy, and with good hygienic practices, is vital to protecting the health and safety of our patrons.
+PIC RESPONSIBILITY
+The PIC will:
+Ensure that all food employees are informed and reminded of their responsibility to report to management certain symptoms or illnesses that may be transmitted through food; and
+Take appropriate action as specified in the FDA Model Food Code including exclusion, restriction and/or monitoring of food employees who have reported certain symptoms, or who have been diagnosed with or had significant exposure to certain illnesses that may be transmitted through food.
+I have received training on the Food Employee Health Policy, understand my responsibilities regarding the policy, and I will comply.
+
+
+Employee Signature						Date
+
+Special Process Employee Training Plan – Template
+All personnel operating parts of the plan will be trained as specified in the HACCP Plan. Management will document the required training for each employee. As an essential, required part of HACCP-related training, food employee and supervisory training must address the food safety issues of concern.
+Who is to be trained?
+When does training occur? (Examples: new employee, annual, and quarterly talks on different food safety topics)
+How is training documented?
+What is covered in training? Must include relevant food safety issues, and training relevant to the procedures involved in the specialized process and proper corrective actions (those resulting from human error).
+
+HACCP Plan Verification and Maintenance – Template
+Verification Procedures - Routine
+All monitoring records will be checked for accuracy and completeness prior to sale or service within 24 hours, or as prescribed by the HACCP plan. If discrepancies are noted, corrective action will be documented.
+An essential element of routine verification of a HACCP process is the calibration of instruments used to make measurements to monitor critical limits. The following templates provide guidance for the most common monitoring instruments and procedures.
+Verifying Accuracy of Thermometers and Thermocouples:
+Digital thermometers and probes will be checked for accuracy at least weekly (state your frequency) and when accuracy may be questionable, or when dropped or broken. Bimetallic (dial-type) thermometers are less stable than digital thermometers, and for this reason, their calibration should be verified no less than daily. All thermometers and probes will be checked for accuracy using an ice bath or a standard according to manufacturer’s recommendations and recorded on the Thermometer/Probe Accuracy Log. To check thermometer calibration using an ice bath, fill a glass with crushed ice; then add enough water to fill the gaps in the ice. Mix well for 30 seconds to a minute, then place the thermometer or thermocouple probe in the center of the ice slush without touching the sides or bottom to the container. Allow the reading to stabilize. Then record the observed temperature on the Thermometer Calibration Log. If the measured temperature is not within 32 +2 °F. (0 +1°C.), recalibrate according to manufacturer instructions, or replace the thermometer. The boiling point method should be used to check accuracy of thermometers that are used to measure cooking temperatures. In this method, the water must be at a rolling boil (212 +2 °F. or 100 +1°C.). Boiling point elevation correction should be made when appropriate and when required by the regulatory authority.
+Annual HACCP Plan Reverification and Maintenance
+The HACCP plan and related records will be reviewed by the HACCP Team Leader at least annually and when significant modifications are proposed to ensure that procedures are accurate, working as intended, and in compliance with current regulations. A review of receiving, monitoring and training records will include an overview of corrective actions and routine verifications to identify weaknesses in procedures or policies. Adjustments are to be made when required, and retraining of staff must be provided as necessary.
+If problems are identified by a team member (such as confusing or incorrect instructions), notify HACCP Team Leader so that the recommended change can be reviewed properly and implemented consistently. Any unapproved modifications to the HACCP plan, and unapproved changes to the procedures, equipment, food suppliers, or foods and ingredients used will invalidate the approval and may result in an uncontrolled food safety hazard.
+
+Timely revisions are necessary to maintain compliance with state regulations and to ensure that HACCP procedures are effective and accurate. Certain situations require a special review:
+Potential new hazards are identified that may be introduced into the process.
+New ingredients are added, or when an ingredient supplier is changed.
+The process steps or procedures are changed.
+New or different processing equipment is introduced.
+Production volume changes.
+Personnel changes.
+There are changes in the regulations.
+Consumer complaints or illnesses are associated with a product from the process.
+Patterns of deviations result in corrective actions.
+Maintaining a record of review and revisions provides important documentation of the effective dates of procedures in force at any given time. This information is essential in the event of a food safety problem being traced to food processed using this HACCP process.
+Revisions that do not change the process do not require re-approval from the regulatory authority. Changes that directly affect the process, such as changing suppliers, recipes, products, or the food preparation process, do require regulatory review and approval. Whenever the HACCP plan is revised, relevant training of HACCP team members is required; working copies of the previous version must be retracted and archived, and working copies of the new version are made available to the team. Archival original versions of the HACCP plan are maintained according to the retention schedule in the record-keeping policy.
+HACCP Plan Record Keeping
+The HACCP system must include records that are current and maintained, and provided to the regulatory authority upon request. The HACCP plan submitted for regulatory approval must include blank copies of each monitoring record required by the plan, covering monitoring of critical control points, instrument calibrations, corrective actions, staff training, and maintenance and reassessment of the plan. HACCP records must demonstrate that the following are routinely employed and in compliance with the approved plan and with state regulations, as relevant:
+Procedures for monitoring the critical control points
+Results of monitoring of the critical control points
+Verification of the effectiveness of the operation or process, and
+Necessary corrective actions when a critical limit at a critical control point is not met
+Documents such as supplier Letters of Guaranty and validation of critical control measures are permanent records and should be retained as long as the HACCP process is in use. Records for products of HACCP processes that have a short shelf life (such as the 7 days allowed for sous vide products), should be retained for at least six months, or as required by the regulatory authority. Records for products that have a long preparation process and/or shelf life should be retained for at least six months beyond the shelf life of the product batch.
+Example Forms and monitoring logs are provided in Section 9. Electronic record-keeping systems may be an option your establishment could consider to reduce record-keeping labor. However, all electronic records should provide at least the same information identified in the example forms in Section 9. Additionally, electronic logs should:
+Secure, to prevent tampering with data entries;
+Provide automatic date and time stamping for data entries and management reviews;
+Be routinely backed up to prevent loss of data;
+Provide for documenting management review
+Provide an electronic audit trail.
+Local jurisdictions may have additional requirements for electronic record-keeping systems.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+ROP/Vacuum Packaging Batch Log
+Store Name:
+Street Address:
+City: 							State: 			Zip Code:
+
+[T8]
+R1 ["Instructions: Record product name, time, the temperatures/times taken, and any corrective action taken on this form. The chef or manager will verify that food workers have taken the required cooking temperatures correctly by observing food workers and preparation procedures during the shift, and by reviewing, initialing, and dating the data in this log, including any corrective actions, daily. This log should be maintained for a minimum of 6 months.", "Instructions: Record product name, time, the temperatures/times taken, and any corrective action taken on this form. The chef or manager will verify that food workers have taken the required cooking temperatures correctly by observing food workers and preparation procedures during the shift, and by reviewing, initialing, and dating the data in this log, including any corrective actions, daily. This log should be maintained for a minimum of 6 months.", "Instructions: Record product name, time, the temperatures/times taken, and any corrective action taken on this form. The chef or manager will verify that food workers have taken the required cooking temperatures correctly by observing food workers and preparation procedures during the shift, and by reviewing, initialing, and dating the data in this log, including any corrective actions, daily. This log should be maintained for a minimum of 6 months.", "Instructions: Record product name, time, the temperatures/times taken, and any corrective action taken on this form. The chef or manager will verify that food workers have taken the required cooking temperatures correctly by observing food workers and preparation procedures during the shift, and by reviewing, initialing, and dating the data in this log, including any corrective actions, daily. This log should be maintained for a minimum of 6 months.", "Instructions: Record product name, time, the temperatures/times taken, and any corrective action taken on this form. The chef or manager will verify that food workers have taken the required cooking temperatures correctly by observing food workers and preparation procedures during the shift, and by reviewing, initialing, and dating the data in this log, including any corrective actions, daily. This log should be maintained for a minimum of 6 months.", "Instructions: Record product name, time, the temperatures/times taken, and any corrective action taken on this form. The chef or manager will verify that food workers have taken the required cooking temperatures correctly by observing food workers and preparation procedures during the shift, and by reviewing, initialing, and dating the data in this log, including any corrective actions, daily. This log should be maintained for a minimum of 6 months.", "Instructions: Record product name, time, the temperatures/times taken, and any corrective action taken on this form. The chef or manager will verify that food workers have taken the required cooking temperatures correctly by observing food workers and preparation procedures during the shift, and by reviewing, initialing, and dating the data in this log, including any corrective actions, daily. This log should be maintained for a minimum of 6 months."]
+R2 ["Date ", "Time", "Food Item", "Correctly Labeled?", "Corrective Action Taken", "Initials", "Verified By"]
+R3 ["", "", "", "", "", "", ""]
+R4 ["", "", "", "", "", "", ""]
+R5 ["", "", "", "", "", "", ""]
+R6 ["", "", "", "", "", "", ""]
+R7 ["", "", "", "", "", "", ""]
+R8 ["", "", "", "", "", "", ""]
+R9 ["", "", "", "", "", "", ""]
+R10 ["", "", "", "", "", "", ""]
+R11 ["", "", "", "", "", "", ""]
+R12 ["", "", "", "", "", "", ""]
+R13 ["", "", "", "", "", "", ""]
+R14 ["", "", "", "", "", "", ""]
+R15 ["", "", "", "", "", "", ""]
+Refrigerator/Freezer Temperatures and Date Mark Check Log
+Store Name:
+Street Address:
+City: 							State: 			Zip Code:
+
+[T9]
+R1 ["Instructions: The designated food establishment employee must record the location or description of holding unit, date, time, air temperature, corrective action, review of date marks, and initials on this Log daily. When continuous electronic monitoring is required, the food worker monitoring temperatures indicates by signature that the electronic monitoring system has been examined for operation as required. The designated supervisor must verify that foodservice workers have taken the required temperatures by visually monitoring food workers during their shift, and must review, initial, and date this log daily. This log will be maintained for a minimum of 6 months.", "Instructions: The designated food establishment employee must record the location or description of holding unit, date, time, air temperature, corrective action, review of date marks, and initials on this Log daily. When continuous electronic monitoring is required, the food worker monitoring temperatures indicates by signature that the electronic monitoring system has been examined for operation as required. The designated supervisor must verify that foodservice workers have taken the required temperatures by visually monitoring food workers during their shift, and must review, initial, and date this log daily. This log will be maintained for a minimum of 6 months.", "Instructions: The designated food establishment employee must record the location or description of holding unit, date, time, air temperature, corrective action, review of date marks, and initials on this Log daily. When continuous electronic monitoring is required, the food worker monitoring temperatures indicates by signature that the electronic monitoring system has been examined for operation as required. The designated supervisor must verify that foodservice workers have taken the required temperatures by visually monitoring food workers during their shift, and must review, initial, and date this log daily. This log will be maintained for a minimum of 6 months.", "Instructions: The designated food establishment employee must record the location or description of holding unit, date, time, air temperature, corrective action, review of date marks, and initials on this Log daily. When continuous electronic monitoring is required, the food worker monitoring temperatures indicates by signature that the electronic monitoring system has been examined for operation as required. The designated supervisor must verify that foodservice workers have taken the required temperatures by visually monitoring food workers during their shift, and must review, initial, and date this log daily. This log will be maintained for a minimum of 6 months.", "Instructions: The designated food establishment employee must record the location or description of holding unit, date, time, air temperature, corrective action, review of date marks, and initials on this Log daily. When continuous electronic monitoring is required, the food worker monitoring temperatures indicates by signature that the electronic monitoring system has been examined for operation as required. The designated supervisor must verify that foodservice workers have taken the required temperatures by visually monitoring food workers during their shift, and must review, initial, and date this log daily. This log will be maintained for a minimum of 6 months.", "Instructions: The designated food establishment employee must record the location or description of holding unit, date, time, air temperature, corrective action, review of date marks, and initials on this Log daily. When continuous electronic monitoring is required, the food worker monitoring temperatures indicates by signature that the electronic monitoring system has been examined for operation as required. The designated supervisor must verify that foodservice workers have taken the required temperatures by visually monitoring food workers during their shift, and must review, initial, and date this log daily. This log will be maintained for a minimum of 6 months.", "Instructions: The designated food establishment employee must record the location or description of holding unit, date, time, air temperature, corrective action, review of date marks, and initials on this Log daily. When continuous electronic monitoring is required, the food worker monitoring temperatures indicates by signature that the electronic monitoring system has been examined for operation as required. The designated supervisor must verify that foodservice workers have taken the required temperatures by visually monitoring food workers during their shift, and must review, initial, and date this log daily. This log will be maintained for a minimum of 6 months.", "Instructions: The designated food establishment employee must record the location or description of holding unit, date, time, air temperature, corrective action, review of date marks, and initials on this Log daily. When continuous electronic monitoring is required, the food worker monitoring temperatures indicates by signature that the electronic monitoring system has been examined for operation as required. The designated supervisor must verify that foodservice workers have taken the required temperatures by visually monitoring food workers during their shift, and must review, initial, and date this log daily. This log will be maintained for a minimum of 6 months."]
+R2 ["Location/ Unit Description", "Date", "Time", "Temp", "Date Marks Checked", "Corrective Action", "Initials", "Verified By"]
+R3 ["", "", "", "", "", "", "", ""]
+R4 ["", "", "", "", "", "", "", ""]
+R5 ["", "", "", "", "", "", "", ""]
+R6 ["", "", "", "", "", "", "", ""]
+R7 ["", "", "", "", "", "", "", ""]
+R8 ["", "", "", "", "", "", "", ""]
+R9 ["", "", "", "", "", "", "", ""]
+R10 ["", "", "", "", "", "", "", ""]
+R11 ["", "", "", "", "", "", "", ""]
+R12 ["", "", "", "", "", "", "", ""]
+R13 ["", "", "", "", "", "", "", ""]
+R14 ["", "", "", "", "", "", "", ""]
+R15 ["", "", "", "", "", "", "", ""]
+Corrective Action Log
+Store Name:
+Street Address:
+City: 							State: 			Zip Code:
+
+[T10]
+R1 ["CCP #", "Date", "Product", "Problem", "Disposition of Product", "Corrective Actions", "Person Responsible", "Verified By/Date", "Compliance Procedures\n(Preventive Measures)"]
+R2 ["", "", "", "", "", "", "", "", ""]
+R3 ["", "", "", "", "", "", "", "", ""]
+R4 ["", "", "", "", "", "", "", "", ""]
+R5 ["", "", "", "", "", "", "", "", ""]
+R6 ["", "", "", "", "", "", "", "", ""]
+R7 ["", "", "", "", "", "", "", "", ""]
+R8 ["", "", "", "", "", "", "", "", ""]
+R9 ["", "", "", "", "", "", "", "", ""]
+R10 ["", "", "", "", "", "", "", "", ""]
+R11 ["", "", "", "", "", "", "", "", ""]
+R12 ["", "", "", "", "", "", "", "", ""]
+R13 ["", "", "", "", "", "", "", "", ""]
+R14 ["", "", "", "", "", "", "", "", ""]
+Thermometer Calibration Check Log
+Store Name:
+Street Address:
+City: 							State: 			Zip Code:
+
+[T11]
+R1 ["Instructions: The designated food establishment employee(s) must record the calibration temperature and corrective action taken each time a thermometer is calibrated. Thermometers intended for measuring hot temperature items must be calibrated in hot water, while those used for cold temperatures must be calibrated in ice water. The designated supervisor must verify and initial that food establishment employees are using and calibrating thermometers properly by making visual observations of employee activities during hours of operation. This log should be maintained for a minimum of 6 months.", "Instructions: The designated food establishment employee(s) must record the calibration temperature and corrective action taken each time a thermometer is calibrated. Thermometers intended for measuring hot temperature items must be calibrated in hot water, while those used for cold temperatures must be calibrated in ice water. The designated supervisor must verify and initial that food establishment employees are using and calibrating thermometers properly by making visual observations of employee activities during hours of operation. This log should be maintained for a minimum of 6 months.", "Instructions: The designated food establishment employee(s) must record the calibration temperature and corrective action taken each time a thermometer is calibrated. Thermometers intended for measuring hot temperature items must be calibrated in hot water, while those used for cold temperatures must be calibrated in ice water. The designated supervisor must verify and initial that food establishment employees are using and calibrating thermometers properly by making visual observations of employee activities during hours of operation. This log should be maintained for a minimum of 6 months.", "Instructions: The designated food establishment employee(s) must record the calibration temperature and corrective action taken each time a thermometer is calibrated. Thermometers intended for measuring hot temperature items must be calibrated in hot water, while those used for cold temperatures must be calibrated in ice water. The designated supervisor must verify and initial that food establishment employees are using and calibrating thermometers properly by making visual observations of employee activities during hours of operation. This log should be maintained for a minimum of 6 months.", "Instructions: The designated food establishment employee(s) must record the calibration temperature and corrective action taken each time a thermometer is calibrated. Thermometers intended for measuring hot temperature items must be calibrated in hot water, while those used for cold temperatures must be calibrated in ice water. The designated supervisor must verify and initial that food establishment employees are using and calibrating thermometers properly by making visual observations of employee activities during hours of operation. This log should be maintained for a minimum of 6 months.", "Instructions: The designated food establishment employee(s) must record the calibration temperature and corrective action taken each time a thermometer is calibrated. Thermometers intended for measuring hot temperature items must be calibrated in hot water, while those used for cold temperatures must be calibrated in ice water. The designated supervisor must verify and initial that food establishment employees are using and calibrating thermometers properly by making visual observations of employee activities during hours of operation. This log should be maintained for a minimum of 6 months.", "Instructions: The designated food establishment employee(s) must record the calibration temperature and corrective action taken each time a thermometer is calibrated. Thermometers intended for measuring hot temperature items must be calibrated in hot water, while those used for cold temperatures must be calibrated in ice water. The designated supervisor must verify and initial that food establishment employees are using and calibrating thermometers properly by making visual observations of employee activities during hours of operation. This log should be maintained for a minimum of 6 months.", "Instructions: The designated food establishment employee(s) must record the calibration temperature and corrective action taken each time a thermometer is calibrated. Thermometers intended for measuring hot temperature items must be calibrated in hot water, while those used for cold temperatures must be calibrated in ice water. The designated supervisor must verify and initial that food establishment employees are using and calibrating thermometers properly by making visual observations of employee activities during hours of operation. This log should be maintained for a minimum of 6 months.", "Instructions: The designated food establishment employee(s) must record the calibration temperature and corrective action taken each time a thermometer is calibrated. Thermometers intended for measuring hot temperature items must be calibrated in hot water, while those used for cold temperatures must be calibrated in ice water. The designated supervisor must verify and initial that food establishment employees are using and calibrating thermometers properly by making visual observations of employee activities during hours of operation. This log should be maintained for a minimum of 6 months."]
+R2 ["Date", "Time", "Thermometer\nID#", "Method Used\n(Ice Slurry/ Boiling Point)", "Thermometer\nReading", "Accurate\n(Yes /No)", "Corrective Action", "Initials", "Verified By"]
+R3 ["", "", "", "", "", "", "", "", ""]
+R4 ["", "", "", "", "", "", "", "", ""]
+R5 ["", "", "", "", "", "", "", "", ""]
+R6 ["", "", "", "", "", "", "", "", ""]
+R7 ["", "", "", "", "", "", "", "", ""]
+R8 ["", "", "", "", "", "", "", "", ""]
+R9 ["", "", "", "", "", "", "", "", ""]
+R10 ["", "", "", "", "", "", "", "", ""]
+R11 ["", "", "", "", "", "", "", "", ""]
+R12 ["", "", "", "", "", "", "", "", ""]
+R13 ["", "", "", "", "", "", "", "", ""]
+
+Cleaning and Sanitizing Food Contact Surfaces Log
+Store Name:
+Street Address:
+City: 							State: 			Zip Code:
+
+[T12]
+R1 ["Instructions: Food establishment employees will observe practices and procedures in accordance with the SSOP and corrective action taken, if applicable. The foodservice manager will verify that food establishment employees are following the SSOP properly by making visual observations of employee activities during all hours of operation and noting any corrective actions taken, or none taken if no violations for the day. The food establishment manager will review and initial the log on a weekly basis. Retain this log for a minimum of 1 year.", "Instructions: Food establishment employees will observe practices and procedures in accordance with the SSOP and corrective action taken, if applicable. The foodservice manager will verify that food establishment employees are following the SSOP properly by making visual observations of employee activities during all hours of operation and noting any corrective actions taken, or none taken if no violations for the day. The food establishment manager will review and initial the log on a weekly basis. Retain this log for a minimum of 1 year.", "Instructions: Food establishment employees will observe practices and procedures in accordance with the SSOP and corrective action taken, if applicable. The foodservice manager will verify that food establishment employees are following the SSOP properly by making visual observations of employee activities during all hours of operation and noting any corrective actions taken, or none taken if no violations for the day. The food establishment manager will review and initial the log on a weekly basis. Retain this log for a minimum of 1 year.", "Instructions: Food establishment employees will observe practices and procedures in accordance with the SSOP and corrective action taken, if applicable. The foodservice manager will verify that food establishment employees are following the SSOP properly by making visual observations of employee activities during all hours of operation and noting any corrective actions taken, or none taken if no violations for the day. The food establishment manager will review and initial the log on a weekly basis. Retain this log for a minimum of 1 year.", "Instructions: Food establishment employees will observe practices and procedures in accordance with the SSOP and corrective action taken, if applicable. The foodservice manager will verify that food establishment employees are following the SSOP properly by making visual observations of employee activities during all hours of operation and noting any corrective actions taken, or none taken if no violations for the day. The food establishment manager will review and initial the log on a weekly basis. Retain this log for a minimum of 1 year.", "Instructions: Food establishment employees will observe practices and procedures in accordance with the SSOP and corrective action taken, if applicable. The foodservice manager will verify that food establishment employees are following the SSOP properly by making visual observations of employee activities during all hours of operation and noting any corrective actions taken, or none taken if no violations for the day. The food establishment manager will review and initial the log on a weekly basis. Retain this log for a minimum of 1 year."]
+R2 ["Date", "Observed Practices in Accordance with SSOP (Y/N)", "If No, Violations Observed", "Corrective Action", "Initials", "Manager Initials/Date"]
+R3 ["", "", "", "", "", ""]
+R4 ["", "", "", "", "", ""]
+R5 ["", "", "", "", "", ""]
+R6 ["", "", "", "", "", ""]
+R7 ["", "", "", "", "", ""]
+R8 ["", "", "", "", "", ""]
+R9 ["", "", "", "", "", ""]
+R10 ["", "", "", "", "", ""]
+R11 ["", "", "", "", "", ""]
+R12 ["", "", "", "", "", ""]
+R13 ["", "", "", "", "", ""]
+Employee Training Record
+Store Name:
+Street Address:
+City: 							State: 			Zip Code:
+
+[T13]
+R1 ["I have been provided training on the subject described above. I have read or re-read the relevant policies and procedures, and I have had any questions answered. I understand what is required and will comply with the requirements.", "I have been provided training on the subject described above. I have read or re-read the relevant policies and procedures, and I have had any questions answered. I understand what is required and will comply with the requirements.", "I have been provided training on the subject described above. I have read or re-read the relevant policies and procedures, and I have had any questions answered. I understand what is required and will comply with the requirements."]
+R2 ["Name", "Initials", "Title"]
+R3 ["", "", ""]
+R4 ["", "", ""]
+R5 ["", "", ""]
+R6 ["", "", ""]
+R7 ["", "", ""]
+R8 ["", "", ""]
+R9 ["", "", ""]
+R10 ["", "", ""]
+R11 ["", "", ""]
+R12 ["", "", ""]
+R13 ["", "", ""]
+R14 ["", "", ""]
+R15 ["", "", ""]
+R16 ["", "", ""]
+HACCP Re-Verification and Maintenance Log
+Store Name:
+Street Address:
+City: 							State: 			Zip Code:
+
+[T14]
+R1 ["Instructions: Each HACCP plan must be reviewed and re-verified at least annually to maintain regulatory compliance and to ensure that the plan is current and effective. Procedures, policies and all records related to the HACCP plan must be reviewed to identify weaknesses or needed corrections and updates. Special reviews prompted by changes in procedures, equipment, recipes, regulations, corrective actions, or supplier issues, may require revision of parts of the HACCP plan. Staff training related to revisions in the HACCP plan may be required. This log should be maintained for a minimum of 3 years.", "Instructions: Each HACCP plan must be reviewed and re-verified at least annually to maintain regulatory compliance and to ensure that the plan is current and effective. Procedures, policies and all records related to the HACCP plan must be reviewed to identify weaknesses or needed corrections and updates. Special reviews prompted by changes in procedures, equipment, recipes, regulations, corrective actions, or supplier issues, may require revision of parts of the HACCP plan. Staff training related to revisions in the HACCP plan may be required. This log should be maintained for a minimum of 3 years.", "Instructions: Each HACCP plan must be reviewed and re-verified at least annually to maintain regulatory compliance and to ensure that the plan is current and effective. Procedures, policies and all records related to the HACCP plan must be reviewed to identify weaknesses or needed corrections and updates. Special reviews prompted by changes in procedures, equipment, recipes, regulations, corrective actions, or supplier issues, may require revision of parts of the HACCP plan. Staff training related to revisions in the HACCP plan may be required. This log should be maintained for a minimum of 3 years.", "Instructions: Each HACCP plan must be reviewed and re-verified at least annually to maintain regulatory compliance and to ensure that the plan is current and effective. Procedures, policies and all records related to the HACCP plan must be reviewed to identify weaknesses or needed corrections and updates. Special reviews prompted by changes in procedures, equipment, recipes, regulations, corrective actions, or supplier issues, may require revision of parts of the HACCP plan. Staff training related to revisions in the HACCP plan may be required. This log should be maintained for a minimum of 3 years.", "Instructions: Each HACCP plan must be reviewed and re-verified at least annually to maintain regulatory compliance and to ensure that the plan is current and effective. Procedures, policies and all records related to the HACCP plan must be reviewed to identify weaknesses or needed corrections and updates. Special reviews prompted by changes in procedures, equipment, recipes, regulations, corrective actions, or supplier issues, may require revision of parts of the HACCP plan. Staff training related to revisions in the HACCP plan may be required. This log should be maintained for a minimum of 3 years.", "Instructions: Each HACCP plan must be reviewed and re-verified at least annually to maintain regulatory compliance and to ensure that the plan is current and effective. Procedures, policies and all records related to the HACCP plan must be reviewed to identify weaknesses or needed corrections and updates. Special reviews prompted by changes in procedures, equipment, recipes, regulations, corrective actions, or supplier issues, may require revision of parts of the HACCP plan. Staff training related to revisions in the HACCP plan may be required. This log should be maintained for a minimum of 3 years.", "Instructions: Each HACCP plan must be reviewed and re-verified at least annually to maintain regulatory compliance and to ensure that the plan is current and effective. Procedures, policies and all records related to the HACCP plan must be reviewed to identify weaknesses or needed corrections and updates. Special reviews prompted by changes in procedures, equipment, recipes, regulations, corrective actions, or supplier issues, may require revision of parts of the HACCP plan. Staff training related to revisions in the HACCP plan may be required. This log should be maintained for a minimum of 3 years."]
+R2 ["Manager Initials/Date", "Revisions Required? Y/N", "If Yes, Affected Section(s):", "Reason", "Regulatory Review Required? Y/N", "Approved by Regulatory? Y/N", "Old Version Retracted? Y/N"]
+R3 ["", "", "", "", "", "", ""]
+R4 ["", "", "", "", "", "", ""]
+R5 ["", "", "", "", "", "", ""]
+R6 ["", "", "", "", "", "", ""]
+R7 ["", "", "", "", "", "", ""]
+R8 ["", "", "", "", "", "", ""]
+R9 ["", "", "", "", "", "", ""]
+R10 ["", "", "", "", "", "", ""]
+R11 ["", "", "", "", "", "", ""]
+R12 ["", "", "", "", "", "", ""]
+R13 ["", "", "", "", "", "", ""]
+R14 ["", "", "", "", "", "", ""]

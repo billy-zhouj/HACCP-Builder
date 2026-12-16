@@ -1,0 +1,251 @@
+
+[T1]
+R1 ["Facility name:\n", "RFE Permit/License Number:"]
+R2 ["Address:\n", "Person In Charge:"]
+R3 ["Process Reviewed:", "Person(s) interviewed:\n"]
+R4 ["Date of written plan approval:\t", "Amended since approval?           Yes          No\t"]
+R5 ["Inspector:", "Date of Audit:\t"]
+R6 ["Inspection type:\t☐Pre-approval\t                 ☐Routine Verification                           ☐Follow-up  ", "Inspection type:\t☐Pre-approval\t                 ☐Routine Verification                           ☐Follow-up  "]
+Facility Overview and General HACCP Criteria/Observations
+Space in each comment field will expand as needed to accommodate as much data as is required. Additional rows may be added to each section or deleted from each section as needed.
+
+A. Processes Reviewed	(All regulatory citations are based on the current version of the FDA Food Code.)
+
+[T2]
+R1 ["Must complete the process-specific lettered section of this form (in the following pages) for each applicable process.", "Must complete the process-specific lettered section of this form (in the following pages) for each applicable process.", "Must complete the process-specific lettered section of this form (in the following pages) for each applicable process.", "Must complete the process-specific lettered section of this form (in the following pages) for each applicable process."]
+R2 ["☐Section H: ROP for storage of raw proteins or cheeses\n☐Section I: ROP – Sous Vide cooking\n☐ Section J: ROP Cook-Chill\n☐ Section K: ROP – Other ROP packaging per 3-502.11(D)\n☐Section L: Curing for preservation 3-502.11(A-C) \n☐ Section M: Acidification/Fermentation/Additives  \n        ", "☐ Section N: Sprouting\n☐  Section O: Custom Processing\n☐  Section P: Molluscan Shellfish Tanks\n☐  Section Q: Processing Juice\n☐ Section R: Other processing methods per 3-502.11(G)   requiring HACCP – specify: ", "☐ Section N: Sprouting\n☐  Section O: Custom Processing\n☐  Section P: Molluscan Shellfish Tanks\n☐  Section Q: Processing Juice\n☐ Section R: Other processing methods per 3-502.11(G)   requiring HACCP – specify: ", "☐ Section N: Sprouting\n☐  Section O: Custom Processing\n☐  Section P: Molluscan Shellfish Tanks\n☐  Section Q: Processing Juice\n☐ Section R: Other processing methods per 3-502.11(G)   requiring HACCP – specify: "]
+R3 ["Practices, products and equipment observed in the kitchen reflect the HACCP plan as approved", "Practices, products and equipment observed in the kitchen reflect the HACCP plan as approved", "", ""]
+R4 ["A working copy of each approved HACCP plan is available for daily use.", "A working copy of each approved HACCP plan is available for daily use.", "", ""]
+R5 ["Storage and display – shelf life and expiration dates meet requirements of the approved plan", "Storage and display – shelf life and expiration dates meet requirements of the approved plan", "", ""]
+R6 ["Monitoring Records required by HACCP plan are current and available", "Monitoring Records required by HACCP plan are current and available", "", ""]
+R7 ["Other:\n\n", "Other:\n\n", "", ""]
+R8 ["Comments:\n\n\n\n\n", "Comments:\n\n\n\n\n", "", ""]
+
+B. Establishment has implemented effective Pre-Requisites
+(Document violations on Food Establishment Inspection Report.)  8-103.12(A)
+
+[T3]
+R1 ["", "", "Yes", "No"]
+R2 ["Training 8-201.14(E)(1)", "The RFE has a training program supporting all aspects of the plan.", "", ""]
+R3 ["Training 8-201.14(E)(1)", "The food safety issues of concern are included in training.", "", ""]
+R4 ["Training 8-201.14(E)(1)", "Is training provided whenever appropriate, is it documented, and are records available?", "", ""]
+R5 ["Training 8-201.14(E)(1)", "Employee correctly demonstrates relevant calibration procedures and pH, temperature, or other CCP measurements for inspector.", "", ""]
+R6 ["Employee Health and Hygiene Policies\n2-103.11(P), 2-2, 2-3, 2-4", "The RFE has an Employee Health Policy that includes a written plan for exclusion, restriction and reinstatement.", "", ""]
+R7 ["Employee Health and Hygiene Policies\n2-103.11(P), 2-2, 2-3, 2-4", "The RFE has an Employee Hygiene Policy that meets requirements of Food Code 2-2, 2-3.", "", ""]
+R8 ["Employee Health and Hygiene Policies\n2-103.11(P), 2-2, 2-3, 2-4", "Bare-hand contact with ready-to-eat (RTE) foods is prohibited, per Food Code 3-301.11(B).", "", ""]
+R9 ["Sanitation Procedures (SSOP) 2-201.14(E)(3)", "A procedure and schedule or frequency are provided for cleaning and sanitizing equipment used in the approved process.", "", ""]
+R10 ["Sanitation Procedures (SSOP) 2-201.14(E)(3)", "When applicable to the process, potential physical hazards are prevented by inspection of process equipment as part of sanitation procedures.", "", ""]
+R11 ["Validation & Verification\n8-201.14(D)(4,6); (E)(3)", "Appropriate validation is provided for each critical limit (specified by regulation, other authoritative source, or scientific data).", "", ""]
+R12 ["Validation & Verification\n8-201.14(D)(4,6); (E)(3)", "Calibration procedures and frequency are provided for pH meters, thermometers, and/or scales used to monitor Critical Limits. ", "", ""]
+R13 ["Validation & Verification\n8-201.14(D)(4,6); (E)(3)", "Responsibility and frequency for management verification of employee compliance with procedures and review of monitoring records is assigned.", "", ""]
+R14 ["Validation & Verification\n8-201.14(D)(4,6); (E)(3)", "Responsibility and frequency for management review and maintenance of the HACCP plan is assigned.", "", ""]
+R15 ["Comments:\n\n\n\n", "Comments:\n\n\n\n", "", ""]
+
+C. List Critical Control Points and Critical Limits identified by the approved HACCP Plan(s).  8-103.12(B)
+
+[T4]
+R1 ["HACCP Process  ", "Critical Control Point # \nand description", "Critical Limits", "Comments/Problems Noted"]
+R2 ["", "", "", ""]
+R3 ["", "", "", ""]
+R4 ["", "", "", ""]
+R5 ["", "", "", ""]
+R6 ["   ", "", "", ""]
+R7 ["", "", "", ""]
+R8 ["", "", "", ""]
+
+D. List monitoring records required by the establishment’s HACCP plan(s).  8-103.12(B)(1)
+
+[T5]
+R1 ["Process reviewed:", "Process reviewed:", "Process reviewed:"]
+R2 ["Record Name and document date", "Monitoring Procedure and Frequency", "Observations: Compliant with Plan, and consistent with facility operations? "]
+R3 ["", "", ""]
+R4 ["", "", ""]
+R5 ["", "", ""]
+R6 ["", "", ""]
+R7 ["", "", ""]
+R8 ["", "", ""]
+R9 ["Comments: \n\n\n", "Comments: \n\n\n", "Comments: \n\n\n"]
+
+
+
+[T6]
+R1 ["E. Accurate Description of Product, Process and Intended Uses.  8-201.14(A)", "Yes", "No"]
+R2 ["Accurate description or list of products produced is included in each HACCP Plan or procedure", "", ""]
+R3 ["Food flow, menu, packaging, and formulation consistent with flow chart and approved HACCP plans", "", ""]
+R4 ["Plan has been updated to reflect any changes; significant changes have regulatory approval.", "", ""]
+R5 ["Product is used as intended – in-house, sale for consumer use, or both.  ", "", ""]
+R6 ["Product is labeled according to Food Code and process-specific labeling requirements, including allergen declarations (3-404.11, 3-502.12, 3-602.11).", "", ""]
+R7 ["Comments:\n\n\n\n\n", "", ""]
+R8 ["F. Hazards 8-201.14(C)(2)", "Yes", "No"]
+R9 ["HACCP records observed today are accurate for the observed situation in the facility.", "", ""]
+R10 ["Employee(s) demonstrate knowledge of CCPs, monitoring, critical limits, and process risk factors. ", "", ""]
+R11 ["Employee demonstrates understanding of importance of critical limits when asked.", "", ""]
+R12 ["All Critical Control Points and Critical Limits are followed per HACCP plan – including temperatures, times, pH values, and others depending on the process.", "", ""]
+R13 ["Routine instrument calibrations (pH, thermometer) performed & documented on appropriate form.", "", ""]
+R14 ["Are there specific strengths or weaknesses in monitoring or record keeping? Note in comments.", "", ""]
+R15 ["Comments:", "", ""]
+R16 ["G. Employee Shows knowledge of corrective actions required if critical limit exceeded/not met.  \n8-103.12(B)(3)", "Yes", "No"]
+R17 ["When critical limits established by plan are not met, are immediate corrective actions taken, recorded?", "", ""]
+R18 ["Employee knows who to contact when taking corrective action, and documents actions on appropriate log form.", "", ""]
+R19 ["PIC demonstrates knowledge of corrective action, proper disposal of food unfit for consumption.", "", ""]
+R20 ["Written procedures and plans, where specified by this regulation and as developed by the retail food establishment, are maintained and implemented as required by the PIC: 2-103.11(P)", "", ""]
+R21 ["Corrective actions taken reflect the same actions prescribed in the RFE’s HACCP plan.", "", ""]
+R22 ["Comments:", "", ""]
+
+Process-Specific Observations
+Review records for three random process dates for each process audited.		1	 2	   3
+
+[T7]
+R1 ["H. Reduced Oxygen Packaging 3-502.12(B, C, or E)                                                           N/A ☐", "Yes/No", "Yes/No", "Yes/No"]
+R2 ["Batch Dates reviewed", "", "", ""]
+R3 ["ROP products not requiring a variance are packaged and labeled as required by relevant section of Food Code 3-502.12.", "", "", ""]
+R4 ["ROP products not requiring a HACCP plan are packaged, labeled, stored, and removed from package within 48 hours under an approved variance as required by Food Code 3-502.12(F).", "", "", ""]
+R5 ["Packaging (Seal is complete, appropriate film used, no debris in seal; labels; no evidence of cross-contamination)", "", "", ""]
+R6 ["Fish products of all types, frozen before, during, and after ROP packaging per Food Code 3-502.12(C) and removed from packaging when taken out of freezer. ", "", "", ""]
+R7 ["Use-by dates are properly assigned, monitored, and followed.", "", "", ""]
+R8 ["If held under refrigeration, fish products held using 10K OTR under an approved variance; this package not used for sous vide or ROP cook-chill.", "", "", ""]
+R9 ["Comments:", "", "", ""]
+												1	  2	   3
+
+[T8]
+R1 ["I. ROP Sous Vide Cooking 3-502.12(D)                                                                                 N/A ☐", "Yes/No", "Yes/No", "Yes/No"]
+R2 ["Batch Dates reviewed", "", "", ""]
+R3 ["Products are cooked, cooled, cold held, and reheated as required by plan.", "", "", ""]
+R4 ["Cold held products held at proper temperature according to plan, with continuous electronic monitoring inspected 2x/day for operation.", "", "", ""]
+R5 ["Cook chill products are bagged at 135oF or higher temperature.", "", "", ""]
+R6 ["Packaging (Seal is complete, appropriate film used, no debris in seal; labeled as required; no evidence of cross-contamination)", "", "", ""]
+R7 ["Use-by dates are properly assigned, monitored, and followed.", "", "", ""]
+R8 ["Sous vide and cook chill products are only for in-house use – not sold to customers for take-out.", "", "", ""]
+R9 ["Comments:", "", "", ""]
+
+Review records for three random process dates for each process audited.		1	  2	    3
+
+[T9]
+R1 ["J. ROP Cook Chill Processes 3-502.12(D)                                                                             N/A ☐", "Yes/No", "Yes/No", "Yes/No"]
+R2 ["Batch Dates reviewed", "", "", ""]
+R3 ["Products are cooked, cooled, cold held, and reheated as required by plan.", "", "", ""]
+R4 ["Cold held products held at proper temperature according to plan, with continuous electronic monitoring inspected 2x/day for operation.", "", "", ""]
+R5 ["Cook chill products are bagged at 135oF or higher temperature.", "", "", ""]
+R6 ["Packaging (Seal is complete, appropriate film used, no debris in seal; labeled as required; no evidence of cross-contamination)", "", "", ""]
+R7 ["Use-by dates are properly assigned, monitored, and followed.", "", "", ""]
+R8 ["ROP Cook chill products are only for in-house use – not sold to customers for take-out.", "", "", ""]
+R9 ["Comments:", "", "", ""]
+												1	 2	   3
+
+[T10]
+R1 ["K. Reduced Oxygen Packaging (other methods) or use of 10K OTR       3-502.11(D)        N/A☐\n    (variance required for either method)   ", "Yes/No", "Yes/No", "Yes/No"]
+R2 ["Batch Dates reviewed", "", "", ""]
+R3 ["ROP products not requiring a variance are packaged and labeled as required by relevant section of Food Code 3-502.12.", "", "", ""]
+R4 ["ROP products not requiring a HACCP plan are packaged, labeled, stored, and removed from package within 48 hours under an approved variance as required by Food Code 3-502.12(F).", "", "", ""]
+R5 ["Packaging (Seal is complete, appropriate film used, no debris in seal; labels; no evidence of cross-contamination)", "", "", ""]
+R6 ["Fish products of all types, frozen before, during, and after ROP packaging per Food Code 3-502.12(C) and removed from packaging when taken out of freezer. ", "", "", ""]
+R7 ["Use-by dates are properly assigned, monitored, and followed.", "", "", ""]
+R8 ["If held under refrigeration, fish products held using 10K OTR under an approved variance; this package not used for sous vide or ROP cook-chill.", "", "", ""]
+R9 ["Comments:", "", "", ""]
+												1	  2	   3
+
+[T11]
+R1 ["L. Curing and Smoking Processes  3-502.11(A-C)   Process Type (describe)                    N/A ☐             \n                          ", "Yes/No", "Yes/No", "Yes/No", "Yes/No"]
+R2 ["Batch Dates reviewed", "", "", "", ""]
+R3 ["Approved recipes are followed, including proper cure/protein ratio; no unapproved recipes used. ", "", "", "", ""]
+R4 ["Calibrated scale is used for weighing cure salt and for monitoring drying processes.", "", "", "", ""]
+R5 ["Temperatures (and humidity, where specified in the HACCP Plan) are monitored correctly for each CCP. (cooking/smoking; cooling; cold holding)", "", "", "", ""]
+R6 ["Unique batch identifier is assigned for traceability on product and batch records.", "", "", "", ""]
+R7 ["When required, pH measurements made from properly prepared, representative sample using calibrated, maintained pH meter.", "", "", "", ""]
+R8 ["Date marks, when required, are properly assigned and followed.", "", "", "", ""]
+R9 ["Comments:", "", "", "", ""]
+
+
+Review records for three random process dates for each process audited.		1	  2	   3
+
+[T12]
+R1 ["M. Acidification/Fermentation/Additives used for Preservation 3-502.11(C)                     N/A ☐            ", "Yes/No", "Yes/No", "Yes/No"]
+R2 ["Batch Dates reviewed", "", "", ""]
+R3 ["In pickled fish proteins such as ceviche, parasite destruction is addressed by approved supplier.", "", "", ""]
+R4 ["Date marking is used properly when required by the approved procedure/recipe. ", "", "", ""]
+R5 ["When required, pH measurements made from properly prepared, representative sample using calibrated, maintained pH meter or appropriate test strips.", "", "", ""]
+R6 ["When required by the approved procedure, samples are held at proper temperature.", "", "", ""]
+R7 ["Acidified canned or bottled foods held as shelf-stable are produced under a Better Process Control certification.", "", "", ""]
+R8 ["Only approved additives (GRAS) are used in compliance with FDA regulatory specifications", "", "", ""]
+R9 ["Comments:", "", "", ""]
+												1	  2	   3
+
+[T13]
+R1 ["N. Sprouting per 3-502.11(H)                                                                                                   N/A ☐", "Yes/No", "Yes/No", "Yes/No"]
+R2 ["Batch Dates reviewed", "", "", ""]
+R3 ["Seed is from an approved source traceable by lot code and is inspected upon receipt for sanitary condition with no damage.", "", "", ""]
+R4 ["Stored in clean, sanitized containers, protected from cross-contamination & rodents.", "", "", ""]
+R5 ["An approved pathogen-reducing seed pretreatment is used as prescribed by FDA.", "", "", ""]
+R6 ["Sprouting containers cleaned and sanitized after each batch, no damaged sprouting containers.", "", "", ""]
+R7 ["Irrigation water is tested pre-harvest for Salmonella, E. coli O157:H7.", "", "", ""]
+R8 ["Harvested sprouts are rinsed with potable water, handled according to regulations as RTE food, labeled with lot code/date and kept refrigerated.", "", "", ""]
+R9 ["If using un-treated seed, an approved heat treatment step is applied to the sprouts before service.", "", "", ""]
+R10 ["Comments:", "", "", ""]
+												1	  2	   3
+
+[T14]
+R1 ["O. Custom Processing per 3-502.11(F)                                                                                   N/A ☐", "Yes/No", "Yes/No", "Yes/No"]
+R2 ["Batch Dates reviewed", "", "", ""]
+R3 ["Processing is conducted only when RFE is not in operation.", "", "", ""]
+R4 ["Processing is conducted only in designated space or separated by time and thorough sanitation of the space before return to normal use.", "", "", ""]
+R5 ["Unprocessed animals and custom processed meat are stored and processed separate from retail meat, and are tagged “Not for Sale”", "", "", ""]
+R6 ["Receiving and processing records include carcass tag identification, receiving and processing times for all animals processed.", "", "", ""]
+R7 ["Comments:", "", "", ""]
+												1	  2	   3
+
+[T15]
+R1 ["P. Molluscan Shellfish Tanks per 3-502.11(E)                                                                       N/A ☐", "Yes/No", "Yes/No", "Yes/No"]
+R2 ["Batch Dates reviewed", "", "", ""]
+R3 ["Shellstock or processed shellfish received from licensed harvesters/processors, and tags are retained for at least 90 days in chronological order", "", "", ""]
+R4 ["All product received at proper temperature (verified for each shipment)", "", "", ""]
+R5 ["Commingling protocol allows for required traceability by tag number(s)", "", "", ""]
+R6 ["Product stored in cooler or tank is stored at proper temperature, and temperature checked 2x/daily", "", "", ""]
+R7 ["Plan includes policy/procedure for culling cracked and dead shellfish", "", "", ""]
+R8 ["Plan includes procedures and schedule for maintaining the tank and UV disinfection system", "", "", ""]
+R9 ["", "", "", ""]
+R10 ["Comments:", "", "", ""]
+												1	  2	   3
+
+[T16]
+R1 ["Q. Processing Juice per 3-404.11(A)                                                                                     N/A ☐", "Yes/No", "Yes/No", "Yes/No"]
+R2 ["Batch Dates reviewed", "", "", ""]
+R3 ["Juice is pasteurized or treated according to conditions prescribed by a recognized process authority; process letter is on file and available for review.", "", "", ""]
+R4 ["Person overseeing treatment is properly certified under Juice HACCP regulations to manage the process.", "", "", ""]
+R5 ["If surface treatments of citrus fruits are used to achieve 5-log microbial reduction, procedure complies with requirements of 21 CFR Part 120. ", "", "", ""]
+R6 ["All fruit is properly inspected for defects, bruising, damage that could harbor pathogens prior to processing.", "", "", ""]
+R7 ["Finished product is properly stored and labeled; if treated using UV irradiation rather than pasteurization, is the required label statement included per FDA Guidance.", "", "", ""]
+R8 ["Comments:", "", "", ""]
+												1	  2	   3
+
+[T17]
+R1 ["R. Other Processing Methods that require a HACCP plan per 3-502.11(G)                        N/A ☐", "Yes/No", "Yes/No", "Yes/No"]
+R2 ["Batch Dates reviewed", "", "", ""]
+R3 ["All ingredients and packaging materials are from approved sources.", "", "", ""]
+R4 ["Process requirements for critical temperatures and times are followed (cooking, cooling, cold holding, fermenting, aging, drying or other such function – as relevant.", "", "", ""]
+R5 ["Finished product is labeled as required by the approved HACCP plan.", "", "", ""]
+R6 ["Product shelf life and storage conditions are as required by the approved HACCP plan.", "", "", ""]
+R7 ["Any additives in the product formulation are used as specified in the approved HACCP plan.", "", "", ""]
+R8 ["HACCP plan is operated in compliance with process prescribed by a Processing Authority.", "", "", ""]
+R9 ["HACCP plan is operated in compliance with applicable law.", "", "", ""]
+R10 ["", "", "", ""]
+R11 ["", "", "", ""]
+R12 ["", "", "", ""]
+R13 ["Comments:", "", "", ""]
+
+
+[T18]
+R1 ["S. Other Issues or comments needing attention"]
+R2 ["Comments:"]
+
+Corrective Action Needed:
+☐  None – Establishment is in compliance with Food Code and other regulatory requirements as applicable, and with their approved HACCP Plan.
+☐  Corrective Action Required for specific items – see inspection report
+☐  Suspension of process. <insert explanation>
+☐  Voluntary disposal of food
+☐  Employee training < insert what type of training and other relevant details>
+☐  Other:
+
+
+
+[T19]
+R1 ["Inspector:", "", "Inspection Date: ", ""]

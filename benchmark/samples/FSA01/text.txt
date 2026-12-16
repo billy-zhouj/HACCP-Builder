@@ -1,0 +1,565 @@
+
+Model HACCP Plan
+
+Once you have selected which, if any, of these documents you wish to use, remove this section
+
+Staff Training Chart
+Cleaning Schedule
+Maintenance Plan
+Maintenance Checklist
+Chemical Records
+Cleaning Checklist
+Glass/Hard Plastic Policy
+Pest Control
+Equipment Calibration Log
+Individual training Record
+Staff Hygiene rules
+Pre-employment health questionnaire
+Staff Sickness Record
+
+HACCP Plan Template
+
+Company and HACCP team details
+Scope and Process Steps
+Control Point Identification, Monitoring and Corrective Action Plan
+Validation Check
+Verification of the HACPP Plan
+HACCP Plan Review C
+Checklist
+
+
+
+Staff Training Chart      Enter date that each relevant training element has been completed
+
+
+[T1]
+R1 ["Staff Name\n\nPosition Held", "", "", "", "", "", "", "", ""]
+R2 ["Induction\n\n\n", "", "", "", "", "", "", "", ""]
+R3 ["Induction\n\n\n", "", "", "", "", "", "", "", ""]
+R4 ["Induction\n\n\n", "", "", "", "", "", "", "", ""]
+R5 ["Induction\n\n\n", "", "", "", "", "", "", "", ""]
+R6 ["Job-Specific", "", "", "", "", "", "", "", ""]
+R7 ["Job-Specific", "", "", "", "", "", "", "", ""]
+R8 ["Job-Specific", "", "", "", "", "", "", "", ""]
+R9 ["Job-Specific", "", "", "", "", "", "", "", ""]
+R10 ["Job-Specific", "", "", "", "", "", "", "", ""]
+R11 ["Job-Specific", "", "", "", "", "", "", "", ""]
+R12 ["Specialist", "", "", "", "", "", "", "", ""]
+R13 ["Specialist", "", "", "", "", "", "", "", ""]
+R14 ["Specialist", "", "", "", "", "", "", "", ""]
+R15 ["Specialist", "", "", "", "", "", "", "", ""]
+R16 ["HACCP", "", "", "", "", "", "", "", ""]
+R17 ["HACCP", "", "", "", "", "", "", "", ""]
+R18 ["Refresher", "", "", "", "", "", "", "", ""]
+R19 ["Refresher", "", "", "", "", "", "", "", ""]
+R20 ["Refresher", "", "", "", "", "", "", "", ""]
+R21 ["Code For Notes Section: O Training Needed     T Trainee      C Competent   S Can supervise\n\t\t\n\n\t\n\t\t", "Code For Notes Section: O Training Needed     T Trainee      C Competent   S Can supervise\n\t\t\n\n\t\n\t\t", "Code For Notes Section: O Training Needed     T Trainee      C Competent   S Can supervise\n\t\t\n\n\t\n\t\t", "Code For Notes Section: O Training Needed     T Trainee      C Competent   S Can supervise\n\t\t\n\n\t\n\t\t", "Code For Notes Section: O Training Needed     T Trainee      C Competent   S Can supervise\n\t\t\n\n\t\n\t\t", "Code For Notes Section: O Training Needed     T Trainee      C Competent   S Can supervise\n\t\t\n\n\t\n\t\t", "Code For Notes Section: O Training Needed     T Trainee      C Competent   S Can supervise\n\t\t\n\n\t\n\t\t", "Code For Notes Section: O Training Needed     T Trainee      C Competent   S Can supervise\n\t\t\n\n\t\n\t\t", "Code For Notes Section: O Training Needed     T Trainee      C Competent   S Can supervise\n\t\t\n\n\t\n\t\t"]
+
+Cleaning Schedule
+
+
+
+[T2]
+R1 ["Area/Item", "Frequency", "Cleaning Method", "Materials ", "Notes"]
+R2 ["RAW MEAT EQUIPTMENT\nSlicers, Mincers, Cutting Boards", "Daily and after use", "Remove heavy meat debris, \n(Soak in 1:100 solution of degreaser where applicable)\nUsing disposable (RED) cloth and stiff brush wash or wipe down the entire equipment with hot water containing a 1:100 solution of detergent. Rinse thoroughly with hot water and a solution of 1:100 Of sanitizer. Allowed to air dry. \n", "Disposable (RED) cloth, Stiff brush and hot water.\nCLEANITRITE degreaser (where applicable)\nCLEANITRITE detergent,\nCLEANITRITE sanitiser", ""]
+R3 ["\n\n\n\n\n\n", "", "", "", ""]
+R4 ["\n\n\n\n\n\n", "", "", "", ""]
+R5 ["\n\n\n\n\n\n", "", "", "", ""]
+R6 ["\n\n\n\n\n", "", "", "", ""]
+
+Cleaning Schedule
+
+
+[T3]
+R1 ["Area/Item", "Frequency", "Cleaning Method", "Materials ", "Notes"]
+R2 ["\n\n\n\n\n\n", "", "", "", ""]
+R3 ["\n\n\n\n\n\n", "", "", "", ""]
+R4 ["", "", "", "", ""]
+R5 ["\n\n\n\n\n\n", "", "", "", ""]
+R6 ["\n\n\n\n\n\n", "", "", "", ""]
+
+
+Maintenance plan for insert year
+
+
+[T4]
+R1 ["Area/Item/Vehicle", "Work Required", "Planned Date", "Date Completed", "Signed"]
+R2 ["", "", "", "", ""]
+R3 ["", "", "", "", ""]
+R4 ["", "", "", "", ""]
+R5 ["", "", "", "", ""]
+R6 ["", "", "", "", ""]
+R7 ["", "", "", "", ""]
+R8 ["", "", "", "", ""]
+R9 ["", "", "", "", ""]
+R10 ["", "", "", "", ""]
+R11 ["", "", "", "", ""]
+R12 ["", "", "", "", ""]
+R13 ["", "", "", "", ""]
+R14 ["", "", "", "", ""]
+R15 ["", "", "", "", ""]
+
+
+Maintenance Checklist
+
+
+[T5]
+R1 ["Area/Item/Vehicle to be checked", "", "Results of Checks", "Results of Checks", "Results of Checks", "Results of Checks", "Results of Checks", "Results of Checks", "NOTES\n(Added to Maintenance plan?)"]
+R2 ["Area/Item/Vehicle to be checked", "", "Week 1", "Week 2", "Week 3", "Week 4 ", "Week 5", "Week 6", "NOTES\n(Added to Maintenance plan?)"]
+R3 ["", "", "", "", "", "", "", "", ""]
+R4 ["", "", "", "", "", "", "", "", ""]
+R5 ["", "", "", "", "", "", "", "", ""]
+R6 ["", "", "", "", "", "", "", "", ""]
+R7 ["", "", "", "", "", "", "", "", ""]
+R8 ["", "", "", "", "", "", "", "", ""]
+R9 ["", "", "", "", "", "", "", "", ""]
+R10 ["", "", "", "", "", "", "", "", ""]
+R11 ["", "", "", "", "", "", "", "", ""]
+R12 ["", "", "", "", "", "", "", "", ""]
+R13 ["", "", "", "", "", "", "", "", ""]
+R14 ["Record 4-weekly verification check of maintenance procedures (including inspections) in diary", "Record 4-weekly verification check of maintenance procedures (including inspections) in diary", "Record 4-weekly verification check of maintenance procedures (including inspections) in diary", "Record 4-weekly verification check of maintenance procedures (including inspections) in diary", "Record 4-weekly verification check of maintenance procedures (including inspections) in diary", "Record 4-weekly verification check of maintenance procedures (including inspections) in diary", "Record 4-weekly verification check of maintenance procedures (including inspections) in diary", "Record 4-weekly verification check of maintenance procedures (including inspections) in diary", "Record 4-weekly verification check of maintenance procedures (including inspections) in diary"]
+
+Chemical Record
+
+
+[T6]
+R1 ["Chemical Product", "Description", "Precautions", "Supplier"]
+R2 ["CLEANRITE cleaner and degreaser ", "General cleaner and degreaser for floors and walls, use for removing heavy grime and grease from high traffic areas (food contact services or equipment should be sanitised using CLEANRITE sanitiser after degreasing) \n\n", "", ""]
+R3 ["CLEANRITE\nbactericidal detergent", "General-purpose food safe detergent for all food equipment tools and food contact surfaces.\n\n\n\n\n", "", ""]
+R4 ["CLEANRITE sanitiser", "Food grade sanitiser for use as final rinse for all food equipment tools and food contact surfaces. Can be used in concentrated form, dispensed using spray for sanitising slicer blades and all that suitable equipment throughout the day.\n", "", ""]
+R5 ["CLEANRITE bactericidal liquid hand soap", "Hand washing soap used in dispensers. For total hygiene and care of hands for food handling.\n\n\n", "", ""]
+R6 ["CLEANRITE toilet and drain cleaner and disinfectant", "A strong odourless toilet and drain cleaner used as a concentrate\n\n\n\n\n\n\n", "", ""]
+
+
+Chemical Record
+
+
+[T7]
+R1 ["Chemical Product", "Description", "Precautions", "Supplier"]
+R2 ["", "", "", ""]
+R3 ["", "", "", ""]
+R4 ["\n\n\n\n\n\n\n\n\n\n", "", "", ""]
+R5 ["\n\n\n\n\n\n\n\n", "", "", ""]
+R6 ["\n\n\n\n\n", "", "", ""]
+
+Cleaning Checklist
+
+
+[T8]
+R1 ["Area/Item/Vehicle", "Initialled by cleaner", "Initialled by cleaner", "Initialled by cleaner", "Initialled by cleaner", "Initialled by cleaner", "Initialled by cleaner", "Initialled by cleaner", "Actions/Notes", "Checked by"]
+R2 ["Area/Item/Vehicle", "M", "T", "W", "T", "F", "S", "S", "Actions/Notes", "Checked by"]
+R3 ["", "", "", "", "", "", "", "", "", ""]
+R4 ["", "", "", "", "", "", "", "", "", ""]
+R5 ["", "", "", "", "", "", "", "", "", ""]
+R6 ["", "", "", "", "", "", "", "", "", ""]
+R7 ["", "", "", "", "", "", "", "", "", ""]
+R8 ["", "", "", "", "", "", "", "", "", ""]
+R9 ["", "", "", "", "", "", "", "", "", ""]
+R10 ["", "", "", "", "", "", "", "", "", ""]
+R11 ["", "", "", "", "", "", "", "", "", ""]
+R12 ["", "", "", "", "", "", "", "", "", ""]
+R13 ["", "", "", "", "", "", "", "", "", ""]
+R14 ["", "", "", "", "", "", "", "", "", ""]
+R15 ["", "", "", "", "", "", "", "", "", ""]
+R16 ["", "", "", "", "", "", "", "", "", ""]
+R17 ["", "", "", "", "", "", "", "", "", ""]
+R18 ["", "", "", "", "", "", "", "", "", ""]
+R19 ["", "", "", "", "", "", "", "", "", ""]
+R20 ["", "", "", "", "", "", "", "", "", ""]
+R21 ["", "", "", "", "", "", "", "", "", ""]
+R22 ["", "", "", "", "", "", "", "", "", ""]
+R23 ["", "", "", "", "", "", "", "", "", ""]
+R24 ["", "", "", "", "", "", "", "", "", ""]
+R25 ["", "", "", "", "", "", "", "", "", ""]
+R26 ["", "", "", "", "", "", "", "", "", ""]
+R27 ["Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary"]
+
+Glass/Plastic Breakage Policy
+
+
+[T9]
+R1 ["Area/Item/Vehicle", "Initialled by cleaner", "Initialled by cleaner", "Initialled by cleaner", "Initialled by cleaner", "Initialled by cleaner", "Initialled by cleaner", "Initialled by cleaner", "Actions/Notes", "Checked by"]
+R2 ["Area/Item/Vehicle", "M", "T", "W", "T", "F", "S", "S", "Actions/Notes", "Checked by"]
+R3 ["", "", "", "", "", "", "", "", "", ""]
+R4 ["", "", "", "", "", "", "", "", "", ""]
+R5 ["", "", "", "", "", "", "", "", "", ""]
+R6 ["", "", "", "", "", "", "", "", "", ""]
+R7 ["", "", "", "", "", "", "", "", "", ""]
+R8 ["", "", "", "", "", "", "", "", "", ""]
+R9 ["", "", "", "", "", "", "", "", "", ""]
+R10 ["", "", "", "", "", "", "", "", "", ""]
+R11 ["", "", "", "", "", "", "", "", "", ""]
+R12 ["", "", "", "", "", "", "", "", "", ""]
+R13 ["", "", "", "", "", "", "", "", "", ""]
+R14 ["", "", "", "", "", "", "", "", "", ""]
+R15 ["", "", "", "", "", "", "", "", "", ""]
+R16 ["", "", "", "", "", "", "", "", "", ""]
+R17 ["", "", "", "", "", "", "", "", "", ""]
+R18 ["", "", "", "", "", "", "", "", "", ""]
+R19 ["", "", "", "", "", "", "", "", "", ""]
+R20 ["", "", "", "", "", "", "", "", "", ""]
+R21 ["", "", "", "", "", "", "", "", "", ""]
+R22 ["", "", "", "", "", "", "", "", "", ""]
+R23 ["", "", "", "", "", "", "", "", "", ""]
+R24 ["", "", "", "", "", "", "", "", "", ""]
+R25 ["", "", "", "", "", "", "", "", "", ""]
+R26 ["", "", "", "", "", "", "", "", "", ""]
+R27 ["Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary"]
+Pest Control Checklist
+
+[T10]
+R1 ["Area/Item/Vehicle", "Initialled by cleaner", "Initialled by cleaner", "Initialled by cleaner", "Initialled by cleaner", "Initialled by cleaner", "Initialled by cleaner", "Initialled by cleaner", "Actions/Notes", "Checked by"]
+R2 ["Area/Item/Vehicle", "M", "T", "W", "T", "F", "S", "S", "Actions/Notes", "Checked by"]
+R3 ["", "", "", "", "", "", "", "", "", ""]
+R4 ["", "", "", "", "", "", "", "", "", ""]
+R5 ["", "", "", "", "", "", "", "", "", ""]
+R6 ["", "", "", "", "", "", "", "", "", ""]
+R7 ["", "", "", "", "", "", "", "", "", ""]
+R8 ["", "", "", "", "", "", "", "", "", ""]
+R9 ["", "", "", "", "", "", "", "", "", ""]
+R10 ["", "", "", "", "", "", "", "", "", ""]
+R11 ["", "", "", "", "", "", "", "", "", ""]
+R12 ["", "", "", "", "", "", "", "", "", ""]
+R13 ["", "", "", "", "", "", "", "", "", ""]
+R14 ["", "", "", "", "", "", "", "", "", ""]
+R15 ["", "", "", "", "", "", "", "", "", ""]
+R16 ["", "", "", "", "", "", "", "", "", ""]
+R17 ["", "", "", "", "", "", "", "", "", ""]
+R18 ["", "", "", "", "", "", "", "", "", ""]
+R19 ["", "", "", "", "", "", "", "", "", ""]
+R20 ["", "", "", "", "", "", "", "", "", ""]
+R21 ["", "", "", "", "", "", "", "", "", ""]
+R22 ["", "", "", "", "", "", "", "", "", ""]
+R23 ["", "", "", "", "", "", "", "", "", ""]
+R24 ["", "", "", "", "", "", "", "", "", ""]
+R25 ["", "", "", "", "", "", "", "", "", ""]
+R26 ["", "", "", "", "", "", "", "", "", ""]
+R27 ["Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary", "Record 4 weekly verification check of cleaning procedures in diary"]
+
+Equipment Calibration Log
+
+
+[T11]
+R1 ["Equipment/Unique number", "Name of calibration contractor or ‘self’", "Date of Test", "Pass or fail", "Action taken (if needed)"]
+R2 ["", "", "", "", ""]
+R3 ["", "", "", "", ""]
+R4 ["", "", "", "", ""]
+R5 ["", "", "", "", ""]
+R6 ["", "", "", "", ""]
+R7 ["", "", "", "", ""]
+R8 ["", "", "", "", ""]
+R9 ["", "", "", "", ""]
+R10 ["", "", "", "", ""]
+R11 ["", "", "", "", ""]
+R12 ["", "", "", "", ""]
+R13 ["", "", "", "", ""]
+R14 ["", "", "", "", ""]
+R15 ["", "", "", "", ""]
+R16 ["", "", "", "", ""]
+R17 ["", "", "", "", ""]
+R18 ["", "", "", "", ""]
+R19 ["", "", "", "", ""]
+R20 ["", "", "", "", ""]
+R21 ["", "", "", "", ""]
+R22 ["", "", "", "", ""]
+R23 ["", "", "", "", ""]
+R24 ["File certificates provides by contractor", "File certificates provides by contractor", "File certificates provides by contractor", "File certificates provides by contractor", "File certificates provides by contractor"]
+
+Individual Training Record
+
+
+[T12]
+R1 ["Name: ", "Name: ", "Name: ", "Start Date", "Start Date"]
+R2 ["Date", "Type/Level of training", "Subjects covered", "Confirmation of attendance", "Results etc (if applicable)"]
+R3 ["", "", "", "", ""]
+R4 ["", "", "", "", ""]
+R5 ["", "", "", "", ""]
+R6 ["", "", "", "", ""]
+R7 ["", "", "", "", ""]
+R8 ["", "", "", "", ""]
+R9 ["", "", "", "", ""]
+R10 ["", "", "", "", ""]
+R11 ["", "", "", "", ""]
+R12 ["", "", "", "", ""]
+R13 ["", "", "", "", ""]
+R14 ["", "", "", "", ""]
+R15 ["", "", "", "", ""]
+R16 ["", "", "", "", ""]
+R17 ["", "", "", "", ""]
+R18 ["", "", "", "", ""]
+R19 ["", "", "", "", ""]
+R20 ["", "", "", "", ""]
+R21 ["", "", "", "", ""]
+R22 ["", "", "", "", ""]
+R23 ["Keep completed forms on individual staff files", "Keep completed forms on individual staff files", "Keep completed forms on individual staff files", "Keep completed forms on individual staff files", "Keep completed forms on individual staff files"]
+
+Staff Hygiene Rules Example
+
+Hygiene rules for food handling staff (where necessary translate into other languages/ read through them with new staff
+Clean overalls and hats must be worn each day when handling raw meat. Waterproof boots must be washed in the boot wash on entering and leaving the slaughter hall.
+
+Overalls and hats must not be worn outside the premises. Except when involved with delivery.
+
+Watches and/or jewellery (except a plain wedding band) must not be worn.
+
+Strong perfume or aftershave must not be worn.
+
+Hair and fingernails must be kept clean. Nail varnish must not be worn.
+
+Food and drink must not be consumed in meat handling areas and my only be consumed in areas where eating and drinking is permitted.
+
+Smoking is not permitted except in a designated area.
+
+Hands must be washed with soap and water:
+
+before starting work
+before and after breaks
+after visiting the toilet and again on return to workplace
+after touching hide/fleece, and before handling the carcase
+after dealing with any gut/stomach spillage, or removal of faecal contamination on the carcase
+after coughing into the hand or using a handkerchief
+after eating, drinking or smoking
+after touching face or hair
+after carting out any cleaning
+after removing waste or rubbish
+
+Slaughter staff must not allow a build of blood/meat debris on hands and fingernails. Wash hands and arms regularly throughout the slaughter and dressing process.
+
+ Staff must not blow their nose, or cough over exposed meat.
+
+Staff must inform their supervisor/manager if they are suffering from vomiting, diarrhoea, and other stomach upsets, skin complaints or cuts. Cuts must be covered by coloured waterproof dressing.
+
+ Always protect meat from contamination. Handle meat as little as possible.
+
+ Staff must ensure that raw food does not come into contact with cooked/ready to eat food.
+
+ Staff must not use the same equipment or work surfaces for raw and cooked ready to eat foods without thoroughly cleaning and disinfecting them first.
+
+ Containers for meat must be kept off the floor.
+
+ Other company hygiene procedures (e.g. on glass breakage) must be followed.
+
+
+
+[T13]
+R1 ["\nI confirm that I have read and understood the company’s hygiene rules\n\n\nName:                                                          Signed                                        Date\n\n"]
+
+
+
+
+
+
+
+
+[T14]
+R1 ["Keep completed forms on individual staff files"]
+
+
+Pre-Employment Health Questionnaire
+
+                                                                                                                                            Yes             No
+Have you now, or have you over the last seven days, suffered from
+diarrhoea and /or vomiting?                                                                             ☐              ☐
+
+At present, are you suffering from:
+
+i) skin trouble affecting hands, arms or face?                                                      ☐              ☐
+
+ii) boils, sties or septic fingers?                                                                            ☐              ☐
+
+iii)  discharge from eye, ear or gums/mouth?                                                       ☐              ☐
+
+ Do you suffer from:
+
+i) recurring skin or ear trouble?                                                                            ☐              ☐
+
+ii) a recurring bowel disorder?                                                                              ☐              ☐
+
+Have you ever had, or are you now known to be a carrier of
+typhoid or paratyphoid?                                                                                    ☐              ☐
+
+In the last 21 days have you been in contact with anyone, at home
+or abroad, who may have been suffering from typhoid or paratyphoid?     ☐              ☐
+
+
+
+
+
+[T15]
+R1 ["\nName:                                                                             Position:\n\n\n\nSigned:                                                                            Date\n\n"]
+
+
+[T16]
+R1 ["Keep completed forms on individual staff files"]
+
+
+Staff Sickness Record
+
+Keep this section up to date
+
+Note that if staff have been suffering from vomiting, diarrhoea, septic skin (boils, infected cuts etc. however small) or discharge from ear, nose or elsewhere, they must report it to the manager. They should have been free from symptoms for at least 48 hours, or being cleared by a doctor, before handling food (see chapter 7 of the Meat Industry Guide).
+
+
+[T17]
+R1 ["Name", "Date off sick", "Illness", "Date returned"]
+R2 ["", "", "", ""]
+R3 ["", "", "", ""]
+R4 ["", "", "", ""]
+R5 ["", "", "", ""]
+R6 ["", "", "", ""]
+R7 ["", "", "", ""]
+R8 ["", "", "", ""]
+R9 ["", "", "", ""]
+R10 ["", "", "", ""]
+R11 ["", "", "", ""]
+R12 ["", "", "", ""]
+R13 ["", "", "", ""]
+R14 ["", "", "", ""]
+R15 ["", "", "", ""]
+R16 ["", "", "", ""]
+R17 ["", "", "", ""]
+R18 ["", "", "", ""]
+R19 ["", "", "", ""]
+R20 ["", "", "", ""]
+R21 ["", "", "", ""]
+
+
+HACCP Flow Template – Front Page
+
+For information on HACCP: https://www.food.gov.uk/business-guidance/hazard-analysis-and-critical-control-point-haccp
+
+[T18]
+R1 ["HACCP TEAM", "HACCP TEAM"]
+R2 ["Company Name: \n\nAddress: \n\n\n\n\nHACCP Plan for: *\n\n\n\n\n\nState Date:\n\nCompletion Date:", "", "", "", "", ""]
+R3 ["Company Name: \n\nAddress: \n\n\n\n\nHACCP Plan for: *\n\n\n\n\n\nState Date:\n\nCompletion Date:", "", "", "", "", ""]
+R4 ["Company Name: \n\nAddress: \n\n\n\n\nHACCP Plan for: *\n\n\n\n\n\nState Date:\n\nCompletion Date:", "", "", "", "", ""]
+R5 ["Company Name: \n\nAddress: \n\n\n\n\nHACCP Plan for: *\n\n\n\n\n\nState Date:\n\nCompletion Date:", "", "", "", "", ""]
+R6 ["Company Name: \n\nAddress: \n\n\n\n\nHACCP Plan for: *\n\n\n\n\n\nState Date:\n\nCompletion Date:", "", "", "", "", ""]
+R7 ["", "", "", "", "", ""]
+R8 ["Plan agreed by:\n\n\n\nName:                                               Signed:       \n\nPosition:                                            Date:", "", "", "", "", ""]
+R9 ["Plan agreed by:\n\n\n\nName:                                               Signed:       \n\nPosition:                                            Date:", "", "", "", "", ""]
+
+* State process (e.g. cattle slaughter, poultry meat cutting)
+
+
+HACCP Flow Process Template
+
+
+[T19]
+R1 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", "PROCESS STEPS"]
+R2 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", "1."]
+R3 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", ""]
+R4 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", "2."]
+R5 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", ""]
+R6 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", "3."]
+R7 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", ""]
+R8 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", "4."]
+R9 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", ""]
+R10 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", "5."]
+R11 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", ""]
+R12 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", "6."]
+R13 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", ""]
+R14 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", "7."]
+R15 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", ""]
+R16 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", "8."]
+R17 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", ""]
+R18 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", "9."]
+R19 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", ""]
+R20 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", "10."]
+R21 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", ""]
+R22 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", "11."]
+R23 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", ""]
+R24 ["HACCP PLAN FOR:\n\nHazards:\nBiological Safety: to prevent, eliminate or reduce the microbiological contamination of meat and to reduce the potential for growth\nPhysical and Chemical Safety: to avoid the physical and chemical contamination of meat.\n\n\n\nProduct:\n\nIntended use:\n\n\n\nProcess:\n\n\n\n\nPackaging, Storage, Distribution:\n\n\n\n\nCustomers:\n\n\n\nShelf life, Conditions of use:\n\n\n\n", "", "12."]
+
+HACCP CCP Identification Template
+
+
+[T20]
+R1 ["Process Step:", "Process Step:", "", "", "Notes", "Notes"]
+R2 ["Food Safety Hazards and Causes", "Food Safety Hazards and Causes", "Control Measures", "Control Measures", "A Critical Control Point (CCP) is a process step at which control is essential to prevent, eliminate or reduce a hazard to an acceptable level. \nIf this process step is a CCP establish at least one critical limit monitoring procedures and corrective actions for this step.\nIf this process step is one of these:\n Acceptance of animals (visual contamination)\n\n  Acceptance of raw meat (visual contamination/temperature)\n\n Dressing Procedures (visual contamination)\n\n SRM removal\n\nChilling /storage/dispatch (temperature)\n\nIt is a control point required by the regulations.  If not identified as a CCP establish a ‘legal limit’, monitoring procedures and corrective actions for this step.", "A Critical Control Point (CCP) is a process step at which control is essential to prevent, eliminate or reduce a hazard to an acceptable level. \nIf this process step is a CCP establish at least one critical limit monitoring procedures and corrective actions for this step.\nIf this process step is one of these:\n Acceptance of animals (visual contamination)\n\n  Acceptance of raw meat (visual contamination/temperature)\n\n Dressing Procedures (visual contamination)\n\n SRM removal\n\nChilling /storage/dispatch (temperature)\n\nIt is a control point required by the regulations.  If not identified as a CCP establish a ‘legal limit’, monitoring procedures and corrective actions for this step."]
+R3 ["", "", "", "", "A Critical Control Point (CCP) is a process step at which control is essential to prevent, eliminate or reduce a hazard to an acceptable level. \nIf this process step is a CCP establish at least one critical limit monitoring procedures and corrective actions for this step.\nIf this process step is one of these:\n Acceptance of animals (visual contamination)\n\n  Acceptance of raw meat (visual contamination/temperature)\n\n Dressing Procedures (visual contamination)\n\n SRM removal\n\nChilling /storage/dispatch (temperature)\n\nIt is a control point required by the regulations.  If not identified as a CCP establish a ‘legal limit’, monitoring procedures and corrective actions for this step.", "A Critical Control Point (CCP) is a process step at which control is essential to prevent, eliminate or reduce a hazard to an acceptable level. \nIf this process step is a CCP establish at least one critical limit monitoring procedures and corrective actions for this step.\nIf this process step is one of these:\n Acceptance of animals (visual contamination)\n\n  Acceptance of raw meat (visual contamination/temperature)\n\n Dressing Procedures (visual contamination)\n\n SRM removal\n\nChilling /storage/dispatch (temperature)\n\nIt is a control point required by the regulations.  If not identified as a CCP establish a ‘legal limit’, monitoring procedures and corrective actions for this step."]
+R4 ["", "", "", "", "", ""]
+R5 ["Version:", "Date:", "Date:", "Completed by:", "Completed by:", "Checked:"]
+
+[T21]
+R1 ["CCP/CP No", "CRITICAL/LEGAL LIMIT (S)", "MONITORING PLAN", "MONITORING PLAN", "MONITORING PLAN", "MONITORING PLAN", "CORRECTIVE ACTION PLAN", "CORRECTIVE ACTION PLAN", "CORRECTIVE ACTION PLAN"]
+R2 ["CCP/CP No", "CRITICAL/LEGAL LIMIT (S)", "Procedures", "Frequency", "Responsibility", "Records", "Procedures", "Responsibility", "Records"]
+R3 ["", "", "", "", "", "", "", "", ""]
+R4 ["", "", "", "", "", "", "", "", ""]
+ HACCP CCP Identification Template - Continued
+
+[T22]
+R1 ["Version:", "Date:", "Completed by:", "Checked:"]
+HACCP CCP – Validation Check
+
+validation check should be carried out before the plan is first implemented to make sure it is thorough and accurate.  If the Plan is in any way incomplete or inaccurate it must be amended. Validation checks should also be carried out whenever the Plan is reviewed.
+*The HACCP Team or an external expert may carry out validations.
+
+[T23]
+R1 ["", "", "Yes", "No", "", "NOTES"]
+R2 ["Is the scope an accurate description of the process?", "Is the scope an accurate description of the process?", "", "", "", "NOTES"]
+R3 ["Does the flow chart correctly identify each step of the process?", "Does the flow chart correctly identify each step of the process?", "", "", "", "NOTES"]
+R4 ["Are all significant hazards correctly identified and addressed?", "Are all significant hazards correctly identified and addressed?", "", "", "", "NOTES"]
+R5 ["Are adequate control measures in place?", "Are adequate control measures in place?", "", "", "", "NOTES"]
+R6 ["Have the CCPs/CPs been correctly identified justified?", "Have the CCPs/CPs been correctly identified justified?", "", "", "", "NOTES"]
+R7 ["Are the critical/legal limits acceptable?", "Are the critical/legal limits acceptable?", "", "", "", "NOTES"]
+R8 ["Are there procedures in place for the monitoring?", "Are there procedures in place for the monitoring?", "", "", "", "NOTES"]
+R9 ["Are corrective actions in place and understood by relevant staff?", "Are corrective actions in place and understood by relevant staff?", "", "", "", "NOTES"]
+R10 ["Are there adequate records in place?", "Are there adequate records in place?", "", "", "", "NOTES"]
+R11 ["Will the plan control all the significant hazards if followed correctly?", "Will the plan control all the significant hazards if followed correctly?", "", "", "", "NOTES"]
+R12 ["VALIDATION RECORD\n\nValidation carried out by:\n\nSigned:", "\n\nPosition:\n\nDate of Validation:\n", "\n\nPosition:\n\nDate of Validation:\n", "\n\nPosition:\n\nDate of Validation:\n", "", "NOTES"]
+R13 ["VALIDATION RECORD\n\nValidation carried out by:\n\nSigned:", "\n\nPosition:\n\nDate of Validation:\n", "\n\nPosition:\n\nDate of Validation:\n", "\n\nPosition:\n\nDate of Validation:\n", "", "NOTES"]
+
+Verification of the HACCP plan Template
+
+Look back at how your good hygiene practices and operational procedures have been working since the last time you reviewed your HACCP Plan(s) to make sure they are still effective in managing food safety
+Answer these questions to help complete the HACCP Plan Review checklist on the next page.
+
+[T24]
+R1 ["Evidence", "Yes", "No", "If Yes what have you done about this?"]
+R2 ["Has information been received about new hazards, legislation or best practices that need to be reflected in your HACCP plans(s)?", "", "", "How have you changed your HACCP plan(s)?"]
+R3 ["Has information been received about new hazards, legislation or best practices that need to be reflected in your HACCP plans(s)?", "", "", "\n\n\n"]
+R4 ["Do your daily diary records show that, where action was needed, changes have been made to hygiene procedures, checks carried out, staff instruction etc?", "", "", "Are these changes reflected in your HACCP plans(s)?"]
+R5 ["Do your daily diary records show that, where action was needed, changes have been made to hygiene procedures, checks carried out, staff instruction etc?", "", "", "\n\n\n"]
+R6 ["Do your records of 4-weekly checks indicate that, where action was needed, changes have been made to hygiene procedures, checks carried out, staff instruction etc?", "", "", "Are these changes reflected in your HACCP plans(s)?"]
+R7 ["Do your records of 4-weekly checks indicate that, where action was needed, changes have been made to hygiene procedures, checks carried out, staff instruction etc?", "", "", "\n\n\n"]
+R8 ["Do OV audit reports indicate that your HACCP plans(s) need to be changed?", "", "", "How have you changed your HACCP plan(s)?"]
+R9 ["Do OV audit reports indicate that your HACCP plans(s) need to be changed?", "", "", "\n\n\n"]
+R10 ["Do other audit reports indicate that your HACCP plans(s) need to be changed?", "", "", "How have you changed your HACCP plan(s)?"]
+R11 ["Do other audit reports indicate that your HACCP plans(s) need to be changed?", "", "", "\n\n\n"]
+R12 ["Do OV audit reports indicate that your HACCP plan(s) have not been put into practice properly?", "", "", "How have you changed your HACCP plan(s)?"]
+R13 ["Do OV audit reports indicate that your HACCP plan(s) have not been put into practice properly?", "", "", "\n\n\n"]
+Verification of the HACCP plan Template - Continued
+
+
+[T25]
+R1 ["Evidence", "Yes", "No", "If Yes what have you done about this?"]
+R2 ["Do other audit report indicate that your HACCP plan(s) have not been put into practice properly?", "", "", "How have you changed your HACCP plan(s)?"]
+R3 ["Do other audit report indicate that your HACCP plan(s) have not been put into practice properly?", "", "", "\n\n\n"]
+R4 ["Have you received customer complaints?", "", "", "What do your investigations suggest caused the complaint?"]
+R5 ["Have you received customer complaints?", "", "", "\n\n\n"]
+R6 ["Have you received microbiological test results that indicate your hygiene procedures need to be improved?", "", "", "What does this mean for your procedures or HACCP plan(s)?"]
+R7 ["Have you received microbiological test results that indicate your hygiene procedures need to be improved?", "", "", "\n\n\n"]
+R8 ["Has a walkthrough of the production process shown that the scope, process flow diagram, product/process details are incorrect?", "", "", "What changes are you making as a result?"]
+R9 ["Has a walkthrough of the production process shown that the scope, process flow diagram, product/process details are incorrect?", "", "", "\n\n\n"]
+R10 ["Having followed a sample of product from before, during and after processing, does it show that company procedures are not being followed correctly, including inspections, traceability records and labels?", "", "", "What changes are you making as a result?"]
+R11 ["Having followed a sample of product from before, during and after processing, does it show that company procedures are not being followed correctly, including inspections, traceability records and labels?", "", "", "\n\n\n\n"]
+R12 ["NOTES", "NOTES", "NOTES", "NOTES"]
+R13 ["", "", "", ""]
+
+HACCP Plan Review Checklist
+You need to make sure your HACCP plan(s) are still accurate. It may be necessary to change the plan, when there are changes to your products, procedures, legislation or perhaps as a result of customer complaints or an audit report.
+Use the answers to the questions on the previous page (Verification of the HACCP plan) to help complete this HACCP plan review checklist
+
+[T26]
+R1 ["Review Check List", "Yes", "No", "Details of Amendment (s)"]
+R2 ["Does the scope accurately describe the process?\nIf no – amend plan", "", "", "\n\n"]
+R3 ["Do the process steps correspond to the flow diagram?\nIf no – amend plan", "", "", "\n\n"]
+R4 ["Are controls valid for each hazard (biological, chemical, and physical)?  If no – amend plan", "", "", ""]
+R5 ["Do the CCPs/CPs remain the same?\nIf no – amend plan", "", "", ""]
+R6 ["Are critical/legal limits adequate?\nIf no – amend plan", "", "", "\n\n"]
+R7 ["Are monitoring procedures still effective?\nIf no – amend plan", "", "", "\n\n"]
+R8 ["Are appropriate corrective actions identified?\nIf no – amend plan", "", "", "\n\n"]
+
+[T27]
+R1 ["Name: \n\nSigned:", "Position:\n\nDate:\n", "Date of Next review\n"]

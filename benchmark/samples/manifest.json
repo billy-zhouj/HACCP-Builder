@@ -1,0 +1,169 @@
+{
+  "scope": "用户确认本批19份材料已公开并同意提交。仅作开发参考，不计入独立盲测或专家核定基准；原权利归属及其他用途许可不变。",
+  "extraction": "text 文件为机器提取，Word 按正文段落和表格行导出，合并单元格可能重复，图片、页眉和文本框等可能遗漏。转换件与参数请回查原件，不作为生产指导。",
+  "samples": [
+    {
+      "id": "MY03",
+      "original": "MY03_linear_and_modular_illustration.pdf",
+      "sha256": {
+        "MY03_linear_and_modular_illustration.pdf": "6ecee2028bac59375411c0c8c5c462313b0a92a1644ed09e00c0c9c1a344d355",
+        "text.md": "2d0a85b910e1571113cbad8a804181109da1e0d814d7ca5c3043b7eb4a32cf10"
+      },
+      "source": "https://myhaccp.food.gov.uk/media/154/Example-of-a-Linear-and-Modular-HACCP-Plan/pdf/rlhaccp_plans_-_original.pdf?m=1762358081767"
+    },
+    {
+      "id": "FSA01",
+      "original": "FSA01_meat_haccp_model_plan.docx",
+      "sha256": {
+        "FSA01_meat_haccp_model_plan.docx": "7d3bc247c899f9dec1085c10cca85ba7e8be79de05980c1abd247453920ba4dd",
+        "text.txt": "1ae2318adfa7a67ca36189f3f7eab398407f3acb38ecef90b1b92a99493fa997"
+      },
+      "source": "https://assets.publishing.service.gov.uk/media/6997332b9f2f510ba1d0b983/model-haccp-plan-18.02.20v3.docx"
+    },
+    {
+      "id": "FSA02",
+      "original": "FSA02_meat_food_safety_diary.pdf",
+      "sha256": {
+        "FSA02_meat_food_safety_diary.pdf": "5130c544aefd8893e8098754742eac82901e4a655353c9d0ed912363bc5c6599",
+        "text.md": "27962cf6f058db77681bc5c746201098c2d27c6223a72eeb3d8bb80485c88226"
+      },
+      "source": "https://assets.publishing.service.gov.uk/media/699733a29f2f510ba1d0b984/food-safety-diary-meat.pdf"
+    },
+    {
+      "id": "FSIS01",
+      "original": "FSIS01_generic_haccp_poultry_slaughter.pdf",
+      "sha256": {
+        "FSIS01_generic_haccp_poultry_slaughter.pdf": "74f2a84c7df730b10a8088a8907efeb93b2c24d55ff15cd40bfbeb752ca192ef",
+        "text.md": "2e2957daf38c5b7fd718c4b3f2cfe65bf95e18531546e72a12951e2c477752cb"
+      },
+      "source": "https://www.usda.gov/sites/default/files/guidance-documents/FSIS.%20HACCP%20Model%20for%20Poultry%20Slaughter.pdf"
+    },
+    {
+      "id": "FSIS02",
+      "original": "FSIS02_generic_haccp_catfish.pdf",
+      "sha256": {
+        "FSIS02_generic_haccp_catfish.pdf": "c7a94e448f5d0e2970c2a27838c4f04565c8c04745421cc65d6d3a0db5b47d30",
+        "text.md": "534e51a276e913c7be362edcdd7b293f0391378841087dda110cf4f3222aeadb"
+      },
+      "source": "https://www.usda.gov/sites/default/files/guidance-documents/FSIS.%20HACCP%20Model%20for%20Raw%20Intact%20Wild-caught%20Catfish%20Products.pdf"
+    },
+    {
+      "id": "FSIS03",
+      "original": "FSIS03_guidebook_preparation_haccp_plans_en.pdf",
+      "sha256": {
+        "FSIS03_guidebook_preparation_haccp_plans_en.pdf": "a29f84026fb1541cbb2a20c9a0bc7c41483b463b88a3c6f611bb44139051fe74",
+        "text.md": "c87ee2eaebb8e7d7d19705b0290858933de436059c0598d314e24f9ccfec99ef"
+      },
+      "source": "https://www.usda.gov/sites/default/files/guidance-documents/FSIS.%20Guidebook%20for%20the%20Preparation%20of%20HACCP%20Plans.pdf"
+    },
+    {
+      "id": "FSIS04",
+      "original": "FSIS04_guidebook_preparation_haccp_plans_zh.pdf",
+      "sha256": {
+        "FSIS04_guidebook_preparation_haccp_plans_zh.pdf": "f1f899675e5f8e57889e1547a0db154efabdb2a9f95ebb0ca3cfb266b80c8b65",
+        "text.md": "237272a64601dc1bd42f01e4b33f52ccaef2255be3544711c459e5d4dc6e8083"
+      },
+      "source": "https://www.usda.gov/sites/default/files/guidance-documents/FSIS.%20Guidebook%20for%20the%20Preparation%20of%20HACCP%20Plans%20%28Chinese%29.pdf"
+    },
+    {
+      "id": "FSIS05",
+      "original": "FSIS05_thermally_processed_commercially_sterile.pdf",
+      "sha256": {
+        "FSIS05_thermally_processed_commercially_sterile.pdf": "c6270a7f2d02b210607e3b79d34ea9c9e3f75f6f770697128a7c57f715c79543",
+        "text.md": "54de7db3e005ba466b5d32faf394fcee89d5b11e7840dfc2991f75d3ea0aecbc"
+      },
+      "source": "https://www.govinfo.gov/content/pkg/GOVPUB-A110-PURL-LPS4366/pdf/GOVPUB-A110-PURL-LPS4366.pdf"
+    },
+    {
+      "id": "AFDO01",
+      "original": "AFDO01_canning_or_bottling_acidified_acidic_foods.dotx",
+      "sha256": {
+        "AFDO01_canning_or_bottling_acidified_acidic_foods.dotx": "424ee881a4da4ab4e4025ba693bc9026462c8a986d0345c3544f78558d8a8c41",
+        "text.txt": "be8e8d936396256303c6ad10c2f4a1385a7750b783cca05b61a6726347d36e6d"
+      }
+    },
+    {
+      "id": "AFDO02",
+      "original": "AFDO02_cured_cooked_whole_muscle.dotx",
+      "sha256": {
+        "AFDO02_cured_cooked_whole_muscle.dotx": "98fa3801294cba6f8787de282891919fb6d39fe60e24cf1ff7dad8828501645f",
+        "text.txt": "2bc1df7f9c406130770e8cab4649c212a9f558ba0f43f4c81a3366f0a74a1beb"
+      }
+    },
+    {
+      "id": "AFDO03",
+      "original": "AFDO03_rop_cook_chill.dotx",
+      "sha256": {
+        "AFDO03_rop_cook_chill.dotx": "e0a1dae71dacfa09271fc604454fa54756328356055e79a9e88ac432c419e4cf",
+        "text.txt": "5a1dd809c2b77ca4f60ff6c1724340b919ce31e1ff6075972803f97262829157"
+      }
+    },
+    {
+      "id": "AFDO04",
+      "original": "AFDO04_uncured_smoked_jerky.dotx",
+      "sha256": {
+        "AFDO04_uncured_smoked_jerky.dotx": "301968ca221f11110cb443dee1065d6611c599d306b7c0c584534bf97aa6c115",
+        "text.txt": "2bf06e7c21c1a6599f9c838aec6f5903f2435a4be07fae8804efe47511f6eea6"
+      }
+    },
+    {
+      "id": "AFDO05",
+      "original": "AFDO05_verification_audit_checklist.dotx",
+      "sha256": {
+        "AFDO05_verification_audit_checklist.dotx": "d76d7cc6cb27b861d8e6260f5e74e4968ac0ba28f115795721b073079caecf61",
+        "text.txt": "7f88c7ba884f1ef4778a0af13567a5105c55c204f95f99c0d7c56b134edb6a15"
+      }
+    },
+    {
+      "id": "AFDO06",
+      "original": "AFDO06_rop_raw_meat_poultry_sold_to_consumer.docx",
+      "sha256": {
+        "AFDO06_rop_raw_meat_poultry_sold_to_consumer.docx": "c42458c90b77567086a4593e40a78c23d77e0abf998b011139ac83e4ba9b9960",
+        "text.txt": "460e55729367e9c09aad83a841147e424e6fe9a2a0cb077400cbb67770df9a38"
+      }
+    },
+    {
+      "id": "AFDO07",
+      "original": "AFDO07_verification_audit_marking_guidance.docx",
+      "sha256": {
+        "AFDO07_verification_audit_marking_guidance.docx": "a239a12deed2c34081851c911161e98f22d6d21e8a792584e2c43a9664ff34a4",
+        "text.txt": "03a0e3c12fe227b9369d9bfdbd67f8c3b87dcc50835ca08aa376d1a042ce846d"
+      }
+    },
+    {
+      "id": "CN01",
+      "original": "CN01_biscuit_haccp_plan.pdf",
+      "sha256": {
+        "CN01_biscuit_haccp_plan.pdf": "fd691abf51d23f029953e59e359b65b1bb415cb0fbdbca0b076c99c137ab0569",
+        "text.txt": "d9245f8b4fba14b631161e18fb29669a92738dd98021b3a1cecd4dfafead0f77"
+      }
+    },
+    {
+      "id": "CN02",
+      "original": "CN02_fish_maw_canned_haccp_plan.doc",
+      "sha256": {
+        "CN02_fish_maw_canned_haccp_plan.doc": "3d998a42f0634244cb38bdd5c31963ce06ca3a6d8a9162059c1546880e7f785a",
+        "converted.docx": "82c8b14b15cc55588b8196f536ac77597b028798005e683f8e911fdc2a7afbb1",
+        "text.txt": "f5af6237e58c75fb526842e60dadc3f4442f9424cb233fe3c053fb82117fa435"
+      }
+    },
+    {
+      "id": "CN03",
+      "original": "CN03_health_food_softgel_haccp_plan.doc",
+      "sha256": {
+        "CN03_health_food_softgel_haccp_plan.doc": "117163d4d1d33abe6a38a4cdca6d3aecb359a9b32a9129b5b6b38c56a1538857",
+        "converted.docx": "4de5f443535fbb0669c1ff37c75f5d6842ff03284ee1850ed9bc0c507c98e382",
+        "text.txt": "c9e4c0f0bdc936266bc7e461aa607b653ceecef9bb87a6420b43908590bb3054"
+      }
+    },
+    {
+      "id": "CN04",
+      "original": "CN04_matcha_hazard_control_plan.docx",
+      "sha256": {
+        "CN04_matcha_hazard_control_plan.docx": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+        "text.txt": "2cffb88e0c88ce9b5d2b48e5a9a7a4ff67b393b88c751a3dd7fb71647b4ff5ab"
+      }
+    }
+  ],
+  "checksumBasis": "SHA-256 of Git blob bytes; extracted text is UTF-8 with LF line endings."
+}
