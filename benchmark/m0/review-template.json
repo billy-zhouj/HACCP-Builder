@@ -1,0 +1,12 @@
+[{
+  "id":"", "enterprise":"", "family":"", "sha256":"", "split":"dev", "exposed":true,
+  "permit":"", "redactionSignoff":"",
+  "items":[{
+    "anchor":"", "verified":false,
+    "votes":[
+      {"reviewer":"","signature":"","reason":"","answer":{"relation":"","criterion":"","decision":"","category":"","severity":"unrated"}},
+      {"reviewer":"","signature":"","reason":"","answer":{"relation":"","criterion":"","decision":"","category":"","severity":"unrated"}}
+    ]
+  }],
+  "minutes":[null,null,null,null,null]
+}]
