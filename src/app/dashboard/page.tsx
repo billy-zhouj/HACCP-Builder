@@ -28,6 +28,13 @@ export default async function DashboardPage() {
         </Link>
       </div>
 
+      <Link href="/dashboard/import" className="mt-6 block rounded-xl border border-brand-100 bg-brand-50 p-5 text-brand-900 hover:border-brand-500">
+        <strong>导入已有计划 · 原文核对 →</strong>
+        <p className="mt-1 text-sm">在本机查看 Word 表格与字段候选，不改动下方计划。</p>
+      </Link>
+
+      {plans.length > 0 && <Link href="/dashboard/inventory" prefetch={false} className="mt-3 inline-block text-sm text-brand-700 underline">只读盘点已有计划的新旧判定树回答</Link>}
+
       {plans.length === 0 ? (
         <p className="mt-8 rounded-lg border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500">
           您还没有任何计划。创建一个开始吧。

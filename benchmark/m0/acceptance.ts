@@ -33,6 +33,9 @@ const {stats,annotation,queue,variantSet,index,unlocated,gaps,scope}=engineering
 const gate=baseline();
 assert.equal(gate.ready,false);
 assert.equal(gaps.length,0);
+assert.equal(stats.业务字段,88);
+assert.equal(annotation.counts.edges,17);
+assert.equal(variantSet.variants.length,37);
 const {variants}=variantSet;
 const design=join(root,'docs',readdirSync(join(root,'docs')).find(f=>f.endsWith('-V2.1.md'))!);
 const rules=readFileSync(design,'utf8').replace(/\r\n/g,'\n').split('\n').filter(x=>/^\| [A-Z]{2}-\d{2} \|/.test(x));
@@ -82,13 +85,13 @@ const outputs:Record<string,unknown>={
   'checks.json':{asOf,designRulesHash:rulesHash,stats,counts,scope,unlocated,gaps,gate,
     node:process.version,tests:{files,total,passed:count('pass'),failed:count('fail'),skipped:count('skipped')},
     m0Typecheck:true,applicationTypecheck:full.code===0,applicationDiagnostics:problems.length,
-    variants:variants.length,reviewTasks:queue.length,professionalApproval:false}
+    variants:variants.length,reviewTasks:queue.length,stages:{m0A:'passed',m0B:'pending',m0C:'pending',m1Development:true},professionalApproval:false}
 };
 const report=`# HACCP-Builder｜M0 阶段验收报告
 
-${asOf} · V2.1 / M0 第三批 · 本地开发参考集 · ${process.version}
+${asOf} · V2.1 / M0-A 工程基准复验 · 本地开发参考集 · ${process.version}
 
-**结论：本批基准工程通过；M0 专业验收暂缓。** 可以用这些数据继续验证导入、原文定位和关系展示。暂不冻结数据库，不把样本中的方案直接用于生产，不以本次结果批准试点或宣称识别准确率。
+**结论：M0-A 工程通过，启动 M1；M0-B 专业规则、M0-C 产品效果待验。** 可以用这些数据继续验证导入、原文定位和关系展示。暂不冻结数据库，不把样本中的方案直接用于生产，不以本次结果批准试点或宣称识别准确率。
 
 ## 1. 验收范围和判定
 
@@ -163,7 +166,7 @@ ${table(['检查','实测或门槛','处理'],[
  ['总审核工时节约','目标 ≥50%；不可计算','缺同范围五段人工及辅助计时，不用测试运行时长折算']
 ])}
 
-**放行建议：** 产品负责人先核准样本使用边界和规则版，协调人登记独立盲测分组，两名专业人员独立核对，第三人处理分歧。基线锁定并经人工核验后再评估能否进入 M1。全项目类型错误另由工程负责人处理。
+**阶段决定：** M0-A 允许启动 M1 导入核对。第三方审核报告仅供参考。M0-B 按规则核准依据、适用条件与正反例，确定性执行可自动回归；专业判断仍需双人独立复核与第三人裁定。M0-C 试点另需授权脱敏样本、独立盲测、漏误报评估与五段实测工时。上述完整基线检查不作为开发启动条件。
 
 ## 7. 复现与附件
 

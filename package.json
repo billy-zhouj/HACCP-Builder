@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "tsx --test tests/ccp.test.ts tests/sop-templates.test.ts tests/allergen-library.test.ts tests/standards-version.test.ts tests/compliance-claims.test.ts tests/m0.test.ts tests/m0-labels.test.ts tests/m0-validation.test.ts",
+    "test": "tsx --test tests/ccp.test.ts tests/sop-templates.test.ts tests/allergen-library.test.ts tests/standards-version.test.ts tests/compliance-claims.test.ts tests/m0.test.ts tests/m0-labels.test.ts tests/m0-validation.test.ts tests/m1.test.ts",
+    "m1:typecheck": "tsc --noEmit --strict --skipLibCheck --moduleResolution bundler --module esnext --target ES2020 --jsx preserve --resolveJsonModule --esModuleInterop src/app/dashboard/import/page.tsx tests/m1.test.ts",
     "m0": "tsx benchmark/m0/check.ts",
     "m0:review": "tsx benchmark/m0/workflow.ts",
     "m0:report": "tsx benchmark/m0/acceptance.ts",
@@ -21,11 +22,13 @@
     "@prisma/client": "^5.19.1",
     "bcryptjs": "^2.4.3",
     "docx": "^9.0.2",
+    "jszip": "^3.10.1",
     "next": "^14.2.35",
     "next-auth": "^4.24.7",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "stripe": "^16.12.0",
+    "xml-js": "^1.6.11",
     "zod": "^3.23.8"
   },
   "devDependencies": {

@@ -78,17 +78,24 @@
       "tests/compliance-claims.test.ts",
       "tests/m0.test.ts",
       "tests/m0-labels.test.ts",
-      "tests/m0-validation.test.ts"
+      "tests/m0-validation.test.ts",
+      "tests/m1.test.ts"
     ],
-    "total": 225,
-    "passed": 225,
+    "total": 236,
+    "passed": 236,
     "failed": 0,
     "skipped": 0
   },
   "m0Typecheck": true,
-  "applicationTypecheck": false,
-  "applicationDiagnostics": 44,
+  "applicationTypecheck": true,
+  "applicationDiagnostics": 0,
   "variants": 37,
   "reviewTasks": 29,
+  "stages": {
+    "m0A": "passed",
+    "m0B": "pending",
+    "m0C": "pending",
+    "m1Development": true
+  },
   "professionalApproval": false
 }

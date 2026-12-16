@@ -66,6 +66,11 @@ if(require.main===module){
   const [file,...unexpected]=args.filter(a=>!a.startsWith('--'));
   if(unexpected.length)throw Error('只能接收一个审核文件');
   const {stats,index,annotation,variantSet,queue,gaps,unlocated,scope}=engineering();
+  assert.equal(gaps.length,0);
+  assert.equal(stats.业务字段,88);
+  assert.equal(variantSet.variants.length,37);
+  assert.equal(annotation.counts.edges,17);
+  console.log('M0-A 数据检查通过；M1 可开发。M0-B 规则须独立核准，以下完整基线用于 M0-C，不代表批准。');
   console.log(stats);
   console.log('文件摘要核对',annotation.files,annotation.counts);
   console.log('匿名变体通过',variantSet.variants.length,'| 复核任务',queue.length,'| 范围验证',scope);
