@@ -1,0 +1,94 @@
+{
+  "asOf": "2026-12-16",
+  "designRulesHash": "685685360032fd37913f15ed89ce9c91edfc83767226397ef81c2ff64f1da443",
+  "stats": {
+    "业务域": 14,
+    "业务字段": 88,
+    "已有线索字段": 88,
+    "未映射字段": 0,
+    "参考材料": 19,
+    "索引任务": 30,
+    "原队列待授权": 8,
+    "新增公开映射": 12,
+    "有位置线索字段": 77,
+    "仅有待办字段": 11,
+    "新增直接线索": 9,
+    "新增限定线索": 3,
+    "字段关联": 120,
+    "规则线索": 27
+  },
+  "counts": {
+    "anchors": 37,
+    "sources": 7,
+    "edges": 17,
+    "points": 12,
+    "activities": 13
+  },
+  "scope": [
+    {
+      "id": "A33",
+      "affected": [
+        "P1",
+        "P2"
+      ]
+    },
+    {
+      "id": "A34",
+      "affected": [
+        "P3"
+      ]
+    }
+  ],
+  "unlocated": [
+    "source.title",
+    "source.metadata",
+    "source.effective",
+    "source.targets",
+    "source.heading",
+    "hazard.score",
+    "hazard.significant",
+    "hazard.basis",
+    "method.bands",
+    "method.reachable",
+    "method.adapter"
+  ],
+  "gaps": [],
+  "gate": {
+    "登记": 0,
+    "盲测登记": 0,
+    "共识候选": 0,
+    "未决": 0,
+    "人工总人分钟": null,
+    "blockers": [
+      "缺少经独立摘要核对的候选快照",
+      "无开发基准",
+      "无独立盲测分组",
+      "缺原位双人核定或仍有未决项",
+      "无完整五段人工工时"
+    ],
+    "ready": false
+  },
+  "node": "v22.23.4",
+  "tests": {
+    "files": [
+      "tests/ccp.test.ts",
+      "tests/sop-templates.test.ts",
+      "tests/allergen-library.test.ts",
+      "tests/standards-version.test.ts",
+      "tests/compliance-claims.test.ts",
+      "tests/m0.test.ts",
+      "tests/m0-labels.test.ts",
+      "tests/m0-validation.test.ts"
+    ],
+    "total": 225,
+    "passed": 225,
+    "failed": 0,
+    "skipped": 0
+  },
+  "m0Typecheck": true,
+  "applicationTypecheck": false,
+  "applicationDiagnostics": 44,
+  "variants": 37,
+  "reviewTasks": 29,
+  "professionalApproval": false
+}

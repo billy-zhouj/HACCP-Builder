@@ -1,0 +1,2796 @@
+{
+  "schema": "m0.3",
+  "developmentOnly": true,
+  "blindEligible": false,
+  "reviewSignature": null,
+  "files": 40,
+  "anchors": {
+    "edition": {
+      "source": "CN04",
+      "line": 12,
+      "at": "T1R2",
+      "column": 2,
+      "token": "A/0",
+      "original": "CN04_matcha_hazard_control_plan.docx",
+      "sha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "text": "text.txt",
+      "textHash": "2cffb88e0c88ce9b5d2b48e5a9a7a4ff67b393b88c751a3dd7fb71647b4ff5ab",
+      "convertedHash": null,
+      "cellHash": "463e73df16a4c6e5adea4eb1e6383efd1dd61687ebd62b7b289a3ffeec3db1d2"
+    },
+    "fresh": {
+      "source": "CN04",
+      "line": 130,
+      "at": "T4R10",
+      "column": 3,
+      "token": "茶鲜叶到货验收标准",
+      "original": "CN04_matcha_hazard_control_plan.docx",
+      "sha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "text": "text.txt",
+      "textHash": "2cffb88e0c88ce9b5d2b48e5a9a7a4ff67b393b88c751a3dd7fb71647b4ff5ab",
+      "convertedHash": null,
+      "cellHash": "affbcca58d7244ee3e48c8e8465b22c90d0757a8ee18e33db6edfcc3b3d42799"
+    },
+    "riskHeader": {
+      "source": "CN04",
+      "line": 272,
+      "at": "T10R3",
+      "column": 4,
+      "token": "可能性",
+      "original": "CN04_matcha_hazard_control_plan.docx",
+      "sha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "text": "text.txt",
+      "textHash": "2cffb88e0c88ce9b5d2b48e5a9a7a4ff67b393b88c751a3dd7fb71647b4ff5ab",
+      "convertedHash": null,
+      "cellHash": "dce1c696677ceba6877912e1ad2e701c05d93ac5107d3ae6617dd4f8999af797"
+    },
+    "sevHeader": {
+      "source": "CN04",
+      "line": 272,
+      "at": "T10R3",
+      "column": 3,
+      "token": "严重性",
+      "original": "CN04_matcha_hazard_control_plan.docx",
+      "sha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "text": "text.txt",
+      "textHash": "2cffb88e0c88ce9b5d2b48e5a9a7a4ff67b393b88c751a3dd7fb71647b4ff5ab",
+      "convertedHash": null,
+      "cellHash": "86abf7483035bf36cda9dafd2b2c2769bb58b4726a42d44b64ec612f43774318"
+    },
+    "risk": {
+      "source": "CN04",
+      "line": 387,
+      "at": "T10R118",
+      "column": 4,
+      "token": "很少",
+      "original": "CN04_matcha_hazard_control_plan.docx",
+      "sha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "text": "text.txt",
+      "textHash": "2cffb88e0c88ce9b5d2b48e5a9a7a4ff67b393b88c751a3dd7fb71647b4ff5ab",
+      "convertedHash": null,
+      "cellHash": "7708b5d0ec23c6eb9571b9647eacadbfaa3b1761d31beab43b6f16478edbdd14"
+    },
+    "severity": {
+      "source": "CN04",
+      "line": 387,
+      "at": "T10R118",
+      "column": 3,
+      "token": "灾难性",
+      "original": "CN04_matcha_hazard_control_plan.docx",
+      "sha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "text": "text.txt",
+      "textHash": "2cffb88e0c88ce9b5d2b48e5a9a7a4ff67b393b88c751a3dd7fb71647b4ff5ab",
+      "convertedHash": null,
+      "cellHash": "ee53fb4887c524258918c7d3a9a0e9c79d3ee86026df1c2be642acbd99d00f60"
+    },
+    "method": {
+      "source": "FSIS03",
+      "line": 1160,
+      "at": "P28",
+      "column": 0,
+      "token": "NACMCF decision tree",
+      "original": "FSIS03_guidebook_preparation_haccp_plans_en.pdf",
+      "sha256": "a29f84026fb1541cbb2a20c9a0bc7c41483b463b88a3c6f611bb44139051fe74",
+      "text": "text.md",
+      "textHash": "c87ee2eaebb8e7d7d19705b0290858933de436059c0598d314e24f9ccfec99ef",
+      "convertedHash": null,
+      "cellHash": "e73092492b085c72a74609315a9d737e8ced00a210889ab1086aab52eeb7d569"
+    },
+    "origin": {
+      "source": "CN03",
+      "line": 224,
+      "at": "T6R6",
+      "column": 6,
+      "token": "后道配液工序（过滤）",
+      "original": "CN03_health_food_softgel_haccp_plan.doc",
+      "sha256": "117163d4d1d33abe6a38a4cdca6d3aecb359a9b32a9129b5b6b38c56a1538857",
+      "text": "text.txt",
+      "textHash": "c9e4c0f0bdc936266bc7e461aa607b653ceecef9bb87a6420b43908590bb3054",
+      "convertedHash": "4de5f443535fbb0669c1ff37c75f5d6842ff03284ee1850ed9bc0c507c98e382",
+      "cellHash": "b579cf0c1b125cfa7174d722d32e9f7a8949ae7fe0eeabdd43bc678a7b9c49a8"
+    },
+    "filter": {
+      "source": "CN03",
+      "line": 434,
+      "at": "T9R5",
+      "column": 1,
+      "token": "称量/配液",
+      "original": "CN03_health_food_softgel_haccp_plan.doc",
+      "sha256": "117163d4d1d33abe6a38a4cdca6d3aecb359a9b32a9129b5b6b38c56a1538857",
+      "text": "text.txt",
+      "textHash": "c9e4c0f0bdc936266bc7e461aa607b653ceecef9bb87a6420b43908590bb3054",
+      "convertedHash": "4de5f443535fbb0669c1ff37c75f5d6842ff03284ee1850ed9bc0c507c98e382",
+      "cellHash": "63e9df8f82bc2b0a6ca4e19b1dbd17db30d90742b16e4c97cb42ff140b20d5f3"
+    },
+    "filterSpec": {
+      "source": "CN03",
+      "line": 434,
+      "at": "T9R5",
+      "column": 3,
+      "token": "滤布完好",
+      "original": "CN03_health_food_softgel_haccp_plan.doc",
+      "sha256": "117163d4d1d33abe6a38a4cdca6d3aecb359a9b32a9129b5b6b38c56a1538857",
+      "text": "text.txt",
+      "textHash": "c9e4c0f0bdc936266bc7e461aa607b653ceecef9bb87a6420b43908590bb3054",
+      "convertedHash": "4de5f443535fbb0669c1ff37c75f5d6842ff03284ee1850ed9bc0c507c98e382",
+      "cellHash": "d8b62ba6c3fd1045c25f84cd19136576819ada9f2c0c9ff8159579552b50782e"
+    },
+    "group": {
+      "source": "CN04",
+      "line": 273,
+      "at": "T10R4",
+      "column": 8,
+      "token": "后续蒸青、烘干、杀菌",
+      "original": "CN04_matcha_hazard_control_plan.docx",
+      "sha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "text": "text.txt",
+      "textHash": "2cffb88e0c88ce9b5d2b48e5a9a7a4ff67b393b88c751a3dd7fb71647b4ff5ab",
+      "convertedHash": null,
+      "cellHash": "de68bbd71e0cf817f9addf34ba858613eef8f62eae636a0ce8b20b206c668cc4"
+    },
+    "stageA": {
+      "source": "CN04",
+      "line": 431,
+      "at": "T12R4",
+      "column": 1,
+      "token": "OPRP2",
+      "original": "CN04_matcha_hazard_control_plan.docx",
+      "sha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "text": "text.txt",
+      "textHash": "2cffb88e0c88ce9b5d2b48e5a9a7a4ff67b393b88c751a3dd7fb71647b4ff5ab",
+      "convertedHash": null,
+      "cellHash": "d2db259fcc607254a6987572bfe14be1f833138dfd3c3f135af0e0ef4cf9b299"
+    },
+    "stageB": {
+      "source": "CN04",
+      "line": 432,
+      "at": "T12R5",
+      "column": 1,
+      "token": "OPRP3",
+      "original": "CN04_matcha_hazard_control_plan.docx",
+      "sha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "text": "text.txt",
+      "textHash": "2cffb88e0c88ce9b5d2b48e5a9a7a4ff67b393b88c751a3dd7fb71647b4ff5ab",
+      "convertedHash": null,
+      "cellHash": "c2ed73aa208740b6845a2b1e80a74f865aaf95675cb129b59beda874c788b6e4"
+    },
+    "stageC": {
+      "source": "CN04",
+      "line": 420,
+      "at": "T11R3",
+      "column": 8,
+      "token": "参数低于CL",
+      "original": "CN04_matcha_hazard_control_plan.docx",
+      "sha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "text": "text.txt",
+      "textHash": "2cffb88e0c88ce9b5d2b48e5a9a7a4ff67b393b88c751a3dd7fb71647b4ff5ab",
+      "convertedHash": null,
+      "cellHash": "77ca533167732fe4c45185f203dc44a9ad8911383ec174dfdedae3c293f64e73"
+    },
+    "detector": {
+      "source": "CN04",
+      "line": 387,
+      "at": "T10R118",
+      "column": 8,
+      "token": "成品100%过金探",
+      "original": "CN04_matcha_hazard_control_plan.docx",
+      "sha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "text": "text.txt",
+      "textHash": "2cffb88e0c88ce9b5d2b48e5a9a7a4ff67b393b88c751a3dd7fb71647b4ff5ab",
+      "convertedHash": null,
+      "cellHash": "2997d594cc3f422449b9f060d4c15168d5cdef3474c8433dcb8a15bef5d3a029"
+    },
+    "cutoff": {
+      "source": "CN04",
+      "line": 421,
+      "at": "T11R4",
+      "column": 3,
+      "token": "≤",
+      "original": "CN04_matcha_hazard_control_plan.docx",
+      "sha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "text": "text.txt",
+      "textHash": "2cffb88e0c88ce9b5d2b48e5a9a7a4ff67b393b88c751a3dd7fb71647b4ff5ab",
+      "convertedHash": null,
+      "cellHash": "0b92e22280c466fd81271cb895094686b8003c3fb1174ba9a3ce18e150a610ca"
+    },
+    "detectorLog": {
+      "source": "CN04",
+      "line": 421,
+      "at": "T11R4",
+      "column": 9,
+      "token": "金探验证记录",
+      "original": "CN04_matcha_hazard_control_plan.docx",
+      "sha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "text": "text.txt",
+      "textHash": "2cffb88e0c88ce9b5d2b48e5a9a7a4ff67b393b88c751a3dd7fb71647b4ff5ab",
+      "convertedHash": null,
+      "cellHash": "ea57632addc05618c144a845c9d84d4dbb82d42d254628b275f68627e836a337"
+    },
+    "sampling": {
+      "source": "FSIS01",
+      "line": 1027,
+      "at": "P17",
+      "column": 5,
+      "token": "10 carcasses",
+      "original": "FSIS01_generic_haccp_poultry_slaughter.pdf",
+      "sha256": "74f2a84c7df730b10a8088a8907efeb93b2c24d55ff15cd40bfbeb752ca192ef",
+      "text": "text.md",
+      "textHash": "2e2957daf38c5b7fd718c4b3f2cfe65bf95e18531546e72a12951e2c477752cb",
+      "convertedHash": null,
+      "cellHash": "04f779ddc1029711d143053e175be75b2d8b41189bcd3429604a5094bd1ba97d"
+    },
+    "sampling2": {
+      "source": "FSIS01",
+      "line": 1027,
+      "at": "P17",
+      "column": 5,
+      "token": "10 parts or giblets",
+      "original": "FSIS01_generic_haccp_poultry_slaughter.pdf",
+      "sha256": "74f2a84c7df730b10a8088a8907efeb93b2c24d55ff15cd40bfbeb752ca192ef",
+      "text": "text.md",
+      "textHash": "2e2957daf38c5b7fd718c4b3f2cfe65bf95e18531546e72a12951e2c477752cb",
+      "convertedHash": null,
+      "cellHash": "04f779ddc1029711d143053e175be75b2d8b41189bcd3429604a5094bd1ba97d"
+    },
+    "deviation": {
+      "source": "CN04",
+      "line": 473,
+      "at": "§11.4",
+      "column": 0,
+      "token": "OPRP监控结果超出行动准则",
+      "original": "CN04_matcha_hazard_control_plan.docx",
+      "sha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "text": "text.txt",
+      "textHash": "2cffb88e0c88ce9b5d2b48e5a9a7a4ff67b393b88c751a3dd7fb71647b4ff5ab",
+      "convertedHash": null,
+      "cellHash": "b88ae5868e00dbe9ed5ed1349f8612f12bd01f0b68e9ee192cf7ca3f7162692a"
+    },
+    "window": {
+      "source": "CN02",
+      "line": 404,
+      "at": "T9R5",
+      "column": 9,
+      "token": "自上一次检测合格后",
+      "original": "CN02_fish_maw_canned_haccp_plan.doc",
+      "sha256": "3d998a42f0634244cb38bdd5c31963ce06ca3a6d8a9162059c1546880e7f785a",
+      "text": "text.txt",
+      "textHash": "f5af6237e58c75fb526842e60dadc3f4442f9424cb233fe3c053fb82117fa435",
+      "convertedHash": "82c8b14b15cc55588b8196f536ac77597b028798005e683f8e911fdc2a7afbb1",
+      "cellHash": "1be1fded82ea5fc132206ce8e238e345e6b6b06a9f12c56b69fe0921abec4774"
+    },
+    "releaseTitle": {
+      "source": "CN04",
+      "line": 474,
+      "at": "§11.4.4",
+      "column": 0,
+      "token": "处置与放行授权",
+      "original": "CN04_matcha_hazard_control_plan.docx",
+      "sha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "text": "text.txt",
+      "textHash": "2cffb88e0c88ce9b5d2b48e5a9a7a4ff67b393b88c751a3dd7fb71647b4ff5ab",
+      "convertedHash": null,
+      "cellHash": "20e1f498d9ccc02e34f2fe76a65ef4d6c34bbdf80e3dce1f1ec774caf45204ab"
+    },
+    "release": {
+      "source": "CN04",
+      "line": 475,
+      "at": "§11.4.4",
+      "column": 0,
+      "token": "品控部经理签字授权",
+      "original": "CN04_matcha_hazard_control_plan.docx",
+      "sha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "text": "text.txt",
+      "textHash": "2cffb88e0c88ce9b5d2b48e5a9a7a4ff67b393b88c751a3dd7fb71647b4ff5ab",
+      "convertedHash": null,
+      "cellHash": "57fa64f696822e8fbe412c15a2253a586f3e7c1471ea1bf668ca80a4949a7f16"
+    },
+    "accept": {
+      "source": "CN04",
+      "line": 430,
+      "at": "T12R3",
+      "column": 3,
+      "token": "选择合格的供应商",
+      "original": "CN04_matcha_hazard_control_plan.docx",
+      "sha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "text": "text.txt",
+      "textHash": "2cffb88e0c88ce9b5d2b48e5a9a7a4ff67b393b88c751a3dd7fb71647b4ff5ab",
+      "convertedHash": null,
+      "cellHash": "683cbc14349ccb757b8f6ef12338dab6e684bc73bc7bc3c6c0a393072b7fd166"
+    },
+    "docCheck": {
+      "source": "CN04",
+      "line": 430,
+      "at": "T12R3",
+      "column": 6,
+      "token": "查验检测报告",
+      "original": "CN04_matcha_hazard_control_plan.docx",
+      "sha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "text": "text.txt",
+      "textHash": "2cffb88e0c88ce9b5d2b48e5a9a7a4ff67b393b88c751a3dd7fb71647b4ff5ab",
+      "convertedHash": null,
+      "cellHash": "add42aa4fa92584ab574451fdadcd3e9800bf2000728fc1b0d78274c2f9d7ff0"
+    },
+    "screen": {
+      "source": "CN04",
+      "line": 430,
+      "at": "T12R3",
+      "column": 6,
+      "token": "农残快检",
+      "original": "CN04_matcha_hazard_control_plan.docx",
+      "sha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "text": "text.txt",
+      "textHash": "2cffb88e0c88ce9b5d2b48e5a9a7a4ff67b393b88c751a3dd7fb71647b4ff5ab",
+      "convertedHash": null,
+      "cellHash": "add42aa4fa92584ab574451fdadcd3e9800bf2000728fc1b0d78274c2f9d7ff0"
+    },
+    "seal": {
+      "source": "CN02",
+      "line": 404,
+      "at": "T9R5",
+      "column": 5,
+      "token": "密封性",
+      "original": "CN02_fish_maw_canned_haccp_plan.doc",
+      "sha256": "3d998a42f0634244cb38bdd5c31963ce06ca3a6d8a9162059c1546880e7f785a",
+      "text": "text.txt",
+      "textHash": "f5af6237e58c75fb526842e60dadc3f4442f9424cb233fe3c053fb82117fa435",
+      "convertedHash": "82c8b14b15cc55588b8196f536ac77597b028798005e683f8e911fdc2a7afbb1",
+      "cellHash": "d6e4f938d8aaf36b163d4f95e9820291461544b4b2b8f62c66403026c835182c"
+    },
+    "acid1": {
+      "source": "AFDO01",
+      "line": 151,
+      "at": "T7R5",
+      "column": 1,
+      "token": "CCP 2",
+      "original": "AFDO01_canning_or_bottling_acidified_acidic_foods.dotx",
+      "sha256": "424ee881a4da4ab4e4025ba693bc9026462c8a986d0345c3544f78558d8a8c41",
+      "text": "text.txt",
+      "textHash": "be8e8d936396256303c6ad10c2f4a1385a7750b783cca05b61a6726347d36e6d",
+      "convertedHash": null,
+      "cellHash": "746f67aa7a65d46a1b861274b65e8e737ef108a5c356da1812f8675ef22bdac1"
+    },
+    "acid2": {
+      "source": "AFDO01",
+      "line": 152,
+      "at": "T7R6",
+      "column": 1,
+      "token": "CCP 2",
+      "original": "AFDO01_canning_or_bottling_acidified_acidic_foods.dotx",
+      "sha256": "424ee881a4da4ab4e4025ba693bc9026462c8a986d0345c3544f78558d8a8c41",
+      "text": "text.txt",
+      "textHash": "be8e8d936396256303c6ad10c2f4a1385a7750b783cca05b61a6726347d36e6d",
+      "convertedHash": null,
+      "cellHash": "746f67aa7a65d46a1b861274b65e8e737ef108a5c356da1812f8675ef22bdac1"
+    },
+    "acidLog": {
+      "source": "AFDO01",
+      "line": 151,
+      "at": "T7R5",
+      "column": 4,
+      "token": "pH of finished product",
+      "original": "AFDO01_canning_or_bottling_acidified_acidic_foods.dotx",
+      "sha256": "424ee881a4da4ab4e4025ba693bc9026462c8a986d0345c3544f78558d8a8c41",
+      "text": "text.txt",
+      "textHash": "be8e8d936396256303c6ad10c2f4a1385a7750b783cca05b61a6726347d36e6d",
+      "convertedHash": null,
+      "cellHash": "ffa6aeeb241e5e5c7833b10f0db692ca8a5d2f20e9597735345ddc04d7195cd6"
+    },
+    "cool": {
+      "source": "AFDO03",
+      "line": 117,
+      "at": "T7R5",
+      "column": 3,
+      "token": "Total time",
+      "original": "AFDO03_rop_cook_chill.dotx",
+      "sha256": "e0a1dae71dacfa09271fc604454fa54756328356055e79a9e88ac432c419e4cf",
+      "text": "text.txt",
+      "textHash": "5a1dd809c2b77ca4f60ff6c1724340b919ce31e1ff6075972803f97262829157",
+      "convertedHash": null,
+      "cellHash": "8a01a88bbfd6be0ba94856476a8e75dc30b2c22dc8ef48ae9156147249d5118f"
+    },
+    "date": {
+      "source": "AFDO03",
+      "line": 118,
+      "at": "T7R6",
+      "column": 3,
+      "token": "Product date has not expired",
+      "original": "AFDO03_rop_cook_chill.dotx",
+      "sha256": "e0a1dae71dacfa09271fc604454fa54756328356055e79a9e88ac432c419e4cf",
+      "text": "text.txt",
+      "textHash": "5a1dd809c2b77ca4f60ff6c1724340b919ce31e1ff6075972803f97262829157",
+      "convertedHash": null,
+      "cellHash": "3e36818311d98ef60b192ba43296a0344bd151775e13897b72e95c9662480bbe"
+    },
+    "label": {
+      "source": "AFDO06",
+      "line": 111,
+      "at": "T7R4",
+      "column": 3,
+      "token": "present on label",
+      "original": "AFDO06_rop_raw_meat_poultry_sold_to_consumer.docx",
+      "sha256": "c42458c90b77567086a4593e40a78c23d77e0abf998b011139ac83e4ba9b9960",
+      "text": "text.txt",
+      "textHash": "460e55729367e9c09aad83a841147e424e6fe9a2a0cb077400cbb67770df9a38",
+      "convertedHash": null,
+      "cellHash": "675fdb83a37c8ad09b951079b752c9ed9d79e12fd98d46f3dd70d1504dc96d85"
+    },
+    "prompt": {
+      "source": "AFDO06",
+      "line": 111,
+      "at": "T7R4",
+      "column": 8,
+      "token": "Who is responsible",
+      "original": "AFDO06_rop_raw_meat_poultry_sold_to_consumer.docx",
+      "sha256": "c42458c90b77567086a4593e40a78c23d77e0abf998b011139ac83e4ba9b9960",
+      "text": "text.txt",
+      "textHash": "460e55729367e9c09aad83a841147e424e6fe9a2a0cb077400cbb67770df9a38",
+      "convertedHash": null,
+      "cellHash": "f10f57767a1a4278f02670f66794239d5ba60aaa284be16d09dfb57d19a37157"
+    },
+    "profile": {
+      "source": "CN03",
+      "line": 84,
+      "at": "T5R1",
+      "column": 2,
+      "token": "鱼油软胶囊",
+      "original": "CN03_health_food_softgel_haccp_plan.doc",
+      "sha256": "117163d4d1d33abe6a38a4cdca6d3aecb359a9b32a9129b5b6b38c56a1538857",
+      "text": "text.txt",
+      "textHash": "c9e4c0f0bdc936266bc7e461aa607b653ceecef9bb87a6420b43908590bb3054",
+      "convertedHash": "4de5f443535fbb0669c1ff37c75f5d6842ff03284ee1850ed9bc0c507c98e382",
+      "cellHash": "d9efbbe3fab7bafc60e2fc8ff8bf6e7f130316e72e3b8d2053acefe277ff2926"
+    },
+    "riskAlt": {
+      "source": "CN03",
+      "line": 221,
+      "at": "T6R3",
+      "column": 3,
+      "token": "发生的可能性",
+      "original": "CN03_health_food_softgel_haccp_plan.doc",
+      "sha256": "117163d4d1d33abe6a38a4cdca6d3aecb359a9b32a9129b5b6b38c56a1538857",
+      "text": "text.txt",
+      "textHash": "c9e4c0f0bdc936266bc7e461aa607b653ceecef9bb87a6420b43908590bb3054",
+      "convertedHash": "4de5f443535fbb0669c1ff37c75f5d6842ff03284ee1850ed9bc0c507c98e382",
+      "cellHash": "7c8e3467ace90111e4acaacc51029c77af6d92917e43ab74c7781c33074f5eab"
+    },
+    "sevAlt": {
+      "source": "CN03",
+      "line": 221,
+      "at": "T6R3",
+      "column": 4,
+      "token": "危害的严重性",
+      "original": "CN03_health_food_softgel_haccp_plan.doc",
+      "sha256": "117163d4d1d33abe6a38a4cdca6d3aecb359a9b32a9129b5b6b38c56a1538857",
+      "text": "text.txt",
+      "textHash": "c9e4c0f0bdc936266bc7e461aa607b653ceecef9bb87a6420b43908590bb3054",
+      "convertedHash": "4de5f443535fbb0669c1ff37c75f5d6842ff03284ee1850ed9bc0c507c98e382",
+      "cellHash": "45d83a497c10fc8fa7eff8312a806f241bcc762d989b34bd844b998567464790"
+    }
+  },
+  "fields": [
+    {
+      "key": "source.edition",
+      "refs": [
+        "edition"
+      ],
+      "hint": "文件受控版次",
+      "rule": "IM-02",
+      "kind": "DIRECT",
+      "value": "A/0",
+      "question": "核对签发状态和适用日期；不得借作方法版本。",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "key": "material.spec",
+      "refs": [
+        "fresh"
+      ],
+      "hint": "接收准则所指文件",
+      "rule": "IM-01",
+      "kind": "DIRECT",
+      "value": "茶鲜叶到货验收标准",
+      "question": "另取适用版次及受控验收文件，不把名称当作完整规格。",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "key": "hazard.likelihood",
+      "refs": [
+        "riskHeader",
+        "risk",
+        "riskAlt"
+      ],
+      "hint": "按本表表头映射可能性",
+      "rule": "RS-01",
+      "kind": "DIRECT",
+      "value": "很少",
+      "question": "CN03 是第3列而 CN04 是第4列；不得跨表按位置复制或换算。",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "key": "hazard.severity",
+      "refs": [
+        "sevHeader",
+        "severity",
+        "sevAlt"
+      ],
+      "hint": "按本表表头映射严重性",
+      "rule": "RS-01",
+      "kind": "DIRECT",
+      "value": "灾难性",
+      "question": "核对等级定义，不直接换成数值。",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "key": "method.version",
+      "refs": [
+        "method"
+      ],
+      "hint": "指南第28页指向附件5的 NACMCF 判定树",
+      "rule": "DM-01",
+      "kind": "BOUNDED",
+      "value": null,
+      "question": "仅按指南摘要与附件定位方法实例；独立版次及采用声明待补，禁止自动复算。",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "key": "control.terminal",
+      "refs": [
+        "origin",
+        "filter",
+        "filterSpec",
+        "profile"
+      ],
+      "hint": "鱼油验收引用后道配液过滤",
+      "rule": "CT-02",
+      "kind": "BOUNDED",
+      "value": "称量/配液（过滤）",
+      "question": "核对适用产品、路径和控制责任，不能外推七个产品。",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "key": "control.joint",
+      "refs": [
+        "group",
+        "stageA",
+        "stageB",
+        "stageC"
+      ],
+      "hint": "后续三项措施并列",
+      "rule": "CT-05",
+      "kind": "BOUNDED",
+      "value": [
+        "蒸青",
+        "烘干",
+        "杀菌"
+      ],
+      "question": "索取必要成员、别名对应和组合有效性依据；并列不是 AND 关系。",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "key": "criterion.operator",
+      "refs": [
+        "cutoff"
+      ],
+      "hint": "金探分项比较符",
+      "rule": "CL-01",
+      "kind": "DIRECT",
+      "value": "≤",
+      "question": "按对象保留各自的比较符、单位和原始精度。",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "key": "monitor.sample",
+      "refs": [
+        "sampling",
+        "sampling2"
+      ],
+      "hint": "监控方法栏抽样单位与数量",
+      "rule": "MO-01",
+      "kind": "DIRECT",
+      "value": [
+        "10 carcasses",
+        "10 parts or giblets"
+      ],
+      "question": "保留第二组的或关系，不能改成审核批次或三组各十件。",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "key": "deviation.trigger",
+      "refs": [
+        "deviation",
+        "accept"
+      ],
+      "hint": "行动准则偏离触发",
+      "rule": "OP-01",
+      "kind": "DIRECT",
+      "value": "OPRP监控结果超出行动准则",
+      "question": "关联适用的 OPRP 行动准则，不移作 CCP 限值。",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "key": "deviation.scope",
+      "refs": [
+        "window"
+      ],
+      "hint": "受影响产品边界",
+      "rule": "CP-01",
+      "kind": "DIRECT",
+      "value": "自上一次检测合格后的产品",
+      "question": "由记录确定实际受影响批次；不能直接等于当班。",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "key": "deviation.release",
+      "refs": [
+        "releaseTitle",
+        "release"
+      ],
+      "hint": "偏离期间产品的最终放行权限",
+      "rule": "AP-01",
+      "kind": "DIRECT",
+      "value": "品控部经理签字授权",
+      "question": "区别处置批准、产品放行、计划签批；不能推断实际已签字。",
+      "verified": false,
+      "decision": null
+    }
+  ],
+  "relations": [
+    {
+      "id": "R01",
+      "source": "CN04",
+      "product": "抹茶·适用批次待核",
+      "step": "蒸汽杀青",
+      "hazard": "微生物危害",
+      "measure": "蒸汽杀青",
+      "at": "蒸汽杀青",
+      "point": "OPRP2",
+      "classification": "OPRP",
+      "criterion": "温度与时间行动准则",
+      "activity": "A1",
+      "object": "温度和时间",
+      "method": "仪表与计时记录",
+      "cadence": "按表间隔",
+      "owner": "操作工、品控员",
+      "record": "工序记录与点检",
+      "anchors": [
+        "stageA"
+      ],
+      "mode": "local",
+      "note": "不补出原表未列的判据值",
+      "revision": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "pointKey": "[\"CN04\",\"ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03\",\"抹茶·适用批次待核\",\"蒸汽杀青\",\"OPRP2\"]",
+      "activityKey": "[\"[\\\"CN04\\\",\\\"ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03\\\",\\\"抹茶·适用批次待核\\\",\\\"蒸汽杀青\\\",\\\"OPRP2\\\"]\",\"A1\"]",
+      "contentRole": "plan_claim",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "id": "R02",
+      "source": "CN04",
+      "product": "抹茶·适用批次待核",
+      "step": "烘干",
+      "hazard": "微生物危害",
+      "measure": "烘干控制",
+      "at": "烘干",
+      "point": "OPRP3",
+      "classification": "OPRP",
+      "criterion": "温度和出料水分行动准则",
+      "activity": "A2",
+      "object": "温度与水分",
+      "method": "仪表与水分检测",
+      "cadence": "按表间隔",
+      "owner": "操作工、品控员",
+      "record": "工序和水分检测记录",
+      "anchors": [
+        "stageB"
+      ],
+      "mode": "local",
+      "note": "只摘该行的一项危害",
+      "revision": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "pointKey": "[\"CN04\",\"ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03\",\"抹茶·适用批次待核\",\"烘干\",\"OPRP3\"]",
+      "activityKey": "[\"[\\\"CN04\\\",\\\"ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03\\\",\\\"抹茶·适用批次待核\\\",\\\"烘干\\\",\\\"OPRP3\\\"]\",\"A2\"]",
+      "contentRole": "plan_claim",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "id": "R03",
+      "source": "CN04",
+      "product": "抹茶·适用批次待核",
+      "step": "灭菌",
+      "hazard": "微生物危害",
+      "measure": "过程参数控制",
+      "at": "灭菌",
+      "point": "CCP1",
+      "classification": "CCP",
+      "criterion": "过程参数判据",
+      "activity": "A3",
+      "object": "过程参数",
+      "method": "核对该行监控栏",
+      "cadence": "开关机及定时",
+      "owner": "操作人员、品控员",
+      "record": "灭菌记录表",
+      "anchors": [
+        "stageC"
+      ],
+      "mode": "local",
+      "note": "与上游杀菌名称对应待核",
+      "revision": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "pointKey": "[\"CN04\",\"ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03\",\"抹茶·适用批次待核\",\"灭菌\",\"CCP1\"]",
+      "activityKey": "[\"[\\\"CN04\\\",\\\"ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03\\\",\\\"抹茶·适用批次待核\\\",\\\"灭菌\\\",\\\"CCP1\\\"]\",\"A3\"]",
+      "contentRole": "plan_claim",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "id": "R04",
+      "source": "CN04",
+      "product": "抹茶·适用批次待核",
+      "step": "原料验收（茶鲜叶/碾茶）",
+      "hazard": "来料微生物污染",
+      "measure": "蒸汽杀青",
+      "at": "蒸汽杀青",
+      "point": "OPRP2",
+      "classification": "OPRP",
+      "criterion": "温度与时间行动准则",
+      "activity": "A1",
+      "object": "温度和时间",
+      "method": "仪表与计时记录",
+      "cadence": "按表间隔",
+      "owner": "操作工、品控员",
+      "record": "工序记录与点检",
+      "anchors": [
+        "group",
+        "stageA"
+      ],
+      "mode": "joint-candidate",
+      "note": "G1 并列候选，未确认每条路线或必要性",
+      "revision": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "pointKey": "[\"CN04\",\"ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03\",\"抹茶·适用批次待核\",\"蒸汽杀青\",\"OPRP2\"]",
+      "activityKey": "[\"[\\\"CN04\\\",\\\"ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03\\\",\\\"抹茶·适用批次待核\\\",\\\"蒸汽杀青\\\",\\\"OPRP2\\\"]\",\"A1\"]",
+      "contentRole": "plan_claim",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "id": "R05",
+      "source": "CN04",
+      "product": "抹茶·适用批次待核",
+      "step": "原料验收（茶鲜叶/碾茶）",
+      "hazard": "来料微生物污染",
+      "measure": "烘干控制",
+      "at": "烘干",
+      "point": "OPRP3",
+      "classification": "OPRP",
+      "criterion": "温度和出料水分行动准则",
+      "activity": "A2",
+      "object": "温度与水分",
+      "method": "仪表与水分检测",
+      "cadence": "按表间隔",
+      "owner": "操作工、品控员",
+      "record": "工序和水分检测记录",
+      "anchors": [
+        "group",
+        "stageB"
+      ],
+      "mode": "joint-candidate",
+      "note": "G1 并列候选，未确认每条路线或必要性",
+      "revision": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "pointKey": "[\"CN04\",\"ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03\",\"抹茶·适用批次待核\",\"烘干\",\"OPRP3\"]",
+      "activityKey": "[\"[\\\"CN04\\\",\\\"ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03\\\",\\\"抹茶·适用批次待核\\\",\\\"烘干\\\",\\\"OPRP3\\\"]\",\"A2\"]",
+      "contentRole": "plan_claim",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "id": "R06",
+      "source": "CN04",
+      "product": "抹茶·适用批次待核",
+      "step": "原料验收（茶鲜叶/碾茶）",
+      "hazard": "来料微生物污染",
+      "measure": "过程参数控制",
+      "at": "灭菌",
+      "point": "CCP1",
+      "classification": "CCP",
+      "criterion": "过程参数判据",
+      "activity": "A3",
+      "object": "过程参数",
+      "method": "核对该行监控栏",
+      "cadence": "开关机及定时",
+      "owner": "操作人员、品控员",
+      "record": "灭菌记录表",
+      "anchors": [
+        "group",
+        "stageC"
+      ],
+      "mode": "joint-candidate",
+      "note": "G1 并列候选，未确认每条路线或必要性",
+      "revision": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "pointKey": "[\"CN04\",\"ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03\",\"抹茶·适用批次待核\",\"灭菌\",\"CCP1\"]",
+      "activityKey": "[\"[\\\"CN04\\\",\\\"ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03\\\",\\\"抹茶·适用批次待核\\\",\\\"灭菌\\\",\\\"CCP1\\\"]\",\"A3\"]",
+      "contentRole": "plan_claim",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "id": "R07",
+      "source": "CN04",
+      "product": "抹茶·适用批次待核",
+      "step": "金属检测",
+      "hazard": "金属异物",
+      "measure": "金属检测与剔除",
+      "at": "金属检测",
+      "point": "CCP2",
+      "classification": "CCP",
+      "criterion": "分项灵敏度判据",
+      "activity": "A4",
+      "object": "金探剔除有效性",
+      "method": "测试块验证",
+      "cadence": "开关机及定时",
+      "owner": "操作人员、品控员",
+      "record": "金探验证记录",
+      "anchors": [
+        "detector",
+        "cutoff",
+        "detectorLog"
+      ],
+      "mode": "local",
+      "note": "危害分析与监控表配对，需核对频次表达",
+      "revision": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "pointKey": "[\"CN04\",\"ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03\",\"抹茶·适用批次待核\",\"金属检测\",\"CCP2\"]",
+      "activityKey": "[\"[\\\"CN04\\\",\\\"ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03\\\",\\\"抹茶·适用批次待核\\\",\\\"金属检测\\\",\\\"CCP2\\\"]\",\"A4\"]",
+      "contentRole": "plan_claim",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "id": "R08",
+      "source": "CN04",
+      "product": "抹茶·适用批次待核",
+      "step": "原料验收",
+      "hazard": "农残、重金属等残留",
+      "measure": "供应商文件及报告审核",
+      "at": "原料验收",
+      "point": "OPRP1",
+      "classification": "OPRP",
+      "criterion": "合格检测报告",
+      "activity": "A5",
+      "object": "检测报告",
+      "method": "审查",
+      "cadence": "按茶叶批次",
+      "owner": null,
+      "record": "型式检验报告",
+      "anchors": [
+        "docCheck",
+        "accept"
+      ],
+      "mode": "local",
+      "note": "共用岗位列不指派个人，只取茶叶范围",
+      "revision": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "pointKey": "[\"CN04\",\"ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03\",\"抹茶·适用批次待核\",\"原料验收\",\"OPRP1\"]",
+      "activityKey": "[\"[\\\"CN04\\\",\\\"ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03\\\",\\\"抹茶·适用批次待核\\\",\\\"原料验收\\\",\\\"OPRP1\\\"]\",\"A5\"]",
+      "contentRole": "plan_claim",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "id": "R09",
+      "source": "CN04",
+      "product": "抹茶·适用批次待核",
+      "step": "原料验收",
+      "hazard": "农残",
+      "measure": "快速筛查",
+      "at": "原料验收",
+      "point": "OPRP1",
+      "classification": "OPRP",
+      "criterion": "按批快检",
+      "activity": "A6",
+      "object": "农残快检",
+      "method": "审查快检结果",
+      "cadence": "按茶叶批次",
+      "owner": null,
+      "record": "农残快检结果",
+      "anchors": [
+        "screen",
+        "accept"
+      ],
+      "mode": "local",
+      "note": "与报告审查分开；具体责任待分配",
+      "revision": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "pointKey": "[\"CN04\",\"ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03\",\"抹茶·适用批次待核\",\"原料验收\",\"OPRP1\"]",
+      "activityKey": "[\"[\\\"CN04\\\",\\\"ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03\\\",\\\"抹茶·适用批次待核\\\",\\\"原料验收\\\",\\\"OPRP1\\\"]\",\"A6\"]",
+      "contentRole": "plan_claim",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "id": "R10",
+      "source": "CN03",
+      "product": "鱼油软胶囊·候选",
+      "step": "鱼油验收",
+      "hazard": "金属等异物",
+      "measure": "过滤控制",
+      "at": "称量/配液",
+      "point": "配液过滤（本地键）",
+      "classification": "表头类别待核",
+      "criterion": "滤布规格和完好性",
+      "activity": "A7",
+      "object": "滤布",
+      "method": "观察",
+      "cadence": "每批",
+      "owner": "操作工",
+      "record": "过滤记录",
+      "anchors": [
+        "origin",
+        "filter",
+        "filterSpec",
+        "profile"
+      ],
+      "mode": "downstream",
+      "note": "不借用溶胶行；不能自动判定 OPRP 或 CCP",
+      "revision": "117163d4d1d33abe6a38a4cdca6d3aecb359a9b32a9129b5b6b38c56a1538857",
+      "pointKey": "[\"CN03\",\"117163d4d1d33abe6a38a4cdca6d3aecb359a9b32a9129b5b6b38c56a1538857\",\"鱼油软胶囊·候选\",\"称量/配液\",\"配液过滤（本地键）\"]",
+      "activityKey": "[\"[\\\"CN03\\\",\\\"117163d4d1d33abe6a38a4cdca6d3aecb359a9b32a9129b5b6b38c56a1538857\\\",\\\"鱼油软胶囊·候选\\\",\\\"称量/配液\\\",\\\"配液过滤（本地键）\\\"]\",\"A7\"]",
+      "contentRole": "plan_claim",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "id": "R11",
+      "source": "CN02",
+      "product": "花胶罐头",
+      "step": "封口",
+      "hazard": "微生物污染",
+      "measure": "密封控制",
+      "at": "封口",
+      "point": "CCP2",
+      "classification": "CCP",
+      "criterion": "卷边双指标",
+      "activity": "A8",
+      "object": "密封性",
+      "method": "卷边测微仪",
+      "cadence": "开机、结束、过程间隔",
+      "owner": "封口操作人员",
+      "record": "封口检测记录",
+      "anchors": [
+        "seal",
+        "window"
+      ],
+      "mode": "local",
+      "note": "隔离窗口须回查最近合格记录",
+      "revision": "3d998a42f0634244cb38bdd5c31963ce06ca3a6d8a9162059c1546880e7f785a",
+      "pointKey": "[\"CN02\",\"3d998a42f0634244cb38bdd5c31963ce06ca3a6d8a9162059c1546880e7f785a\",\"花胶罐头\",\"封口\",\"CCP2\"]",
+      "activityKey": "[\"[\\\"CN02\\\",\\\"3d998a42f0634244cb38bdd5c31963ce06ca3a6d8a9162059c1546880e7f785a\\\",\\\"花胶罐头\\\",\\\"封口\\\",\\\"CCP2\\\"]\",\"A8\"]",
+      "contentRole": "plan_claim",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "id": "R12",
+      "source": "AFDO01",
+      "product": "酸化食品模板",
+      "step": "Testing",
+      "hazard": "病原危害",
+      "measure": "酸度核查",
+      "at": "Testing",
+      "point": "CCP 2",
+      "classification": "CCP",
+      "criterion": "成品酸度判据",
+      "activity": "A9",
+      "object": "成品酸度",
+      "method": "仪器读数",
+      "cadence": "每批",
+      "owner": "BPCS Certified Supervisor",
+      "record": null,
+      "anchors": [
+        "acid1",
+        "acidLog"
+      ],
+      "mode": "local",
+      "note": "两条危害共用一个点，不能计为两个点",
+      "revision": "424ee881a4da4ab4e4025ba693bc9026462c8a986d0345c3544f78558d8a8c41",
+      "pointKey": "[\"AFDO01\",\"424ee881a4da4ab4e4025ba693bc9026462c8a986d0345c3544f78558d8a8c41\",\"酸化食品模板\",\"Testing\",\"CCP 2\"]",
+      "activityKey": "[\"[\\\"AFDO01\\\",\\\"424ee881a4da4ab4e4025ba693bc9026462c8a986d0345c3544f78558d8a8c41\\\",\\\"酸化食品模板\\\",\\\"Testing\\\",\\\"CCP 2\\\"]\",\"A9\"]",
+      "contentRole": "example",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "id": "R13",
+      "source": "AFDO01",
+      "product": "酸化食品模板",
+      "step": "Testing",
+      "hazard": "毒素形成",
+      "measure": "酸度核查",
+      "at": "Testing",
+      "point": "CCP 2",
+      "classification": "CCP",
+      "criterion": "成品酸度判据",
+      "activity": "A9",
+      "object": "成品酸度",
+      "method": "仪器读数",
+      "cadence": "每批",
+      "owner": "BPCS Certified Supervisor",
+      "record": null,
+      "anchors": [
+        "acid2",
+        "acidLog"
+      ],
+      "mode": "local",
+      "note": "两条危害共用一个点，不能计为两个点",
+      "revision": "424ee881a4da4ab4e4025ba693bc9026462c8a986d0345c3544f78558d8a8c41",
+      "pointKey": "[\"AFDO01\",\"424ee881a4da4ab4e4025ba693bc9026462c8a986d0345c3544f78558d8a8c41\",\"酸化食品模板\",\"Testing\",\"CCP 2\"]",
+      "activityKey": "[\"[\\\"AFDO01\\\",\\\"424ee881a4da4ab4e4025ba693bc9026462c8a986d0345c3544f78558d8a8c41\\\",\\\"酸化食品模板\\\",\\\"Testing\\\",\\\"CCP 2\\\"]\",\"A9\"]",
+      "contentRole": "example",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "id": "R14",
+      "source": "AFDO03",
+      "product": "熟制冷却模板",
+      "step": "Cooling",
+      "hazard": "病原危害",
+      "measure": "分阶段冷却",
+      "at": "Cooling",
+      "point": "CCP 2",
+      "classification": "CCP",
+      "criterion": "阶段与累计时间",
+      "activity": "A10",
+      "object": "冷却速率",
+      "method": "内部温度监控",
+      "cadence": "每批分时",
+      "owner": null,
+      "record": null,
+      "anchors": [
+        "cool"
+      ],
+      "mode": "local",
+      "note": "岗位是提示语，不填作人员",
+      "revision": "e0a1dae71dacfa09271fc604454fa54756328356055e79a9e88ac432c419e4cf",
+      "pointKey": "[\"AFDO03\",\"e0a1dae71dacfa09271fc604454fa54756328356055e79a9e88ac432c419e4cf\",\"熟制冷却模板\",\"Cooling\",\"CCP 2\"]",
+      "activityKey": "[\"[\\\"AFDO03\\\",\\\"e0a1dae71dacfa09271fc604454fa54756328356055e79a9e88ac432c419e4cf\\\",\\\"熟制冷却模板\\\",\\\"Cooling\\\",\\\"CCP 2\\\"]\",\"A10\"]",
+      "contentRole": "example",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "id": "R15",
+      "source": "AFDO03",
+      "product": "熟制冷却模板",
+      "step": "Datemark expiration",
+      "hazard": "病原危害",
+      "measure": "日期核对",
+      "at": "Datemark expiration",
+      "point": "CCP 3a",
+      "classification": "CCP",
+      "criterion": "有效期判据",
+      "activity": "A11",
+      "object": "标记日期",
+      "method": "标签检查",
+      "cadence": "每批",
+      "owner": null,
+      "record": null,
+      "anchors": [
+        "date"
+      ],
+      "mode": "local",
+      "note": "日期判据不是温度",
+      "revision": "e0a1dae71dacfa09271fc604454fa54756328356055e79a9e88ac432c419e4cf",
+      "pointKey": "[\"AFDO03\",\"e0a1dae71dacfa09271fc604454fa54756328356055e79a9e88ac432c419e4cf\",\"熟制冷却模板\",\"Datemark expiration\",\"CCP 3a\"]",
+      "activityKey": "[\"[\\\"AFDO03\\\",\\\"e0a1dae71dacfa09271fc604454fa54756328356055e79a9e88ac432c419e4cf\\\",\\\"熟制冷却模板\\\",\\\"Datemark expiration\\\",\\\"CCP 3a\\\"]\",\"A11\"]",
+      "contentRole": "example",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "id": "R16",
+      "source": "AFDO06",
+      "product": "零售减氧包装模板",
+      "step": "Product Labeling",
+      "hazard": "病原危害",
+      "measure": "标签控制",
+      "at": "Product Labeling",
+      "point": "CCP 1",
+      "classification": "CCP",
+      "criterion": "标签信息完整",
+      "activity": "A12",
+      "object": "标签内容",
+      "method": "目视",
+      "cadence": "每批",
+      "owner": null,
+      "record": null,
+      "anchors": [
+        "label",
+        "prompt"
+      ],
+      "mode": "local",
+      "note": "责任栏提示语需核定",
+      "revision": "c42458c90b77567086a4593e40a78c23d77e0abf998b011139ac83e4ba9b9960",
+      "pointKey": "[\"AFDO06\",\"c42458c90b77567086a4593e40a78c23d77e0abf998b011139ac83e4ba9b9960\",\"零售减氧包装模板\",\"Product Labeling\",\"CCP 1\"]",
+      "activityKey": "[\"[\\\"AFDO06\\\",\\\"c42458c90b77567086a4593e40a78c23d77e0abf998b011139ac83e4ba9b9960\\\",\\\"零售减氧包装模板\\\",\\\"Product Labeling\\\",\\\"CCP 1\\\"]\",\"A12\"]",
+      "contentRole": "example",
+      "verified": false,
+      "decision": null
+    },
+    {
+      "id": "R17",
+      "source": "FSIS01",
+      "product": "家禽模型",
+      "step": "入冷却前检查",
+      "hazard": "污染相关危害",
+      "measure": "目视检查",
+      "at": "入冷却前检查",
+      "point": "CCP 1",
+      "classification": "CCP",
+      "criterion": "可视清洁要求",
+      "activity": "A13",
+      "object": "胴体、部件或内脏",
+      "method": "目视抽样",
+      "cadence": "查原表 Frequency 栏",
+      "owner": null,
+      "record": null,
+      "anchors": [
+        "sampling",
+        "sampling2"
+      ],
+      "mode": "local",
+      "note": "示例只截取监控抽样，不代替审核抽样",
+      "revision": "74f2a84c7df730b10a8088a8907efeb93b2c24d55ff15cd40bfbeb752ca192ef",
+      "pointKey": "[\"FSIS01\",\"74f2a84c7df730b10a8088a8907efeb93b2c24d55ff15cd40bfbeb752ca192ef\",\"家禽模型\",\"入冷却前检查\",\"CCP 1\"]",
+      "activityKey": "[\"[\\\"FSIS01\\\",\\\"74f2a84c7df730b10a8088a8907efeb93b2c24d55ff15cd40bfbeb752ca192ef\\\",\\\"家禽模型\\\",\\\"入冷却前检查\\\",\\\"CCP 1\\\"]\",\"A13\"]",
+      "contentRole": "example",
+      "verified": false,
+      "decision": null
+    }
+  ],
+  "groups": [
+    {
+      "id": "G1",
+      "members": [
+        "R04",
+        "R05",
+        "R06"
+      ],
+      "necessary": null,
+      "logic": null,
+      "adequacy": null
+    }
+  ],
+  "counts": {
+    "anchors": 37,
+    "sources": 7,
+    "edges": 17,
+    "points": 12,
+    "activities": 13
+  },
+  "dictionary": [
+    {
+      "key": "source.title",
+      "label": "正文标题",
+      "type": "text",
+      "when": "文件",
+      "check": "与元数据并列，不自动覆盖"
+    },
+    {
+      "key": "source.metadata",
+      "label": "文件属性标题",
+      "type": "text",
+      "when": "有属性",
+      "check": "冲突转人工"
+    },
+    {
+      "key": "source.edition",
+      "label": "受控版次",
+      "type": "text",
+      "when": "受控文件",
+      "check": "保留修订号和签发状态"
+    },
+    {
+      "key": "source.effective",
+      "label": "生效日期",
+      "type": "date",
+      "when": "时点评价",
+      "check": "不得用发布日替代"
+    },
+    {
+      "key": "source.location",
+      "label": "原件页表行列",
+      "type": "text",
+      "when": "提取字段",
+      "check": "转换件须能回指原件"
+    },
+    {
+      "key": "source.contentRole",
+      "label": "内容性质",
+      "type": "enum",
+      "when": "提取字段",
+      "check": "提示、示例、脱敏、脚注、空白、声明、批准要求、实测分开"
+    },
+    {
+      "key": "source.raw",
+      "label": "原始表达",
+      "type": "text",
+      "when": "提取字段",
+      "check": "保留上标、比较符、单位；仅限受控环境"
+    },
+    {
+      "key": "source.targets",
+      "label": "引用候选",
+      "type": "refs",
+      "when": "有引用",
+      "check": "多解、无解或循环暂停"
+    },
+    {
+      "key": "source.heading",
+      "label": "原始多层表头",
+      "type": "list",
+      "when": "表格",
+      "check": "父列和子列共同决定语义"
+    },
+    {
+      "key": "product.group",
+      "label": "产品组",
+      "type": "ref",
+      "when": "共用研究",
+      "check": "逐产品核对例外"
+    },
+    {
+      "key": "product.name",
+      "label": "产品身份",
+      "type": "text",
+      "when": "产品描述",
+      "check": "不同规格不得仅凭同名归并"
+    },
+    {
+      "key": "product.use",
+      "label": "预期用途",
+      "type": "text",
+      "when": "产品描述",
+      "check": "与标签及后续处理核对"
+    },
+    {
+      "key": "product.consumer",
+      "label": "目标消费人群",
+      "type": "list",
+      "when": "产品描述",
+      "check": "记录限制及例外"
+    },
+    {
+      "key": "product.pack",
+      "label": "包装形式",
+      "type": "text",
+      "when": "包装产品",
+      "check": "关联接触材料"
+    },
+    {
+      "key": "product.storage",
+      "label": "贮运条件",
+      "type": "list",
+      "when": "有贮运",
+      "check": "核对适用阶段"
+    },
+    {
+      "key": "product.life",
+      "label": "保质期",
+      "type": "text",
+      "when": "有期限",
+      "check": "保留单位和起算事件"
+    },
+    {
+      "key": "material.role",
+      "label": "投入物角色",
+      "type": "enum",
+      "when": "投入物",
+      "check": "原料、辅料、包材、返工料分列"
+    },
+    {
+      "key": "material.identity",
+      "label": "物料身份",
+      "type": "text",
+      "when": "投入物",
+      "check": "不得替代危害名称"
+    },
+    {
+      "key": "material.origin",
+      "label": "来源地域",
+      "type": "text",
+      "when": "地域相关",
+      "check": "不得以供应商地址代替产地"
+    },
+    {
+      "key": "material.spec",
+      "label": "验收规格",
+      "type": "ref",
+      "when": "有规格",
+      "check": "核对版次"
+    },
+    {
+      "key": "material.allergens",
+      "label": "过敏原声明",
+      "type": "list",
+      "when": "涉及过敏原",
+      "check": "与配方、标签交叉核对；空白非无"
+    },
+    {
+      "key": "flow.step",
+      "label": "工序实例",
+      "type": "ref",
+      "when": "有效路线",
+      "check": "同名不同位置分开"
+    },
+    {
+      "key": "flow.next",
+      "label": "后续工序",
+      "type": "refs",
+      "when": "有后继",
+      "check": "保留分支和返工路线"
+    },
+    {
+      "key": "flow.inputs",
+      "label": "投入物关联",
+      "type": "refs",
+      "when": "有投入",
+      "check": "限定产品和工序"
+    },
+    {
+      "key": "flow.module",
+      "label": "研究模块版本",
+      "type": "ref",
+      "when": "共用工艺",
+      "check": "引用固定版次"
+    },
+    {
+      "key": "flow.exception",
+      "label": "例外依据",
+      "type": "ref",
+      "when": "产品例外",
+      "check": "不覆盖共享版本"
+    },
+    {
+      "key": "hazard.name",
+      "label": "危害实例描述",
+      "type": "text",
+      "when": "危害分析",
+      "check": "与物料及后果区分"
+    },
+    {
+      "key": "hazard.tags",
+      "label": "分类标签",
+      "type": "list",
+      "when": "危害分析",
+      "check": "保留原分类，可多选"
+    },
+    {
+      "key": "hazard.step",
+      "label": "发生工序",
+      "type": "ref",
+      "when": "危害分析",
+      "check": "核对工序实例"
+    },
+    {
+      "key": "hazard.likelihood",
+      "label": "可能性",
+      "type": "text",
+      "when": "评分法",
+      "check": "保留原量表"
+    },
+    {
+      "key": "hazard.severity",
+      "label": "严重性",
+      "type": "text",
+      "when": "评分法",
+      "check": "与审核发现严重度分开"
+    },
+    {
+      "key": "hazard.score",
+      "label": "原风险分值",
+      "type": "decimal",
+      "when": "评分法",
+      "check": "不得以复算值覆盖"
+    },
+    {
+      "key": "hazard.significant",
+      "label": "原显著性",
+      "type": "enum",
+      "when": "显著性法",
+      "check": "未知不视为否"
+    },
+    {
+      "key": "hazard.basis",
+      "label": "判断理由",
+      "type": "text",
+      "when": "有判断",
+      "check": "例外须有依据"
+    },
+    {
+      "key": "method.version",
+      "label": "判定方法版本",
+      "type": "ref",
+      "when": "方法评价",
+      "check": "同名不同版分开"
+    },
+    {
+      "key": "method.bands",
+      "label": "分级区间",
+      "type": "list",
+      "when": "评分法",
+      "check": "保留开闭边界及优先规则"
+    },
+    {
+      "key": "method.reachable",
+      "label": "可达分值",
+      "type": "list",
+      "when": "离散评分法",
+      "check": "由合法输入生成"
+    },
+    {
+      "key": "method.nodes",
+      "label": "问题及出口",
+      "type": "list",
+      "when": "判定树",
+      "check": "不得按列号补题"
+    },
+    {
+      "key": "method.trace",
+      "label": "逐轮答案轨迹",
+      "type": "list",
+      "when": "判定树",
+      "check": "保留追问、返回、跳过与终止原因"
+    },
+    {
+      "key": "method.adapter",
+      "label": "复算适配器",
+      "type": "ref",
+      "when": "自动复算",
+      "check": "缺适配器转人工，不判方法错误"
+    },
+    {
+      "key": "control.code",
+      "label": "控制点原编号",
+      "type": "text",
+      "when": "已编号",
+      "check": "按范围核定后合并"
+    },
+    {
+      "key": "control.class",
+      "label": "原始控制分类",
+      "type": "text",
+      "when": "有分类",
+      "check": "CP、CCP、PRP、OPRP不强转"
+    },
+    {
+      "key": "control.hazards",
+      "label": "关联危害",
+      "type": "refs",
+      "when": "控制措施",
+      "check": "多对多且逐条保留锚点"
+    },
+    {
+      "key": "control.measure",
+      "label": "措施实例",
+      "type": "ref",
+      "when": "控制关系",
+      "check": "与控制点身份分离"
+    },
+    {
+      "key": "control.terminal",
+      "label": "下游控制终点",
+      "type": "ref",
+      "when": "依赖后续",
+      "check": "验证全部适用路线"
+    },
+    {
+      "key": "control.joint",
+      "label": "联合控制成员",
+      "type": "refs",
+      "when": "联合控制",
+      "check": "注明必要成员及组合依据"
+    },
+    {
+      "key": "criterion.purpose",
+      "label": "判据用途",
+      "type": "enum",
+      "when": "控制要求",
+      "check": "关键限值、行动准则、成品规格分开"
+    },
+    {
+      "key": "criterion.object",
+      "label": "判定对象",
+      "type": "text",
+      "when": "控制要求",
+      "check": "与监控对象比对"
+    },
+    {
+      "key": "criterion.kind",
+      "label": "判据结构",
+      "type": "enum",
+      "when": "控制要求",
+      "check": "单值、区间、组合、时序、定性、引用"
+    },
+    {
+      "key": "criterion.operator",
+      "label": "比较关系",
+      "type": "text",
+      "when": "数值型",
+      "check": "保留等号与方向"
+    },
+    {
+      "key": "criterion.value",
+      "label": "原值",
+      "type": "decimal",
+      "when": "数值型",
+      "check": "范围上下界独立记录"
+    },
+    {
+      "key": "criterion.unit",
+      "label": "原单位",
+      "type": "text",
+      "when": "有量纲",
+      "check": "归一化值另存"
+    },
+    {
+      "key": "criterion.logic",
+      "label": "条件组合",
+      "type": "list",
+      "when": "复合判据",
+      "check": "保留与、或及括号"
+    },
+    {
+      "key": "criterion.start",
+      "label": "起算事件",
+      "type": "text",
+      "when": "时序型",
+      "check": "区别阶段起点和累计起点"
+    },
+    {
+      "key": "criterion.stages",
+      "label": "阶段顺序",
+      "type": "list",
+      "when": "分阶段",
+      "check": "各阶段绑定观察项"
+    },
+    {
+      "key": "criterion.qualitative",
+      "label": "定性要求",
+      "type": "text",
+      "when": "定性判据",
+      "check": "标签要求不得强填数值"
+    },
+    {
+      "key": "criterion.evidence",
+      "label": "支持依据",
+      "type": "refs",
+      "when": "需确认",
+      "check": "间接指标须有关系依据"
+    },
+    {
+      "key": "monitor.activity",
+      "label": "监控活动",
+      "type": "ref",
+      "when": "有监控",
+      "check": "同点多活动独立"
+    },
+    {
+      "key": "monitor.object",
+      "label": "监控对象",
+      "type": "text",
+      "when": "每项活动",
+      "check": "不直接等同判据对象"
+    },
+    {
+      "key": "monitor.method",
+      "label": "监控方法",
+      "type": "text",
+      "when": "每项活动",
+      "check": "区分观察、测量、查证"
+    },
+    {
+      "key": "monitor.frequency",
+      "label": "频率及触发",
+      "type": "text",
+      "when": "每项活动",
+      "check": "保留时窗与事件"
+    },
+    {
+      "key": "monitor.owner",
+      "label": "执行岗位",
+      "type": "text",
+      "when": "每项活动",
+      "check": "不得从相邻活动复制"
+    },
+    {
+      "key": "monitor.sample",
+      "label": "抽样单位及数量",
+      "type": "text",
+      "when": "抽样活动",
+      "check": "不得套用审核抽样"
+    },
+    {
+      "key": "monitor.forms",
+      "label": "记录表单",
+      "type": "refs",
+      "when": "要求留证",
+      "check": "允许多个关联日志"
+    },
+    {
+      "key": "deviation.trigger",
+      "label": "偏离条件",
+      "type": "ref",
+      "when": "有偏离处置",
+      "check": "指向适用判据"
+    },
+    {
+      "key": "deviation.correction",
+      "label": "即时纠正",
+      "type": "text",
+      "when": "有偏离处置",
+      "check": "与防止再发分开"
+    },
+    {
+      "key": "deviation.scope",
+      "label": "受影响范围",
+      "type": "text",
+      "when": "涉及产品",
+      "check": "保留批次界定依据"
+    },
+    {
+      "key": "deviation.disposal",
+      "label": "产品处置",
+      "type": "text",
+      "when": "涉及产品",
+      "check": "不得以调机替代"
+    },
+    {
+      "key": "deviation.release",
+      "label": "放行权限",
+      "type": "text",
+      "when": "涉及放行",
+      "check": "不是计划批准者默认权限"
+    },
+    {
+      "key": "deviation.action",
+      "label": "纠正措施",
+      "type": "text",
+      "when": "需防止再发",
+      "check": "关联原因及有效性复核"
+    },
+    {
+      "key": "evidence.claim",
+      "label": "待证明主张",
+      "type": "text",
+      "when": "引用依据",
+      "check": "逐用途判断"
+    },
+    {
+      "key": "evidence.edition",
+      "label": "依据版本",
+      "type": "text",
+      "when": "引用依据",
+      "check": "保留有效期"
+    },
+    {
+      "key": "evidence.scope",
+      "label": "适用条件",
+      "type": "list",
+      "when": "引用依据",
+      "check": "产品、来源、地域、设备、时间分别核对"
+    },
+    {
+      "key": "evidence.limits",
+      "label": "限制及例外",
+      "type": "list",
+      "when": "有限制",
+      "check": "仅否定越界用途"
+    },
+    {
+      "key": "verification.task",
+      "label": "验证活动",
+      "type": "text",
+      "when": "验证安排",
+      "check": "与确认及监控分开"
+    },
+    {
+      "key": "verification.owner",
+      "label": "验证岗位",
+      "type": "text",
+      "when": "验证安排",
+      "check": "核对独立性"
+    },
+    {
+      "key": "verification.frequency",
+      "label": "验证频率",
+      "type": "text",
+      "when": "验证安排",
+      "check": "保留事件触发"
+    },
+    {
+      "key": "verification.proof",
+      "label": "验证记录",
+      "type": "refs",
+      "when": "有记录要求",
+      "check": "空表不证明执行"
+    },
+    {
+      "key": "record.form",
+      "label": "表单版次",
+      "type": "ref",
+      "when": "表单评价",
+      "check": "限定有效版本"
+    },
+    {
+      "key": "record.fields",
+      "label": "可采观察项",
+      "type": "list",
+      "when": "表单评价",
+      "check": "与全部关联表单取并集前核对关联键"
+    },
+    {
+      "key": "record.role",
+      "label": "读数角色",
+      "type": "enum",
+      "when": "含读数",
+      "check": "校准、设定、产品实测分开"
+    },
+    {
+      "key": "record.batch",
+      "label": "批次关联键",
+      "type": "text",
+      "when": "按批记录",
+      "check": "不能仅按日期拼接"
+    },
+    {
+      "key": "record.window",
+      "label": "活动时窗",
+      "type": "text",
+      "when": "运行记录",
+      "check": "同批不同窗口不去重"
+    },
+    {
+      "key": "record.activity",
+      "label": "活动关联键",
+      "type": "ref",
+      "when": "运行记录",
+      "check": "仅在匹配活动内评价"
+    },
+    {
+      "key": "audit.profile",
+      "label": "审核方案版次",
+      "type": "ref",
+      "when": "审核任务",
+      "check": "按方案而非通用常数"
+    },
+    {
+      "key": "audit.type",
+      "label": "审核类型",
+      "type": "enum",
+      "when": "审核任务",
+      "check": "预批准例外单独核实"
+    },
+    {
+      "key": "audit.sample",
+      "label": "抽样范围",
+      "type": "list",
+      "when": "审核抽样",
+      "check": "区分要求与实际"
+    },
+    {
+      "key": "audit.observation",
+      "label": "证据方式",
+      "type": "list",
+      "when": "审核观察",
+      "check": "访谈、查阅、现场分列"
+    }
+  ],
+  "index": [
+    {
+      "id": "MY03:HA-02:研究范围与模块图",
+      "source": "MY03",
+      "family": "MY",
+      "anchor": "p1",
+      "hint": "研究范围与模块图",
+      "targets": [
+        "product.group",
+        "flow.module",
+        "flow.exception"
+      ],
+      "rule": "HA-02",
+      "scenario": "A33",
+      "question": "图示能否支持实际产品共用？须另取企业适用说明。",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSA01:CT-06:控制分类",
+      "source": "FSA01",
+      "family": "FSA",
+      "anchor": "表20–21",
+      "hint": "控制分类",
+      "targets": [
+        "control.class",
+        "control.code"
+      ],
+      "rule": "CT-06",
+      "scenario": null,
+      "question": "CP 与 CCP 是否原样保留？",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSA01:IM-03:空表与填表示例",
+      "source": "FSA01",
+      "family": "FSA",
+      "anchor": "表2–3、6–7",
+      "hint": "空表与填表示例",
+      "targets": [
+        "source.contentRole",
+        "record.form"
+      ],
+      "rule": "IM-03",
+      "scenario": null,
+      "question": "是否把模板当作已执行记录？",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSA02:OE-01:运行日记",
+      "source": "FSA02",
+      "family": "FSA",
+      "anchor": "p144",
+      "hint": "运行日记",
+      "targets": [
+        "record.activity",
+        "record.batch",
+        "record.window"
+      ],
+      "rule": "OE-01",
+      "scenario": "A52",
+      "question": "能否分别识别活动和时窗？缺列须回看关联表。",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSIS01:MO-01:监控子项",
+      "source": "FSIS01",
+      "family": "FSIS",
+      "anchor": "p18–19",
+      "hint": "监控子项",
+      "targets": [
+        "monitor.activity",
+        "monitor.object",
+        "monitor.method",
+        "monitor.frequency",
+        "monitor.owner"
+      ],
+      "rule": "MO-01",
+      "scenario": "A47",
+      "question": "责任字段是共用还是仅属于其中一项？",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSIS02:EV-02:来源条件",
+      "source": "FSIS02",
+      "family": "FSIS",
+      "anchor": "p13 脚注32",
+      "hint": "来源条件",
+      "targets": [
+        "material.origin",
+        "evidence.scope",
+        "evidence.limits"
+      ],
+      "rule": "EV-02",
+      "scenario": "A46",
+      "question": "限制是否仅适用于特定引用用途？",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSIS03:IM-01:产品名称、用途与消费人群",
+      "source": "FSIS03",
+      "family": "FSIS",
+      "anchor": "p45 附件1 产品类型及用途行",
+      "hint": "产品名称、用途与消费人群",
+      "targets": [
+        "product.name",
+        "product.use",
+        "product.consumer"
+      ],
+      "rule": "IM-01",
+      "scenario": null,
+      "question": "销售场所与消费者不可混为一项。",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSIS03:IM-01:包装、期限及温度",
+      "source": "FSIS03",
+      "family": "FSIS",
+      "anchor": "p45 附件1 包装及货架期行",
+      "hint": "包装、期限及温度",
+      "targets": [
+        "product.pack",
+        "product.life",
+        "product.storage"
+      ],
+      "rule": "IM-01",
+      "scenario": null,
+      "question": "期限与对应贮存条件是否关联？",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSIS03:IM-01:投入物及过敏原",
+      "source": "FSIS03",
+      "family": "FSIS",
+      "anchor": "p46 附件2 两组分类栏",
+      "hint": "投入物及过敏原",
+      "targets": [
+        "material.role",
+        "material.identity",
+        "material.allergens"
+      ],
+      "rule": "IM-01",
+      "scenario": null,
+      "question": "限用成分与过敏原合栏，需拆分核对。",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSIS03:HA-01:流程图关系",
+      "source": "FSIS03",
+      "family": "FSIS",
+      "anchor": "p47 附件3",
+      "hint": "流程图关系",
+      "targets": [
+        "flow.next",
+        "flow.inputs"
+      ],
+      "rule": "HA-01",
+      "scenario": null,
+      "question": "回看图形确认箭头与投入点，不依靠文本顺序。",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSIS03:HA-01:步骤与危害分类",
+      "source": "FSIS03",
+      "family": "FSIS",
+      "anchor": "p48 附件4 第1–2列",
+      "hint": "步骤与危害分类",
+      "targets": [
+        "hazard.step",
+        "hazard.name",
+        "hazard.tags"
+      ],
+      "rule": "HA-01",
+      "scenario": null,
+      "question": "分类字母不等于已识别具体危害。",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSIS03:IM-01:措施与关键控制点",
+      "source": "FSIS03",
+      "family": "FSIS",
+      "anchor": "p48 附件4 第5–6列",
+      "hint": "措施与关键控制点",
+      "targets": [
+        "control.measure",
+        "control.class"
+      ],
+      "rule": "IM-01",
+      "scenario": null,
+      "question": "措施与判定结果须分别识别。",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSIS03:EV-01:限值及依据",
+      "source": "FSIS03",
+      "family": "FSIS",
+      "anchor": "p50 附件6 限值列及脚注10",
+      "hint": "限值及依据",
+      "targets": [
+        "criterion.purpose",
+        "criterion.evidence"
+      ],
+      "rule": "EV-01",
+      "scenario": null,
+      "question": "脚注为证据要求，不是证据本身。",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSIS03:MO-01:对象、方法、频率、岗位",
+      "source": "FSIS03",
+      "family": "FSIS",
+      "anchor": "p50 附件6 监控子列",
+      "hint": "对象、方法、频率、岗位",
+      "targets": [
+        "monitor.object",
+        "monitor.method",
+        "monitor.frequency",
+        "monitor.owner"
+      ],
+      "rule": "MO-01",
+      "scenario": "A47",
+      "question": "脚注11指岗位而非具体人员。",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSIS03:IM-01:纠偏综合栏",
+      "source": "FSIS03",
+      "family": "FSIS",
+      "anchor": "p50 附件6 纠偏列",
+      "hint": "纠偏综合栏",
+      "targets": [
+        "deviation.correction",
+        "deviation.action",
+        "deviation.disposal"
+      ],
+      "rule": "IM-01",
+      "scenario": null,
+      "question": "分别查找即时纠正、再发预防及产品处置；仅有栏目不证明存在。",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSIS03:IM-01:验证程序及记录",
+      "source": "FSIS03",
+      "family": "FSIS",
+      "anchor": "p51 附件7 第2–3业务列",
+      "hint": "验证程序及记录",
+      "targets": [
+        "verification.task",
+        "verification.owner",
+        "verification.frequency",
+        "verification.proof"
+      ],
+      "rule": "IM-01",
+      "scenario": null,
+      "question": "将验证活动与记录引用分开；不能以记录名推定已验证。",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSIS03:DM-03:追问与修改后重评",
+      "source": "FSIS03",
+      "family": "FSIS",
+      "anchor": "p49 附件5",
+      "hint": "追问与修改后重评",
+      "targets": [
+        "method.nodes",
+        "method.trace"
+      ],
+      "rule": "DM-03",
+      "scenario": "A40",
+      "question": "重评前后是否拆为两轮？",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSIS04:DM-03:译本追问",
+      "source": "FSIS04",
+      "family": "FSIS",
+      "anchor": "p43 附件5",
+      "hint": "译本追问",
+      "targets": [
+        "method.nodes",
+        "method.trace"
+      ],
+      "rule": "DM-03",
+      "scenario": "A40",
+      "question": "与英文同源，路径语义是否对应？",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSIS05:CT-06:接收步骤控制编号",
+      "source": "FSIS05",
+      "family": "FSIS",
+      "anchor": "p35–36",
+      "hint": "接收步骤控制编号",
+      "targets": [
+        "flow.step",
+        "control.code",
+        "control.hazards"
+      ],
+      "rule": "CT-06",
+      "scenario": "A44",
+      "question": "同一步骤不同编号是否分开？",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSIS05:EV-01:外部工艺文件",
+      "source": "FSIS05",
+      "family": "FSIS",
+      "anchor": "p39–41",
+      "hint": "外部工艺文件",
+      "targets": [
+        "criterion.evidence",
+        "evidence.edition",
+        "evidence.scope"
+      ],
+      "rule": "EV-01",
+      "scenario": null,
+      "question": "是否取得适用版本而非只有文件名？",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSIS05:IM-04:校准单位",
+      "source": "FSIS05",
+      "family": "FSIS",
+      "anchor": "p42",
+      "hint": "校准单位",
+      "targets": [
+        "source.raw",
+        "record.role",
+        "criterion.unit"
+      ],
+      "rule": "IM-04",
+      "scenario": "A36",
+      "question": "上标和单位是否与原页一致？",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSIS05:RF-01:记录栏位",
+      "source": "FSIS05",
+      "family": "FSIS",
+      "anchor": "p44",
+      "hint": "记录栏位",
+      "targets": [
+        "record.fields",
+        "record.form",
+        "monitor.forms"
+      ],
+      "rule": "RF-01",
+      "scenario": "A49",
+      "question": "关联日志是否共同覆盖必要观察？",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "AFDO01:CT-06:同号分行",
+      "source": "AFDO01",
+      "family": "AFDO",
+      "anchor": "表7",
+      "hint": "同号分行",
+      "targets": [
+        "control.code",
+        "control.hazards",
+        "source.location"
+      ],
+      "rule": "CT-06",
+      "scenario": "A43",
+      "question": "行合并后能否回看两处依据？",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "AFDO02:IM-03:填写提示",
+      "source": "AFDO02",
+      "family": "AFDO",
+      "anchor": "表7",
+      "hint": "填写提示",
+      "targets": [
+        "source.contentRole",
+        "criterion.value",
+        "criterion.unit"
+      ],
+      "rule": "IM-03",
+      "scenario": "A35",
+      "question": "是否存在尚未替换的提示？",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "AFDO03:CL-01:阶段及累计要求",
+      "source": "AFDO03",
+      "family": "AFDO",
+      "anchor": "表7",
+      "hint": "阶段及累计要求",
+      "targets": [
+        "criterion.start",
+        "criterion.stages",
+        "criterion.logic"
+      ],
+      "rule": "CL-01",
+      "scenario": "A45",
+      "question": "每一阶段起点是否明确？",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "AFDO04:CL-02:间接指标",
+      "source": "AFDO04",
+      "family": "AFDO",
+      "anchor": "表7",
+      "hint": "间接指标",
+      "targets": [
+        "criterion.object",
+        "criterion.evidence",
+        "evidence.claim"
+      ],
+      "rule": "CL-02",
+      "scenario": "A46",
+      "question": "指标与目标间是否有适用依据？",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "AFDO04:RF-01:记录组合",
+      "source": "AFDO04",
+      "family": "AFDO",
+      "anchor": "表9、11",
+      "hint": "记录组合",
+      "targets": [
+        "record.fields",
+        "record.batch",
+        "monitor.forms"
+      ],
+      "rule": "RF-01",
+      "scenario": "A49",
+      "question": "能否在同一范围关联，不能仅算列数？",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "AFDO05:AU-01:专项检查",
+      "source": "AFDO05",
+      "family": "AFDO",
+      "anchor": "表1–19",
+      "hint": "专项检查",
+      "targets": [
+        "audit.profile",
+        "audit.type",
+        "audit.observation"
+      ],
+      "rule": "AU-01",
+      "scenario": "A51",
+      "question": "哪些专项适用，证据方式是否匹配？",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "AFDO06:CL-01:标签及日期要求",
+      "source": "AFDO06",
+      "family": "AFDO",
+      "anchor": "表7",
+      "hint": "标签及日期要求",
+      "targets": [
+        "criterion.qualitative",
+        "criterion.kind",
+        "product.life"
+      ],
+      "rule": "CL-01",
+      "scenario": "A45",
+      "question": "定性要求是否被误作数值缺失？",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "AFDO07:AU-01:抽样例外",
+      "source": "AFDO07",
+      "family": "AFDO",
+      "anchor": "抽样段",
+      "hint": "抽样例外",
+      "targets": [
+        "audit.type",
+        "audit.sample",
+        "audit.profile"
+      ],
+      "rule": "AU-01",
+      "scenario": "A51",
+      "question": "区分硬性数量、建议及适用例外。",
+      "state": "INDEX_ONLY",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "CN01:IM-05:文件身份",
+      "source": "CN01",
+      "family": "CN",
+      "anchor": null,
+      "hint": "文件身份",
+      "targets": [
+        "source.title",
+        "source.metadata",
+        "source.effective"
+      ],
+      "rule": "IM-05",
+      "scenario": "A37",
+      "question": "授权后核定主体和评价日版本。",
+      "state": "AUTH_REQUIRED",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "CN01:RS-01:风险分级",
+      "source": "CN01",
+      "family": "CN",
+      "anchor": null,
+      "hint": "风险分级",
+      "targets": [
+        "method.bands",
+        "method.reachable",
+        "hazard.score"
+      ],
+      "rule": "RS-01",
+      "scenario": "A41",
+      "question": "授权后核对可达边界和优先规则。",
+      "state": "AUTH_REQUIRED",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "CN01:RS-02:显著性例外",
+      "source": "CN01",
+      "family": "CN",
+      "anchor": null,
+      "hint": "显著性例外",
+      "targets": [
+        "hazard.significant",
+        "hazard.basis"
+      ],
+      "rule": "RS-02",
+      "scenario": "A42",
+      "question": "授权后核对例外依据。",
+      "state": "AUTH_REQUIRED",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "CN01:MO-02:判据与监控",
+      "source": "CN01",
+      "family": "CN",
+      "anchor": null,
+      "hint": "判据与监控",
+      "targets": [
+        "criterion.object",
+        "monitor.object",
+        "criterion.evidence"
+      ],
+      "rule": "MO-02",
+      "scenario": "A48",
+      "question": "授权后查找两类对象的关联依据。",
+      "state": "AUTH_REQUIRED",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "CN02:IM-03:占位符",
+      "source": "CN02",
+      "family": "CN",
+      "anchor": null,
+      "hint": "占位符",
+      "targets": [
+        "source.contentRole",
+        "source.raw"
+      ],
+      "rule": "IM-03",
+      "scenario": "A35",
+      "question": "授权后区分脚注、脱敏与留空。",
+      "state": "AUTH_REQUIRED",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "CN03:HA-02:共用例外",
+      "source": "CN03",
+      "family": "CN",
+      "anchor": null,
+      "hint": "共用例外",
+      "targets": [
+        "product.group",
+        "flow.exception"
+      ],
+      "rule": "HA-02",
+      "scenario": "A34",
+      "question": "授权后逐产品核定。",
+      "state": "AUTH_REQUIRED",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "CN03:XC-03:跨表引用",
+      "source": "CN03",
+      "family": "CN",
+      "anchor": null,
+      "hint": "跨表引用",
+      "targets": [
+        "source.targets",
+        "source.heading",
+        "control.class"
+      ],
+      "rule": "XC-03",
+      "scenario": "A38",
+      "question": "授权后检查同名目标及表头语义。",
+      "state": "AUTH_REQUIRED",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "CN04:DM-01:判定路径",
+      "source": "CN04",
+      "family": "CN",
+      "anchor": null,
+      "hint": "判定路径",
+      "targets": [
+        "method.nodes",
+        "method.trace",
+        "method.adapter"
+      ],
+      "rule": "DM-01",
+      "scenario": "A39",
+      "question": "授权后核对必要路径；不得推测缺失问题。",
+      "state": "AUTH_REQUIRED",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "CN04:V3:source.edition",
+      "source": "CN04",
+      "family": "CN",
+      "anchor": "CN04 T1R2C2 · L12",
+      "hint": "文件受控版次",
+      "targets": [
+        "source.edition"
+      ],
+      "rule": "IM-02",
+      "scenario": null,
+      "question": "核对签发状态和适用日期；不得借作方法版本。",
+      "state": "PUBLIC_CANDIDATE",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "CN04:V3:material.spec",
+      "source": "CN04",
+      "family": "CN",
+      "anchor": "CN04 T4R10C3 · L130",
+      "hint": "接收准则所指文件",
+      "targets": [
+        "material.spec"
+      ],
+      "rule": "IM-01",
+      "scenario": null,
+      "question": "另取适用版次及受控验收文件，不把名称当作完整规格。",
+      "state": "PUBLIC_CANDIDATE",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "CN04:V3:hazard.likelihood",
+      "source": "CN04",
+      "family": "CN",
+      "anchor": "CN04 T10R3C4 · L272；CN04 T10R118C4 · L387；CN03 T6R3C3 · L221",
+      "hint": "按本表表头映射可能性",
+      "targets": [
+        "hazard.likelihood"
+      ],
+      "rule": "RS-01",
+      "scenario": null,
+      "question": "CN03 是第3列而 CN04 是第4列；不得跨表按位置复制或换算。",
+      "state": "PUBLIC_CANDIDATE",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "CN04:V3:hazard.severity",
+      "source": "CN04",
+      "family": "CN",
+      "anchor": "CN04 T10R3C3 · L272；CN04 T10R118C3 · L387；CN03 T6R3C4 · L221",
+      "hint": "按本表表头映射严重性",
+      "targets": [
+        "hazard.severity"
+      ],
+      "rule": "RS-01",
+      "scenario": null,
+      "question": "核对等级定义，不直接换成数值。",
+      "state": "PUBLIC_CANDIDATE",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSIS03:V3:method.version",
+      "source": "FSIS03",
+      "family": "FSIS",
+      "anchor": "FSIS03 P28 · L1160",
+      "hint": "指南第28页指向附件5的 NACMCF 判定树",
+      "targets": [
+        "method.version"
+      ],
+      "rule": "DM-01",
+      "scenario": null,
+      "question": "仅按指南摘要与附件定位方法实例；独立版次及采用声明待补，禁止自动复算。",
+      "state": "PUBLIC_CANDIDATE",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "CN03:V3:control.terminal",
+      "source": "CN03",
+      "family": "CN",
+      "anchor": "CN03 T6R6C6 · L224；CN03 T9R5C1 · L434；CN03 T9R5C3 · L434；CN03 T5R1C2 · L84",
+      "hint": "鱼油验收引用后道配液过滤",
+      "targets": [
+        "control.terminal"
+      ],
+      "rule": "CT-02",
+      "scenario": null,
+      "question": "核对适用产品、路径和控制责任，不能外推七个产品。",
+      "state": "PUBLIC_CANDIDATE",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "CN04:V3:control.joint",
+      "source": "CN04",
+      "family": "CN",
+      "anchor": "CN04 T10R4C8 · L273；CN04 T12R4C1 · L431；CN04 T12R5C1 · L432；CN04 T11R3C8 · L420",
+      "hint": "后续三项措施并列",
+      "targets": [
+        "control.joint"
+      ],
+      "rule": "CT-05",
+      "scenario": null,
+      "question": "索取必要成员、别名对应和组合有效性依据；并列不是 AND 关系。",
+      "state": "PUBLIC_CANDIDATE",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "CN04:V3:criterion.operator",
+      "source": "CN04",
+      "family": "CN",
+      "anchor": "CN04 T11R4C3 · L421",
+      "hint": "金探分项比较符",
+      "targets": [
+        "criterion.operator"
+      ],
+      "rule": "CL-01",
+      "scenario": null,
+      "question": "按对象保留各自的比较符、单位和原始精度。",
+      "state": "PUBLIC_CANDIDATE",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "FSIS01:V3:monitor.sample",
+      "source": "FSIS01",
+      "family": "FSIS",
+      "anchor": "FSIS01 P17C5 · L1027；FSIS01 P17C5 · L1027",
+      "hint": "监控方法栏抽样单位与数量",
+      "targets": [
+        "monitor.sample"
+      ],
+      "rule": "MO-01",
+      "scenario": null,
+      "question": "保留第二组的或关系，不能改成审核批次或三组各十件。",
+      "state": "PUBLIC_CANDIDATE",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "CN04:V3:deviation.trigger",
+      "source": "CN04",
+      "family": "CN",
+      "anchor": "CN04 §11.4 · L473；CN04 T12R3C3 · L430",
+      "hint": "行动准则偏离触发",
+      "targets": [
+        "deviation.trigger"
+      ],
+      "rule": "OP-01",
+      "scenario": null,
+      "question": "关联适用的 OPRP 行动准则，不移作 CCP 限值。",
+      "state": "PUBLIC_CANDIDATE",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "CN02:V3:deviation.scope",
+      "source": "CN02",
+      "family": "CN",
+      "anchor": "CN02 T9R5C9 · L404",
+      "hint": "受影响产品边界",
+      "targets": [
+        "deviation.scope"
+      ],
+      "rule": "CP-01",
+      "scenario": null,
+      "question": "由记录确定实际受影响批次；不能直接等于当班。",
+      "state": "PUBLIC_CANDIDATE",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    },
+    {
+      "id": "CN04:V3:deviation.release",
+      "source": "CN04",
+      "family": "CN",
+      "anchor": "CN04 §11.4.4 · L474；CN04 §11.4.4 · L475",
+      "hint": "偏离期间产品的最终放行权限",
+      "targets": [
+        "deviation.release"
+      ],
+      "rule": "AP-01",
+      "scenario": null,
+      "question": "区别处置批准、产品放行、计划签批；不能推断实际已签字。",
+      "state": "PUBLIC_CANDIDATE",
+      "verified": false,
+      "decision": null,
+      "blindEligible": false
+    }
+  ],
+  "legacyHints": [
+    [
+      "source.title",
+      "CN01 P1 L5；P29 L877",
+      "正文为饼干类计划；只在核对后归档。"
+    ],
+    [
+      "source.metadata",
+      "CN01 原 PDF /Info/Title",
+      "文件属性为吹瓶计划，和正文冲突。原件摘要见清单，不从转储推导属性。"
+    ],
+    [
+      "source.effective",
+      "CN01 P1 L6",
+      "实行日期与修订日期分开。"
+    ],
+    [
+      "source.heading",
+      "CN03 T9R1–2 L430–431",
+      "监控父列下有对象、方法、频率、人员。"
+    ],
+    [
+      "source.targets",
+      "CN03 T6R6C6 → T9R5C1",
+      "候选指向配液过滤，不等于跨表已唯一解析。"
+    ],
+    [
+      "hazard.score",
+      "CN01 P33 L1046–1049",
+      "看判定依据及行对齐，保留原分数。"
+    ],
+    [
+      "hazard.significant",
+      "CN04 T10R3C6 → R118C6",
+      "Q1 列明确存在；不凭这一列推断整棵树的出口。"
+    ],
+    [
+      "hazard.basis",
+      "CN04 T10R118C7",
+      "核对本行判断依据和对应危害。"
+    ],
+    [
+      "method.bands",
+      "CN01 P28 L868–873",
+      "提取文本显示 8～12、12～20。重叠候选是 12；须复核端点与优先级。"
+    ],
+    [
+      "method.reachable",
+      "CN01 P27 L852、857–865",
+      "先核对输入矩阵，不能按连续区间补出所有整数。"
+    ],
+    [
+      "method.adapter",
+      "CN04 T10R2–3 L271–272",
+      "只提供方法识别入口，适配器是软件配置，不能从表格生成其版本。"
+    ]
+  ],
+  "legacyHintsStatus": "manual_followup_only"
+}

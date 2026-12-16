@@ -1,0 +1,1350 @@
+{
+  "version": "m0.3",
+  "baseline": {
+    "role": "enterprise",
+    "raw": "value",
+    "identity": true,
+    "parsed": true,
+    "resolved": true,
+    "path": true,
+    "adapter": true,
+    "graph": {
+      "q": [
+        "done"
+      ],
+      "done": []
+    },
+    "bands": [
+      [
+        1,
+        2
+      ],
+      [
+        3,
+        4
+      ]
+    ],
+    "score": 3,
+    "marked": true,
+    "exception": false,
+    "terminals": [
+      "s2"
+    ],
+    "verifiedRoute": true,
+    "members": [
+      "m1",
+      "m2"
+    ],
+    "basis": true,
+    "pointIds": [
+      "P1",
+      "P1",
+      "P2"
+    ],
+    "start": "origin",
+    "scope": "inside",
+    "owners": [
+      "operator",
+      "checker"
+    ],
+    "sampleUnit": "part",
+    "units": 2,
+    "observed": "target",
+    "linked": false,
+    "forms": [
+      {
+        "binding": "A",
+        "fields": [
+          "start"
+        ]
+      },
+      {
+        "binding": "A",
+        "fields": [
+          "end"
+        ]
+      }
+    ],
+    "read": "product",
+    "substitution": false,
+    "release": "authorized-role",
+    "complete": true,
+    "applicable": true
+  },
+  "baselineResult": {
+    "state": "PASS",
+    "hit": [],
+    "block": null
+  },
+  "variants": [
+    {
+      "id": "V01",
+      "source": "AFDO06",
+      "family": "AFDO",
+      "ref": "prompt",
+      "anchor": "AFDO06 T7R4C8 · L111",
+      "change": "提示语不可进入企业事实",
+      "patch": {
+        "role": "prompt"
+      },
+      "inputSha256": "962c4ae2e06b67abe51b9a4e3a97699db3de67f6cb0ecaf27c61451646902180",
+      "expected": {
+        "state": "UNKNOWN",
+        "hit": [
+          "IM-03"
+        ],
+        "block": "field"
+      },
+      "forbid": [
+        "CP-01"
+      ],
+      "actual": {
+        "state": "UNKNOWN",
+        "hit": [
+          "IM-03"
+        ],
+        "block": "field"
+      },
+      "level": "证据不足",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V02",
+      "source": "CN04",
+      "family": "CN",
+      "ref": "fresh",
+      "anchor": "CN04 T4R10C3 · L130",
+      "change": "脱敏内容不补值",
+      "patch": {
+        "raw": "XXXX"
+      },
+      "inputSha256": "f464b907c0565116ab94f712d89b6bf43269b4b16ab30a062a5afc0c92568dcf",
+      "expected": {
+        "state": "UNKNOWN",
+        "hit": [
+          "IM-03"
+        ],
+        "block": "field"
+      },
+      "forbid": [
+        "HA-01"
+      ],
+      "actual": {
+        "state": "UNKNOWN",
+        "hit": [
+          "IM-03"
+        ],
+        "block": "field"
+      },
+      "level": "证据不足",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V03",
+      "source": "CN04",
+      "family": "CN",
+      "ref": "cutoff",
+      "anchor": "CN04 T11R4C3 · L421",
+      "change": "比较符解析冲突",
+      "patch": {
+        "parsed": false
+      },
+      "inputSha256": "6e1577f54e185743944e64490c5eefebdbfca715b04c7ff0138136b3e9430de2",
+      "expected": {
+        "state": "TECHNICAL",
+        "hit": [
+          "IM-04"
+        ],
+        "block": "field"
+      },
+      "forbid": [
+        "CL-01",
+        "CT-01"
+      ],
+      "actual": {
+        "state": "TECHNICAL",
+        "hit": [
+          "IM-04"
+        ],
+        "block": "field"
+      },
+      "level": "技术隔离",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V04",
+      "source": "CN04",
+      "family": "CN",
+      "ref": "edition",
+      "anchor": "CN04 T1R2C2 · L12",
+      "change": "版本身份未决",
+      "patch": {
+        "identity": false
+      },
+      "inputSha256": "32acbd2606756b0e75a532ffb7238b349f60cdefa3c856818fe7bf874837eb99",
+      "expected": {
+        "state": "UNKNOWN",
+        "hit": [
+          "IM-05"
+        ],
+        "block": "document"
+      },
+      "forbid": [
+        "CT-01"
+      ],
+      "actual": {
+        "state": "UNKNOWN",
+        "hit": [
+          "IM-05"
+        ],
+        "block": "document"
+      },
+      "level": "证据不足",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V05",
+      "source": "CN03",
+      "family": "CN",
+      "ref": "profile",
+      "anchor": "CN03 T5R1C2 · L84",
+      "change": "跨表引用多解",
+      "patch": {
+        "resolved": false
+      },
+      "inputSha256": "5e16559dcc773e559ae09543f056a63fddb63e46ccfeb4e47240e42f5895d56c",
+      "expected": {
+        "state": "UNKNOWN",
+        "hit": [
+          "XC-03"
+        ],
+        "block": "reference"
+      },
+      "forbid": [
+        "HA-02"
+      ],
+      "actual": {
+        "state": "UNKNOWN",
+        "hit": [
+          "XC-03"
+        ],
+        "block": "reference"
+      },
+      "level": "证据不足",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V06",
+      "source": "FSIS03",
+      "family": "FSIS",
+      "ref": "method",
+      "anchor": "FSIS03 P28 · L1160",
+      "change": "问题未完整",
+      "patch": {
+        "path": false
+      },
+      "inputSha256": "f26ec492fc55ef96ff00014b39a4eff240fc66f33ee37f0bba25210030a30c29",
+      "expected": {
+        "state": "UNKNOWN",
+        "hit": [
+          "DM-01"
+        ],
+        "block": "method"
+      },
+      "forbid": [
+        "DM-02"
+      ],
+      "actual": {
+        "state": "UNKNOWN",
+        "hit": [
+          "DM-01"
+        ],
+        "block": "method"
+      },
+      "level": "证据不足",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V07",
+      "source": "FSIS03",
+      "family": "FSIS",
+      "ref": "method",
+      "anchor": "FSIS03 P28 · L1160",
+      "change": "仅无适配器",
+      "patch": {
+        "adapter": false
+      },
+      "inputSha256": "095d2696f020cb265596ee36d8462f612b15dc1a8751aac59c7065fca9e780d6",
+      "expected": {
+        "state": "MANUAL",
+        "hit": [],
+        "block": "method"
+      },
+      "forbid": [
+        "DM-01",
+        "DM-02"
+      ],
+      "actual": {
+        "state": "MANUAL",
+        "hit": [],
+        "block": "method"
+      },
+      "level": "人工处理",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V08",
+      "source": "FSIS03",
+      "family": "FSIS",
+      "ref": "method",
+      "anchor": "FSIS03 P28 · L1160",
+      "change": "无出口的配置",
+      "patch": {
+        "graph": {
+          "q": [
+            "q"
+          ]
+        }
+      },
+      "inputSha256": "df7ac3a8eb63cc32fb43418ac3b1cfe5988dcc0de741e04a8bf839c7d82d5729",
+      "expected": {
+        "state": "TECHNICAL",
+        "hit": [
+          "DM-03"
+        ],
+        "block": "configuration"
+      },
+      "forbid": [
+        "DM-02"
+      ],
+      "actual": {
+        "state": "TECHNICAL",
+        "hit": [
+          "DM-03"
+        ],
+        "block": "configuration"
+      },
+      "level": "技术隔离",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V09",
+      "source": "CN04",
+      "family": "CN",
+      "ref": "risk",
+      "anchor": "CN04 T10R118C4 · L387",
+      "change": "可达评分重叠阻止下推",
+      "patch": {
+        "bands": [
+          [
+            1,
+            3
+          ],
+          [
+            3,
+            4
+          ]
+        ]
+      },
+      "inputSha256": "12b22e13823df63b7cb07f5233b2501069441ff0e5753ea4269817e04ae31620",
+      "expected": {
+        "state": "FAIL",
+        "hit": [
+          "RS-01"
+        ],
+        "block": "matrix"
+      },
+      "forbid": [
+        "RS-02"
+      ],
+      "actual": {
+        "state": "FAIL",
+        "hit": [
+          "RS-01"
+        ],
+        "block": "matrix"
+      },
+      "level": "重大候选",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V10",
+      "source": "CN04",
+      "family": "CN",
+      "ref": "severity",
+      "anchor": "CN04 T10R118C3 · L387",
+      "change": "可达评分空档",
+      "patch": {
+        "bands": [
+          [
+            1,
+            2
+          ],
+          [
+            4,
+            4
+          ]
+        ]
+      },
+      "inputSha256": "b77c23e907309d50741bb8ee6cd1656599169e3f1cf8b90b7ebf7e60b673888b",
+      "expected": {
+        "state": "FAIL",
+        "hit": [
+          "RS-01"
+        ],
+        "block": "matrix"
+      },
+      "forbid": [
+        "RS-02"
+      ],
+      "actual": {
+        "state": "FAIL",
+        "hit": [
+          "RS-01"
+        ],
+        "block": "matrix"
+      },
+      "level": "重大候选",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V11",
+      "source": "CN03",
+      "family": "CN",
+      "ref": "riskAlt",
+      "anchor": "CN03 T6R3C3 · L221",
+      "change": "等级可复算但标记不一致",
+      "patch": {
+        "marked": false
+      },
+      "inputSha256": "17f949be4f06e661fd7f281f10f728cefd34ec36d1655f9523deb3d411050294",
+      "expected": {
+        "state": "FAIL",
+        "hit": [
+          "RS-02"
+        ],
+        "block": "classification"
+      },
+      "forbid": [
+        "RS-01"
+      ],
+      "actual": {
+        "state": "FAIL",
+        "hit": [
+          "RS-02"
+        ],
+        "block": "classification"
+      },
+      "level": "重大候选",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V12",
+      "source": "CN03",
+      "family": "CN",
+      "ref": "sevAlt",
+      "anchor": "CN03 T6R3C4 · L221",
+      "change": "有合法例外不误报",
+      "patch": {
+        "marked": false,
+        "exception": true
+      },
+      "inputSha256": "c0080b23839941195f5819d98686abd99bd536197204bcdf5114a480b81e64fe",
+      "expected": {
+        "state": "PASS",
+        "hit": [],
+        "block": null
+      },
+      "forbid": [
+        "RS-02"
+      ],
+      "actual": {
+        "state": "PASS",
+        "hit": [],
+        "block": null
+      },
+      "level": "不列缺陷",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V13",
+      "source": "CN03",
+      "family": "CN",
+      "ref": "origin",
+      "anchor": "CN03 T6R6C6 · L224",
+      "change": "已确认无必要终点",
+      "patch": {
+        "terminals": []
+      },
+      "inputSha256": "5fe9f90d64a914862d82743892a5ec894b2368fbaae1160e14e0cfbd92159ca9",
+      "expected": {
+        "state": "FAIL",
+        "hit": [
+          "CT-01"
+        ],
+        "block": "route"
+      },
+      "forbid": [
+        "CT-02"
+      ],
+      "actual": {
+        "state": "FAIL",
+        "hit": [
+          "CT-01"
+        ],
+        "block": "route"
+      },
+      "level": "重大候选",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V14",
+      "source": "CN03",
+      "family": "CN",
+      "ref": "origin",
+      "anchor": "CN03 T6R6C6 · L224",
+      "change": "未取到终点资料",
+      "patch": {
+        "terminals": [],
+        "complete": false
+      },
+      "inputSha256": "c524027692a03059925d15d18ab3e2e8a277eb6a2a778ef6d09b2d737250d65f",
+      "expected": {
+        "state": "UNKNOWN",
+        "hit": [
+          "CT-02"
+        ],
+        "block": "route"
+      },
+      "forbid": [
+        "CT-01"
+      ],
+      "actual": {
+        "state": "UNKNOWN",
+        "hit": [
+          "CT-02"
+        ],
+        "block": "route"
+      },
+      "level": "证据不足",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V15",
+      "source": "CN03",
+      "family": "CN",
+      "ref": "filter",
+      "anchor": "CN03 T9R5C1 · L434",
+      "change": "自引不是终点",
+      "patch": {
+        "terminals": [
+          "s1"
+        ]
+      },
+      "inputSha256": "438ea0eeb08d7256b75a7f97fbf4c9710a1dca9494e0a6c13043b7db8550f35b",
+      "expected": {
+        "state": "FAIL",
+        "hit": [
+          "CT-03"
+        ],
+        "block": "route"
+      },
+      "forbid": [
+        "CT-02"
+      ],
+      "actual": {
+        "state": "FAIL",
+        "hit": [
+          "CT-03"
+        ],
+        "block": "route"
+      },
+      "level": "重大候选",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V16",
+      "source": "CN03",
+      "family": "CN",
+      "ref": "filterSpec",
+      "anchor": "CN03 T9R5C3 · L434",
+      "change": "有终点但路线待证",
+      "patch": {
+        "verifiedRoute": false
+      },
+      "inputSha256": "d119f61aa7c4a6d4acf360a30313a19a711da2dcb8ff6cd3051cb9dbf468643b",
+      "expected": {
+        "state": "UNKNOWN",
+        "hit": [
+          "CT-02"
+        ],
+        "block": "route"
+      },
+      "forbid": [
+        "CT-01"
+      ],
+      "actual": {
+        "state": "UNKNOWN",
+        "hit": [
+          "CT-02"
+        ],
+        "block": "route"
+      },
+      "level": "证据不足",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V17",
+      "source": "CN04",
+      "family": "CN",
+      "ref": "group",
+      "anchor": "CN04 T10R4C8 · L273",
+      "change": "已确认必需的联合成员缺失",
+      "patch": {
+        "members": [
+          "m1"
+        ]
+      },
+      "inputSha256": "9c4f0b6abcc0cf9d97caef470806fea051f78c7e1c702044a4b372f28c359f30",
+      "expected": {
+        "state": "FAIL",
+        "hit": [
+          "CT-05"
+        ],
+        "block": "group"
+      },
+      "forbid": [
+        "CT-01"
+      ],
+      "actual": {
+        "state": "FAIL",
+        "hit": [
+          "CT-05"
+        ],
+        "block": "group"
+      },
+      "level": "重大候选",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V18",
+      "source": "CN04",
+      "family": "CN",
+      "ref": "group",
+      "anchor": "CN04 T10R4C8 · L273",
+      "change": "组合能力待证",
+      "patch": {
+        "basis": false
+      },
+      "inputSha256": "e9cdb9d010d3f049cc81b4fdb82ba575da0ce18668242029152231e2781e63f2",
+      "expected": {
+        "state": "UNKNOWN",
+        "hit": [
+          "CT-05"
+        ],
+        "block": "group"
+      },
+      "forbid": [
+        "CT-01"
+      ],
+      "actual": {
+        "state": "UNKNOWN",
+        "hit": [
+          "CT-05"
+        ],
+        "block": "group"
+      },
+      "level": "证据不足",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V19",
+      "source": "AFDO01",
+      "family": "AFDO",
+      "ref": "acid2",
+      "anchor": "AFDO01 T7R6C1 · L152",
+      "change": "同一点两行误拆",
+      "patch": {
+        "pointIds": [
+          "P1",
+          "P3",
+          "P2"
+        ]
+      },
+      "inputSha256": "b44ee9b2b9d8cd452920e4fd32923561f2f7e87a107527b809145ae73b98d4d5",
+      "expected": {
+        "state": "TECHNICAL",
+        "hit": [
+          "CT-06"
+        ],
+        "block": "mapping"
+      },
+      "forbid": [
+        "CT-01"
+      ],
+      "actual": {
+        "state": "TECHNICAL",
+        "hit": [
+          "CT-06"
+        ],
+        "block": "mapping"
+      },
+      "level": "技术隔离",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V20",
+      "source": "CN04",
+      "family": "CN",
+      "ref": "accept",
+      "anchor": "CN04 T12R3C3 · L430",
+      "change": "不同点被合并",
+      "patch": {
+        "pointIds": [
+          "P1",
+          "P1",
+          "P1"
+        ]
+      },
+      "inputSha256": "2fff5edd1a0f0f571457066d600e1283e60bbe50727681730703d34d31ccf77b",
+      "expected": {
+        "state": "TECHNICAL",
+        "hit": [
+          "CT-06"
+        ],
+        "block": "mapping"
+      },
+      "forbid": [
+        "CT-01"
+      ],
+      "actual": {
+        "state": "TECHNICAL",
+        "hit": [
+          "CT-06"
+        ],
+        "block": "mapping"
+      },
+      "level": "技术隔离",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V21",
+      "source": "AFDO03",
+      "family": "AFDO",
+      "ref": "cool",
+      "anchor": "AFDO03 T7R5C3 · L117",
+      "change": "完整时序判据无起点",
+      "patch": {
+        "start": ""
+      },
+      "inputSha256": "9d9070661105b4799714ca8169f7c676c14a96ce4359e5260dd0ffc5b413969a",
+      "expected": {
+        "state": "FAIL",
+        "hit": [
+          "CL-01"
+        ],
+        "block": "criterion"
+      },
+      "forbid": [
+        "RF-01"
+      ],
+      "actual": {
+        "state": "FAIL",
+        "hit": [
+          "CL-01"
+        ],
+        "block": "criterion"
+      },
+      "level": "重大候选",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V22",
+      "source": "AFDO03",
+      "family": "AFDO",
+      "ref": "cool",
+      "anchor": "AFDO03 T7R5C3 · L117",
+      "change": "未提供计时附件",
+      "patch": {
+        "start": "",
+        "complete": false
+      },
+      "inputSha256": "5e124cac2e398b29ecd603edc50d49bc8512ddd016bc0e3d009829dac33d15eb",
+      "expected": {
+        "state": "UNKNOWN",
+        "hit": [
+          "CL-01"
+        ],
+        "block": "criterion"
+      },
+      "forbid": [
+        "CP-01"
+      ],
+      "actual": {
+        "state": "UNKNOWN",
+        "hit": [
+          "CL-01"
+        ],
+        "block": "criterion"
+      },
+      "level": "证据不足",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V23",
+      "source": "CN04",
+      "family": "CN",
+      "ref": "fresh",
+      "anchor": "CN04 T4R10C3 · L130",
+      "change": "超出引用适用范围",
+      "patch": {
+        "scope": "outside"
+      },
+      "inputSha256": "5d0974f7cfd148cab4dffaa747bfcbb831f2e00537ff2755149115fc76a3f21e",
+      "expected": {
+        "state": "FAIL",
+        "hit": [
+          "EV-02"
+        ],
+        "block": "citation"
+      },
+      "forbid": [
+        "CT-01"
+      ],
+      "actual": {
+        "state": "FAIL",
+        "hit": [
+          "EV-02"
+        ],
+        "block": "citation"
+      },
+      "level": "待定级",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V24",
+      "source": "CN04",
+      "family": "CN",
+      "ref": "fresh",
+      "anchor": "CN04 T4R10C3 · L130",
+      "change": "适用资料待补",
+      "patch": {
+        "scope": "unknown"
+      },
+      "inputSha256": "c2749bf91a71150857a9694f07533972d3897fedd390b3666aeb4f4f3702d304",
+      "expected": {
+        "state": "UNKNOWN",
+        "hit": [
+          "EV-01"
+        ],
+        "block": "claim"
+      },
+      "forbid": [
+        "EV-02"
+      ],
+      "actual": {
+        "state": "UNKNOWN",
+        "hit": [
+          "EV-01"
+        ],
+        "block": "claim"
+      },
+      "level": "证据不足",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V25",
+      "source": "CN04",
+      "family": "CN",
+      "ref": "screen",
+      "anchor": "CN04 T12R3C6 · L430",
+      "change": "不得借用相邻活动岗位",
+      "patch": {
+        "owners": [
+          "operator",
+          ""
+        ]
+      },
+      "inputSha256": "6897853f4421990acf568b1fe6c3282049a56f676406bc89d8715cc514140d74",
+      "expected": {
+        "state": "FAIL",
+        "hit": [
+          "MO-01"
+        ],
+        "block": "activity"
+      },
+      "forbid": [
+        "CT-01"
+      ],
+      "actual": {
+        "state": "FAIL",
+        "hit": [
+          "MO-01"
+        ],
+        "block": "activity"
+      },
+      "level": "普通候选",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V26",
+      "source": "CN04",
+      "family": "CN",
+      "ref": "docCheck",
+      "anchor": "CN04 T12R3C6 · L430",
+      "change": "岗位资料缺页",
+      "patch": {
+        "owners": [
+          "operator",
+          ""
+        ],
+        "complete": false
+      },
+      "inputSha256": "c8fce35fd921f3ec3fe00d91a17c77858a344975997d23b081b34068f6efc8de",
+      "expected": {
+        "state": "UNKNOWN",
+        "hit": [
+          "MO-01"
+        ],
+        "block": "activity"
+      },
+      "forbid": [
+        "CP-01"
+      ],
+      "actual": {
+        "state": "UNKNOWN",
+        "hit": [
+          "MO-01"
+        ],
+        "block": "activity"
+      },
+      "level": "证据不足",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V27",
+      "source": "FSIS01",
+      "family": "FSIS",
+      "ref": "sampling",
+      "anchor": "FSIS01 P17C5 · L1027",
+      "change": "已确认缺抽样单位",
+      "patch": {
+        "sampleUnit": ""
+      },
+      "inputSha256": "17f21401a2024ef5fca484dabea66a4f443c587d2e8ec6e9661de58a794c3e0f",
+      "expected": {
+        "state": "FAIL",
+        "hit": [
+          "CP-01"
+        ],
+        "block": "sampling"
+      },
+      "forbid": [
+        "AU-01"
+      ],
+      "actual": {
+        "state": "FAIL",
+        "hit": [
+          "CP-01"
+        ],
+        "block": "sampling"
+      },
+      "level": "普通候选",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V28",
+      "source": "FSIS01",
+      "family": "FSIS",
+      "ref": "sampling2",
+      "anchor": "FSIS01 P17C5 · L1027",
+      "change": "计划抽样量非正",
+      "patch": {
+        "units": 0
+      },
+      "inputSha256": "3861367f7146ec6eec8c0ed5a7cb9b48783d88c9dab86017acc5f8814e527c83",
+      "expected": {
+        "state": "FAIL",
+        "hit": [
+          "CP-01"
+        ],
+        "block": "sampling"
+      },
+      "forbid": [
+        "AU-01"
+      ],
+      "actual": {
+        "state": "FAIL",
+        "hit": [
+          "CP-01"
+        ],
+        "block": "sampling"
+      },
+      "level": "待定级",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V29",
+      "source": "CN04",
+      "family": "CN",
+      "ref": "detector",
+      "anchor": "CN04 T10R118C8 · L387",
+      "change": "判据与读数对象不同",
+      "patch": {
+        "observed": "indirect"
+      },
+      "inputSha256": "1ac5cd26e9a707a9e852ff187dcbf6bbc0579598830f927fd23eefa054beb34f",
+      "expected": {
+        "state": "UNKNOWN",
+        "hit": [
+          "MO-02"
+        ],
+        "block": "comparison"
+      },
+      "forbid": [
+        "CT-01"
+      ],
+      "actual": {
+        "state": "UNKNOWN",
+        "hit": [
+          "MO-02"
+        ],
+        "block": "comparison"
+      },
+      "level": "证据不足",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V30",
+      "source": "CN04",
+      "family": "CN",
+      "ref": "detectorLog",
+      "anchor": "CN04 T11R4C9 · L421",
+      "change": "有桥接证据仍须审查",
+      "patch": {
+        "observed": "indirect",
+        "linked": true
+      },
+      "inputSha256": "dfd79743d76ea79b572ca1caeec8038d2016cc82956cc76447c806d732928057",
+      "expected": {
+        "state": "MANUAL",
+        "hit": [],
+        "block": "comparison"
+      },
+      "forbid": [
+        "MO-02"
+      ],
+      "actual": {
+        "state": "MANUAL",
+        "hit": [],
+        "block": "comparison"
+      },
+      "level": "人工处理",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V31",
+      "source": "AFDO03",
+      "family": "AFDO",
+      "ref": "cool",
+      "anchor": "AFDO03 T7R5C3 · L117",
+      "change": "跨版表单不得拼栏",
+      "patch": {
+        "forms": [
+          {
+            "binding": "B",
+            "fields": [
+              "start"
+            ]
+          },
+          {
+            "binding": "A",
+            "fields": [
+              "end"
+            ]
+          }
+        ]
+      },
+      "inputSha256": "37609ddf5cfa4a4d52b9fded22546ffca655c8f14765afa631c13dd091da98cc",
+      "expected": {
+        "state": "FAIL",
+        "hit": [
+          "RF-01"
+        ],
+        "block": "form"
+      },
+      "forbid": [
+        "OE-01"
+      ],
+      "actual": {
+        "state": "FAIL",
+        "hit": [
+          "RF-01"
+        ],
+        "block": "form"
+      },
+      "level": "重大候选",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V32",
+      "source": "AFDO03",
+      "family": "AFDO",
+      "ref": "date",
+      "anchor": "AFDO03 T7R6C3 · L118",
+      "change": "表单未集齐",
+      "patch": {
+        "forms": [],
+        "complete": false
+      },
+      "inputSha256": "e69489ce61ffc3a7a3ec9d13826da5e6ee51784b7f5b8dbb90ab9e5dc5a6aecf",
+      "expected": {
+        "state": "UNKNOWN",
+        "hit": [
+          "RF-01"
+        ],
+        "block": "form"
+      },
+      "forbid": [
+        "OE-01"
+      ],
+      "actual": {
+        "state": "UNKNOWN",
+        "hit": [
+          "RF-01"
+        ],
+        "block": "form"
+      },
+      "level": "证据不足",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V33",
+      "source": "AFDO01",
+      "family": "AFDO",
+      "ref": "acidLog",
+      "anchor": "AFDO01 T7R5C4 · L151",
+      "change": "校准值不能当产品值",
+      "patch": {
+        "read": "calibration"
+      },
+      "inputSha256": "32fb0d1d2009389bfd2857cca252a5ba5cc0c33ec683d61a29b8fed8cbd06157",
+      "expected": {
+        "state": "UNKNOWN",
+        "hit": [
+          "RF-02"
+        ],
+        "block": "reading"
+      },
+      "forbid": [
+        "OE-02"
+      ],
+      "actual": {
+        "state": "UNKNOWN",
+        "hit": [
+          "RF-02"
+        ],
+        "block": "reading"
+      },
+      "level": "证据不足",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V34",
+      "source": "CN04",
+      "family": "CN",
+      "ref": "stageC",
+      "anchor": "CN04 T11R3C8 · L420",
+      "change": "核实表单设计用设定代实测",
+      "patch": {
+        "read": "setpoint",
+        "substitution": true
+      },
+      "inputSha256": "fee91b2fd139e3e1e52e8402b3e916651a88c23c0b2f548f39bc2ac5b3e58794",
+      "expected": {
+        "state": "FAIL",
+        "hit": [
+          "RF-02"
+        ],
+        "block": "reading"
+      },
+      "forbid": [
+        "OE-02"
+      ],
+      "actual": {
+        "state": "FAIL",
+        "hit": [
+          "RF-02"
+        ],
+        "block": "reading"
+      },
+      "level": "重大候选",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V35",
+      "source": "CN04",
+      "family": "CN",
+      "ref": "release",
+      "anchor": "CN04 §11.4.4 · L475",
+      "change": "用处置批准角色替代放行授权",
+      "patch": {
+        "release": "disposal-only"
+      },
+      "inputSha256": "07b8b660faf3284418e973f2c7edafde939a18c7262cdccb4c9f46bc27a748e3",
+      "expected": {
+        "state": "FAIL",
+        "hit": [
+          "AP-01"
+        ],
+        "block": "release"
+      },
+      "forbid": [
+        "CP-01"
+      ],
+      "actual": {
+        "state": "FAIL",
+        "hit": [
+          "AP-01"
+        ],
+        "block": "release"
+      },
+      "level": "重大候选",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V36",
+      "source": "CN04",
+      "family": "CN",
+      "ref": "releaseTitle",
+      "anchor": "CN04 §11.4.4 · L474",
+      "change": "授权附件未提供",
+      "patch": {
+        "release": "",
+        "complete": false
+      },
+      "inputSha256": "cd0175ef2d3747337a39ed23948262964b46c797b2486c002b9fcdfc97f06551",
+      "expected": {
+        "state": "UNKNOWN",
+        "hit": [
+          "AP-01"
+        ],
+        "block": "release"
+      },
+      "forbid": [
+        "OE-02"
+      ],
+      "actual": {
+        "state": "UNKNOWN",
+        "hit": [
+          "AP-01"
+        ],
+        "block": "release"
+      },
+      "level": "证据不足",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    },
+    {
+      "id": "V37",
+      "source": "CN03",
+      "family": "CN",
+      "ref": "profile",
+      "anchor": "CN03 T5R1C2 · L84",
+      "change": "已证实范围排除",
+      "patch": {
+        "applicable": false
+      },
+      "inputSha256": "21b29c090f60d5f905149a9f20065608b4095447eeea5772f9b299efe5d12050",
+      "expected": {
+        "state": "NOT_APPLICABLE",
+        "hit": [],
+        "block": null
+      },
+      "forbid": [
+        "HA-02",
+        "CT-01"
+      ],
+      "actual": {
+        "state": "NOT_APPLICABLE",
+        "hit": [],
+        "block": null
+      },
+      "level": "不列缺陷",
+      "signature": null,
+      "kind": "synthetic",
+      "blindEligible": false
+    }
+  ]
+}

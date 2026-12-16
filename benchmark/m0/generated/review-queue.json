@@ -1,0 +1,131 @@
+{
+  "revision": "M0.3-DEV",
+  "rulesHash": "685685360032fd37913f15ed89ce9c91edfc83767226397ef81c2ff64f1da443",
+  "samples": [
+    {
+      "id": "CN04",
+      "enterprise": "",
+      "family": "CN",
+      "sha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "split": "dev",
+      "exposed": true,
+      "permit": "",
+      "redactionSignoff": "",
+      "anchors": [
+        "field:source.edition @ CN04 T1R2C2 · L12",
+        "field:material.spec @ CN04 T4R10C3 · L130",
+        "field:hazard.likelihood @ CN04 T10R3C4 · L272；CN04 T10R118C4 · L387；CN03 T6R3C3 · L221",
+        "field:hazard.severity @ CN04 T10R3C3 · L272；CN04 T10R118C3 · L387；CN03 T6R3C4 · L221",
+        "field:control.joint @ CN04 T10R4C8 · L273；CN04 T12R4C1 · L431；CN04 T12R5C1 · L432；CN04 T11R3C8 · L420",
+        "field:criterion.operator @ CN04 T11R4C3 · L421",
+        "field:deviation.trigger @ CN04 §11.4 · L473；CN04 T12R3C3 · L430",
+        "field:deviation.release @ CN04 §11.4.4 · L474；CN04 §11.4.4 · L475",
+        "edge:R01 @ CN04 T12R4C1 · L431",
+        "edge:R02 @ CN04 T12R5C1 · L432",
+        "edge:R03 @ CN04 T11R3C8 · L420",
+        "edge:R04 @ CN04 T10R4C8 · L273；CN04 T12R4C1 · L431",
+        "edge:R05 @ CN04 T10R4C8 · L273；CN04 T12R5C1 · L432",
+        "edge:R06 @ CN04 T10R4C8 · L273；CN04 T11R3C8 · L420",
+        "edge:R07 @ CN04 T10R118C8 · L387；CN04 T11R4C3 · L421；CN04 T11R4C9 · L421",
+        "edge:R08 @ CN04 T12R3C6 · L430；CN04 T12R3C3 · L430",
+        "edge:R09 @ CN04 T12R3C6 · L430；CN04 T12R3C3 · L430"
+      ]
+    },
+    {
+      "id": "FSIS03",
+      "enterprise": "",
+      "family": "FSIS",
+      "sha256": "a29f84026fb1541cbb2a20c9a0bc7c41483b463b88a3c6f611bb44139051fe74",
+      "split": "dev",
+      "exposed": true,
+      "permit": "",
+      "redactionSignoff": "",
+      "anchors": [
+        "field:method.version @ FSIS03 P28 · L1160"
+      ]
+    },
+    {
+      "id": "CN03",
+      "enterprise": "",
+      "family": "CN",
+      "sha256": "117163d4d1d33abe6a38a4cdca6d3aecb359a9b32a9129b5b6b38c56a1538857",
+      "split": "dev",
+      "exposed": true,
+      "permit": "",
+      "redactionSignoff": "",
+      "anchors": [
+        "field:control.terminal @ CN03 T6R6C6 · L224；CN03 T9R5C1 · L434；CN03 T9R5C3 · L434；CN03 T5R1C2 · L84",
+        "edge:R10 @ CN03 T6R6C6 · L224；CN03 T9R5C1 · L434；CN03 T9R5C3 · L434；CN03 T5R1C2 · L84"
+      ]
+    },
+    {
+      "id": "FSIS01",
+      "enterprise": "",
+      "family": "FSIS",
+      "sha256": "74f2a84c7df730b10a8088a8907efeb93b2c24d55ff15cd40bfbeb752ca192ef",
+      "split": "dev",
+      "exposed": true,
+      "permit": "",
+      "redactionSignoff": "",
+      "anchors": [
+        "field:monitor.sample @ FSIS01 P17C5 · L1027；FSIS01 P17C5 · L1027",
+        "edge:R17 @ FSIS01 P17C5 · L1027；FSIS01 P17C5 · L1027"
+      ]
+    },
+    {
+      "id": "CN02",
+      "enterprise": "",
+      "family": "CN",
+      "sha256": "3d998a42f0634244cb38bdd5c31963ce06ca3a6d8a9162059c1546880e7f785a",
+      "split": "dev",
+      "exposed": true,
+      "permit": "",
+      "redactionSignoff": "",
+      "anchors": [
+        "field:deviation.scope @ CN02 T9R5C9 · L404",
+        "edge:R11 @ CN02 T9R5C5 · L404；CN02 T9R5C9 · L404"
+      ]
+    },
+    {
+      "id": "AFDO01",
+      "enterprise": "",
+      "family": "AFDO",
+      "sha256": "424ee881a4da4ab4e4025ba693bc9026462c8a986d0345c3544f78558d8a8c41",
+      "split": "dev",
+      "exposed": true,
+      "permit": "",
+      "redactionSignoff": "",
+      "anchors": [
+        "edge:R12 @ AFDO01 T7R5C1 · L151；AFDO01 T7R5C4 · L151",
+        "edge:R13 @ AFDO01 T7R6C1 · L152；AFDO01 T7R5C4 · L151"
+      ]
+    },
+    {
+      "id": "AFDO03",
+      "enterprise": "",
+      "family": "AFDO",
+      "sha256": "e0a1dae71dacfa09271fc604454fa54756328356055e79a9e88ac432c419e4cf",
+      "split": "dev",
+      "exposed": true,
+      "permit": "",
+      "redactionSignoff": "",
+      "anchors": [
+        "edge:R14 @ AFDO03 T7R5C3 · L117",
+        "edge:R15 @ AFDO03 T7R6C3 · L118"
+      ]
+    },
+    {
+      "id": "AFDO06",
+      "enterprise": "",
+      "family": "AFDO",
+      "sha256": "c42458c90b77567086a4593e40a78c23d77e0abf998b011139ac83e4ba9b9960",
+      "split": "dev",
+      "exposed": true,
+      "permit": "",
+      "redactionSignoff": "",
+      "anchors": [
+        "edge:R16 @ AFDO06 T7R4C3 · L111；AFDO06 T7R4C8 · L111"
+      ]
+    }
+  ]
+}
