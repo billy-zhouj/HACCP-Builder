@@ -48,9 +48,15 @@ model User {
   stripeCustomerId        String?
   dataDeletionRequestedAt DateTime? // set when user requests account/data purge
 
-  plans    Plan[]
-  orders   Order[]
-  sessions SessionToken[]
+  plans         Plan[]
+  orders        Order[]
+  sessions      SessionToken[]
+  sourceFiles      SourceFile[]
+  importBatches    ImportBatch[]
+  reviewRecords    ReviewRecord[]
+  stepMatchReviews StepMatch[] @relation("StepMatchReviewer")
+  fieldCandidates  FieldCandidate[]
+  factVersions     FactVersion[]
 }
 
 // Lightweight session/login audit record, kept separate from NextAuth's own
@@ -94,6 +100,11 @@ model Plan {
   mockRecallRecords MockRecallRecord[]
   haccpTeamMembers  HaccpTeamMember[]
   orders            Order[]
+  sourceFiles       SourceFile[]
+  importBatches     ImportBatch[]
+  stepMatches       StepMatch[]
+  fieldCandidates   FieldCandidate[]
+  factVersions      FactVersion[]
 
   @@index([userId])
 }
@@ -264,7 +275,8 @@ model ProcessStep {
   name        String
   description String?
 
-  hazards Hazard[]
+  hazards     Hazard[]
+  stepMatches StepMatch[]
 
   @@index([productId])
 }
@@ -386,6 +398,231 @@ model PlanExport {
   createdAt DateTime @default(now())
 
   @@index([planId])
+}
+
+// --- M1 import review -----------------------------------------------------
+// A source document version registered against a plan. Identity is the plan
+// plus the SHA-256 of the original bytes: identical bytes reuse the same row,
+// while same-named files with different content become linked versions.
+model SourceFile {
+  id     String @id @default(cuid())
+  planId String
+  plan   Plan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  name     String
+  sha256   String
+  parser   String
+  template Boolean @default(false)
+  example  Boolean @default(false)
+
+  previousId String?
+  previous   SourceFile?  @relation("SourceFileLineage", fields: [previousId], references: [id], onDelete: SetNull)
+  next       SourceFile[] @relation("SourceFileLineage")
+
+  uploadedById String
+  uploadedBy   User   @relation(fields: [uploadedById], references: [id], onDelete: Cascade)
+
+  createdAt DateTime      @default(now())
+  batches   ImportBatch[]
+
+  @@unique([planId, sha256])
+  @@index([planId])
+  @@index([uploadedById])
+}
+
+// One parse run of a source file. `fingerprint` identifies identical parser
+// output, so a repeated submission reuses the batch instead of appending
+// duplicates; a different parser or anchor set becomes a new batch.
+model ImportBatch {
+  id     String @id @default(cuid())
+  planId String
+  plan   Plan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  sourceFileId String
+  sourceFile   SourceFile @relation(fields: [sourceFileId], references: [id], onDelete: Cascade)
+
+  createdById String
+  createdBy   User   @relation(fields: [createdById], references: [id], onDelete: Cascade)
+
+  // Parse outcome only. Allowed values: "PARSED" | "PARTIAL" | "FAILED".
+  // Review decisions are append-only ReviewRecord rows, not a batch state.
+  status      String   @default("PARSED")
+  parser      String
+  issues      String[] @default([])
+  fingerprint String
+  createdAt   DateTime @default(now())
+
+  anchors SourceAnchor[]
+  reviews ReviewRecord[]
+
+  @@unique([sourceFileId, fingerprint])
+  @@index([planId])
+  @@index([sourceFileId])
+  @@index([createdById])
+}
+
+// A location in a source file, as parsed or manually transcribed. `at` is the
+// stable within-batch coordinate (table/row/cell or paragraph), `field` is the
+// proposed dictionary key, and `hold` explains why content is isolated from
+// adoption (template, example, masked, structural uncertainty). `position`
+// preserves the parser's or transcription's ordering.
+model SourceAnchor {
+  id      String      @id @default(cuid())
+  batchId String
+  batch   ImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  at       String
+  raw      String
+  heading  String  @default("")
+  field    String?
+  hold     String?
+  position Int     @default(0)
+
+  transcriptionBy String?
+  transcriptionAt DateTime?
+
+  createdAt       DateTime        @default(now())
+  reviews         ReviewRecord[]
+  stepMatches     StepMatch[]
+  fieldCandidates FieldCandidate[]
+
+  @@unique([batchId, at])
+  @@index([batchId])
+}
+
+// Append-only review decision on one anchor. The raw text and source identity
+// are snapshotted at decision time, and the reviewer identity is always the
+// signed-in user — never a client-supplied field.
+model ReviewRecord {
+  id      String      @id @default(cuid())
+  batchId String
+  batch   ImportBatch @relation(fields: [batchId], references: [id], onDelete: Cascade)
+
+  anchorId String
+  anchor   SourceAnchor @relation(fields: [anchorId], references: [id], onDelete: Cascade)
+
+  at     String
+  field  String
+  reason String
+  // Allowed values: "核对一致" | "排除" | "待补证"
+  status String
+
+  reviewerId   String
+  reviewer     User   @relation(fields: [reviewerId], references: [id], onDelete: Cascade)
+  reviewerName String
+
+  // Snapshot of the reviewed anchor / source version at decision time.
+  raw             String
+  heading         String   @default("")
+  hold            String?
+  sha256          String
+  parser          String
+  transcriptionBy String?
+  transcriptionAt DateTime?
+  time            DateTime @default(now())
+
+  @@index([batchId])
+  @@index([anchorId])
+  @@index([reviewerId])
+}
+
+// A same-name pairing candidate between a source `flow.step` anchor and a plan
+// step. Name matches are only candidates: rows start PENDING and become
+// CONFIRMED or REJECTED only through an explicit reviewer action. `rule`
+// records why the candidate needs attention (for example IM-02 when several
+// same-name steps cannot be uniquely paired).
+model StepMatch {
+  id     String @id @default(cuid())
+  planId String
+  plan   Plan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  anchorId String
+  anchor   SourceAnchor @relation(fields: [anchorId], references: [id], onDelete: Cascade)
+
+  processStepId String
+  processStep   ProcessStep @relation(fields: [processStepId], references: [id], onDelete: Cascade)
+
+  // Allowed values: "PENDING" | "CONFIRMED" | "REJECTED"
+  status String  @default("PENDING")
+  rule   String?
+  reason String?
+
+  reviewerId   String?
+  reviewer     User?     @relation("StepMatchReviewer", fields: [reviewerId], references: [id], onDelete: SetNull)
+  reviewerName String?
+  reviewedAt   DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@unique([anchorId, processStepId])
+  @@index([planId])
+  @@index([anchorId])
+  @@index([processStepId])
+  @@index([status])
+}
+
+// Links one source anchor to a logical field/scope candidate so values from
+// different source versions can be compared without overwriting the anchors.
+model FieldCandidate {
+  id     String @id @default(cuid())
+  planId String
+  plan   Plan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  anchorId String
+  anchor   SourceAnchor @relation(fields: [anchorId], references: [id], onDelete: Cascade)
+
+  field String
+  scope String
+
+  createdById String
+  createdBy   User   @relation(fields: [createdById], references: [id], onDelete: Cascade)
+
+  createdAt DateTime    @default(now())
+  facts     FactSource[]
+
+  @@unique([anchorId, field, scope])
+  @@index([planId, field, scope])
+  @@index([anchorId])
+  @@index([createdById])
+}
+
+// A reviewed fact for one field/scope. Append-only: a new source or revision
+// adds a version; prior versions and source anchors are never overwritten.
+model FactVersion {
+  id     String @id @default(cuid())
+  planId String
+  plan   Plan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  field String
+  scope String
+  // Allowed values: "SELECT" | "REVISE"
+  decision String
+  value    String
+  reason   String
+  version  Int
+
+  reviewerId   String
+  reviewer     User   @relation(fields: [reviewerId], references: [id], onDelete: Cascade)
+  reviewerName String
+  time         DateTime @default(now())
+
+  sources FactSource[]
+
+  @@unique([planId, field, scope, version])
+  @@index([planId, field, scope])
+  @@index([reviewerId])
+}
+
+// Join table that preserves which candidates a fact version was based on, so
+// a resolved value can be traced back to every original source anchor.
+model FactSource {
+  factId      String
+  fact        FactVersion  @relation(fields: [factId], references: [id], onDelete: Cascade)
+  candidateId String
+  candidate   FieldCandidate @relation(fields: [candidateId], references: [id], onDelete: Cascade)
+
+  @@id([factId, candidateId])
+  @@index([candidateId])
 }
 
 // Processed Stripe webhook events, used for idempotent fulfillment.

@@ -159,7 +159,8 @@ docker run -d --name haccp-postgres -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=hacc
 - **凭据登录而非 OAuth**。邮箱 + 密码（bcrypt 12 轮哈希），会话为签名的 JWT（`NEXTAUTH_SECRET`）。
 - **保留模型**。标准套餐的计划在创建时设置 `retentionExpiresAt`
   （`DEFAULT_RETENTION_DAYS`，默认 90 天），解锁/订阅事件时刷新；有效的存储订阅会移除该期限。
-  > 注意：实际的清理任务尚未实现，见下方「待办事项」。
+  > 清理任务由部署方通过 `POST /api/cron/retention-purge` 定时调用（见
+  > DEPLOYMENT.md），需设置 `CRON_SECRET`；未配置时该端点拒绝执行。
 - **用户主动删除**。`DELETE /api/plans/[id]` 通过级联删除删除计划及其全部关联数据。
   控制台提供「删除」按钮并带二次确认。
 
@@ -177,12 +178,11 @@ docker run -d --name haccp-postgres -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=hacc
 
 ## 待办事项 / 后续计划
 
-1. **保留期清理任务** — 尚无定时任务清除超过 `retentionExpiresAt` 的计划。
-2. **账户删除流程** — 尚无用户可见的「删除账号及全部数据」动作（级联关系已就绪）。
-3. **邮箱验证 / 密码重置** — 注册即刻完成，无邮箱验证环节。
-4. **PDF 导出** — 在 docx 之外按需增加。
-5. **正式审核/签署步骤** — 例如导出前的电子签名或「[姓名] 于 [日期] 审核」确认。
-6. **模板与判定树语言的法规复核** — 模板语言遵循标准 Codex/NACMCF 结构，未经食品安全
+1. **账户删除流程** — 尚无用户可见的「删除账号及全部数据」动作（级联关系已就绪）。
+2. **邮箱验证 / 密码重置** — 注册即刻完成，无邮箱验证环节。
+3. **PDF 导出** — 在 docx 之外按需增加。
+4. **正式审核/签署步骤** — 例如导出前的电子签名或「[姓名] 于 [日期] 审核」确认。
+5. **模板与判定树语言的法规复核** — 模板语言遵循标准 Codex/NACMCF 结构，未经食品安全
    顾问、律师或监管机构审查，请作为起草起点而非合规保证。
-7. **生产数据库** — Postgres 已是配置的 provider（见 DEPLOYMENT.md）；字符串类型的枚举字段
+6. **生产数据库** — Postgres 已是配置的 provider（见 DEPLOYMENT.md）；字符串类型的枚举字段
    与 JSON 字符串 `facilityProfile` 可按需转换为原生 Prisma `enum`/`Json` 类型。

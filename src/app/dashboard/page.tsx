@@ -30,7 +30,7 @@ export default async function DashboardPage() {
 
       <Link href="/dashboard/import" className="mt-6 block rounded-xl border border-brand-100 bg-brand-50 p-5 text-brand-900 hover:border-brand-500">
         <strong>导入已有计划 · 原文核对 →</strong>
-        <p className="mt-1 text-sm">在本机查看 Word 表格与字段候选，不改动下方计划。</p>
+        <p className="mt-1 text-sm">选择计划并导入 Word 原文；解析批次与核对记录保存在所选计划下，不改写计划原有内容。</p>
       </Link>
 
       {plans.length > 0 && <Link href="/dashboard/inventory" prefetch={false} className="mt-3 inline-block text-sm text-brand-700 underline">只读盘点已有计划的新旧判定树回答</Link>}

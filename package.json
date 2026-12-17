@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "tsx --test tests/ccp.test.ts tests/sop-templates.test.ts tests/allergen-library.test.ts tests/standards-version.test.ts tests/compliance-claims.test.ts tests/m0.test.ts tests/m0-labels.test.ts tests/m0-validation.test.ts tests/m1.test.ts",
+    "test": "tsx --test tests/ccp.test.ts tests/sop-templates.test.ts tests/allergen-library.test.ts tests/standards-version.test.ts tests/compliance-claims.test.ts tests/m0.test.ts tests/m0-labels.test.ts tests/m0-validation.test.ts tests/m1.test.ts tests/import-persistence.test.ts tests/m1-pairing-conflicts.test.ts",
     "m1:typecheck": "tsc --noEmit --strict --skipLibCheck --moduleResolution bundler --module esnext --target ES2020 --jsx preserve --resolveJsonModule --esModuleInterop src/app/dashboard/import/page.tsx tests/m1.test.ts",
     "m0": "tsx benchmark/m0/check.ts",
     "m0:review": "tsx benchmark/m0/workflow.ts",
