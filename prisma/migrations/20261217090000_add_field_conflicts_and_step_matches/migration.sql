@@ -124,4 +124,3 @@ ALTER TABLE "FactSource" ADD CONSTRAINT "FactSource_factId_fkey" FOREIGN KEY ("f
 
 -- AddForeignKey
 ALTER TABLE "FactSource" ADD CONSTRAINT "FactSource_candidateId_fkey" FOREIGN KEY ("candidateId") REFERENCES "FieldCandidate"("id") ON DELETE CASCADE ON UPDATE CASCADE;
-
