@@ -1,4 +1,22 @@
 import test from 'node:test';
+import {reviewProcess,processFor} from '../src/lib/materialProcess';
+test('全部218行均关联真实编码；根茎全粉与淀粉隔离',()=>{
+ for(const row of foodScopes.values())assert.ok(row.examples.length&&row.examples.every(id=>materials.some(m=>m.id===id)));
+ assert.ok(foodScopes.get('560-3')?.examples.includes('grain.potatoFlour'));
+ assert.ok(!foodScopes.get('560-3')?.examples.includes('grain.potatoStarch'));
+ assert.ok(!foodScopes.get('560-4')?.examples.includes('grain.potatoFlour'));
+});
+test('加工条件与储存、名称分离，保留未知事实和冲突',()=>{
+ assert.deepEqual(lookup('冻虾仁').process.codes,[]);
+ assert.equal(lookup('花生',{process:['生制','水煮']}).status,'CONFLICT');
+ assert.equal(reviewProcess(processFor('K1b'),['水煮']).status,'MANUAL');
+ assert.equal(reviewProcess(processFor('K1b'),['生制']).status,'PROCESS_MISMATCH');
+ assert.equal(reviewProcess(processFor('A2b'),['完全烘烤']).status,'NEED_FACTS');
+ assert.equal(reviewProcess(processFor('A2b'),['完全烘烤','烤后加馅']).status,'MANUAL');
+ assert.equal(reviewProcess(processFor('563-1'),['冷榨']).status,'NEED_FACTS');
+ assert.equal(reviewProcess(processFor('563-1'),['非高度精炼']).status,'PROCESS_MISMATCH');
+ assert.deepEqual(reviewProcess([],['特殊处理']).unknown,['特殊处理']);
+});
 import {foodScopes,reviewStorage} from '../src/lib/fdaMaterials';
 test('储存状态不能单独确认适用，常温脚注仅在常温提示',()=>{
   const item={storage:['常温','冷藏'] as ('常温'|'冷藏')[],ambientNotes:[{n:'3',text:'scope'}]};

@@ -7,6 +7,7 @@ import {checks} from '../../src/lib/m0b';
 import {codex75,codexIntact,localGuides,guideIntact,references} from '../../src/lib/hazardKnowledge';
 
 import {seafood,seafoodReview,seafoodIndex} from '../../src/lib/seafoodGuide';
+import {isoManufacturing,isoCommon} from '../../src/lib/isoPathways';
 async function verify() {
   for (const source of [...snapshots,codex75]) {
     const file=join(archive,source.file);
@@ -23,7 +24,7 @@ async function verify() {
     if(!ok) process.exitCode=1;
   }
   // Supplied copies are not interchangeable with web downloads.
-  for(const source of [...localGuides,seafood]){
+  for(const source of [...localGuides,seafood,isoManufacturing,isoCommon]){
     const ok=guideIntact(source);
     console.log(ok?'OK_LOCAL':'MISSING_OR_CHANGED',source.file,source.sha256);
     if(!ok){

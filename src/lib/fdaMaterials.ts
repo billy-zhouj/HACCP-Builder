@@ -1,7 +1,10 @@
 import {families, materials, Family, MaterialContext} from './foodMaterials';
 import {guideIndex} from './guideReview';
 
-export const mappingVersion='FDA-A1-2024-MAT-1';
+import {bindHazard} from './hazardTerms';
+import {extensions} from './materialExtensions';
+import {processFor,processRows} from './materialProcess';
+export const mappingVersion='FDA-A1-2024-MAT-2';
 // Table 1: table letter + printed number (unique). Table 2: PDF page + row (numbers repeat).
 // Food | form / scope check | family[.example slug ...]. Examples are retrieval hints, never equivalence.
 const definitions=`
@@ -240,9 +243,14 @@ export const foodScopes=new Map(definitions.trim().split('\n').map(line=>{
     }
     return family as Family;
   });
-  if(!food||!check)throw Error(line);
-  return [key,{food,check,examples,families:groups}] as const;
+  for(const [id,keys] of extensions)if(keys.split(' ').includes(key)){
+    if(!ids.has(id)||!groups.some(g=>id.startsWith(g+'.')))throw Error(`${key}: ${id}`);
+    examples.push(id);
+  }
+  if(!food||!check||!examples.length)throw Error(line);
+  return [key,{food,check,examples,families:groups,process:processFor(key)}] as const;
 }));
+for(const key of [...processRows.keys(),...extensions.flatMap(([,keys])=>keys.split(' '))])if(!foodScopes.has(key))throw Error(key);
 if(foodScopes.size!==218||definitions.trim().split('\n').length!==218)throw Error('附录映射重复或缺失');
 
 type Storage=NonNullable<MaterialContext['storage']>;
@@ -265,7 +273,13 @@ export function appendixRows(){
       return {n,text:group.footnotes[n]};
     });
     if(!storage.length)throw Error(row.id);
-    return {...scope,storage,ambientNotes,row,tableFootnotes:group.footnotes,tableNotes:group.notes,
+    const hazardMarks=Object.entries(row.marks).map(([original,cell])=>{
+      const m=/^X(\d+)?$/.exec(cell.mark);
+      if(!m||(m[1]&&!group.footnotes[m[1]]))throw Error(row.id);
+      return {...bindHazard(original,biological?'生物':'化学'),original,...cell,
+        note:m[1]?{number:m[1],text:group.footnotes[m[1]]}:null};
+    });
+    return {...scope,storage,ambientNotes,row,hazardMarks,tableFootnotes:group.footnotes,tableNotes:group.notes,
       hash:index.sha256,version:mappingVersion,axis:biological?'生物':'化学',previewOnly:true,status:'MANUAL'} as const;
   });
   if(seen.size!==foodScopes.size)throw Error('附录映射未全部绑定');

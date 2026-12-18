@@ -1,5 +1,7 @@
 // Internal retrieval taxonomy, not a regulatory classification or evidence of use.
-export const materialVersion = 'M0B-MAT-1.0';
+import {extensions} from './materialExtensions';
+import {normalizeProcess} from './materialProcess';
+export const materialVersion = 'M0B-MAT-1.1';
 export const families = {
   grain:'谷物、粉及淀粉', pulse:'豆类及制品', nut:'坚果和籽类', produce:'果蔬菌藻',
   meat:'畜肉及副产品', poultry:'禽肉及副产品', game:'野味', aquatic:'水产动物及制品',
@@ -38,6 +40,12 @@ const terms:Record<Family,Record<string,string[]>> = {
   utility:{water:['水','生产用水','water'],ice:['冰','食用冰','ice'],steam:['蒸汽']},
   mixed:{meal:['预制菜'],filling:['复合馅料'],can:['花胶罐头'],dumpling:['水饺']}
 };
+for(const [id,,name,...aliases] of extensions){
+  const [family,slug]=id.split('.');
+  const group=terms[family as Family];
+  if(!slug||group[slug])throw Error(`物料编码异常 ${id}`);
+  group[slug]=[name,...aliases];
+}
 const normalize=(s:string)=>s.normalize('NFKC').trim().toLowerCase().replace(/\s+/g,' ');
 export const materials = Object.freeze((Object.keys(terms) as Family[]).flatMap(family=>
   Object.entries(terms[family]).map(([slug,[name,...aliases]])=>Object.freeze({
@@ -55,7 +63,8 @@ export function classifyMaterial(original:string, context:MaterialContext={}){
   const candidates=[...(exact??(prefix?lookup.get(prefix[2].trim()):undefined)??[])];
   const hint=!exact&&prefix&&candidates.length?prefix[1]:undefined;
   const storageHint=hint==='冷藏'?'冷藏':hint?'冷冻':undefined;
-  const status=!candidates.length?'UNKNOWN':candidates.length>1?'AMBIGUOUS':
+  const process=normalizeProcess(context.process);
+  const status=process.conflicts.length?'CONFLICT':!candidates.length?'UNKNOWN':candidates.length>1?'AMBIGUOUS':
     storageHint&&context.storage&&storageHint!==context.storage?'CONFLICT':'REVIEW';
-  return {version:materialVersion,original,context,storageHint,status,candidates,previewOnly:true} as const;
+  return {version:materialVersion,original,context,process,storageHint,status,candidates,previewOnly:true} as const;
 }

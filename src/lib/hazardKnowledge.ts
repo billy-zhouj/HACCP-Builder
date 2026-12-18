@@ -71,7 +71,9 @@ for(const [id,pathway,conditions] of [
   ['LM-2','处理后添加配料带入',{已过病原降低步骤:true,本步添加配料:true}],
   ['LM-3','未经降低处理的原料带入',{原料接收:true,路线含病原降低步骤:false}]
 ] as const) entries.push({id,category:'生物',hazard:'沙门氏菌',pathway,when:{...dry,...conditions},refs:['CX'],reason:`核对${pathway}，不能以低水分为由直接排除。`});
-export const catalog=()=>JSON.parse(JSON.stringify(entries)) as Entry[];
+import {bindHazard} from './hazardTerms';
+import {bindPathway} from './hazardPathways';
+export const catalog=()=> (JSON.parse(JSON.stringify(entries)) as Entry[]).map(e=>({...e,...bindHazard(e.hazard,e.category),...bindPathway(e.pathway)}));
 const rules=['HI-02','HI-04','HI-05','HI-08'] as const;
 type Site=Pick<Point,'scope'|'route'|'step'|'input'>;
 export type Case=Site & {rule:typeof rules[number];facts:Record<string,Evidence[]>};
@@ -104,7 +106,7 @@ export function suggest(x:Case){
     const has=(s:string)=>conditions.some(c=>c.status===s);
     const status=has('CONFLICT')?'CONFLICT':has('NO')?'OUT_OF_SCOPE':has('MISSING')?'NEED_FACTS':sources.length>0&&sources.every(s=>['PINNED_CODE','PINNED_GUIDE','PINNED_DRAFT'].includes(s.proof))?'REVIEW':'NEED_SOURCE';
     const point:Point={scope,route,step,input,rule,hazard:entry.hazard,pathway:entry.pathway};
-    const row={version:'HK-1',id:entry.id,category:entry.category,point,reason:entry.reason,conditions,sources,status};
+    const row={version:'HK-3',...bindPathway(entry.pathway),...bindHazard(entry.hazard,entry.category),id:entry.id,category:entry.category,point,reason:entry.reason,conditions,sources,status};
     return {...row,digest:createHash('sha256').update(JSON.stringify(row)).digest('hex')};
   });
   return {rows,previewOnly:true,limit:'仅提示候选；不证明存在、遗漏、显著性、控制有效性或法规符合性。清单完整性须另审。'};

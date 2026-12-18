@@ -1,0 +1,43 @@
+import type {Family} from './foodMaterials';
+
+// Stable dictionary ID, FDA retrieval keys, preferred name, optional exact aliases.
+// A named example is a search aid, not a claim that FDA named this particular product.
+export const extensions:readonly [id:`${Family}.${string}`,keys:string,name:string,...aliases:string[]][]=[
+ ['bakery.dough','A1','烘焙面团','待烤面团'],['bakery.crust','A1','派皮'],
+ ['bakery.cake','A4a A4b','蛋糕'],['bakery.muffin','A4a A4b','玛芬','麦芬'],
+ ['bakery.custardPie','A6 A7a A7b','蛋奶馅派','蛋奶派'],['bakery.cheesecake','A7a A7b','芝士蛋糕','奶酪蛋糕'],
+ ['bakery.fruitPie','A9a A9b','水果派'],['bakery.cone','A10','冰淇淋蛋筒'],['bakery.batter','A11','液态面糊','面糊'],
+ ['bakery.waffle','A12a','华夫饼'],['bakery.puff','A12b','奶油泡芙'],['bakery.tortilla','A13','墨西哥薄饼','tortilla'],
+ ['drink.cocoa','B1a 552-1','非乳可可饮料'],['drink.cocoaMix','B1b 552-1','非乳可可饮料粉'],
+ ['drink.creamer','B4b','非乳咖啡伴侣粉','粉状非乳奶精'],['drink.fruitDrink','B5','果汁饮料','含果汁饮料'],
+ ['drink.soda','B7 552-4','碳酸饮料','汽水'],['drink.still','B8','非碳酸水饮品'],
+ ['drink.sports','B9','运动饮料'],['drink.energy','B9','能量饮料'],['drink.basePowder','B10b','饮料基粉'],
+ ['drink.mixer','B11','调酒混合料'],['drink.chicory','B12 552-5','代咖啡用菊苣根粉'],
+ ['functional.calciumChloride','C2a','氯化钙'],['functional.glycerol','C2b','甘油','丙三醇'],
+ ['functional.bicarbonate','C2c','碳酸氢钠','小苏打'],['functional.ammoniumSulfate','C2e','硫酸铵'],
+ ['functional.calciumSilicate','C2f','硅酸钙'],['functional.msg','C5e','谷氨酸钠','味精'],
+ ['functional.koh','C6a','氢氧化钾'],['functional.bht','C6c','二丁基羟基甲苯','BHT'],
+ ['functional.sorbate','C6d','山梨酸钾'],['functional.nitrogen','C6e','氮气'],['functional.co2','C6e','二氧化碳'],
+ ['functional.inulin','C6f','菊粉'],['functional.riboflavin','C7 553-1','核黄素','维生素B2'],
+ ['functional.vitaminMix','C7 553-1','维生素预混料'],
+ ['candy.caramelChip','D2a','烘焙焦糖粒'],['candy.icing','D4','糖霜'],
+ ['dairy.cream','E2b','稀奶油','淡奶油'],['dairy.iceCream','E3a','冰淇淋'],['dairy.sherbet','E3b','乳基果味冰品','sherbet'],
+ ['dairy.iceBar','E3c','冰淇淋棒'],['dairy.frozenYogurt','E3c','冷冻酸奶'],
+ ['seasoning.mayo','F1a','蛋黄酱','美乃滋'],['seasoning.mustard','F1b','芥末酱'],['seasoning.ketchup','F1c','番茄沙司','ketchup'],
+ ['seasoning.dressing','F2a','沙拉调味汁'],['egg.boiled','G2a','水煮蛋'],['egg.omelet','G2b','煎蛋卷'],
+ ['produce.syrupFruit','H2c','糖水水果'],['produce.jam','H2e','果酱'],['produce.acidVeg','H4d','酸化蔬菜'],
+ ['produce.driedVeg','H4e','脱水蔬菜','蔬菜干'],['produce.kimchi','H4f','发酵泡菜','kimchi'],
+ ['produce.appleSauce','H5 558-4','苹果泥'],['produce.tomatoPaste','H5','番茄膏'],
+ ['game.jerky','I2a','野味肉干'],['game.sausage','I2b I2c','野味肉肠'],['game.patty','I2b I2c','野味肉饼'],
+ ['grain.malt','J2c','麦芽'],['grain.cornFlour','J2d 560-1','玉米粉','玉米面'],['grain.flakes','J3a','即食玉米片'],
+ ['grain.ravioli','J4b','带馅意面','ravioli'],['grain.potatoFlour','J5a 560-3','马铃薯全粉','potato flour'],
+ ['grain.cassavaFlour','J5a 560-3','木薯全粉','cassava flour'],['grain.yamFlour','J5a 560-4','山药全粉','山药粉'],
+ ['grain.sweetPotatoFlour','J5a 560-4','甘薯全粉'],['grain.potatoStarch','J5b','马铃薯淀粉','土豆淀粉','potato starch'],
+ ['nut.almondFlour','K3b','扁桃仁粉'],['nut.coconut','K3c','椰丝','椰蓉'],
+ ['oil.margarine','L1b','人造黄油','麦淇淋'],['oil.shortening','L1c','起酥油'],['oil.infused','L1d 563-1 563-3','浸渍油'],
+ ['oil.cocoaButter','L1e 554-2','可可脂'],['oil.cocoaSub','L1e','代可可脂'],
+ ['snack.breadStick','M1a','面包脆条'],['snack.filledBread','M1b','夹心面包脆条'],['snack.bar','M5','坚果能量棒'],
+ ['snack.trailMix','M6','果干坚果混合零食'],['snack.puddingMix','M7a','布丁预拌粉'],['snack.pudding','M7b','布丁'],
+ ['snack.nonDairyBar','M8a','非乳冰棒'],['snack.ice','M8b','风味冰品'],['spice.essential','O3b','香辛料精油'],
+ ['sweet.imitation','P1d','仿制糖浆'],['sweet.isomalt','P1e','异麦芽酮糖醇','isomalt'],['sweet.sucralose','P1f','三氯蔗糖','蔗糖素']
+];
