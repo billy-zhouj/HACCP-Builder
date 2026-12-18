@@ -1,0 +1,149 @@
+<?xml version="1.0"?>
+<DIV5 N="417" TYPE="PART" VOLUME="2" hierarchy_metadata="{&amp;quot;path&amp;quot;:&amp;quot;/on/_SUBSTITUTE_DATE_/title-9/part-417&amp;quot;,&amp;quot;citation&amp;quot;:&amp;quot;9 CFR Part 417&amp;quot;}">
+<HEAD>PART 417&#x2014;HAZARD ANALYSIS AND CRITICAL CONTROL POINT (HACCP) SYSTEMS
+</HEAD>
+<AUTH>
+<HED>Authority:</HED><PSPACE>21 U.S.C. 451-470, 601-695, 1031-1056; 7 U.S.C. 450, 1901-1906; 7 CFR 2.18, 2.53.
+</PSPACE></AUTH>
+<SOURCE>
+<HED>Source:</HED><PSPACE>61 FR 38868, July 25, 1996, unless otherwise noted.
+</PSPACE></SOURCE>
+<DIV8 N="417.1" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-9/section-417.1&quot;,&quot;citation&quot;:&quot;9 CFR 417.1&quot;}">
+<HEAD>&#xA7; 417.1 Definitions.</HEAD>
+<P>For purposes of this part, the following definitions shall apply:</P>
+<P><I>Corrective action.</I> Procedures to be followed when a deviation occurs.</P>
+<P><I>Critical control point.</I> A point, step, or procedure in a food process at which control can be applied and, as a result, a food safety hazard can be prevented, eliminated, or reduced to acceptable levels.</P>
+<P><I>Critical limit.</I> The maximum or minimum value to which a physical, biological, or chemical hazard must be controlled at a critical control point to prevent, eliminate, or reduce to an acceptable level the occurrence of the identified food safety hazard.</P>
+<P><I>Food safety hazard.</I> Any biological, chemical, or physical property that may cause a food to be unsafe for human consumption.</P>
+<P><I>HACCP System.</I> The HACCP plan in operation, including the HACCP plan itself.</P>
+<P><I>Hazard.</I> SEE <I>Food Safety Hazard.</I></P>
+<P><I>Preventive measure.</I> Physical, chemical, or other means that can be used to control an identified food safety hazard.</P>
+<P><I>Process-monitoring instrument.</I> An instrument or device used to indicate conditions during processing at a critical control point.</P>
+<P><I>Responsible establishment official.</I> The individual with overall authority on-site or a higher level official of the establishment.</P>
+</DIV8>
+
+<DIV8 N="417.2" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-9/section-417.2&quot;,&quot;citation&quot;:&quot;9 CFR 417.2&quot;}">
+<HEAD>&#xA7; 417.2 Hazard Analysis and HACCP Plan.</HEAD>
+<P>(a) <I>Hazard analysis.</I> (1) Every official establishment shall conduct, or have conducted for it, a hazard analysis to determine the food safety hazards reasonably likely to occur in the production process and identify the preventive measures the establishment can apply to control those hazards. The hazard analysis shall include food safety hazards that can occur before, during, and after entry into the establishment. A food safety hazard that is reasonably likely to occur is one for which a prudent establishment would establish controls because it historically has occurred, or because there is a reasonable possibility that it will occur in the particular type of product being processed, in the absence of those controls.</P>
+<P>(2) A flow chart describing the steps of each process and product flow in the establishment shall be prepared, and the intended use or consumers of the finished product shall be identified.</P>
+<P>(3) Food safety hazards might be expected to arise from the following:</P>
+<P>(i) Natural toxins;</P>
+<P>(ii) Microbiological contamination;</P>
+<P>(iii) Chemical contamination;</P>
+<P>(iv) Pesticides;</P>
+<P>(v) Drug residues;</P>
+<P>(vi) Zoonotic diseases;</P>
+<P>(vii) Decomposition;</P>
+<P>(viii) Parasites;</P>
+<P>(ix) Unapproved use of direct or indirect food or color additives; and</P>
+<P>(x) Physical hazards.</P>
+<P>(b) <I>The HACCP plan.</I> (1) Every establishment shall develop and implement a written HACCP plan covering each product produced by that establishment whenever a hazard analysis reveals one or more food safety hazards that are reasonably likely to occur, based on the hazard analysis conducted in accordance with paragraph (a) of this section, including products in the following processing categories:</P>
+<P>(i) Slaughter&#x2014;all species.</P>
+<P>(ii) Raw product&#x2014;ground.</P>
+<P>(iii) Raw product&#x2014;not ground.</P>
+<P>(iv) Thermally processed&#x2014;commercially sterile.</P>
+<P>(v) Not heat treated&#x2014;shelf stable.</P>
+<P>(vi) Heat treated&#x2014;shelf stable.</P>
+<P>(vii) Fully cooked&#x2014;not shelf stable.</P>
+<P>(viii) Heat treated but not fully cooked&#x2014;not shelf stable.</P>
+<P>(ix) Product with secondary inhibitors&#x2014;not shelf stable.</P>
+<P>(2) A single HACCP plan may encompass multiple products within a single processing category identified in this paragraph, if the food safety hazards, critical control points, critical limits, and procedures required to be identified and performed in paragraph (c) of this section are essentially the same, provided that any required features of the plan that are unique to a specific product are clearly delineated in the plan and are observed in practice.</P>
+<P>(3) HACCP plans for thermally processed/commercially sterile products do not have to address the food safety hazards associated with microbiological contamination if the product is produced in accordance with the requirements of part 431 of this chapter.</P>
+<P>(c) <I>The contents of the HACCP plan.</I> The HACCP plan shall, at a minimum:</P>
+<P>(1) List the food safety hazards identified in accordance with paragraph (a) of this section, which must be controlled for each process.</P>
+<P>(2) List the critical control points for each of the identified food safety hazards, including, as appropriate:</P>
+<P>(i) Critical control points designed to control food safety hazards that could be introduced in the establishment, and</P>
+<P>(ii) Critical control points designed to control food safety hazards introduced outside the establishment, including food safety hazards that occur before, during, and after entry into the establishment;</P>
+<P>(3) List the critical limits that must be met at each of the critical control points. Critical limits shall, at a minimum, be designed to ensure that applicable targets or performance standards established by FSIS, and any other requirement set forth in this chapter pertaining to the specific process or product, are met;</P>
+<P>(4) List the procedures, and the frequency with which those procedures will be performed, that will be used to monitor each of the critical control points to ensure compliance with the critical limits;</P>
+<P>(5) Include all corrective actions that have been developed in accordance with &#xA7; 417.3(a) of this part, to be followed in response to any deviation from a critical limit at a critical control point; and</P>
+<P>(6) Provide for a recordkeeping system that documents the monitoring of the critical control points. The records shall contain the actual values and observations obtained during monitoring.</P>
+<P>(7) List the verification procedures, and the frequency with which those procedures will be performed, that the establishment will use in accordance with &#xA7; 417.4 of this part.</P>
+<P>(d) <I>Signing and dating the HACCP plan.</I> (1) The HACCP plan shall be signed and dated by the responsible establishment individual. This signature shall signify that the establishment accepts and will implement the HACCP plan.</P>
+<P>(2) The HACCP plan shall be dated and signed:</P>
+<P>(i) Upon initial acceptance;</P>
+<P>(ii) Upon any modification; and</P>
+<P>(iii) At least annually, upon reassessment, as required under &#xA7; 417.4(a)(3) of this part.</P>
+<P>(e) Pursuant to 21 U.S.C. 456, 463, 608, and 621, the failure of an establishment to develop and implement a HACCP plan that complies with this section, or to operate in accordance with the requirements of this part, may render the products produced under those conditions adulterated.</P>
+<CITA TYPE="N">[61 FR 38868, July 25, 1996, as amended at 62 FR 61009, Nov. 14, 1997; 83 FR 25308, May 31, 2018]
+</CITA>
+</DIV8>
+
+<DIV8 N="417.3" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-9/section-417.3&quot;,&quot;citation&quot;:&quot;9 CFR 417.3&quot;}">
+<HEAD>&#xA7; 417.3 Corrective actions.</HEAD>
+<P>(a) The written HACCP plan shall identify the corrective action to be followed in response to a deviation from a critical limit. The HACCP plan shall describe the corrective action to be taken, and assign responsibility for taking corrective action, to ensure:</P>
+<P>(1) The cause of the deviation is identified and eliminated;</P>
+<P>(2) The CCP will be under control after the corrective action is taken;</P>
+<P>(3) Measures to prevent recurrence are established; and</P>
+<P>(4) No product that is injurious to health or otherwise adulterated as a result of the deviation enters commerce.</P>
+<P>(b) If a deviation not covered by a specified corrective action occurs, or if another unforeseen hazard arises, the establishment shall:</P>
+<P>(1) Segregate and hold the affected product, at least until the requirements of paragraphs (b)(2) and (b)(3) of this section are met;</P>
+<P>(2) Perform a review to determine the acceptability of the affected product for distribution;</P>
+<P>(3) Take action, when necessary, with respect to the affected product to ensure that no product that is injurious to health or otherwise adulterated, as a result of the deviation, enters commerce;</P>
+<P>(4) Perform or obtain reassessment by an individual trained in accordance with &#xA7; 417.7 of this part, to determine whether the newly identified deviation or other unforeseen hazard should be incorporated into the HACCP plan.</P>
+<P>(c) All corrective actions taken in accordance with this section shall be documented in records that are subject to verification in accordance with &#xA7; 417.4(a)(2)(iii) and the recordkeeping requirements of &#xA7; 417.5 of this part.</P>
+</DIV8>
+
+<DIV8 N="417.4" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-9/section-417.4&quot;,&quot;citation&quot;:&quot;9 CFR 417.4&quot;}">
+<HEAD>&#xA7; 417.4 Validation, Verification, Reassessment.</HEAD>
+<P>(a) Every establishment shall validate the HACCP plan's adequacy in controlling the food safety hazards identified during the hazard analysis, and shall verify that the plan is being effectively implemented.</P>
+<P>(1) <I>Initial validation.</I> Upon completion of the hazard analysis and development of the HACCP plan, the establishment shall conduct activities designed to determine that the HACCP plan is functioning as intended. During this HACCP plan validation period, the establishment shall repeatedly test the adequacy of the CCP's, critical limits, monitoring and recordkeeping procedures, and corrective actions set forth in the HACCP plan. Validation also encompasses reviews of the records themselves, routinely generated by the HACCP system, in the context of other validation activities.</P>
+<P>(2) <I>Ongoing verification activities.</I> Ongoing verification activities include, but are not limited to:</P>
+<P>(i) The calibration of process-monitoring instruments;</P>
+<P>(ii) Direct observations of monitoring activities and corrective actions; and</P>
+<P>(iii) The review of records generated and maintained in accordance with &#xA7; 417.5(a)(3) of this part.</P>
+<P>(3)(i) <I>Reassessment of the HACCP plan.</I> Every establishment shall reassess the adequacy of the HACCP plan at least annually and whenever any changes occur that could affect the hazard analysis or alter the HACCP plan. Such changes may include, but are not limited to, changes in: raw materials or source of raw materials; product formulation; slaughter or processing methods or systems; production volume; personnel; packaging; finished product distribution systems; or, the intended use or consumers of the finished product. The reassessment shall be performed by an individual trained in accordance with &#xA7; 417.7 of this part. The HACCP plan shall be modified immediately whenever a reassessment reveals that the plan no longer meets the requirements of &#xA7; 417.2(c) of this part.</P>
+<P>(ii) Each establishment must make a record of each reassessment required by paragraph (a)(3)(i) of this section and must document the reasons for any changes to the HACCP plan based on the reassessment, or the reasons for not changing the HACCP plan based on the reassessment. For annual reassessments, if the establishment determines that no changes are needed to its HACCP plan, it is not required to document the basis for this determination.</P>
+<P>(b) <I>Reassessment of the hazard analysis.</I> Any establishment that does not have a HACCP plan because a hazard analysis has revealed no food safety hazards that are reasonably likely to occur shall reassess the adequacy of the hazard analysis whenever a change occurs that could reasonably affect whether a food safety hazard exists. Such changes may include, but are not limited to, changes in: raw materials or source of raw materials; product formulation; slaughter or processing methods or systems; production volume; packaging; finished product distribution systems; or, the intended use or consumers of the finished product.</P>
+<CITA TYPE="N">[61 FR 38868, July 25, 1996, as amended at 77 FR 26936, May 8, 2012]
+</CITA>
+</DIV8>
+
+<DIV8 N="417.5" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-9/section-417.5&quot;,&quot;citation&quot;:&quot;9 CFR 417.5&quot;}">
+<HEAD>&#xA7; 417.5 Records.</HEAD>
+<P>(a) The establishment shall maintain the following records documenting the establishment's HACCP plan:</P>
+<P>(1) The written hazard analysis prescribed in &#xA7; 417.2(a) of this part, including all supporting documentation;</P>
+<P>(2) The written HACCP plan, including decisionmaking documents associated with the selection and development of CCP's and critical limits, and documents supporting both the monitoring and verification procedures selected and the frequency of those procedures.</P>
+<P>(3) Records documenting the monitoring of CCP's and their critical limits, including the recording of actual times, temperatures, or other quantifiable values, as prescribed in the establishment's HACCP plan; the calibration of process-monitoring instruments; corrective actions, including all actions taken in response to a deviation; verification procedures and results; product code(s), product name or identity, or slaughter production lot. Each of these records shall include the date the record was made.</P>
+<P>(b) Each entry on a record maintained under the HACCP plan shall be made at the time the specific event occurs and include the date and time recorded, and shall be signed or initialed by the establishment employee making the entry.</P>
+<P>(c) Prior to shipping product, the establishment shall review the records associated with the production of that product, documented in accordance with this section, to ensure completeness, including the determination that all critical limits were met and, if appropriate, corrective actions were taken, including the proper disposition of product. Where practicable, this review shall be conducted, dated, and signed by an individual who did not produce the record(s), preferably by someone trained in accordance with &#xA7; 417.7 of this part, or the responsible establishment official.</P>
+<P>(d) <I>Records maintained on computers.</I> The use of records maintained on computers is acceptable, provided that appropriate controls are implemented to ensure the integrity of the electronic data and signatures.</P>
+<P>(e) <I>Record retention.</I> (1) Establishments shall retain all records required by paragraph (a)(3) of this section as follows: for slaughter activities for at least one year; for refrigerated product, for at least one year; for frozen, preserved, or shelf-stable products, for at least two years.</P>
+<P>(2) Off-site storage of records required by paragraph (a)(3) of this section is permitted after six months, if such records can be retrieved and provided, on-site, within 24 hours of an FSIS employee's request.</P>
+<P>(f) <I>Official review.</I> All records required by this part and all plans and procedures required by this part shall be available for official review and copying.</P>
+</DIV8>
+
+<DIV8 N="417.6" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-9/section-417.6&quot;,&quot;citation&quot;:&quot;9 CFR 417.6&quot;}">
+<HEAD>&#xA7; 417.6 Inadequate HACCP Systems.</HEAD>
+<P>A HACCP system may be found to be inadequate if:</P>
+<P>(a) The HACCP plan in operation does not meet the requirements set forth in this part;</P>
+<P>(b) Establishment personnel are not performing tasks specified in the HACCP plan;</P>
+<P>(c) The establishment fails to take corrective actions, as required by &#xA7; 417.3 of this part;</P>
+<P>(d) HACCP records are not being maintained as required in &#xA7; 417.5 of this part; or</P>
+<P>(e) Adulterated product is produced or shipped.</P>
+</DIV8>
+
+<DIV8 N="417.7" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-9/section-417.7&quot;,&quot;citation&quot;:&quot;9 CFR 417.7&quot;}">
+<HEAD>&#xA7; 417.7 Training.</HEAD>
+<P>(a) Only an individual who has met the requirements of paragraph (b) of this section, but who need not be an employee of the establishment, shall be permitted to perform the following functions:</P>
+<P>(1) Development of the HACCP plan, in accordance with &#xA7; 417.2(b) of this part, which could include adapting a generic model that is appropriate for the specific product; and</P>
+<P>(2) Reassessment and modification of the HACCP plan, in accordance with &#xA7; 417.3 of this part.</P>
+<P>(b) The individual performing the functions listed in paragraph (a) of this section shall have successfully completed a course of instruction in the application of the seven HACCP principles to meat, poultry, or egg products processing, including a segment on the development of a HACCP plan for a specific product and on record review.</P>
+<CITA TYPE="N">[61 FR 38868, July 25, 1996, as amended at 85 FR 68672, Oct. 29, 2020]
+</CITA>
+</DIV8>
+
+<DIV8 N="417.8" TYPE="SECTION" hierarchy_metadata="{&quot;path&quot;:&quot;/on/_SUBSTITUTE_DATE_/title-9/section-417.8&quot;,&quot;citation&quot;:&quot;9 CFR 417.8&quot;}">
+<HEAD>&#xA7; 417.8 Agency verification.</HEAD>
+<P>FSIS will verify the adequacy of the HACCP plan(s) by determining that each HACCP plan meets the requirements of this part and all other applicable regulations. Such verification may include:</P>
+<P>(a) Reviewing the HACCP plan;</P>
+<P>(b) Reviewing the CCP records;</P>
+<P>(c) Reviewing and determining the adequacy of corrective actions taken when a deviation occurs;</P>
+<P>(d) Reviewing the critical limits;</P>
+<P>(e) Reviewing other records pertaining to the HACCP plan or system;</P>
+<P>(f) Direct observation or measurement at a CCP;</P>
+<P>(g) Sample collection and analysis to determine the product meets all safety standards; and</P>
+<P>(h) On-site observations and record review.</P>
+</DIV8>
+
+</DIV5>
