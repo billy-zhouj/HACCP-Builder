@@ -142,7 +142,10 @@ function makeDb(state: FakeState) {
         state.plans.some((p) => p.id === where.id && p.userId === where.userId)
           ? { id: where.id }
           : null,
+      findUnique: async ({ where }: any) =>
+        state.plans.find((p) => p.id === where.id) ?? null,
     },
+    membership: { findMany: async () => [] },
     importBatch: {
       findFirst: async ({ where, select }: any) => {
         const b = state.batches.find((b) => b.id === where.id && b.planId === where.planId);

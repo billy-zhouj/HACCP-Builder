@@ -13,7 +13,12 @@ const batchStatus: Record<string, string> = {
   FAILED: "解析失败",
 };
 
-type PlanOption = { id: string; name: string };
+type PlanOption = {
+  id: string;
+  name: string;
+  organization: { id: string; name: string } | null;
+  site: { id: string; name: string } | null;
+};
 type SourceFileInfo = {
   id: string;
   name: string;
@@ -118,7 +123,9 @@ export default function ImportPage() {
     api<PlanOption[]>("/api/plans")
       .then((list) => {
         if (cancelled) return;
-        setPlans(list.map(({ id, name }) => ({ id, name })));
+        setPlans(
+          list.map(({ id, name, organization, site }) => ({ id, name, organization, site })),
+        );
         setPlanId(list[0]?.id ?? "");
         setMessage(list.length ? "" : "您还没有任何计划，请先新建计划。");
       })
@@ -280,7 +287,9 @@ export default function ImportPage() {
               {!plans.length && <option value="">暂无计划</option>}
               {plans.map((plan) => (
                 <option key={plan.id} value={plan.id}>
-                  {plan.name}
+                  {plan.organization
+                    ? `${plan.organization.name}${plan.site ? ` / ${plan.site.name}` : ""} · ${plan.name}`
+                    : `个人计划 · ${plan.name}`}
                 </option>
               ))}
             </select>

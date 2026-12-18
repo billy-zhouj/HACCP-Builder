@@ -51,12 +51,72 @@ model User {
   plans         Plan[]
   orders        Order[]
   sessions      SessionToken[]
-  sourceFiles      SourceFile[]
-  importBatches    ImportBatch[]
-  reviewRecords    ReviewRecord[]
-  stepMatchReviews StepMatch[] @relation("StepMatchReviewer")
-  fieldCandidates  FieldCandidate[]
-  factVersions     FactVersion[]
+  sourceFiles         SourceFile[]
+  importBatches       ImportBatch[]
+  reviewRecords       ReviewRecord[]
+  stepMatchReviews    StepMatch[] @relation("StepMatchReviewer")
+  fieldCandidates     FieldCandidate[]
+  factVersions        FactVersion[]
+  memberships         Membership[]
+  createdPlanRevisions PlanRevision[]
+}
+
+// --- Organizations, sites and memberships --------------------------------
+// Organization is the data-isolation boundary; Site is the fact/authorization
+// boundary. Names are deliberately not unique: two enterprises may share a
+// name and must still stay isolated by id (acceptance scenario A02).
+
+model Organization {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sites       Site[]
+  memberships Membership[]
+  plans       Plan[]
+}
+
+model Site {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  memberships Membership[]
+  plans       Plan[]
+
+  @@index([organizationId])
+}
+
+// A role is stored as text (every role may be held by the same person; the
+// service checks the specific role needed for an action). Allowed values:
+// "ORG_ADMIN" | "AUTHOR" | "EVALUATOR" | "RESPONSIBLE" | "REVIEWER" |
+// "APPROVER" | "RULE_MAINTAINER".
+// siteId null = organization-wide scope; a non-null siteId restricts the
+// membership to that site. The active interval is checked on every access.
+model Membership {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  siteId         String?
+  site           Site?        @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  role       String
+  activeFrom DateTime @default(now())
+  activeTo   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([organizationId, userId])
+  @@index([userId])
+  @@index([siteId])
+  @@index([organizationId, siteId])
 }
 
 // Lightweight session/login audit record, kept separate from NextAuth's own
@@ -75,6 +135,14 @@ model Plan {
   id     String @id @default(cuid())
   userId String
   user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Optional organization/site scope for incremental multi-tenant access.
+  // Existing rows keep null and remain accessible only to their legacy owner
+  // through the userId fallback (A03 read-only split).
+  organizationId String?
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  siteId         String?
+  site           Site?         @relation(fields: [siteId], references: [id], onDelete: SetNull)
 
   name String @default("Untitled HACCP Plan")
   // Allowed values: "DRAFT" | "HAZARD_ANALYSIS_COMPLETE" | "CCP_COMPLETE" | "FINALIZED"
@@ -105,8 +173,10 @@ model Plan {
   stepMatches       StepMatch[]
   fieldCandidates   FieldCandidate[]
   factVersions      FactVersion[]
+  revisions         PlanRevision[]
 
   @@index([userId])
+  @@index([organizationId, siteId])
 }
 
 // --- Orders (国内支付宝/微信扫码支付) ----------------------------------------
@@ -229,8 +299,9 @@ model Product {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  processSteps ProcessStep[]
-  ingredients  Ingredient[]
+  processSteps  ProcessStep[]
+  ingredients   Ingredient[]
+  stepRevisions StepRevision[]
 
   @@index([planId])
 }
@@ -275,8 +346,9 @@ model ProcessStep {
   name        String
   description String?
 
-  hazards     Hazard[]
-  stepMatches StepMatch[]
+  hazards       Hazard[]
+  stepMatches   StepMatch[]
+  stepRevisions StepRevision[]
 
   @@index([productId])
 }
@@ -398,6 +470,95 @@ model PlanExport {
   createdAt DateTime @default(now())
 
   @@index([planId])
+}
+
+// --- Incremental plan revisions ------------------------------------------
+// Revisions are appended rather than edited in place. Approved snapshots are
+// immutable in application code; the legacy Plan/Product/ProcessStep rows stay
+// readable as the old representation and are never rewritten by this layer.
+model PlanRevision {
+  id     String @id @default(cuid())
+  planId String
+  plan   Plan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  revision Int
+  parentId String?
+  parent   PlanRevision?  @relation("PlanRevisionLineage", fields: [parentId], references: [id], onDelete: SetNull)
+  children PlanRevision[] @relation("PlanRevisionLineage")
+
+  // Allowed values: "DRAFT" | "APPROVED" | "SUPERSEDED" | "WITHDRAWN"
+  status String  @default("DRAFT")
+  note   String?
+
+  createdById String
+  createdBy   User   @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now())
+  approvedAt  DateTime?
+
+  stepRevisions StepRevision[]
+  flowEdges     FlowEdge[]
+
+  @@unique([planId, revision])
+  @@index([planId])
+  @@index([createdById])
+}
+
+// One step snapshot inside a plan revision. stepKey is the stable business
+// identifier within that revision; processStepId/productId optionally point
+// back to the legacy editable rows without making them authoritative.
+model StepRevision {
+  id             String       @id @default(cuid())
+  planRevisionId String
+  planRevision   PlanRevision @relation(fields: [planRevisionId], references: [id], onDelete: Cascade)
+
+  stepKey       String
+  processStepId String?
+  processStep   ProcessStep? @relation(fields: [processStepId], references: [id], onDelete: SetNull)
+  productId     String?
+  product       Product?     @relation(fields: [productId], references: [id], onDelete: SetNull)
+
+  name        String
+  order       Int
+  description String?
+  pathType    String?
+
+  applicableFrom DateTime?
+  applicableTo   DateTime?
+
+  createdAt DateTime @default(now())
+
+  outgoingEdges FlowEdge[] @relation("FlowFrom")
+  incomingEdges FlowEdge[] @relation("FlowTo")
+
+  @@unique([planRevisionId, stepKey])
+  @@index([planRevisionId])
+  @@index([processStepId])
+  @@index([productId])
+}
+
+// A flow relation within one revision. The application validates that both
+// step endpoints belong to the same revision before writing.
+model FlowEdge {
+  id             String       @id @default(cuid())
+  planRevisionId String
+  planRevision   PlanRevision @relation(fields: [planRevisionId], references: [id], onDelete: Cascade)
+
+  fromStepId String
+  fromStep   StepRevision @relation("FlowFrom", fields: [fromStepId], references: [id], onDelete: Cascade)
+  toStepId   String
+  toStep     StepRevision @relation("FlowTo", fields: [toStepId], references: [id], onDelete: Cascade)
+
+  // Allowed values: "SEQUENCE" | "SPLIT" | "MERGE" | "REWORK"
+  type String
+
+  applicableFrom DateTime?
+  applicableTo   DateTime?
+  createdAt      DateTime @default(now())
+
+  @@unique([planRevisionId, fromStepId, toStepId, type])
+  @@index([planRevisionId])
+  @@index([fromStepId])
+  @@index([toStepId])
 }
 
 // --- M1 import review -----------------------------------------------------

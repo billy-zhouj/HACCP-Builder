@@ -1,6 +1,7 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { getAccessiblePlan } from "@/lib/access";
 
 /**
  * Resolves the current authenticated user from the request, or null.
@@ -17,9 +18,15 @@ export async function getCurrentUser() {
   return db.user.findUnique({ where: { id: userId } });
 }
 
-/** Loads a plan only if it belongs to the given user; otherwise returns null. */
+/**
+ * Loads a plan when the user is its legacy owner or an active organization/site
+ * member authorized to read it; otherwise returns null.
+ *
+ * The name is kept for existing callers; new code should use getAccessiblePlan
+ * directly so the membership rule is explicit.
+ */
 export async function getOwnedPlan(planId: string, userId: string) {
-  return db.plan.findFirst({ where: { id: planId, userId } });
+  return getAccessiblePlan(db, planId, userId);
 }
 
 /** Loads a product only if it belongs to a plan owned by the given user; otherwise returns null. */

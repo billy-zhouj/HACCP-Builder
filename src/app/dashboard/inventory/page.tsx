@@ -2,6 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
+import { listAccessiblePlanIds } from "@/lib/access";
 import { inventory, inventoryQuery } from "@/lib/legacyInventory";
 
 export const dynamic = "force-dynamic";
@@ -10,8 +11,9 @@ export const metadata = { title: "已有计划 · 判定树只读盘点" };
 export default async function InventoryPage() {
   const user = await getCurrentUser();
   if (!user) redirect("/login");
-  const plans = await db.plan.findMany(inventoryQuery(user.id));
-  const { totals, counts, sha256 } = inventory(user.id, plans);
+  const planIds = await listAccessiblePlanIds(db, user.id);
+  const plans = await db.plan.findMany(inventoryQuery(user.id, planIds));
+  const { totals, counts, sha256 } = inventory(user.id, plans, new Set(planIds));
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-6 py-10 text-slate-800">
       <Link href="/dashboard" className="text-sm text-brand-700">
@@ -19,7 +21,7 @@ export default async function InventoryPage() {
       </Link>
       <h1 className="text-2xl font-bold">已有计划 · 判定树只读盘点</h1>
       <p>
-        当前账号下有 {totals.plans} 份计划、{totals.products} 个产品、{totals.steps} 道工序、{totals.hazards}{" "}
+        当前账号可查看 {totals.plans} 份计划、{totals.products} 个产品、{totals.steps} 道工序、{totals.hazards}{" "}
         条危害记录。
       </p>
       <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -38,7 +40,7 @@ export default async function InventoryPage() {
       <section className="rounded-lg border p-4 text-sm">
         <h2>只读盘点摘要 · SHA-256</h2>
         <code className="block break-all py-2">{sha256}</code>
-        <p>覆盖当前账号、各层记录编号、归属关系和新旧回答，供同一账号前后比对。不是整份计划的文件摘要。</p>
+        <p>覆盖当前账号可查看的计划、各层记录编号、归属关系和新旧回答，供同一账号前后比对。不是整份计划的文件摘要。</p>
       </section>
     </main>
   );

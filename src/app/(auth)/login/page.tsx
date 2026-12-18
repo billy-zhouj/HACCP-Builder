@@ -29,7 +29,7 @@ function LoginForm() {
 
   return (
     <main className="mx-auto max-w-sm px-6 py-16">
-      <h1 className="text-2xl font-bold text-slate-900">登录</h1>
+      <h1 className="text-2xl font-bold text-slate-900">登录工作台</h1>
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div>
           <label className="block text-sm font-medium text-slate-700">邮箱</label>

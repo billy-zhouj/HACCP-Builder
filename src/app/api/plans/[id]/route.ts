@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser, getOwnedPlan } from "@/lib/session";
+import { getAccessiblePlan } from "@/lib/access";
 import { db } from "@/lib/db";
 import { apiHandler } from "@/lib/apiHandler";
 import { parseFacilityProfile } from "@/lib/safeJsonParse";
@@ -15,8 +16,11 @@ export const GET = apiHandler(async (req: Request, { params }: { params: { id: s
   const include = new URL(req.url).searchParams.get("include") ?? "";
   const includeSops = include.split(",").includes("sops");
 
-  const plan = await db.plan.findFirst({
-    where: { id: params.id, userId: user.id },
+  const accessible = await getAccessiblePlan(db, params.id, user.id);
+  if (!accessible) return NextResponse.json({ error: "未找到" }, { status: 404 });
+
+  const plan = await db.plan.findUnique({
+    where: { id: accessible.id },
     include: {
       products: {
         include: {

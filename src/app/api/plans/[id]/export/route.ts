@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/session";
+import { getAccessiblePlan } from "@/lib/access";
 import { db } from "@/lib/db";
 import { canExportPlan } from "@/lib/entitlements";
 import { buildPlanDocx } from "@/lib/exportDocx";
@@ -18,8 +19,11 @@ export const GET = apiHandler(async (_req: Request, { params }: { params: { id: 
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "未授权" }, { status: 401 });
 
-  const plan = await db.plan.findFirst({
-    where: { id: params.id, userId: user.id },
+  const accessible = await getAccessiblePlan(db, params.id, user.id);
+  if (!accessible) return NextResponse.json({ error: "未找到" }, { status: 404 });
+
+  const plan = await db.plan.findUnique({
+    where: { id: accessible.id },
     include: {
       products: {
         include: {

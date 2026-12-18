@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/session";
+import { getAccessiblePlan } from "@/lib/access";
 import { db } from "@/lib/db";
 import { computeRetentionExpiry } from "@/lib/entitlements";
 import { apiHandler } from "@/lib/apiHandler";
@@ -29,7 +30,7 @@ export const POST = apiHandler(async (req: Request, { params }: { params: { orde
     return NextResponse.json({ error: "订单已失效，无法激活" }, { status: 400 });
   }
 
-  const plan = await db.plan.findFirst({ where: { id: order.planId, userId: user.id } });
+  const plan = await getAccessiblePlan(db, order.planId, user.id);
   if (!plan) return NextResponse.json({ error: "未找到关联计划" }, { status: 404 });
 
   const now = new Date();

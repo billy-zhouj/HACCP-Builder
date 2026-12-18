@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { SITE_TITLE } from "@/lib/seo";
+import { SITE_NAME } from "@/lib/seo";
 
 // Next 14's Node OG renderer joins file: URLs as filesystem paths on Windows.
 export const runtime = "edge";
@@ -19,13 +19,18 @@ export default function OgImage() {
           justifyContent: "center",
           background: "linear-gradient(135deg, #0a3d37 0%, #0b7d70 100%)",
           color: "white",
-          fontSize: 56,
+          fontSize: 48,
           fontWeight: 700,
           padding: "0 80px",
           textAlign: "center",
         }}
       >
-        {SITE_TITLE}
+        <div style={{ fontSize: 24, letterSpacing: 6, opacity: 0.75 }}>{SITE_NAME.toUpperCase()}</div>
+        <div style={{ marginTop: 24, lineHeight: 1.35 }}>
+          食品安全管理体系
+          <br />
+          专业评价与持续改进平台
+        </div>
       </div>
     ),
     { ...size }

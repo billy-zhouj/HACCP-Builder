@@ -1202,7 +1202,7 @@ export async function buildPlanDocx(plan: PlanWithRelations): Promise<Buffer> {
     new Paragraph({ text: "" }),
     new Paragraph({
       text:
-        "本文件由 HACCP 计划生成器协助起草，使用前应经贵企业负责食品安全的人员（如适用，还应包括合格的 HACCP 顾问）审阅并签字确认。",
+        "本文件由 HACCP-Builder 协助起草，使用前应经贵企业负责食品安全的人员（如适用，还应包括合格的 HACCP 顾问）审阅并签字确认。",
     })
   );
 

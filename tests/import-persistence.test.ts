@@ -57,7 +57,10 @@ function makeDb(state: { plans: { id: string; userId: string }[]; files: any[]; 
         state.plans.some((p) => p.id === where.id && p.userId === where.userId)
           ? { id: where.id }
           : null,
+      findUnique: async ({ where }: any) =>
+        state.plans.find((p) => p.id === where.id) ?? null,
     },
+    membership: { findMany: async () => [] },
     sourceFile: {
       findFirst: async ({ where }: any) => {
         const files = state.files

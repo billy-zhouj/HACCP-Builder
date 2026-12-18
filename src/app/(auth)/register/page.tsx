@@ -42,7 +42,10 @@ export default function RegisterPage() {
 
   return (
     <main className="mx-auto max-w-sm px-6 py-16">
-      <h1 className="text-2xl font-bold text-slate-900">创建您的账户</h1>
+      <h1 className="text-2xl font-bold text-slate-900">创建工作台账户</h1>
+      <p className="mt-2 text-sm text-slate-600">
+        用于检查已有 HACCP 计划、核对原文，并保存组织、场所与成员授权。
+      </p>
       <form onSubmit={handleSubmit} className="mt-6 space-y-4">
         <div>
           <label className="block text-sm font-medium text-slate-700">姓名（可选）</label>

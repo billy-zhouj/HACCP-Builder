@@ -20,7 +20,9 @@ type Plan = {
   products: { id: string; processSteps: { id: string; hazards: Hazard[] }[] }[];
 };
 // Scope at the root before reading any children. Use one snapshot, project only IDs and answers.
-export function inventoryQuery(userId: string) {
+// When planIds is supplied, the caller has already resolved accessible plans
+// through organization/site membership; the default keeps the legacy owner scope.
+export function inventoryQuery(userId: string, planIds?: readonly string[]) {
   if (!userId.trim()) throw Error("缺少当前用户");
   const answers = Object.fromEntries([...current, ...legacy].map((key) => [key, true])) as Record<
     (typeof current)[number] | (typeof legacy)[number],
@@ -31,15 +33,23 @@ export function inventoryQuery(userId: string) {
   const products = { select: { id: true, processSteps } };
   return {
     relationLoadStrategy: "join",
-    where: { userId },
+    where: planIds ? { id: { in: [...planIds] } } : { userId },
     select: { id: true, userId: true, products },
   } as const;
 }
 
 const sorted = <T extends { id: string }>(list: readonly T[]) =>
   [...list].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
-export function inventory(userId: string, plans: readonly Plan[]) {
-  if (!userId.trim() || plans.some((p) => p.userId !== userId)) throw Error("计划不属于当前用户");
+export function inventory(
+  userId: string,
+  plans: readonly Plan[],
+  accessiblePlanIds?: ReadonlySet<string>,
+) {
+  if (
+    !userId.trim() ||
+    plans.some((p) => p.userId !== userId && !accessiblePlanIds?.has(p.id))
+  )
+    throw Error("计划不属于当前用户");
   const counts = { 仅新: 0, 仅旧: 0, 并存: 0, 均无: 0 };
   const totals = { plans: plans.length, products: 0, steps: 0, hazards: 0, modern: 0, legacy: 0 };
   const hash = createHash("sha256");

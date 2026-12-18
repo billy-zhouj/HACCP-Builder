@@ -8,6 +8,7 @@
 import { createHash } from "node:crypto";
 import type { PrismaClient } from "@prisma/client";
 import { z } from "zod";
+import { getAccessiblePlan } from "./access";
 import { fields, guard } from "./planImport";
 
 export type ImportActor = {
@@ -29,6 +30,7 @@ export type ImportDb = Pick<
   | "fieldCandidate"
   | "factVersion"
   | "factSource"
+  | "membership"
 >;
 
 export class ImportError extends Error {
@@ -195,10 +197,7 @@ export const actorName = (actor: ImportActor) => actor.name?.trim() || actor.ema
 export async function requireOwnedPlan(db: ImportDb, actor: ImportActor, planId: string) {
   if (!actor.id.trim()) throw new ImportError(401, "UNAUTHORIZED", "未授权");
   if (!planId.trim()) throw new ImportError(404, "PLAN_NOT_FOUND", "未找到该计划");
-  const plan = await db.plan.findFirst({
-    where: { id: planId, userId: actor.id },
-    select: { id: true },
-  });
+  const plan = await getAccessiblePlan(db, planId, actor.id);
   if (!plan) throw new ImportError(404, "PLAN_NOT_FOUND", "未找到该计划");
 }
 
