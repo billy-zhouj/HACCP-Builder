@@ -34,6 +34,15 @@ import {join} from 'node:path';
 import {archive} from '../src/lib/m0bSources';
 import {prpProfiles} from '../src/lib/prpDictionary';
 import {atomicCatalog,prpCatalog} from '../benchmark/m0/prp';
+import {approvedKnowledge} from '../benchmark/m0/knowledgeApproval';
+test('知识批准绑定当前版本，不替代验证或补证',{skip:!existsSync(join(archive,'extract-ISO','100.md'))},()=>{
+ const x=approvedKnowledge();
+ assert.equal(x.prp.length,523);assert.equal(x.controls.length,112);
+ assert.equal(x.modules.length,35);
+ assert.ok([...x.prp,...x.controls,...x.modules].every(r=>r.knowledgeApproval==='APPROVED'&&r.previewOnly));
+ assert.equal(x.controls.filter(r=>r.usage==='EVIDENCE_REQUEST_ONLY').length,3);
+ assert.ok(x.controls.every(r=>!r.validated&&(r.grade==='INSUFFICIENT')===(r.usage==='EVIDENCE_REQUEST_ONLY')));
+});
 test('PRP profile completeness',()=>{
  const names=prpProfiles.flatMap(p=>p.names);assert.equal(names.length,196);assert.ok(names.every(n=>n.trim()));
 });

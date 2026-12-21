@@ -1,6 +1,33 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cards, packet, reviewStatus, designHash, type Review } from '../benchmark/m0/ruleCards';
+import { cards, packet, reviewStatus, designHash, type Review, reviewedRules, reviewBatch, authorizedRules, authorization } from '../benchmark/m0/ruleCards';
+
+test('正式批准仅覆盖原批次，张工程师仅复核双审项',()=>{
+ const rows=authorizedRules();
+ assert.equal(rows.length,67);
+ assert.equal(rows.filter(r=>r.votes.length===2).length,52);
+ for(const r of rows){
+  assert.equal(r.gate,'APPROVED');
+  assert.equal(r.authorizationId,authorization.id);
+  assert.deepEqual(r.votes.map(v=>v.reviewer),r.mode==='双审'?['李工程师','张工程师']:['李工程师']);
+  assert.ok(r.votes.every(v=>v.scope===r.votes[0].scope&&v.hash===r.votes[0].hash&&v.decision==='accept'));
+ }
+});
+
+test('M0-B 20261221 individual review is scoped, version-bound and not approval',()=>{
+ const rows=reviewedRules();
+ assert.equal(rows.length,67);
+ assert.equal(rows.filter(r=>r.gate==='PENDING').length,52);
+ assert.equal(rows.filter(r=>r.gate==='AWAITING_AUTHORIZATION').length,15);
+ assert.equal(reviewBatch.date,'2026-12-21');
+ for(const {id,vote} of rows){
+  assert.equal(vote.reviewer,'李工程师');
+  assert.equal(vote.decision,'accept');
+  assert.equal(reviewStatus(id,vote.scope,[vote,vote]),'INVALID');
+  assert.equal(reviewStatus(id,vote.scope,[{...vote,hash:'old'}]),'INVALID');
+  assert.equal(reviewStatus(id,vote.scope+'变更',[vote]),'INVALID');
+ }
+});
 import { checks, preview, sources, type Context } from '../src/lib/m0b';
 
 import { snapshots, intact, provenance, snapshotAt, gbEffects } from '../src/lib/m0bSources';

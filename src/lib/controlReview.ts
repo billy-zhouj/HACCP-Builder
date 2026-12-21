@@ -7,7 +7,7 @@ import {checkReliance, type reviewPlan} from './prpReview';
 import {matchControl} from './controlMatrix';
 import {riskDecision,classDecision} from './controlDecisions';
 import {basisDecision} from './controlBasis';
-export const controlVersion='M0B-CONTROL-3';
+export const controlVersion='M0B-CONTROL-4';
 const text=z.string().trim().min(1);
 const scope=z.object({organization:text,site:text,line:text,product:text,revision:text,period:text}).strict();
 export function scopeKey(s:z.infer<typeof scope>){return JSON.stringify([s.organization,s.site,s.line,s.product,s.revision,s.period]);}

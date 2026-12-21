@@ -75,8 +75,54 @@ export function reviewStatus(id:string,scope:string,votes:Review[]){
  if(votes.length!==required)return 'INVALID';
  return votes[required-1].decision==='accept'?'AWAITING_AUTHORIZATION':'REJECTED';
 }
+export const reviewBatch={
+ id:'M0B-20261221-01',source:'M0-B候选规则67张_个人填报.xlsx',sheet:'个人填报',
+ reviewer:'李工程师',date:'2026-12-21',decision:'accept',
+ textHash:'e136ce03297265a68cfef3a819bac1aa8a07ce205a98a5f0f928e78a806ac29f',
+ packetHash:'fdedb1c2e93bc8641a5373efe5c7a95e8f5464ade3ea4762e4cd268065347847'
+} as const;
+// The archived ballot covers exactly this ordered packet. Never rebase votes automatically.
+export function reviewedRules(){
+ const text=readFileSync(join(__dirname,'review-20261221.tsv'),'utf8').replace(/\r\n/g,'\n').trimEnd();
+ if(sha(text)!==reviewBatch.textHash)throw Error('复核记录摘要不符');
+ if(sha(JSON.stringify(packet.map(x=>[x.card.id,x.hash])))!==reviewBatch.packetHash)throw Error('复核版本不符，禁止沿用旧票');
+ const lines=text.split('\n').slice(1);
+ if(lines.length!==packet.length)throw Error('复核条数不符');
+ return packet.map(({card,hash},i)=>{
+  const [id,scope,reason,...extra]=lines[i].split('\t');
+  if(id!==card.id||extra.length||!scope?.trim()||!reason?.trim())throw Error(`复核行异常 ${i+2}`);
+  const vote:Review={hash,scope,reason,reviewer:reviewBatch.reviewer,decision:reviewBatch.decision};
+  const gate=reviewStatus(id,scope,[vote]);
+  if(gate==='INVALID')throw Error(`无效复核 ${id}`);
+  return {id,row:i+2,mode:card.mode,vote,status:'REVIEWED',gate};
+ });
+}
+// Separate from the original ballot: both subsequent decisions were reported in conversation.
+export const authorization={
+ id:'M0B-AUTH-20261221-01',batch:'M0B-20261221-01',date:'2026-12-21',
+ packetHash:'fdedb1c2e93bc8641a5373efe5c7a95e8f5464ade3ea4762e4cd268065347847',
+ textHash:'e136ce03297265a68cfef3a819bac1aa8a07ce205a98a5f0f928e78a806ac29f',
+ first:'李工程师',second:'张工程师',approver:'项目负责人（本人）',
+ source:'项目负责人在对话中确认独立二审全部同意并正式授权，非电子签名',
+ decision:'approve',total:67,dual:52
+} as const;
+export function authorizedRules(){
+ const a=authorization, rows=reviewedRules();
+ if(a.batch!==reviewBatch.id||a.first!==reviewBatch.reviewer||a.packetHash!==reviewBatch.packetHash||a.textHash!==reviewBatch.textHash||a.decision!=='approve'||!a.approver.trim()||rows.length!==a.total||rows.filter(r=>r.mode==='双审').length!==a.dual)throw Error('授权批次或范围不符');
+ return rows.map(r=>{
+  const votes=[r.vote];
+  if(r.mode==='双审')votes.push({hash:r.vote.hash,scope:r.vote.scope,reviewer:a.second,decision:'accept',reason:'同意本版核定适用范围及原判断理由和依据条款，无修改或异议（负责人转述）'});
+  const reviewGate=reviewStatus(r.id,r.vote.scope,votes);
+  if(reviewGate!=='AWAITING_AUTHORIZATION')throw Error(`未满足批准条件 ${r.id}`);
+  return {id:r.id,row:r.row,mode:r.mode,votes,authorizationId:a.id,gate:'APPROVED' as const};
+ });
+}
 if(require.main===module){
  if(process.argv.includes('--cards'))console.log(JSON.stringify(packet,null,2));
- else console.log({design:cards.length,special:checks.length,pending:packet.length,approved:0,designHash});
- if(process.argv.includes('--require-approved'))process.exitCode=1;
+ else {
+  const records=authorizedRules();
+  if(process.argv.includes('--reviews'))console.log(JSON.stringify({batch:reviewBatch,authorization,records},null,2));
+  else console.log({design:cards.length,special:checks.length,reviewed:records.length,dual:records.filter(r=>r.votes.length===2).length,approved:records.filter(r=>r.gate==='APPROVED').length,designHash});
+ }
+ if(process.argv.includes('--require-approved')&&authorizedRules().some(r=>r.gate!=='APPROVED'))process.exitCode=1;
 }

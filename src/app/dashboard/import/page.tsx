@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import ControlPanel from './ControlPanel';
 import { fields, limit, parsePlan } from "../../../lib/planImport";
 
 const input = "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm";
@@ -572,6 +573,7 @@ function Panel({
             <div className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded bg-slate-50 p-3">
               {current.raw || "空白"}
             </div>
+            {row && <ControlPanel cells={batch.anchors.filter(a=>a.at.startsWith(row))} blocked={!!current.hold || batch.sourceFile.template || batch.sourceFile.example} />}
             {current.transcriptionBy && (
               <p>
                 人工转录：{current.transcriptionBy} · {dateText(current.transcriptionAt)}
