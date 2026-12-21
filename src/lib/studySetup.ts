@@ -34,6 +34,11 @@ type StudyDb = Pick<
   | "productGroup"
   | "haccpStudy"
   | "studyRevision"
+  | "studyFact"
+  | "studyFactReview"
+  | "studyFactSource"
+  | "reviewSnapshot"
+  | "$transaction"
 >;
 
 const dateTime = z.string().datetime({ offset: true });
