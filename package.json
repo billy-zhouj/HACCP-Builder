@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "tsx --test tests/ccp.test.ts tests/sop-templates.test.ts tests/allergen-library.test.ts tests/standards-version.test.ts tests/compliance-claims.test.ts tests/m0.test.ts tests/m0-labels.test.ts tests/m0-validation.test.ts tests/m0b.test.ts tests/hazardKnowledge.test.ts tests/prp.test.ts tests/controlReview.test.ts tests/reliability.test.ts tests/foodMaterials.test.ts tests/m1.test.ts tests/import-persistence.test.ts tests/m1-pairing-conflicts.test.ts tests/t02-access.test.ts tests/t02-revisions.test.ts tests/m1-1-study-setup.test.ts tests/m1-2-parsers.test.ts tests/m1-2-upload.test.ts tests/m1-3-study-facts.test.ts",
+    "test": "tsx --test tests/ccp.test.ts tests/sop-templates.test.ts tests/allergen-library.test.ts tests/standards-version.test.ts tests/compliance-claims.test.ts tests/m0.test.ts tests/m0-labels.test.ts tests/m0-validation.test.ts tests/m0b.test.ts tests/hazardKnowledge.test.ts tests/prp.test.ts tests/controlReview.test.ts tests/reliability.test.ts tests/foodMaterials.test.ts tests/m1.test.ts tests/import-persistence.test.ts tests/m1-pairing-conflicts.test.ts tests/t02-access.test.ts tests/t02-revisions.test.ts tests/m1-1-study-setup.test.ts tests/m1-2-parsers.test.ts tests/m1-2-upload.test.ts tests/m1-3-study-facts.test.ts tests/m1-4-comparison.test.ts",
     "m1:typecheck": "tsc --noEmit --strict --skipLibCheck --moduleResolution bundler --module esnext --target ES2020 --jsx preserve --resolveJsonModule --esModuleInterop src/app/dashboard/import/page.tsx tests/m1.test.ts",
     "m0:rulings": "tsx benchmark/m0/controlRulings.ts",
     "m0:manual-check": "tsx benchmark/m0/manualCheck.ts",
