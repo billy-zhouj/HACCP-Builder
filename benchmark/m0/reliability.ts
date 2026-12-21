@@ -1,4 +1,5 @@
 import {sampleFacts} from './controlFacts';
+import {replay} from './replay';
 import {auditMatrix} from './controlAudit';
 import {references,decisionReferences} from './controlReference';
 import {riskDecision,classDecision} from '../../src/lib/controlDecisions';
@@ -18,7 +19,7 @@ export function reliability(){
   const actual=type==='risk'?riskDecision(facts,true).state:classDecision(facts,'OPRP').candidate;
   return {type,bits,expected,actual};
  });
- const audit=auditMatrix();
+ const audit=replay(auditMatrix);
  const count=(expected:boolean,actual:boolean)=>labels.filter(r=>r.expected===expected&&r.actual===actual).length;
  return {summary:{files:samples.length,hits:rows.filter(r=>r.hit).length,lines:rows.length,flagged:rows.filter(r=>r.referral?.flag===true).length,insufficient:rows.filter(r=>r.referral?.flag===null).length,drafts:rows.filter(r=>r.status==='DRAFT').length,manual:rows.filter(r=>r.status==='MANUAL').length,noInherit:rows.filter(r=>r.status==='NO_INHERIT').length,principles:audit.filter(r=>r.principle.length).length,gaps:audit.filter(r=>!r.principle.length).length,tp:count(true,true),fp:count(false,true),fn:count(true,false),tn:count(false,false),abstain:labels.filter(r=>r.actual===null).length,decisionMatches:decisions.filter(r=>r.actual===r.expected).length},labels,decisions,samples,audit,blindEligible:false,approval:'PENDING'};
 }

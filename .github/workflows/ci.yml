@@ -19,7 +19,7 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
@@ -31,5 +31,9 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
-      - name: Test (SOP templates × markdown parser contract)
-        run: npm test
+      - run: npm run m0:typecheck
+      - run: npm run lint
+      - name: Public tests and baseline (restricted sources not verified)
+        run: npm run m0:public
+      - if: always()
+        run: echo 'Public only. Restricted source replay NOT RUN. Before release run npm run m0:full on the controlled host. Enterprise validation deferred.' >> "$GITHUB_STEP_SUMMARY"

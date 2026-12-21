@@ -14,13 +14,27 @@ const narrative:Record<string,[string,string,string,string]>={
  'CN01:975':['脱包','袋屑','内包表面检查及清洁','UNPACK'],
  'CN01:1189':['冷却间卫生','','清洁消毒','SANITIZE']
 };
+// A backslash escapes a pipe only after an odd-length backslash run.
+export function markdownCells(raw:string):string[]{
+ const row=raw.trimEnd();
+ if(!row.startsWith('|')||!row.endsWith('|')||row.length<2)return [];
+ const cells:string[]=[];let field='',slashes=0;
+ for(let i=1;i<row.length;i++){
+  const c=row[i];
+  if(c==='|'&&slashes%2===0){cells.push(field);field='';}
+  else if(c==='|')field=field.slice(0,-1)+'|';
+  else field+=c;
+  slashes=c==='\\'?slashes+1:0;
+ }
+ return field.length?[]:cells;
+}
 export function sampleFacts(){return screenSamples().map(s=>{
- const base=`benchmark/samples/${s.id}/text.`,file=base+(existsSync(base+'txt')?'txt':'md');
+ const base=`${__dirname}/../samples/${s.id}/text.`,file=base+(existsSync(base+'txt')?'txt':'md');
  const bytes=readFileSync(file),hash=createHash('sha256').update(bytes).digest('hex');
  const [width,reason]=shapes[s.id]??[6,3];let active=false,last='',stepLine=0;
  const rows=bytes.toString('utf8').split(/\r?\n/).flatMap((raw,i)=>{
   const line=i+1,hit=s.rows.find(r=>r.line===line),json=raw.match(/^R\d+ (\[.*\])\s*$/);
-  const cells:string[]=json?JSON.parse(json[1]):/^\|.*\|\s*$/.test(raw)?raw.trim().slice(1,-1).split('|'):[];
+  const cells:string[]=json?JSON.parse(json[1]):markdownCells(raw);
   const c=cells.map(x=>String(x??'').replace(/<br\s*\/?>/gi,' ').trim());
   if(!c.length||/^R1 /.test(raw)){active=false;last='';}
   const header=c.length===width&&/^(process step|step|加工步骤|加工工序|配料\/加工步骤)$/i.test(c[0])&&/hazard|危害/i.test(c[1])&&/basis|justification|依据/i.test(c[reason]);

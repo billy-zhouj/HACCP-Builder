@@ -71,6 +71,22 @@ test('FSIS 416.15: potential failure determination suffices without confirmed co
 
 import { assessCoverage, prompts, type Expected, type Finding } from '../src/lib/hazardCoverage';
 
+import {checkEvidenceContract} from '../benchmark/m0/ruleCards';
+import {secondRows} from '../benchmark/m0/baseline';
+import {verifyBaseline} from '../benchmark/m0/knowledgeApproval';
+test('R1: changed second review, approver or decision invalidates the batch',()=>{
+ assert.throws(()=>secondRows(authorization,'changed'));
+ for(const change of [{second:'其他人'},{decision:'reject'},{approver:'其他人'}])assert.throws(()=>secondRows({...authorization,...change}));
+ const status=verifyBaseline(false);
+ assert.equal(status.sourceCheck,'PUBLIC_XML_ONLY');assert.equal(status.production,'NOT_RELEASED');assert.equal(status.enterpriseValidation,'DEFERRED');
+});
+test('R3: unsupported evidence cardinality blocks approval; global evidence cannot cover a missing point',()=>{
+ for(const need of [[],['a','b'],[' ']])assert.throws(()=>checkEvidenceContract([{id:'HI-05',need}]));
+ const {x,p,row}=fixture('HI-05');x.facts['可预见危害已考虑']=evidence();
+ assert.equal(assessCoverage(x,evidence(),[p],[]).state,'UNKNOWN');
+ assert.equal(assessCoverage(x,evidence(),[p],[row]).state,'PASS');
+ assert.equal(assessCoverage(x,evidence(),[p],[row,{...row,disposition:'omitted'}]).state,'UNKNOWN');
+});
 function fixture(rule: Expected['rule']='HI-04') {
   const x=context(rule);
   const point={rule,scope:x.scope,route:'main',step:'cut-1',input:'blade-1',hazard:'metal',pathway:'wear'};

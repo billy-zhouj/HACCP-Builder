@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs';
 import {sampleFacts} from './controlFacts';
+import {replay} from './replay';
 import {gradeMatrix} from './gradeControl';
 import {refer} from '../../src/lib/controlReferral';
 // Document findings only. LINK is not a validation result. No inference of actual execution.
@@ -61,8 +62,8 @@ export function rulings(samples=sampleFacts()){
    const matches=entries[s.id]?.filter(e=>e[0]===r.line)??[];
    if(matches.length!==1)throw Error(`${s.id}:${r.line}`);
    const [line,verdict,links,reason,request]=matches[0];
-   const process=s.id!=='CN04'?[]:line===373?[259,421]:[275,296,303,317,324,331,338,352,359].includes(line)?[239,251,257,259]:[];
-   const related=[...links,...process].map(at=>{if(!lines[at-1]?.trim())throw Error(`${s.id}:${at}`);return {at,raw:lines[at-1]};});
+   const processLines=s.id!=='CN04'?[]:line===373?[259,421]:[275,296,303,317,324,331,338,352,359].includes(line)?[239,251,257,259]:[];
+   const related=[...links,...processLines].map(at=>{if(!lines[at-1]?.trim())throw Error(`${s.id}:${at}`);return {at,raw:lines[at-1]};});
    return [{id:s.id,hash:s.hash,line,flag,raw:r.raw,related,verdict,reason,request,approval:'PENDING',blindEligible:false}];
   });
  });
@@ -70,5 +71,5 @@ export function rulings(samples=sampleFacts()){
 }
 if(/controlRulings\.ts$/.test(process.argv[1]||'')){
  const arg=process.argv[2],rows=rulings();
- console.log(JSON.stringify(arg==='--grades'?gradeMatrix():arg?rows.filter(r=>r.id===arg):rows,null,2));
+ console.log(JSON.stringify(arg==='--grades'?replay(gradeMatrix):arg?rows.filter(r=>r.id===arg):rows,null,2));
 }

@@ -10,7 +10,7 @@ const probes:Record<string,[number,string,string,string]>={
  CN01:[118,'13','MENTION','清洗消毒职责'],CN02:[344,'10','CANDIDATE','来料合格供应商及检验证明与后续杀菌并列'],CN03:[31,'10','MENTION','交付条件提到供方证明'],CN04:[473,'17','OTHER_CONTROL','OPRP偏离处置允许返工不等于常规回用']
 };
 export function sampleReviews(query='') {return catalog.references.map(([id])=>{
- const base=`benchmark/samples/${id}/text.`;const text=readFileSync(base+(existsSync(base+'txt')?'txt':'md'),'utf8');
+ const base=`${__dirname}/../samples/${id}/text.`;const text=readFileSync(base+(existsSync(base+'txt')?'txt':'md'),'utf8');
  const hits=prpMentions({name:id,sha256:createHash('sha256').update(text).digest('hex'),parser:'benchmark-text',template:false,issues:[],anchors:text.split(/\r?\n/).map((raw,i)=>({raw,at:String(i+1),heading:''}))});
  const [line,chapter,status,note]=probes[id];
  const anchor=hits.find(h=>h.chapter===chapter&&h.at===String(line));

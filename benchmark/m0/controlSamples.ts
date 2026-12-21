@@ -8,7 +8,7 @@ import assert from 'node:assert/strict';
 
 export function screenSamples(){
  return sampleReviews().map(({id,hash,line,status,note,screened})=>{
-  const base=`benchmark/samples/${id}/text.`;
+  const base=`${__dirname}/../samples/${id}/text.`;
   const lines=readFileSync(base+(existsSync(base+'txt')?'txt':'md'),'utf8').split(/\r?\n/);
   const rows=lines.flatMap((raw,i)=>{
    const codes=controlTerms.filter(t=>[t.name,t.en,...t.aliases].some(a=>raw.toLowerCase().includes(a.toLowerCase()))).map(t=>t.code);

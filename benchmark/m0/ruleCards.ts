@@ -2,7 +2,12 @@ import {readFileSync,readdirSync} from 'node:fs';
 import {join} from 'node:path';
 import {createHash} from 'node:crypto';
 import {prompts} from '../../src/lib/hazardCoverage';
-import {checks, sources} from '../../src/lib/m0b';
+import {checks, identification, sources} from '../../src/lib/m0b';
+// The approved evaluator consumes one point-bound finding, never global evidence.
+export function checkEvidenceContract(rules:ReadonlyArray<{id:string;need:string[]}>){
+ for(const rule of rules)if(rule.need.length!==1||!rule.need[0]?.trim())throw Error('识别规则须逐项绑定证据，当前单事实版本不可处理：'+rule.id);
+}
+checkEvidenceContract(identification);
 import {provenance,snapshots} from '../../src/lib/m0bSources';
 
 const docs=join(__dirname,'../../docs');
@@ -106,23 +111,30 @@ export const authorization={
  source:'项目负责人在对话中确认独立二审全部同意并正式授权，非电子签名',
  decision:'approve',total:67,dual:52
 } as const;
+import {secondRows} from './baseline';
 export function authorizedRules(){
- const a=authorization, rows=reviewedRules();
+ const a=authorization, rows=reviewedRules(), second=secondRows(a);
+ if(second.length!==a.dual)throw Error('二审数量异常');
  if(a.batch!==reviewBatch.id||a.first!==reviewBatch.reviewer||a.packetHash!==reviewBatch.packetHash||a.textHash!==reviewBatch.textHash||a.decision!=='approve'||!a.approver.trim()||rows.length!==a.total||rows.filter(r=>r.mode==='双审').length!==a.dual)throw Error('授权批次或范围不符');
  return rows.map(r=>{
   const votes=[r.vote];
-  if(r.mode==='双审')votes.push({hash:r.vote.hash,scope:r.vote.scope,reviewer:a.second,decision:'accept',reason:'同意本版核定适用范围及原判断理由和依据条款，无修改或异议（负责人转述）'});
+  if(r.mode==='双审'){
+   const [id,hash,scope,reviewer,decision,reason,date,source]=second.shift()!;
+   if(id!==r.id||reviewer!==a.second||date!==a.date||decision!=='accept'||!source)throw Error('二审范围或来源异常 '+r.id);
+   votes.push({hash,scope,reviewer,decision,reason});
+  }
   const reviewGate=reviewStatus(r.id,r.vote.scope,votes);
   if(reviewGate!=='AWAITING_AUTHORIZATION')throw Error(`未满足批准条件 ${r.id}`);
   return {id:r.id,row:r.row,mode:r.mode,votes,authorizationId:a.id,gate:'APPROVED' as const};
  });
 }
 if(require.main===module){
- if(process.argv.includes('--cards'))console.log(JSON.stringify(packet,null,2));
+ const cardsOnly=process.argv.includes('--cards');
+ const records=!cardsOnly||process.argv.includes('--require-approved')?authorizedRules():[];
+ if(cardsOnly)console.log(JSON.stringify(packet,null,2));
  else {
-  const records=authorizedRules();
   if(process.argv.includes('--reviews'))console.log(JSON.stringify({batch:reviewBatch,authorization,records},null,2));
   else console.log({design:cards.length,special:checks.length,reviewed:records.length,dual:records.filter(r=>r.votes.length===2).length,approved:records.filter(r=>r.gate==='APPROVED').length,designHash});
  }
- if(process.argv.includes('--require-approved')&&authorizedRules().some(r=>r.gate!=='APPROVED'))process.exitCode=1;
+ // authorizedRules throws on any missing or invalid approval.
 }

@@ -18,7 +18,7 @@ export function manualCheck(){
   return {line:r.line,raw:r.raw,category,physicalCandidate:range?.slice(2),verified:false};
  })})).filter(s=>s.items.length);
  type Result={id:string;channel:string;physical:{pos:number[]}[];items:{line:number;locator:null|{positions:number[]};physicalCandidate?:number[]}[]};
- const docs=JSON.parse(execFileSync('python',['benchmark/m0/originalCheck.py'],{input:Buffer.from(JSON.stringify(input).replace(/[^\x00-\x7f]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))),maxBuffer:16e6}).toString()) as Result[];
+ const docs=JSON.parse(execFileSync('python',[__dirname+'/originalCheck.py'],{input:Buffer.from(JSON.stringify(input).replace(/[^\x00-\x7f]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))),maxBuffer:16e6}).toString()) as Result[];
  const rows=docs.flatMap(d=>d.items);
  for(const d of docs)for(const item of d.items)if(item.physicalCandidate&&!d.physical.some(r=>r.pos.join()===item.physicalCandidate?.join()))throw Error(d.id+item.line);
  return {summary:{total:rows.length,uniqueText:rows.filter(r=>r.locator?.positions.length===1).length,ambiguous:rows.filter(r=>(r.locator?.positions.length??0)>1).length,noText:rows.filter(r=>!r.locator).length,converted:docs.filter(d=>d.channel==='CONVERSION').flatMap(d=>d.items).length,physical:docs.flatMap(d=>d.physical).length},docs};

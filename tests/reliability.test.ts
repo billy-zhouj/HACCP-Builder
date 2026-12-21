@@ -32,12 +32,23 @@ test('missing facts and empty hazard cannot clear review',()=>{
  assert.equal(refer({...row,hazard:'P: None identified',measure:'later step'}).flag,false);
  assert.equal(refer({...row,hazard:'异物',measure:'后道过滤'}).flag,true);
 });
-test('source-linked development set: fixed anchors, no promotion of shared controls or synthetic evidence',{skip:!existsSync('benchmark/m0/sources/extract-ISO/1.md')},()=>{
+import {replay} from '../benchmark/m0/replay';
+import {markdownCells} from '../benchmark/m0/controlFacts';
+test('R3: escaped table delimiters preserve columns; incomplete rows are rejected',()=>{
+ assert.deepEqual(markdownCells(String.raw`|A\|B||C|`),['A|B','','C']);
+ assert.deepEqual(markdownCells(String.raw`|A\\|X|`),['A\\\\','X']);
+ assert.deepEqual(markdownCells(String.raw`|A\|`),[]);
+ assert.deepEqual(markdownCells('A|B'),[]);
+});
+test('R2: audit replay restores caller directory on failure',()=>{
+ const before=process.cwd();assert.throws(()=>replay(()=>{throw Error('halt');}));assert.equal(process.cwd(),before);
+});
+test('source-linked development set: fixed anchors, no promotion of shared controls or synthetic evidence',{skip:!existsSync(__dirname+'/../benchmark/m0/sources/extract-ISO/1.md')},()=>{
  const {samples,audit,summary,labels,decisions}=reliability();
  assert.equal(summary.files,19);assert.equal(summary.hits,250);
  assert.equal(hash(samples.map(s=>[s.id,s.rows.map(r=>[r.line,r.raw])])),'d72fc79d345a90eed0d28c187062707d5149b93f3b0ed0d3c38cdb78b321f9b8');
  assert.ok(samples.every(s=>s.rows.every(r=>!r.verified&&(r.status!=='NO_INHERIT'||!r.codes.length))));
- const grades=gradeMatrix();assert.deepEqual(['DIRECT','INDIRECT','CONDITIONAL','INSUFFICIENT'].map(g=>grades.filter(r=>r.gradeLevel===g&&!r.validated).length),[11,37,61,3]);
+ const grades=replay(gradeMatrix);assert.deepEqual(['DIRECT','INDIRECT','CONDITIONAL','INSUFFICIENT'].map(g=>grades.filter(r=>r.gradeLevel===g&&!r.validated).length),[11,37,61,3]);
  assert.equal(summary.principles,112);assert.ok(audit.every(r=>r.approval==='PENDING'&&r.gap));
  assert.equal(hash(audit.flatMap(x=>[...x.principle,...x.context]).map(x=>x.lineHash)),'e76a47d20b0ee8dd47964d31a67159487877631e9bfcd39369ff4adeb2e24508');
  assert.equal(labels.length,15);assert.equal(decisions.length,12);

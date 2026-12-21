@@ -6,7 +6,7 @@ import JSZip from "jszip";
 import { fields, guard, limit, parsePlan, record, register, transcribe } from "../src/lib/planImport";
 import { inventory, inventoryQuery } from "../src/lib/legacyInventory";
 
-const base = "benchmark/samples/";
+const base = __dirname + "/../benchmark/samples/";
 const file = (id: string) => {
   const s = manifest.samples.find((x) => x.id === id)!;
   return { name: s.original, bytes: readFileSync(base + id + "/" + s.original) };

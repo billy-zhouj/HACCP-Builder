@@ -30,6 +30,35 @@ test('19 public references stay separate from synthetic evidence',()=>{
  const rows=screenSamples();assert.equal(rows.length,19);assert.ok(rows.every(s=>s.rows.length&&s.rows.every(r=>!r.verified)));
  assert.equal(basisCards.length,28);assert.ok(basisCards.every(c=>c.locator&&c.verification&&c.validation));
 });
+import {sources as profiles} from '../src/lib/m0b';
+// Public synthetic fixture uses a versioned XML source. It is not an enterprise case.
+function publicCase(){
+ const x=demo();x.context.profile='FDA';x.context.asOf='2026-12-16';x.context.edition=`${profiles.FDA.title} @ ${x.context.asOf}`;
+ for(const p of [...x.expected,...x.findings,...x.bundles])p.rule='HI-05';
+ const b=x.bundles[0];
+ for(const e of [...b.proofs,b.significant!,b.independent!])e.target=targetKey(b);
+ for(const m of b.measures)for(const e of m.proofs)e.target=targetKey(b,m);
+ return x;
+}
+test('R3: public XML downstream control and six independent scope boundaries',()=>{
+ assert.equal(evaluateControls(publicCase()).state,'PASS');
+ for(const k of ['organization','site','line','product','revision','period'] as const){
+  const x=publicCase();x.scope[k]+='-other';assert.equal(evaluateControls(x).state,'UNKNOWN',k);
+ }
+});
+test('R3: public XML joint evidence, bypass and misbound measures',()=>{
+ const x=publicCase(),b=x.bundles[0],m=structuredClone(b.measures[0]);m.id='second';
+ for(const e of m.proofs)e.target=targetKey(b,m);b.measures.push(m);
+ assert.equal(evaluateControls(x).state,'UNKNOWN');b.proofs.push({...b.proofs[0],key:'joint'});
+ assert.equal(evaluateControls(x).state,'PASS');b.proofs.find(p=>p.key==='coverage')!.value=false;
+ assert.equal(evaluateControls(x).state,'FAIL');m.step='other';assert.equal(evaluateControls(x).state,'UNKNOWN');
+});
+test('R3: public XML distinguishes absent, adverse, conflicting and unverified evidence',()=>{
+ const x=publicCase(),m=x.bundles[0].measures[0],e=m.proofs.find(p=>p.key==='execution')!;
+ e.value=false;assert.equal(evaluateControls(x).state,'FAIL');m.proofs.push({...e,value:true});
+ assert.equal(evaluateControls(x).state,'UNKNOWN');m.proofs.pop();e.verified=false;
+ assert.equal(evaluateControls(x).state,'UNKNOWN');m.proofs=m.proofs.filter(p=>p!==e);assert.equal(evaluateControls(x).state,'UNKNOWN');
+});
 const local={skip:!existsSync(join(archive,'CXC.pdf'))};
 test('V3 controlled variants and independent verification',local,()=>{
  assert.equal(simulations().length,10);
