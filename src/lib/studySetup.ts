@@ -38,7 +38,6 @@ type StudyDb = Pick<
   | "studyFactReview"
   | "studyFactSource"
   | "reviewSnapshot"
-  | "$transaction"
 >;
 
 const dateTime = z.string().datetime({ offset: true });
@@ -618,6 +617,13 @@ export async function listStudyRevisions(
     orderBy: { revision: "desc" },
     include: { _count: { select: { scopes: true, files: true } } },
   });
+}
+
+// Call only inside the transaction that writes the revision's evidence.
+export async function lockDraft(tx: Pick<PrismaClient, "$queryRaw">, id: string, code: string) {
+  const rows = await tx.$queryRaw<{status: string}[]>`
+    SELECT status FROM "StudyRevision" WHERE id = ${id} FOR UPDATE`;
+  if (rows[0]?.status !== "DRAFT") throw new StudySetupError(409, code, "修订已冻结或不可写");
 }
 
 export async function getStudyRevision(

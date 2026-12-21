@@ -152,6 +152,7 @@ function makeDb(state: State) {
   });
 
   db = {
+    $queryRaw: async () => [{ status: "DRAFT" }],
     $transaction: async (work: (tx: any) => Promise<any>) => {
       const snapshot = Object.fromEntries(
         Object.entries(state).map(([key, rows]) => [key, [...rows]]),
@@ -238,7 +239,9 @@ function makeDb(state: State) {
     },
     sourceFileVersion: {
       findFirst: async ({ where, orderBy }: any) => {
-        let rows = state.fileVersions.filter((version) => matches(version, where));
+        const { next, ...filters } = where;
+        let rows = state.fileVersions.filter((version) => matches(version, filters) &&
+          (!next?.none || !state.fileVersions.some(v => v.previousId === version.id)));
         if (orderBy?.createdAt === "desc") {
           rows = rows.slice().sort((a, b) => b.createdAt - a.createdAt);
         }

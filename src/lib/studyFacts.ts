@@ -1,34 +1,56 @@
 import { createHash } from "node:crypto";
 import type { PrismaClient } from "@prisma/client";
 import { z } from "zod";
-import { StudySetupError, getStudyRevision } from "./studySetup";
+import { StudySetupError, getStudyRevision, lockDraft } from "./studySetup";
+
+// Normalize dates and optional properties exactly as JSON before sorting keys.
+export function snapshotDigest(payload: unknown) {
+  function encode(value: any): string {
+    if (Array.isArray(value)) return `[${value.map(encode).join(",")}]`;
+    if (value === null || typeof value !== "object") return JSON.stringify(value);
+    return `{${Object.keys(value).sort().map(k => `${JSON.stringify(k)}:${encode(value[k])}`).join(",")}}`;
+  }
+  return createHash("sha256").update(encode(JSON.parse(JSON.stringify(payload)))).digest("hex");
+}
+
+export function snapshotIntegrity(snapshot: { payload: unknown; sha256: string }) {
+  const version = (snapshot.payload as {schemaVersion?: number} | null)?.schemaVersion;
+  if (version === 1) return "LEGACY_UNVERIFIED";
+  if (version !== 2) return "UNSUPPORTED";
+  return snapshotDigest(snapshot.payload) === snapshot.sha256 ? "VERIFIED" : "MISMATCH";
+}
 import { listActiveMemberships, PLAN_ACCESS_ROLES } from "./access";
 
-type FactDb = Pick<PrismaClient, "haccpStudy" | "studyRevision" | "studyFact" | "studyFactReview" | "studyFactSource" | "reviewSnapshot" | "membership" | "sourceAnchor">;
+type FactDb = PrismaClient;
+type FactTx = import("@prisma/client").Prisma.TransactionClient;
 const factInput = z.object({ field: z.string().trim().min(1).max(200), scope: z.string().trim().min(1).max(500), value: z.string().trim().min(1).max(10_000), sourceAnchorIds: z.array(z.string().trim().min(1).max(200)).min(1).max(200) }).strict();
 const decisionInput = z.object({ decision: z.enum(["CONFIRM", "CONFLICT", "REJECT", "REQUEST_EVIDENCE"]), value: z.string().trim().max(10_000).optional(), reason: z.string().trim().min(1).max(2_000) }).strict();
 
-async function writableRevision(db: FactDb, userId: string, studyId: string, revisionId: string) {
+async function writableRevision(db: FactTx, userId: string, studyId: string, revisionId: string) {
   const revision = await db.studyRevision.findFirst({ where: { id: revisionId, studyId }, select: { id: true, studyId: true, revision: true, status: true, study: { select: { organizationId: true, siteId: true, status: true } } } });
   if (!revision) throw new StudySetupError(404, "STUDY_REVISION_NOT_FOUND", "未找到该研究修订");
   const memberships = await listActiveMemberships(db, userId, revision.study.organizationId);
   if (!memberships.some((m) => PLAN_ACCESS_ROLES.has(m.role) && (m.siteId === null || m.siteId === revision.study.siteId))) throw new StudySetupError(404, "STUDY_REVISION_NOT_FOUND", "未找到该研究修订");
   if (revision.study.status === "ARCHIVED" || revision.status !== "DRAFT") throw new StudySetupError(409, "STUDY_REVISION_FROZEN", "仅草稿修订可核对或调整事实");
+  await lockDraft(db, revisionId, "STUDY_REVISION_FROZEN");
   return revision;
 }
 
 export async function createStudyFact(db: FactDb, userId: string, studyId: string, revisionId: string, input: unknown) {
   const parsed = factInput.safeParse(input);
   if (!parsed.success) throw new StudySetupError(422, "INVALID_STUDY_FACT", parsed.error.issues[0]?.message ?? "事实字段无效");
+  return db.$transaction(async (db) => {
   await writableRevision(db, userId, studyId, revisionId);
   const anchors = await db.sourceAnchor.findMany({ where: { id: { in: parsed.data.sourceAnchorIds }, batch: { studyRevisionId: revisionId } }, select: { id: true } });
   if (anchors.length !== new Set(parsed.data.sourceAnchorIds).size) throw new StudySetupError(422, "FACT_SOURCE_SCOPE_MISMATCH", "事实证据必须来自该研究修订内的原文锚点");
   return db.studyFact.create({ data: { studyRevisionId: revisionId, field: parsed.data.field, scope: parsed.data.scope, value: parsed.data.value, status: "PENDING", createdById: userId, sources: { create: parsed.data.sourceAnchorIds.map((anchorId) => ({ anchorId })) } }, include: { sources: { include: { anchor: true } } } });
+  });
 }
 
 export async function reviewStudyFact(db: FactDb, userId: string, studyId: string, revisionId: string, factId: string, input: unknown) {
   const parsed = decisionInput.safeParse(input);
   if (!parsed.success) throw new StudySetupError(422, "INVALID_FACT_REVIEW", parsed.error.issues[0]?.message ?? "核对决定无效");
+  return db.$transaction(async (db) => {
   await writableRevision(db, userId, studyId, revisionId);
   const fact = await db.studyFact.findFirst({ where: { id: factId, studyRevisionId: revisionId }, select: { id: true, value: true, status: true } });
   if (!fact) throw new StudySetupError(404, "STUDY_FACT_NOT_FOUND", "未找到该研究事实");
@@ -38,13 +60,11 @@ export async function reviewStudyFact(db: FactDb, userId: string, studyId: strin
   if (parsed.data.decision === "CONFIRM" && !value.trim()) throw new StudySetupError(422, "CONFIRMED_VALUE_REQUIRED", "确认事实必须有明确值");
   const status = ({ CONFIRM: "CONFIRMED", CONFLICT: "CONFLICT", REJECT: "REJECTED", REQUEST_EVIDENCE: "NEEDS_EVIDENCE" } as const)[parsed.data.decision];
   return db.studyFact.update({ where: { id: factId }, data: { status, value, reviews: { create: { studyRevisionId: revisionId, decision: parsed.data.decision, value: parsed.data.value ?? null, reason: parsed.data.reason, reviewerId: userId } } }, include: { reviews: { orderBy: { reviewedAt: "desc" } }, sources: { include: { anchor: true } } } });
+  });
 }
 
 export async function freezeStudyRevision(db: FactDb, userId: string, studyId: string, revisionId: string) {
-  const txDb = db as FactDb & { $transaction?: <T>(work: (tx: PrismaClient) => Promise<T>) => Promise<T> };
-  if (!txDb.$transaction) throw new StudySetupError(500, "TRANSACTION_REQUIRED", "冻结研究修订需要数据库事务支持");
-  return txDb.$transaction(async (tx) => {
-    const client = tx as unknown as FactDb;
+  return db.$transaction(async (client) => {
     const revision = await writableRevision(client, userId, studyId, revisionId);
     const unresolved = await client.studyFact.count({ where: { studyRevisionId: revisionId, status: { notIn: ["CONFIRMED", "REJECTED"] } } });
     if (unresolved) throw new StudySetupError(409, "FACTS_UNRESOLVED", "仍有待核对、冲突或待补证事实，不能冻结");
@@ -82,8 +102,8 @@ export async function freezeStudyRevision(db: FactDb, userId: string, studyId: s
     }));
     const revisionScope = await client.studyRevision.findUnique({ where: { id: revisionId }, include: { scopes: true, files: true } });
     const frozenAt = new Date();
-    const payload = { schemaVersion: 1, studyId, revisionId, revision: revision.revision, statusBeforeFreeze: "DRAFT", frozenById: userId, frozenAt: frozenAt.toISOString(), scopes: revisionScope?.scopes ?? [], files: revisionScope?.files ?? [], facts };
-    const digest = createHash("sha256").update(JSON.stringify(payload)).digest("hex");
+    const payload = { schemaVersion: 2, studyId, revisionId, revision: revision.revision, statusBeforeFreeze: "DRAFT", frozenById: userId, frozenAt: frozenAt.toISOString(), scopes: revisionScope?.scopes ?? [], files: revisionScope?.files ?? [], facts };
+    const digest = snapshotDigest(payload);
     const snapshot = await client.reviewSnapshot.create({ data: { studyRevisionId: revisionId, payload, sha256: digest, frozenById: userId, frozenAt } });
     await client.studyRevision.update({ where: { id: revisionId }, data: { status: "FROZEN", frozenAt } });
     return snapshot;
@@ -91,6 +111,7 @@ export async function freezeStudyRevision(db: FactDb, userId: string, studyId: s
 }
 
 export async function getStudyRevisionReview(db: FactDb, userId: string, studyId: string, revisionId: string) {
-  await getStudyRevision(db as unknown as PrismaClient, userId, studyId, revisionId);
-  return db.studyRevision.findUnique({ where: { id: revisionId }, include: { facts: { include: { sources: { include: { anchor: true } }, reviews: { orderBy: { reviewedAt: "asc" } } }, orderBy: [{ field: "asc" }, { scope: "asc" }] }, snapshot: true } });
+  const revision = await getStudyRevision(db, userId, studyId, revisionId);
+  const result = await db.studyRevision.findUnique({ where: { id: revision.id }, include: { facts: { include: { sources: { include: { anchor: true } }, reviews: { orderBy: { reviewedAt: "asc" } } }, orderBy: [{ field: "asc" }, { scope: "asc" }] }, snapshot: true } });
+  return result && { ...result, snapshotIntegrity: result.snapshot ? snapshotIntegrity(result.snapshot) : null };
 }

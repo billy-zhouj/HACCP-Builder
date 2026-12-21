@@ -1,0 +1,104 @@
+const { PrismaClient } = require('@prisma/client');
+const { createStudyFact, reviewStudyFact, freezeStudyRevision } = require('../src/lib/studyFacts');
+const p = new PrismaClient();
+(async () => {
+ const assert = require('node:assert/strict');
+ const url = new URL(process.env.DATABASE_URL);
+ assert.equal(url.hostname,'localhost'); assert.equal(url.pathname,'/haccp_builder');
+ const {uploadStudyFiles}=require('../src/lib/studyFiles');
+ const {createStudyRevision}=require('../src/lib/studySetup');
+ const Excel=require('exceljs');
+ const t = 'e2e-' + Date.now();
+ const u = await p.user.create({data:{email:t+'@example.test',passwordHash:'x'}});
+ const o = await p.organization.create({data:{name:t}});
+ const s = await p.site.create({data:{organizationId:o.id,name:'test'}});
+ await p.membership.create({data:{organizationId:o.id,siteId:s.id,userId:u.id,role:'REVIEWER'}});
+ const h = await p.haccpStudy.create({data:{organizationId:o.id,siteId:s.id,name:'e2e',createdById:u.id}});
+ const r = await p.studyRevision.create({data:{studyId:h.id,revision:1,createdById:u.id}});
+ const author=await p.user.create({data:{email:'author-'+t+'@example.test',passwordHash:'disabled'}});
+ await p.membership.create({data:{organizationId:o.id,siteId:s.id,userId:author.id,role:'AUTHOR'}});
+ const book=new Excel.Workbook(), sheet=book.addWorksheet('Storage');
+ sheet.addRows([['Product','Temperature'],['product-a','<=5 C']]);
+ const bytes=Buffer.from(await book.xlsx.writeBuffer());
+ const upload=async(name='storage.xlsx',data=bytes,client=p)=>(await uploadStudyFiles(client,author,h.id,r.id,[{name,bytes:data}])).files[0];
+ const fail=p.$extends({query:{importBatch:{async create(){throw Error('rollback-test')}}}});
+ await assert.rejects(upload('rollback.xlsx',bytes,fail),/rollback-test/);
+ assert.equal(await p.sourceDocument.count({where:{organizationId:o.id}}),0);
+ const concurrent = await Promise.all(Array.from({length:4},()=>upload()));
+ const b=concurrent[0];
+ for (const key of ['batchId','fileVersionId','documentId']) assert.equal(new Set(concurrent.map(x=>x[key])).size,1);
+ assert.equal((await upload()).batchId,b.batchId);
+ const inputs=[];
+ for(let i=0;i<4;i++) {
+   sheet.getCell('A2').value=`version-${i}`;
+   inputs.push(Buffer.from(await book.xlsx.writeBuffer()));
+ }
+ const chain=await Promise.all(inputs.map(data=>upload('chain.xlsx',data)));
+ const rows=await p.sourceFileVersion.findMany({where:{name:'chain.xlsx',document:{organizationId:o.id}}});
+ assert.equal(rows.length,4);
+ let prev=null;
+ for(let i=0;i<chain.length;i++) {
+   const successors=rows.filter(x=>x.previousId===prev);
+   assert.equal(successors.length,1);
+   prev=successors[0].id;
+ }
+ console.log('PASS parallel replay and version lineage');
+ const copy=await upload('copy.xlsx'); assert.equal(copy.documentId,b.documentId);assert.notEqual(copy.fileVersionId,b.fileVersionId);
+ sheet.getCell('A2').value='product-b'; const next=await upload('storage.xlsx',Buffer.from(await book.xlsx.writeBuffer()));
+ assert.equal((await p.sourceFileVersion.findUniqueOrThrow({where:{id:next.fileVersionId}})).previousId,b.fileVersionId);
+ const a=await p.sourceAnchor.findFirstOrThrow({where:{batchId:b.batchId,raw:{contains:'<=5 C'}}});
+ console.log('PASS rollback, import, replay, alias, previousId, cell anchor');
+ const f = await createStudyFact(p,u.id,h.id,r.id,{field:'temp',scope:'product-a',value:'<=5 C',sourceAnchorIds:[a.id]});
+ await assert.rejects(freezeStudyRevision(p,u.id,h.id,r.id),{code:'FACTS_UNRESOLVED'});
+ async function singleWinner(action,code){
+   const all=await Promise.allSettled(Array.from({length:4},()=>action()));
+   const winners=all.filter(x=>x.status==='fulfilled');
+   assert.equal(winners.length,1);
+   for(const x of all) if(x.status==='rejected') assert.equal(x.reason.code,code);
+   return winners[0].value;
+ }
+ const q=await singleWinner(()=>reviewStudyFact(p,u.id,h.id,r.id,f.id,{decision:'CONFIRM',reason:'verified source'}),'FACT_ALREADY_RESOLVED');
+ assert.equal(await p.studyFactReview.count({where:{factId:f.id}}),1);
+ const freeze=()=>freezeStudyRevision(p,u.id,h.id,r.id);
+ const add=()=>createStudyFact(p,u.id,h.id,r.id,{field:'race',scope:'product-a',value:'<=5 C',sourceAnchorIds:[a.id]});
+ const insertFirst=process.argv.includes('--insert-first');
+ const results=await Promise.allSettled(insertFirst?[add(),freeze()]:[freeze(),add()]);
+ const [frozen,added]=insertFirst?results.reverse():results;
+ assert.notEqual(frozen.status,added.status);
+ if (added.status==='fulfilled') {
+   assert.equal(frozen.reason.code,'FACTS_UNRESOLVED');
+   await reviewStudyFact(p,u.id,h.id,r.id,added.value.id,{decision:'REJECT',reason:'duplicate'});
+ } else assert.equal(added.reason.code,'STUDY_REVISION_FROZEN');
+ const z=frozen.status==='fulfilled'?frozen.value:await freeze();
+ assert.equal(await p.reviewSnapshot.count({where:{studyRevisionId:r.id}}),1);
+ assert.equal(z.payload.facts.length,await p.studyFact.count({where:{studyRevisionId:r.id}}));
+ console.log('PASS concurrent review and freeze vs insert',frozen.status);
+ const rr = await p.studyRevision.findUnique({where:{id:r.id}});
+ const ss = await p.reviewSnapshot.findUnique({where:{studyRevisionId:r.id}});
+ const confirmed=ss.payload.facts.find(x=>x.id===f.id);
+ assert.equal(confirmed.sources[0].anchorId,a.id);
+ assert.equal(confirmed.reviews[0].reviewerId,u.id);
+ await assert.rejects(upload(),{code:'STUDY_REVISION_WRITABLE_REQUIRED'});
+ const races=await Promise.allSettled(Array.from({length:4},()=>createStudyRevision(p,author.id,h.id,{})));
+ const revisions=await p.studyRevision.findMany({where:{studyId:h.id}});
+ console.log('revision race',races.map(x=>x.status==='fulfilled'?x.value.revision:x.reason.code));
+ assert.ok(revisions.length>1); assert.equal(new Set(revisions.map(x=>x.revision)).size,revisions.length);
+ for(const x of races) if(x.status==='rejected') assert.equal(x.reason.code,'STUDY_REVISION_CONFLICT');
+ const {snapshotIntegrity,getStudyRevisionReview}=require('../src/lib/studyFacts');
+ assert.equal(snapshotIntegrity(ss),'VERIFIED');
+ assert.equal((await getStudyRevisionReview(p,u.id,h.id,r.id)).snapshotIntegrity,'VERIFIED');
+ const altered=structuredClone(ss); altered.payload.facts[0].value='changed';
+ assert.equal(snapshotIntegrity(altered),'MISMATCH');
+ const draft=revisions.find(x=>x.revision===2);
+ const imported=(await uploadStudyFiles(p,author,h.id,draft.id,[{name:'storage.xlsx',bytes}])).files[0];
+ const src=await p.sourceAnchor.findFirstOrThrow({where:{batchId:imported.batchId,raw:{contains:'<=5 C'}}});
+ const candidate=await createStudyFact(p,u.id,h.id,draft.id,{field:'temp',scope:'product-a',value:'<=5 C',sourceAnchorIds:[src.id]});
+ await reviewStudyFact(p,u.id,h.id,draft.id,candidate.id,{decision:'CONFIRM',reason:'verified source'});
+ await singleWinner(()=>freezeStudyRevision(p,u.id,h.id,draft.id),'STUDY_REVISION_FROZEN');
+ assert.equal(await p.reviewSnapshot.count({where:{studyRevisionId:draft.id}}),1);
+ console.log('PASS concurrent freeze, JSONB digest and change detection');
+ let denied = false;
+ try { await createStudyFact(p,u.id,h.id,r.id,{field:'x',scope:'x',value:'x',sourceAnchorIds:[a.id]}); } catch(e) { denied = e.code === 'STUDY_REVISION_FROZEN'; }
+ if(f.status!=='PENDING'||q.status!=='CONFIRMED'||rr.status!=='FROZEN'||ss.sha256!==z.sha256||!denied) throw Error('e2e assertion failed');
+ console.log(JSON.stringify({ok:true,fact:q.status,revision:rr.status,snapshotSha256:ss.sha256,frozenWriteRejected:denied,studyId:h.id,revisionId:r.id}));
+})().catch(e=>{console.error(e);process.exitCode=1}).finally(()=>p.$disconnect());

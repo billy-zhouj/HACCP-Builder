@@ -6,7 +6,7 @@ import type { PrismaClient } from "@prisma/client";
 import { z } from "zod";
 import { convertDocToDocx, type LegacyDocConversion } from "./legacyDocConverter";
 import { guard } from "./planImport";
-import { getStudyRevision, getWritableStudyRevision, StudySetupError } from "./studySetup";
+import { getStudyRevision, getWritableStudyRevision, lockDraft, StudySetupError } from "./studySetup";
 import {
   fileExtension,
   isSupportedStudyUpload,
@@ -296,7 +296,7 @@ async function createFileVersionWithPrevious(
   createdById: string,
 ) {
   const previous = await db.sourceFileVersion.findFirst({
-    where: { name, document: { organizationId } },
+    where: { name, document: { organizationId }, next: { none: {} } },
     orderBy: { createdAt: "desc" },
     select: { id: true },
   });
@@ -320,6 +320,9 @@ async function uploadStudyFilesImpl(
   options?: StudyUploadOptions,
 ) {
   const { study, revision } = await getWritableStudyRevision(db, actor.id, studyId, revisionRef);
+  // File identities and content are shared across revisions of this organization.
+  await db.$queryRaw`SELECT id FROM "Organization" WHERE id = ${study.organizationId} FOR NO KEY UPDATE`;
+  await lockDraft(db, revision.id, "STUDY_REVISION_WRITABLE_REQUIRED");
   validateStudyUploadFiles(inputFiles);
   const role = normalizeRole(roleInput);
   const convertDoc = options?.convertDoc ?? convertDocToDocx;
@@ -397,7 +400,7 @@ async function uploadStudyFilesImpl(
       }
     } else {
       const previous = await db.sourceFileVersion.findFirst({
-        where: { name, document: { organizationId: study.organizationId } },
+        where: { name, document: { organizationId: study.organizationId }, next: { none: {} } },
         orderBy: { createdAt: "desc" },
         select: { id: true },
       });
@@ -765,7 +768,9 @@ export async function addStudyManualAnchor(
     );
   }
   const parsed = parsedInput.data;
+  return db.$transaction(async (db) => {
   const { revision } = await getWritableStudyRevision(db, actor.id, studyId, revisionRef);
+  await lockDraft(db, revision.id, "STUDY_REVISION_WRITABLE_REQUIRED");
   const batch = await db.importBatch.findFirst({
     where: { id: batchId, studyRevisionId: revision.id },
     select: { id: true },
@@ -801,6 +806,7 @@ export async function addStudyManualAnchor(
       transcriptionBy: actor.name || actor.email || actor.id,
       transcriptionAt: new Date(),
     },
+  });
   });
 }
 

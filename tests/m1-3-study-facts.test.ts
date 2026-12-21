@@ -3,6 +3,18 @@ import assert from "node:assert/strict";
 import { createStudyFact, freezeStudyRevision, reviewStudyFact } from "../src/lib/studyFacts";
 import { StudySetupError } from "../src/lib/studySetup";
 
+import { snapshotDigest, snapshotIntegrity } from "../src/lib/studyFacts";
+
+test("M1-3 JSONB object order does not affect digest; array order and evidence do", () => {
+  const payload = { schemaVersion: 2, evidence: [{ z: new Date(0), a: "原文" }, null] };
+  const sha256 = snapshotDigest(payload);
+  assert.equal(snapshotDigest({evidence: [{a: "原文", z: new Date(0).toISOString()}, null], schemaVersion: 2}), sha256);
+  assert.equal(snapshotIntegrity({payload, sha256}), "VERIFIED");
+  assert.equal(snapshotIntegrity({payload: {...payload, schemaVersion: 1}, sha256}), "LEGACY_UNVERIFIED");
+  assert.notEqual(snapshotDigest({...payload, evidence: [...payload.evidence].reverse()}), sha256);
+  assert.equal(snapshotIntegrity({payload: {...payload, evidence: []}, sha256}), "MISMATCH");
+});
+
 function makeDb(status = "DRAFT", initialFactStatus = "PENDING") {
   const state: any = {
     revision: { id: "rev1", studyId: "study1", revision: 1, status, study: { organizationId: "org1", siteId: "site1", status: "DRAFT" } },
@@ -31,6 +43,7 @@ function makeDb(status = "DRAFT", initialFactStatus = "PENDING") {
     },
     studyFactReview: {}, studyFactSource: {},
     reviewSnapshot: { create: async ({ data }: any) => { const snapshot = { id: `snapshot${++sequence}`, ...data }; state.snapshots.push(snapshot); return snapshot; } },
+    $queryRaw: async () => [state.revision],
     $transaction: async (work: any) => work(db),
   };
   return db;
