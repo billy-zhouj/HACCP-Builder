@@ -73,7 +73,7 @@ export async function proposeStepMatches(
     },
   });
   if (!batch) throw new ImportError(404, "IMPORT_NOT_FOUND", "未找到该解析批次");
-  if (batch.sourceFile.template || batch.sourceFile.example) return [];
+  if (!batch.sourceFile || batch.sourceFile.template || batch.sourceFile.example) return [];
 
   const steps = await db.processStep.findMany({
     where: { product: { planId } },

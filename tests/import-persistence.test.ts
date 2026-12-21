@@ -262,7 +262,7 @@ test("导入写入按用户和计划隔离，同摘要复用文件版本，同�
   assert.equal(first.reused, false);
   assert.equal(first.batch.anchors[1].field, null);
   assert.equal(first.batch.anchors[1].hold, "示例或提示");
-  assert.equal(first.batch.sourceFile.uploadedById, "owner");
+  assert.equal(first.batch.sourceFile!.uploadedById, "owner");
 
   const again = await submitImport(db, owner, "p1", withHeldAnchor);
   assert.equal(again.reused, true);
@@ -277,7 +277,7 @@ test("导入写入按用户和计划隔离，同摘要复用文件版本，同�
   );
   assert.equal(changed.reused, false);
   assert.equal(state.files.length, 2);
-  assert.equal(changed.batch.sourceFile.previousId, state.files[0].id);
+  assert.equal(changed.batch.sourceFile!.previousId, state.files[0].id);
 
   // A batch inside an owned plan is still invisible when addressed through
   // another plan, even when the same user owns both plans.
@@ -292,7 +292,7 @@ test("导入写入按用户和计划隔离，同摘要复用文件版本，同�
     () => listImportBatches(db, other, "p1"),
     () => getImportBatch(db, other, "p1", first.batch.id),
     () => listSourceFiles(db, other, "p1"),
-    () => getSourceFile(db, other, "p1", first.batch.sourceFile.id),
+    () => getSourceFile(db, other, "p1", first.batch.sourceFile!.id),
   ]) {
     await assert.rejects(
       call,

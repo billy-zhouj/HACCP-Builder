@@ -54,6 +54,7 @@ const candidateInclude = {
         select: {
           id: true,
           sourceFileId: true,
+          sourceFileVersionId: true,
           sourceFile: { select: { id: true, name: true, sha256: true } },
         },
       },
@@ -90,7 +91,11 @@ export async function addFieldCandidate(
   });
   if (!anchor) throw new ImportError(404, "SOURCE_ANCHOR_NOT_FOUND", "未找到该原文位置");
 
-  const block = adoptionBlock(anchor.batch.sourceFile, anchor);
+  const sourceFile = anchor.batch.sourceFile;
+  if (!sourceFile) {
+    throw new ImportError(409, "LEGACY_SOURCE_REQUIRED", "该原文位置没有旧版来源文件，请使用研究导入接口");
+  }
+  const block = adoptionBlock(sourceFile, anchor);
   if (block) throw new ImportError(422, "ISOLATED_ANCHOR", `隔离内容不能作为候选：${block}`);
 
   const existing = await db.fieldCandidate.findFirst({
@@ -176,7 +181,10 @@ export async function listFieldConflicts(db: ImportDb, actor: ImportActor, planI
       const values = group.candidates.map((candidate) => ({
         candidateId: candidate.id,
         value: candidate.anchor.raw,
-        sourceFileId: candidate.anchor.batch.sourceFileId,
+        sourceFileId:
+          candidate.anchor.batch.sourceFileId ??
+          candidate.anchor.batch.sourceFileVersionId ??
+          candidate.anchor.batch.id,
       }));
       const summary = summarizeFieldCandidates(values);
       return {
@@ -227,7 +235,10 @@ export async function resolveFieldConflict(
   const values = candidates.map((candidate) => ({
     candidateId: candidate.id,
     value: candidate.anchor.raw,
-    sourceFileId: candidate.anchor.batch.sourceFileId,
+    sourceFileId:
+      candidate.anchor.batch.sourceFileId ??
+      candidate.anchor.batch.sourceFileVersionId ??
+      candidate.anchor.batch.id,
   }));
   const summary = summarizeFieldCandidates(values);
   if (candidates.length < 2 || summary.sourceFileCount < 2) {

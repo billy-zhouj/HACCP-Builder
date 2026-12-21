@@ -57,8 +57,12 @@ model User {
   stepMatchReviews    StepMatch[] @relation("StepMatchReviewer")
   fieldCandidates     FieldCandidate[]
   factVersions        FactVersion[]
-  memberships         Membership[]
-  createdPlanRevisions PlanRevision[]
+  memberships              Membership[]
+  createdPlanRevisions     PlanRevision[]
+  createdStudies           HaccpStudy[]
+  createdStudyRevisions    StudyRevision[]
+  createdSourceDocuments   SourceDocument[]
+  createdSourceFileVersions SourceFileVersion[]
 }
 
 // --- Organizations, sites and memberships --------------------------------
@@ -72,9 +76,13 @@ model Organization {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  sites       Site[]
-  memberships Membership[]
-  plans       Plan[]
+  sites         Site[]
+  memberships   Membership[]
+  plans         Plan[]
+  productGroups ProductGroup[]
+  productMasters ProductMaster[]
+  haccpStudies  HaccpStudy[]
+  sourceDocuments SourceDocument[]
 }
 
 model Site {
@@ -85,8 +93,10 @@ model Site {
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
 
-  memberships Membership[]
-  plans       Plan[]
+  memberships     Membership[]
+  plans           Plan[]
+  productionLines ProductionLine[]
+  haccpStudies    HaccpStudy[]
 
   @@index([organizationId])
 }
@@ -117,6 +127,236 @@ model Membership {
   @@index([userId])
   @@index([siteId])
   @@index([organizationId, siteId])
+}
+
+// --- M1 business master data and study scope ------------------------------
+// ProductionLine, ProductMaster and ProductGroup are enterprise master data.
+// They are identity objects; their descriptive attributes become versioned
+// M1 facts rather than being overwritten in place.
+
+model ProductionLine {
+  id          String   @id @default(cuid())
+  siteId      String
+  site        Site     @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  name        String
+  code        String?
+  description String?
+  // Allowed values: "ACTIVE" | "INACTIVE"
+  status      String   @default("ACTIVE")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  productLinks ProductLineLink[]
+  studyScopes  StudyScope[]
+
+  @@index([siteId])
+}
+
+model ProductMaster {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  code           String?
+  description    String?
+  // Allowed values: "ACTIVE" | "INACTIVE"
+  status         String   @default("ACTIVE")
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  groupMembers ProductGroupMember[]
+  lineLinks    ProductLineLink[]
+  studyScopes  StudyScope[]
+
+  @@index([organizationId])
+}
+
+model ProductGroup {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  name           String
+  description    String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  members     ProductGroupMember[]
+  studyScopes StudyScope[]
+
+  @@index([organizationId])
+}
+
+model ProductGroupMember {
+  groupId   String
+  group     ProductGroup  @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  productId String
+  product   ProductMaster @relation(fields: [productId], references: [id], onDelete: Cascade)
+  createdAt DateTime      @default(now())
+
+  @@id([groupId, productId])
+  @@index([productId])
+}
+
+model ProductLineLink {
+  productId String
+  product   ProductMaster  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  lineId    String
+  line      ProductionLine @relation(fields: [lineId], references: [id], onDelete: Cascade)
+  createdAt DateTime       @default(now())
+
+  @@id([productId, lineId])
+  @@index([lineId])
+}
+
+// HaccpStudy is the evaluation/research scope. StudyRevision is its appended
+// version, separate from the legacy builder's PlanRevision. A study is tied
+// to one site; site membership still controls who can reach it.
+model HaccpStudy {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  siteId         String
+  site           Site         @relation(fields: [siteId], references: [id], onDelete: Cascade)
+  name           String
+  description    String?
+  // Allowed values: "DRAFT" | "ACTIVE" | "ARCHIVED"
+  status         String       @default("DRAFT")
+  createdById    String
+  createdBy      User         @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  revisions StudyRevision[]
+
+  @@index([organizationId, siteId])
+  @@index([createdById])
+}
+
+// Allowed status values: "DRAFT" | "FROZEN" | "SUPERSEDED" | "WITHDRAWN".
+// Frozen revisions are immutable in application code; changes append a new
+// revision. The evaluation period and as-of date belong to the revision so a
+// historical fact set never depends on the wall clock.
+model StudyRevision {
+  id             String     @id @default(cuid())
+  studyId        String
+  study          HaccpStudy @relation(fields: [studyId], references: [id], onDelete: Cascade)
+  revision       Int
+  parentId       String?
+  parent         StudyRevision?  @relation("StudyRevisionLineage", fields: [parentId], references: [id], onDelete: SetNull)
+  children       StudyRevision[] @relation("StudyRevisionLineage")
+  status         String     @default("DRAFT")
+  purpose        String?
+  asOf           DateTime?
+  periodFrom     DateTime?
+  periodTo       DateTime?
+  note           String?
+  createdById    String
+  createdBy      User       @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt      DateTime   @default(now())
+  frozenAt       DateTime?
+
+  scopes        StudyScope[]
+  files         StudyFile[]
+  importBatches ImportBatch[]
+
+  @@unique([studyId, revision])
+  @@index([studyId])
+  @@index([createdById])
+}
+
+// A scope row may pin a product, a product group, a production line, or a
+// combination. At least one of the three references must be set; application
+// services validate that all referenced objects belong to the same organization
+// and that a line belongs to the study's site.
+model StudyScope {
+  id               String         @id @default(cuid())
+  studyRevisionId  String
+  studyRevision    StudyRevision  @relation(fields: [studyRevisionId], references: [id], onDelete: Cascade)
+  productId        String?
+  product          ProductMaster? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productGroupId   String?
+  productGroup     ProductGroup?  @relation(fields: [productGroupId], references: [id], onDelete: SetNull)
+  productionLineId String?
+  productionLine   ProductionLine? @relation(fields: [productionLineId], references: [id], onDelete: SetNull)
+  note             String?
+  createdAt        DateTime       @default(now())
+
+  @@index([studyRevisionId])
+  @@index([productId])
+  @@index([productGroupId])
+  @@index([productionLineId])
+  @@index([productId, productionLineId])
+}
+
+// Immutable organization-level original bytes. The bytes/storage key are
+// filled by the M1-2 upload pipeline; duplicate content is identified by the
+// organization + SHA-256 unique key, never by filename.
+model SourceDocument {
+  id             String       @id @default(cuid())
+  organizationId String
+  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
+  sha256         String
+  mimeType       String?
+  byteSize       Int?
+  storageKey     String?      @unique
+  // Immutable original bytes. Nullable for rows created before M1-2 or for
+  // adapters that keep the blob in external storage.
+  content        Bytes?
+  createdById    String
+  createdBy      User         @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt      DateTime     @default(now())
+
+  versions       SourceFileVersion[]
+  parsedBatches ImportBatch[]      @relation("ImportBatchParsedDocument")
+
+  @@unique([organizationId, sha256])
+  @@index([organizationId])
+  @@index([createdById])
+}
+
+// Business file version: name, file number, edition and effective interval are
+// kept separately from the immutable blob. Same-name different-content files
+// become linked versions through previousId.
+model SourceFileVersion {
+  id            String         @id @default(cuid())
+  documentId    String
+  document      SourceDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  name          String
+  fileNumber    String?
+  edition       String?
+  effectiveFrom DateTime?
+  effectiveTo   DateTime?
+  // Allowed values: "DRAFT" | "ACTIVE" | "SUPERSEDED" | "WITHDRAWN"
+  status        String         @default("ACTIVE")
+  previousId    String?
+  previous      SourceFileVersion?  @relation("SourceFileVersionLineage", fields: [previousId], references: [id], onDelete: SetNull)
+  next          SourceFileVersion[] @relation("SourceFileVersionLineage")
+  createdById   String
+  createdBy     User           @relation(fields: [createdById], references: [id], onDelete: Cascade)
+  createdAt     DateTime       @default(now())
+
+  studyFiles   StudyFile[]
+  importBatches ImportBatch[]
+
+  @@index([documentId])
+  @@index([createdById])
+  @@index([previousId])
+}
+
+// Attaches an organization file version to a study revision. The same file
+// version may be cited by more than one study/revision.
+model StudyFile {
+  id              String            @id @default(cuid())
+  studyRevisionId String
+  studyRevision   StudyRevision     @relation(fields: [studyRevisionId], references: [id], onDelete: Cascade)
+  fileVersionId   String
+  fileVersion     SourceFileVersion @relation(fields: [fileVersionId], references: [id], onDelete: Cascade)
+  role            String?
+  createdAt       DateTime          @default(now())
+
+  @@unique([studyRevisionId, fileVersionId])
+  @@index([studyRevisionId])
+  @@index([fileVersionId])
 }
 
 // Lightweight session/login audit record, kept separate from NextAuth's own
@@ -595,12 +835,29 @@ model SourceFile {
 // output, so a repeated submission reuses the batch instead of appending
 // duplicates; a different parser or anchor set becomes a new batch.
 model ImportBatch {
-  id     String @id @default(cuid())
-  planId String
-  plan   Plan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+  id String @id @default(cuid())
+  // Legacy plan-level imports keep planId/sourceFileId. New M1 imports bind a
+  // study revision and an organization file version instead; both paths share
+  // anchors and review records without rewriting old rows.
+  planId String?
+  plan   Plan?   @relation(fields: [planId], references: [id], onDelete: Cascade)
 
-  sourceFileId String
-  sourceFile   SourceFile @relation(fields: [sourceFileId], references: [id], onDelete: Cascade)
+  sourceFileId String?
+  sourceFile   SourceFile? @relation(fields: [sourceFileId], references: [id], onDelete: Cascade)
+
+  studyRevisionId String?
+  studyRevision   StudyRevision? @relation(fields: [studyRevisionId], references: [id], onDelete: Cascade)
+
+  sourceFileVersionId String?
+  sourceFileVersion   SourceFileVersion? @relation(fields: [sourceFileVersionId], references: [id], onDelete: Cascade)
+
+  // The document whose bytes actually produced the anchors. For ordinary
+  // uploads this equals sourceFileVersion.document; for a legacy .doc converted
+  // by LibreOffice it points at the immutable converted .docx.
+  parsedDocumentId String?
+  parsedDocument   SourceDocument? @relation("ImportBatchParsedDocument", fields: [parsedDocumentId], references: [id], onDelete: SetNull)
+  // Converter identifier when parsedDocument is a derivative, e.g. "libreoffice".
+  converter String?
 
   createdById String
   createdBy   User   @relation(fields: [createdById], references: [id], onDelete: Cascade)
@@ -617,8 +874,12 @@ model ImportBatch {
   reviews ReviewRecord[]
 
   @@unique([sourceFileId, fingerprint])
+  @@unique([studyRevisionId, sourceFileVersionId, fingerprint])
   @@index([planId])
   @@index([sourceFileId])
+  @@index([studyRevisionId])
+  @@index([sourceFileVersionId])
+  @@index([parsedDocumentId])
   @@index([createdById])
 }
 
@@ -638,6 +899,15 @@ model SourceAnchor {
   field    String?
   hold     String?
   position Int     @default(0)
+
+  // Structured locator used by the new study import path. `at` remains the
+  // human-readable coordinate and compatibility key within the batch.
+  locatorKind String?
+  locator     String?
+  // Orthogonal content/read/review dimensions; populated by M1-3 onward.
+  contentRole String?
+  valueState  String?
+  reviewState String?
 
   transcriptionBy String?
   transcriptionAt DateTime?

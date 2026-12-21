@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import ControlPanel from './ControlPanel';
-import { fields, limit, parsePlan } from "../../../lib/planImport";
+import { fields, limit, parsePlan, type Source } from "../../../lib/planImport";
 
 const input = "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm";
 const action = "rounded-md bg-brand-700 px-4 py-2 text-sm text-white disabled:opacity-40";
@@ -100,6 +100,31 @@ function postJson<T>(url: string, body: unknown) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   });
+}
+
+async function convertLegacyDoc(planId: string, file: File) {
+  const form = new FormData();
+  form.append("file", file);
+  const response = await fetch(`/api/plans/${planId}/convert-doc`, {
+    method: "POST",
+    body: form,
+  });
+  if (!response.ok) {
+    const data: unknown = await response.json().catch(() => null);
+    const detail =
+      data && typeof data === "object" && "error" in data
+        ? String((data as { error: unknown }).error)
+        : `转换失败（${response.status}）`;
+    throw new Error(detail);
+  }
+  return new Uint8Array(await response.arrayBuffer());
+}
+
+async function sha256Hex(bytes: Uint8Array) {
+  const buffer = new ArrayBuffer(bytes.byteLength);
+  new Uint8Array(buffer).set(bytes);
+  const hash = await crypto.subtle.digest("SHA-256", buffer);
+  return Array.from(new Uint8Array(hash), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 function errorText(error: unknown) {
@@ -216,7 +241,23 @@ export default function ImportPage() {
     setMessage("正在本机解析原件…");
     try {
       if (file.size > limit) throw new Error("文件超过 10 MiB");
-      const parsed = await parsePlan(file.name, new Uint8Array(await file.arrayBuffer()));
+      const legacyDoc = file.name.toLowerCase().endsWith(".doc");
+      const originalBytes = new Uint8Array(await file.arrayBuffer());
+      let parsed: Source;
+      if (legacyDoc) {
+        setMessage("正在服务端转换旧版 DOC…");
+        const converted = await convertLegacyDoc(planId, file);
+        parsed = await parsePlan(file.name.replace(/\.doc$/i, ".docx"), converted);
+        parsed.name = file.name;
+        parsed.sha256 = await sha256Hex(originalBytes);
+        parsed.parser = "m1-word-2+doc-convert";
+        parsed.issues = [
+          ...parsed.issues,
+          "旧版 DOC 已由服务端转换后解析；旧计划批次未保存转换件明细，请对照原件复核。",
+        ];
+      } else {
+        parsed = await parsePlan(file.name, originalBytes);
+      }
       setMessage("正在保存解析批次…");
       const result = await postJson<{ reused: boolean; batch: BatchDetail }>(
         `/api/plans/${planId}/imports`,
@@ -245,11 +286,13 @@ export default function ImportPage() {
       setMessage(
         result.reused
           ? "相同解析结果已存在，已返回原批次及已有核对记录。"
-          : parsed.template
-            ? "已保存为模板批次，仅供原文核对。"
-            : parsed.example
-              ? "已保存为示例或模板批次，仅供原文核对。"
-              : "已保存为新解析批次，请逐项核对。",
+          : legacyDoc
+            ? "旧版 DOC 已转换并保存为解析批次，请对照原件逐项核对。"
+            : parsed.template
+              ? "已保存为模板批次，仅供原文核对。"
+              : parsed.example
+                ? "已保存为示例或模板批次，仅供原文核对。"
+                : "已保存为新解析批次，请逐项核对。",
       );
     } catch (error) {
       setMessage(errorText(error));
@@ -404,7 +447,7 @@ function Panel({
   return (
     <>
       <p className="break-all font-mono text-xs">
-        SHA-256 · {batch.sourceFile.sha256} · {batch.sourceFile.parser} · 批次状态：
+        SHA-256 · {batch.sourceFile.sha256} · {batch.parser} · 批次状态：
         {batchStatus[batch.status] ?? batch.status}
       </p>
       {batch.sourceFile.previousId && (

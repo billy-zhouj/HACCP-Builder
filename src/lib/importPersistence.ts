@@ -390,6 +390,10 @@ export async function addAnchor(
     orderBy: { position: "desc" },
     select: { position: true },
   });
+  const sourceFile = batch.sourceFile;
+  if (!sourceFile) {
+    throw new ImportError(409, "LEGACY_SOURCE_REQUIRED", "该批次没有旧版来源文件，请使用研究导入接口");
+  }
   return db.sourceAnchor.create({
     data: {
       batchId,
@@ -397,7 +401,7 @@ export async function addAnchor(
       raw: parsed.raw,
       heading: "人工转录",
       field: null,
-      hold: manualAnchorHold(batch.sourceFile, parsed.raw),
+      hold: manualAnchorHold(sourceFile, parsed.raw),
       position: (last?.position ?? -1) + 1,
       transcriptionBy: actorName(actor),
       transcriptionAt: new Date(),
@@ -429,7 +433,11 @@ export async function addReview(
   });
   if (!anchor) throw new ImportError(404, "ANCHOR_NOT_FOUND", "未找到该原文位置");
 
-  const block = adoptionBlock(batch.sourceFile, anchor);
+  const sourceFile = batch.sourceFile;
+  if (!sourceFile) {
+    throw new ImportError(409, "LEGACY_SOURCE_REQUIRED", "该批次没有旧版来源文件，请使用研究导入接口");
+  }
+  const block = adoptionBlock(sourceFile, anchor);
   if (parsed.status === "核对一致" && block) {
     throw new ImportError(422, "ISOLATED_ANCHOR", `隔离内容不能采纳：${block}`);
   }
@@ -447,8 +455,8 @@ export async function addReview(
       raw: anchor.raw,
       heading: anchor.heading,
       hold: anchor.hold,
-      sha256: batch.sourceFile.sha256,
-      parser: batch.sourceFile.parser,
+      sha256: sourceFile.sha256,
+      parser: sourceFile.parser,
       transcriptionBy: anchor.transcriptionBy,
       transcriptionAt: anchor.transcriptionAt,
       time: new Date(),
