@@ -264,6 +264,7 @@ model StudyRevision {
   facts         StudyFact[]
   reviews       StudyFactReview[] @relation("StudyRevisionFactReviews")
   snapshot      ReviewSnapshot?
+  graphEvents   Json @default("[]")
 
   @@unique([studyId, revision])
   @@index([studyId])
@@ -1071,6 +1072,7 @@ model StudyFact {
   studyRevision   StudyRevision     @relation(fields: [studyRevisionId], references: [id], onDelete: Cascade)
   field           String
   scope           String
+  context         Json            @default("{}")
   value           String
   status          String            @default("PENDING")
   createdById     String

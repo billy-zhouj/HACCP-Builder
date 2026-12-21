@@ -3,12 +3,13 @@ import { z } from "zod";
 import { getStudyRevision, StudySetupError } from "./studySetup";
 import { snapshotIntegrity } from "./studyFacts";
 
+import { factContext, proposition, reading } from "./studyGraphModel";
 const source = z.object({
   anchorId: z.string(), at: z.string(), raw: z.string(), batchId: z.string(),
   fileVersionId: z.string().nullable(), fileName: z.string().nullable(), sha256: z.string().nullable(),
 });
 const fact = z.object({
-  id: z.string(), field: z.string(), scope: z.string(), value: z.string(),
+  context:factContext.optional(),id: z.string(), field: z.string(), scope: z.string(), value: z.string(),
   status: z.enum(["PENDING", "CONFLICT", "NEEDS_EVIDENCE", "REJECTED", "CONFIRMED"]),
   sources: z.array(source).min(1),
 });
@@ -20,7 +21,7 @@ export function compareFacts(rows: Row[]) {
   const groups = new Map<string, Row[]>();
   for (const row of rows) {
     if (row.status === "REJECTED") continue;
-    const key = JSON.stringify([row.scope, row.field]);
+    const key = proposition(row);
     const group = groups.get(key) ?? [];
     group.push({ ...row, sources: [...row.sources].sort((a,b) => compare(a.anchorId,b.anchorId)) });
     groups.set(key, group);
@@ -32,7 +33,7 @@ export function compareFacts(rows: Row[]) {
       const hashes = new Set(sources.flatMap(s => s.sha256 ? [s.sha256] : []));
       return {
         scope: group[0].scope, field: group[0].field,
-        comparison: new Set(group.map(row => row.value)).size > 1 ? "TEXT_DIFFERS" : "TEXT_MATCHES",
+        comparison: new Set(group.map(reading)).size > 1 ? "TEXT_DIFFERS" : "TEXT_MATCHES",
         fileVersionCount: versions.size, knownContentCount: hashes.size,
         missingProvenance: sources.some(s => !s.sha256 || !s.fileVersionId),
         facts: group.sort((a,b) => compare(a.id,b.id)),
@@ -57,7 +58,7 @@ export async function getStudyComparison(db: PrismaClient, userId: string, study
       return {revisionId:id, mode:"SNAPSHOT", groups:replayComparison(revision.snapshot, studyId, id)};
     }
     const rows = await tx.studyFact.findMany({where:{studyRevisionId:id, status:{not:"REJECTED"}}, select:{
-      id:true, field:true, scope:true, value:true, status:true,
+      id:true, context:true,field:true, scope:true, value:true, status:true,
       sources:{select:{anchor:{select:{id:true, at:true, raw:true, batchId:true, batch:{select:{
         studyRevisionId:true, sourceFileVersionId:true, sourceFileVersion:{select:{name:true}}, parsedDocument:{select:{sha256:true}},
       }}}}}},

@@ -28,11 +28,11 @@ function makeDb(status = "DRAFT", initialFactStatus = "PENDING") {
     state,
     studyRevision: {
       findFirst: async ({ where }: any) => where.id === state.revision.id && where.studyId === state.revision.studyId ? state.revision : null,
-      findUnique: async () => ({ ...state.revision, scopes: [], files: [] }),
+      findUnique: async () => ({ ...state.revision, scopes: [], files: [], graphEvents: [] }),
       update: async ({ data }: any) => Object.assign(state.revision, data),
     },
     haccpStudy: {},
-    membership: { findMany: async () => state.memberships },
+    membership: { findMany: async ({where}:any) => state.memberships.map((m:any)=>({...m,userId:where.userId,role:where.userId==="approver"?"APPROVER":where.userId==="author"?"AUTHOR":m.role})) },
     sourceAnchor: { findMany: async ({ where }: any) => state.anchors.filter((a: any) => where.id.in.includes(a.id)) },
     studyFact: {
       create: async ({ data }: any) => { const row = { id: `fact${++sequence}`, ...data }; state.facts.push(row); state.sources.push(...data.sources.create.map((s: any) => ({ factId: row.id, ...s }))); return row; },
@@ -51,10 +51,10 @@ function makeDb(status = "DRAFT", initialFactStatus = "PENDING") {
 
 test("M1-3 creates a pending fact only with evidence from its revision", async () => {
   const db = makeDb();
-  const fact = await createStudyFact(db, "reviewer", "study1", "rev1", { field: "冷藏温度", scope: "产品A", value: "≤5℃", sourceAnchorIds: ["anchor1"] });
+  const fact = await createStudyFact(db, "author", "study1", "rev1", { field: "冷藏温度", scope: "产品A", value: "≤5℃", sourceAnchorIds: ["anchor1"] });
   assert.equal(fact.status, "PENDING");
   assert.equal(db.state.sources.length, 1);
-  await assert.rejects(() => createStudyFact(db, "reviewer", "study1", "rev1", { field: "p", scope: "s", value: "v", sourceAnchorIds: ["foreign"] }), (error: unknown) => error instanceof StudySetupError && error.code === "FACT_SOURCE_SCOPE_MISMATCH");
+  await assert.rejects(() => createStudyFact(db, "author", "study1", "rev1", { field: "p", scope: "s", value: "v", sourceAnchorIds: ["foreign"] }), (error: unknown) => error instanceof StudySetupError && error.code === "FACT_SOURCE_SCOPE_MISMATCH");
 });
 
 test("M1-3 records a human decision and keeps unresolved conflict from freezing", async () => {
@@ -62,16 +62,16 @@ test("M1-3 records a human decision and keeps unresolved conflict from freezing"
   const result = await reviewStudyFact(db, "reviewer", "study1", "rev1", "fact1", { decision: "CONFLICT", value: "≤8℃", reason: "与现行监控记录不一致" });
   assert.equal(result.status, "CONFLICT");
   assert.equal(db.state.reviews[0].reviewerId, "reviewer");
-  await assert.rejects(() => freezeStudyRevision(db, "reviewer", "study1", "rev1"), (error: unknown) => error instanceof StudySetupError && error.code === "FACTS_UNRESOLVED");
+  await assert.rejects(() => freezeStudyRevision(db, "approver", "study1", "rev1"), (error: unknown) => error instanceof StudySetupError && error.code === "FACTS_UNRESOLVED");
 });
 
 test("M1-3 freezes only resolved facts and refuses later writes", async () => {
   const db = makeDb("DRAFT", "CONFIRMED");
   db.state.facts = [];
-  const snapshot = await freezeStudyRevision(db, "reviewer", "study1", "rev1");
+  const snapshot = await freezeStudyRevision(db, "approver", "study1", "rev1");
   assert.equal(snapshot.studyRevisionId, "rev1");
   assert.match(snapshot.sha256, /^[a-f0-9]{64}$/);
   assert.equal(db.state.revision.status, "FROZEN");
-  await assert.rejects(() => freezeStudyRevision(db, "reviewer", "study1", "rev1"), (error: unknown) => error instanceof StudySetupError && error.code === "STUDY_REVISION_FROZEN");
-  await assert.rejects(() => createStudyFact(db, "reviewer", "study1", "rev1", { field: "p", scope: "s", value: "v", sourceAnchorIds: ["anchor1"] }), (error: unknown) => error instanceof StudySetupError && error.code === "STUDY_REVISION_FROZEN");
+  await assert.rejects(() => freezeStudyRevision(db, "approver", "study1", "rev1"), (error: unknown) => error instanceof StudySetupError && error.code === "STUDY_REVISION_FROZEN");
+  await assert.rejects(() => createStudyFact(db, "author", "study1", "rev1", { field: "p", scope: "s", value: "v", sourceAnchorIds: ["anchor1"] }), (error: unknown) => error instanceof StudySetupError && error.code === "STUDY_REVISION_FROZEN");
 });

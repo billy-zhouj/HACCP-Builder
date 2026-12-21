@@ -1,3 +1,4 @@
+import { evidence, projectGraph, factContext } from "./studyGraphModel";
 import { createHash } from "node:crypto";
 import type { PrismaClient } from "@prisma/client";
 import { z } from "zod";
@@ -16,22 +17,23 @@ export function snapshotDigest(payload: unknown) {
 export function snapshotIntegrity(snapshot: { payload: unknown; sha256: string }) {
   const version = (snapshot.payload as {schemaVersion?: number} | null)?.schemaVersion;
   if (version === 1) return "LEGACY_UNVERIFIED";
-  if (version !== 2) return "UNSUPPORTED";
+  if (version !== 2 && version !== 3 && version !== 4) return "UNSUPPORTED";
   return snapshotDigest(snapshot.payload) === snapshot.sha256 ? "VERIFIED" : "MISMATCH";
 }
 import { listActiveMemberships, PLAN_ACCESS_ROLES } from "./access";
 
 type FactDb = PrismaClient;
 type FactTx = import("@prisma/client").Prisma.TransactionClient;
-const factInput = z.object({ field: z.string().trim().min(1).max(200), scope: z.string().trim().min(1).max(500), value: z.string().trim().min(1).max(10_000), sourceAnchorIds: z.array(z.string().trim().min(1).max(200)).min(1).max(200) }).strict();
+const factInput = z.object({ context:factContext.default({}), field: z.string().trim().min(1).max(200), scope: z.string().trim().min(1).max(500), value: z.string().trim().min(1).max(10_000), sourceAnchorIds: z.array(z.string().trim().min(1).max(200)).min(1).max(200) }).strict();
 const decisionInput = z.object({ decision: z.enum(["CONFIRM", "CONFLICT", "REJECT", "REQUEST_EVIDENCE"]), value: z.string().trim().max(10_000).optional(), reason: z.string().trim().min(1).max(2_000) }).strict();
 
-async function writableRevision(db: FactTx, userId: string, studyId: string, revisionId: string) {
+export async function writableRevision(db: FactTx, userId: string, studyId: string, revisionId: string,role?:"AUTHOR"|"REVIEWER"|"APPROVER") {
   const revision = await db.studyRevision.findFirst({ where: { id: revisionId, studyId }, select: { id: true, studyId: true, revision: true, status: true, study: { select: { organizationId: true, siteId: true, status: true } } } });
   if (!revision) throw new StudySetupError(404, "STUDY_REVISION_NOT_FOUND", "未找到该研究修订");
   const memberships = await listActiveMemberships(db, userId, revision.study.organizationId);
   if (!memberships.some((m) => PLAN_ACCESS_ROLES.has(m.role) && (m.siteId === null || m.siteId === revision.study.siteId))) throw new StudySetupError(404, "STUDY_REVISION_NOT_FOUND", "未找到该研究修订");
   if (revision.study.status === "ARCHIVED" || revision.status !== "DRAFT") throw new StudySetupError(409, "STUDY_REVISION_FROZEN", "仅草稿修订可核对或调整事实");
+  if(role && !memberships.some(m=>(m.siteId===null||m.siteId===revision.study.siteId)&&(m.role===role||m.role==="ORG_ADMIN"))) throw new StudySetupError(403,"FACT_ROLE_REQUIRED","此操作需要相应场所的编制、复核或批准权限");
   await lockDraft(db, revisionId, "STUDY_REVISION_FROZEN");
   return revision;
 }
@@ -40,10 +42,10 @@ export async function createStudyFact(db: FactDb, userId: string, studyId: strin
   const parsed = factInput.safeParse(input);
   if (!parsed.success) throw new StudySetupError(422, "INVALID_STUDY_FACT", parsed.error.issues[0]?.message ?? "事实字段无效");
   return db.$transaction(async (db) => {
-  await writableRevision(db, userId, studyId, revisionId);
+  await writableRevision(db, userId, studyId, revisionId,"AUTHOR");
   const anchors = await db.sourceAnchor.findMany({ where: { id: { in: parsed.data.sourceAnchorIds }, batch: { studyRevisionId: revisionId } }, select: { id: true } });
   if (anchors.length !== new Set(parsed.data.sourceAnchorIds).size) throw new StudySetupError(422, "FACT_SOURCE_SCOPE_MISMATCH", "事实证据必须来自该研究修订内的原文锚点");
-  return db.studyFact.create({ data: { studyRevisionId: revisionId, field: parsed.data.field, scope: parsed.data.scope, value: parsed.data.value, status: "PENDING", createdById: userId, sources: { create: parsed.data.sourceAnchorIds.map((anchorId) => ({ anchorId })) } }, include: { sources: { include: { anchor: true } } } });
+  return db.studyFact.create({ data: { studyRevisionId: revisionId, context:parsed.data.context, field: parsed.data.field, scope: parsed.data.scope, value: parsed.data.value, status: "PENDING", createdById: userId, sources: { create: parsed.data.sourceAnchorIds.map((anchorId) => ({ anchorId })) } }, include: { sources: { include: { anchor: true } } } });
   });
 }
 
@@ -51,8 +53,9 @@ export async function reviewStudyFact(db: FactDb, userId: string, studyId: strin
   const parsed = decisionInput.safeParse(input);
   if (!parsed.success) throw new StudySetupError(422, "INVALID_FACT_REVIEW", parsed.error.issues[0]?.message ?? "核对决定无效");
   return db.$transaction(async (db) => {
-  await writableRevision(db, userId, studyId, revisionId);
-  const fact = await db.studyFact.findFirst({ where: { id: factId, studyRevisionId: revisionId }, select: { id: true, value: true, status: true } });
+  await writableRevision(db, userId, studyId, revisionId,"REVIEWER");
+  const fact = await db.studyFact.findFirst({ where: { id: factId, studyRevisionId: revisionId }, select: { id: true, value: true, status: true,createdById:true } });
+  if(fact?.createdById===userId) throw new StudySetupError(403,"FACT_SELF_REVIEW","编制人不得复核本人事实");
   if (!fact) throw new StudySetupError(404, "STUDY_FACT_NOT_FOUND", "未找到该研究事实");
   if (fact.status === "CONFIRMED" || fact.status === "REJECTED") throw new StudySetupError(409, "FACT_ALREADY_RESOLVED", "该事实已裁决；如需更改请创建新事实版本");
   if (parsed.data.decision === "CONFIRM" && fact.status === "CONFLICT") throw new StudySetupError(409, "CONFLICT_RESOLUTION_REQUIRED", "冲突事实需先通过新证据或新事实记录完成处置，不能直接确认");
@@ -65,7 +68,7 @@ export async function reviewStudyFact(db: FactDb, userId: string, studyId: strin
 
 export async function freezeStudyRevision(db: FactDb, userId: string, studyId: string, revisionId: string) {
   return db.$transaction(async (client) => {
-    const revision = await writableRevision(client, userId, studyId, revisionId);
+    const revision = await writableRevision(client, userId, studyId, revisionId,"APPROVER");
     const unresolved = await client.studyFact.count({ where: { studyRevisionId: revisionId, status: { notIn: ["CONFIRMED", "REJECTED"] } } });
     if (unresolved) throw new StudySetupError(409, "FACTS_UNRESOLVED", "仍有待核对、冲突或待补证事实，不能冻结");
     const factRows = await client.studyFact.findMany({
@@ -91,7 +94,7 @@ export async function freezeStudyRevision(db: FactDb, userId: string, studyId: s
     });
     const facts = factRows.map((fact) => ({
       id: fact.id,
-      field: fact.field,
+      field: fact.field,context:fact.context??{},
       scope: fact.scope,
       value: fact.value,
       status: fact.status,
@@ -102,7 +105,10 @@ export async function freezeStudyRevision(db: FactDb, userId: string, studyId: s
     }));
     const revisionScope = await client.studyRevision.findUnique({ where: { id: revisionId }, include: { scopes: true, files: true } });
     const frozenAt = new Date();
-    const payload = { schemaVersion: 2, studyId, revisionId, revision: revision.revision, statusBeforeFreeze: "DRAFT", frozenById: userId, frozenAt: frozenAt.toISOString(), scopes: revisionScope?.scopes ?? [], files: revisionScope?.files ?? [], facts };
+    if (!revisionScope) throw new StudySetupError(409, "REVISION_MISSING", "研究修订不存在");
+    const graph = projectGraph(revisionScope.graphEvents, evidence.array().parse(facts), true);
+    if(facts.some(f=>f.createdById===userId||f.reviews.some(r=>r.reviewerId===userId))||graph.events.some(e=>e.actor===userId)) throw new StudySetupError(403,"FREEZE_INDEPENDENCE","冻结批准人不能参与本次事实编制、核对或关系操作");
+    const payload = { schemaVersion: 4, graph, studyId, revisionId, revision: revision.revision, statusBeforeFreeze: "DRAFT", frozenById: userId, frozenAt: frozenAt.toISOString(), scopes: revisionScope?.scopes ?? [], files: revisionScope?.files ?? [], facts };
     const digest = snapshotDigest(payload);
     const snapshot = await client.reviewSnapshot.create({ data: { studyRevisionId: revisionId, payload, sha256: digest, frozenById: userId, frozenAt } });
     await client.studyRevision.update({ where: { id: revisionId }, data: { status: "FROZEN", frozenAt } });

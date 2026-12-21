@@ -1,0 +1,1 @@
+ALTER TABLE "StudyFact" ADD COLUMN "context" JSONB NOT NULL DEFAULT '{}';
