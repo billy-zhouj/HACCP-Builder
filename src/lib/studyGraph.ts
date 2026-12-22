@@ -4,15 +4,15 @@ import { listActiveMemberships } from "./access";
 import { getStudyRevision, StudySetupError } from "./studySetup";
 import { snapshotDigest, snapshotIntegrity, writableRevision } from "./studyFacts";
 import { projectGraph as legacyGraph } from "./studyGraphV3";
-import { evidence, projectGraph, request, suggest, proposition, reading } from "./studyGraphModel";
+import { evidence, replayV4, replayUnverified, projectGraph, request, suggest, proposition, reading } from "./studyGraphModel";
 
 async function loadFacts(tx:Prisma.TransactionClient, revisionId:string) {
   const rows=await tx.studyFact.findMany({where:{studyRevisionId:revisionId,status:"CONFIRMED"},orderBy:{id:"asc"},
-    select:{id:true,field:true,context:true,value:true,scope:true,status:true,sources:{select:{anchor:{select:{id:true,at:true,raw:true,
+    select:{id:true,field:true,context:true,value:true,scope:true,status:true,sources:{select:{anchor:{select:{id:true,at:true,raw:true,heading:true,locator:true,hold:true,batchId:true,contentRole:true,
       batch:{select:{studyRevisionId:true,sourceFileVersionId:true}}}}}}}});
   return evidence.array().parse(rows.map(row=>({...row,sources:row.sources.map(({anchor})=>{
     if(anchor.batch.studyRevisionId!==revisionId) throw new StudySetupError(409,"GRAPH_SOURCE_INVALID","来源不属于本修订");
-    return {anchorId:anchor.id,at:anchor.at,raw:anchor.raw,fileVersionId:anchor.batch.sourceFileVersionId};
+    return {anchorId:anchor.id,at:anchor.at,raw:anchor.raw,heading:anchor.heading,locator:anchor.locator,hold:anchor.hold,batchId:anchor.batchId,contentRole:anchor.contentRole,fileVersionId:anchor.batch.sourceFileVersionId};
   })})));
 }
 
@@ -51,12 +51,12 @@ export async function recordGraph(db:PrismaClient,user:string,study:string,id:st
 
 export function replayGraph(snapshot:{payload:unknown;sha256:string}|null,study:string,id:string) {
   if(!snapshot || snapshotIntegrity(snapshot)!=="VERIFIED") throw new StudySetupError(409,"GRAPH_UNVERIFIED","快照不可验证");
-  const p=z.object({studyId:z.literal(study),revisionId:z.literal(id),schemaVersion:z.union([z.literal(3),z.literal(4)]),
+  const p=z.object({studyId:z.literal(study),revisionId:z.literal(id),schemaVersion:z.union([z.literal(2),z.literal(3),z.literal(4),z.literal(5)]),
     scopes:z.array(z.object({productId:z.string().nullish(),productGroupId:z.string().nullish(),productionLineId:z.string().nullish(),note:z.string().nullish()})).default([]),
     files:z.array(z.object({fileVersionId:z.string(),role:z.string().nullish()})).default([]),
     facts:evidence.array(),graph:z.object({events:z.array(z.unknown())}).passthrough()}).safeParse(snapshot.payload);
   if(!p.success) throw new StudySetupError(409,"GRAPH_UNAVAILABLE","快照不含可回放的本修订关系图");
-  const project=p.data.schemaVersion===3?legacyGraph:projectGraph;
+  const project=p.data.schemaVersion===3?legacyGraph:p.data.schemaVersion===4?replayV4:p.data.schemaVersion===5?projectGraph:replayUnverified;
   const graph=project(p.data.graph.events,p.data.facts,true);
   if(snapshotDigest(graph)!==snapshotDigest(p.data.graph)) throw new StudySetupError(409,"GRAPH_INCONSISTENT","快照事件与关系图不一致");
   return {graph,facts:p.data.facts.filter(f=>f.status==="CONFIRMED"),allFacts:p.data.facts,scopes:p.data.scopes,files:p.data.files};

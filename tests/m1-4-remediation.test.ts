@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { projectGraph as project,suggest,request,reading,proposition } from "../src/lib/studyGraphModel";
+import { cell,columnRole,matchPair } from "../src/lib/studyRow";
 import { projectGraph as v3 } from "../src/lib/studyGraphV3";
 import { graphDiff,replayGraph } from "../src/lib/studyGraph";
 import { snapshotDigest,snapshotIntegrity } from "../src/lib/studyFacts";
@@ -12,8 +13,9 @@ const facts=[fact("a"),fact("b")], nodes=[obj("a"),obj("b")];
 const view=(rows:typeof facts)=>({graph:project([],rows,true),facts:rows});
 const replace=(previous:string[],objects:ReturnType<typeof node>[])=>e({action:"REPLACE",previous,objects});
 const next={type:"NEXT",from:"a",to:"b"};
-const proposal=e({action:"PROPOSE",...next,proof:["ref"],direction:"step 1 then 2"});
-const review=e({action:"REVIEW",...next,decision:"CONFIRM"},"reviewer");
+ const proposal=e({action:"PROPOSE",...next,proof:["ref"],direction:"step 1 then 2"});
+ const draftProposal=e({action:"PROPOSE",...next,direction:"step 1 then 2"});
+ const review=e({action:"REVIEW",...next,decision:"CONFIRM"},"reviewer");
 const done=[...nodes,proposal,review];
 for(const [type,a,b] of [["INPUT","MATERIAL","STEP"],["NEXT","STEP","STEP"],["PROCESS","PRODUCT","STEP"],["AT_STEP","STEP","HAZARD"],["ADDRESSED_BY","HAZARD","CONTROL"],["APPLIED_AT","CONTROL","POINT"],["CHECKED_BY","CONTROL","MONITOR"],["MONITORED_BY","POINT","MONITOR"],["RECORDED_IN","MONITOR","FORM"],["REFERENCES","FORM","DOCUMENT"]]) {
  const pair={type,from:"a",to:"b"};
@@ -30,21 +32,55 @@ for(const [type,a,b] of [["INPUT","MATERIAL","STEP"],["NEXT","STEP","STEP"],["PR
 test("关系独立证据裁决也必须重新核对",()=>{
  const rows=[...facts.map(f=>({...f,sources:[{...f.sources[0],anchorId:f.id}]})),fact("c"),fact("d","new","A","c")];
  const resolved=e({action:"RESOLVE",factIds:["c","d"],selectedId:"c"},"reviewer");
- assert.throws(()=>project([...done,resolved],rows,true),{code:"GRAPH_PENDING"});
- assert.equal(project([...done,resolved,review],rows,true).relations[0].status,"CONFIRMED");
+ const endpoints=[{...facts[0],sources:[{...facts[0].sources[0],anchorId:"ref"}]},{...facts[1],sources:[{...facts[1].sources[0],anchorId:"ref"}]}];
+ assert.throws(()=>project([...done,resolved],[...endpoints,...rows.slice(2)],true),{code:"GRAPH_PENDING"});
+ assert.equal(project([...done,resolved,review],[...endpoints,...rows.slice(2)],true).relations[0].status,"CONFIRMED");
 });
 test("禁止无方向说明的工序边",()=>assert.throws(()=>project([...nodes,e({...next,action:"PROPOSE",proof:["ref"]})],facts),{code:"GRAPH_DIRECTION"}));
 test("无证据旧草稿可读、不可冻结且可撤回",()=>{
- const events=[...nodes,e({...next,action:"PROPOSE"}),review];
+ const events=[...nodes,draftProposal,review];
  assert.equal(project(events,facts,false,false).relations.length,1);
  assert.throws(()=>project(events,facts,true),{code:"GRAPH_PROOF"});
- assert.equal(project([...events,e({...next,action:"WITHDRAW"},"reviewer")],facts,true).relations.length,0);
+ assert.equal(project([...events,e({...next,action:"WITHDRAW"},"reviewer")],facts,true,false).relations.length,0);
 });
 test("共享锚点超过200项分页无遗漏",()=>{
  const g=project([obj("a","PRODUCT"),...Array.from({length:251},(_,i)=>obj(`s${i}`,"STEP","b"))],facts);
  const first=suggest(g,facts,0,200);assert.equal(first.nextOffset,200);
  const last=suggest(g,facts,200,200);assert.equal(last.nextOffset,null);
  assert.equal(new Set([...first.items,...last.items].map(x=>x.to)).size,251);
+});
+test("中英文字段角色分离纠偏、验证、频次、责任与记录",()=>{
+ assert.equal(columnRole("监控计划/监控 / 内容"),"MONITOR");
+ assert.equal(columnRole("Critical Control Point"),"POINT");
+ assert.equal(columnRole("(9) Verification Activities"),"VERIFY");
+ assert.equal(columnRole("Corrective Action"),"CORRECTION");
+ assert.equal(columnRole("(10) Record Keeping"),"FORM");
+ assert.equal(columnRole("监控 / 频率"),"FREQUENCY");
+ assert.equal(columnRole("监控 / 监控者"),"OWNER");
+ assert.equal(columnRole("Monitoring / (4) What"),"MONITOR");
+ assert.equal(columnRole("Monitoring / (5) How"),"METHOD");
+ assert.equal(columnRole("Monitoring / (6) Frequency"),"FREQUENCY");
+ assert.equal(columnRole("Monitoring / (7) Who"),"OWNER");
+ assert.equal(columnRole("(8) Corrective Action"),"CORRECTION");
+ assert.equal(columnRole("(9) Verification Activities"),"VERIFY");
+ assert.equal(columnRole("(10) Record Keeping"),"FORM");
+});
+test("合并标题可用列路径，合并数据值不可传播",()=>{
+ const header={anchorId:"h",fileVersionId:"f",at:"T1R2C1",raw:"监控",heading:"监控计划 / 监控"};
+ const data={anchorId:"a",fileVersionId:"f",batchId:"b",at:"T1R3C1",raw:"蒸汽温度",heading:"监控计划 / 监控",locator:{table:1,row:3,col:1,headerRows:[1,2],headerPath:["监控计划","监控"]}};
+ assert.equal(cell(header).blocked,false);
+ assert.equal(cell(data).role,"MONITOR");
+ assert.ok(cell(data).key);
+ const merged={...data,anchorId:"m",at:"T1R3C1",locator:{table:1,row:3,col:1,merge:"A3:A4",headerRows:[1,2],headerPath:["监控计划","监控"]}};
+ assert.equal(cell(merged).key,null);
+ assert.equal(matchPair([{value:"m",sources:[merged]}],[{value:"m",sources:[{...data,anchorId:"v",at:"T1R4C2",locator:{...data.locator,col:2}}]}],"CONTROL","MONITOR","v"),undefined);
+});
+test("关系证据须精确关联两端，防止同锚点共现误报",()=>{
+ const a={value:"清洁",sources:[{anchorId:"x",fileVersionId:"f",at:"P1L1",raw:"清洁与筛网检查",heading:"步骤"}]};
+ const b={value:"筛网检查",sources:[{anchorId:"x",fileVersionId:"f",at:"P1L1",raw:"清洁与筛网检查",heading:"步骤"}]};
+ assert.equal(matchPair([a],[b],"CONTROL","MONITOR","b"),undefined);
+ const cross={...b,sources:[{...b.sources[0],anchorId:"y",fileVersionId:"g",at:"T2R3C4",raw:"其他关系",locator:{sheet:"Sheet1",row:3,col:4,headerPath:["记录"]}}]};
+ assert.equal(matchPair([a],[cross],"CONTROL","MONITOR","b"),undefined);
 });
 test("不同文件可按明确业务键匹配",()=>{
  const rows=[fact("a","b"),{...facts[1],sources:[{...facts[1].sources[0],anchorId:"other",fileVersionId:"other"}]}];

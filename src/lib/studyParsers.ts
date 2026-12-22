@@ -190,17 +190,30 @@ function manual(parser: string, issue: string): StudyParseResult {
 async function parseWord(name: string, bytes: Uint8Array): Promise<StudyParseResult> {
   const source = await parsePlan(name, bytes);
   const role = source.template ? "TEMPLATE" : source.example ? "EXAMPLE" : null;
+  // A partially prefilled DOCX may have no template title. Quarantine only
+  // rows containing multiple distinct authoring prompts, not the whole plan.
+  const prompts = new Map<string, Set<string>>();
+  for (const anchor of source.anchors) {
+    const row = /^(T\d+R\d+)C\d+$/.exec(anchor.at)?.[1];
+    const cue = /^\s*(who is responsible|what actions|list the forms)\b/i.exec(anchor.raw)?.[1];
+    if (!row || !cue) continue;
+    const seen = prompts.get(row) ?? new Set<string>();
+    seen.add(cue.toLowerCase());
+    prompts.set(row, seen);
+  }
   const anchors: StudyParsedAnchor[] = source.anchors.map((anchor, position) => {
+    const rowKey = anchor.at.replace(/C\d+$/, "");
+    const promptRow = (prompts.get(rowKey)?.size ?? 0) >= 2;
     const locator = wordLocator(anchor.at);
     return {
       at: anchor.at,
       raw: anchor.raw,
       heading: anchor.heading,
-      field: anchor.field ?? null,
-      hold: anchor.hold ?? null,
+      field: promptRow ? null : anchor.field ?? null,
+      hold: anchor.hold ?? (promptRow ? "疑似模板行，待人工核对" : null),
       position,
       ...locator,
-      contentRole: role,
+      contentRole: role ?? (promptRow ? "TEMPLATE" : null),
       valueState: null,
     };
   });
@@ -346,8 +359,10 @@ async function parseXlsx(name: string, bytes: Uint8Array): Promise<StudyParseRes
       const ranges = mergeRangeList(sheet);
       const merges = mergedRanges(sheet, ranges);
       const headerRows = detectHeaderRows(ranges, sheet.rowCount);
+      const firstRowValues=sheet.getRow(1).values as unknown[];
+      const headerRowSet=headerRows.length?new Set(headerRows):new Set(firstRowValues.some(value=>String(value??"").trim())?[1]:[]);
       if (!headerRows.length) {
-        issues.push(`工作表「${sheet.name}」未能确定表头，列标题仅作未核实候选，请人工确认`);
+        issues.push(`工作表「${sheet.name}」未能确定表头，暂将首行作为未核实候选，请人工确认`);
       }
       let rowCount = 0;
       sheet.eachRow({ includeEmpty: false }, (row, rowNumber) => {
@@ -355,9 +370,10 @@ async function parseXlsx(name: string, bytes: Uint8Array): Promise<StudyParseRes
         row.eachCell({ includeEmpty: false }, (cell, colNumber) => {
           const value = excelValue(cell.value);
           if (!value.text.trim()) return;
-          const headerPath = headerRows
+          const headerPath = [...headerRowSet]
             .map((headerRow) => headerCellText(sheet, ranges, headerRow, colNumber))
             .filter(Boolean);
+          const cellMerge=merges.get(cell.address);
           const locator: Record<string, unknown> = {
             sheet: sheet.name,
             sheetIndex,
@@ -365,15 +381,14 @@ async function parseXlsx(name: string, bytes: Uint8Array): Promise<StudyParseRes
             row: rowNumber,
             col: colNumber,
             valueType: value.valueType,
-            headerRows,
+            headerRows:[...headerRowSet],
             headerPath,
           };
           if (value.formula) {
             locator.formula = value.formula;
             locator.cachedValue = value.cachedValue ?? null;
           }
-          const merge = merges.get(cell.address);
-          if (merge) locator.merge = merge;
+          if (cellMerge) locator.merge = cellMerge;
           anchors.push({
             at: `S${sheetIndex}!${cell.address}`,
             raw: value.text,

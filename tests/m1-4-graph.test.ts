@@ -7,7 +7,7 @@ const facts=["过敏原","标签复核"].map((value,i)=>({id:String(i),value,fie
 const event=(command:unknown,actor="author")=>({command,actor,reason:"核对原件",at:new Date(0).toISOString()});
 const objects=["HAZARD","CONTROL"].map((kind,i)=>event({action:"OBJECT",key:String(i),kind,label:facts[i].value,factIds:[String(i)]}));
 const link={type:"ADDRESSED_BY",from:"0",to:"1"};
-const proposal=event({...link,action:"PROPOSE",proof:["0"]});
+const proposal=event({...link,action:"PROPOSE",proof:["0","1"]});
 const decision={...link,action:"REVIEW",decision:"CONFIRM"};
 const pending=[...objects,proposal];
 const done=[...pending,event(decision,"reviewer")];
@@ -18,10 +18,10 @@ test("跨文件同范围仅提示候选，不推定 CCP 或控制有效",()=>{
  assert.equal(projectGraph(done,facts,true).relations[0].status,"CONFIRMED");
 });
 test("跨范围共享须明确依据，且不能据共现猜测方向",()=>{
- const rows=[facts[0],{...facts[1],scope:"B",sources:facts[0].sources}];
+ const rows=[facts[0],{...facts[1],scope:"B",sources:[facts[1].sources[0]]}];
  assert.equal(suggest(projectGraph(objects,rows),rows).items.length,0);
  assert.throws(()=>projectGraph(done,rows,true),{code:"GRAPH_SCOPE_INVALID"});
- const shared=event({...link,action:"PROPOSE",proof:["0"],sharing:"A和B共用程序"});
+ const shared=event({...link,action:"PROPOSE",proof:["0","1"],sharing:"A和B共用程序"});
  assert.equal(projectGraph([...objects,shared,event(decision,"reviewer")],rows,true).relations[0].status,"CONFIRMED");
  assert.throws(()=>projectGraph([...objects,event({...link,action:"PROPOSE"})],facts),{code:"GRAPH_PROOF"});
 });

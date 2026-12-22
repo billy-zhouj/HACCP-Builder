@@ -1,3 +1,4 @@
+import { cell, matchPair } from "./studyRow";
 import { z } from "zod";
 import { StudySetupError } from "./studySetup";
 
@@ -34,7 +35,7 @@ export function reading(f:{value:string,context?:z.infer<typeof factContext>}) {
   return JSON.stringify([f.value,f.context?.unit,f.context?.operator]);
 }
 export const evidence = z.object({id:key,context:factContext.optional(),reviews:z.array(z.object({decision:z.string(),reason:z.string(),reviewerId:z.string(),value:z.string().nullish()})).optional(),field:z.string(),scope:z.string(),value:z.string(),status:z.string(),
-  sources:z.array(z.object({anchorId:key,at:z.string(),raw:z.string(),fileVersionId:z.string().nullable()})).min(1)});
+  sources:z.array(z.object({anchorId:key,at:z.string(),raw:z.string(),heading:z.string().nullish(),hold:z.string().nullish(),contentRole:z.string().nullish(),locator:z.unknown().optional(),batchId:key.optional(),fileVersionId:z.string().nullable()})).min(1)});
 type Fact = z.infer<typeof evidence>;
 const edgeKey = (e:Link) => JSON.stringify([e.type,e.from,e.to]);
 function check(ok:unknown,code:string,message:string): asserts ok {
@@ -42,13 +43,20 @@ function check(ok:unknown,code:string,message:string): asserts ok {
 }
 
 // Project append-only events in transaction order; only confirmed facts can support a node.
-export function projectGraph(input:unknown, rows:Fact[], freeze=false,appending=true) {
+export function projectGraph(input:unknown, rows:Fact[], freeze=false,appending=true,legacy=false) {
   const parsed = z.array(event).safeParse(input);
   check(parsed.success,"GRAPH_INVALID","关系事件结构异常");
-  return replayEvents(parsed.data,rows,freeze,appending);
+  return replayEvents(parsed.data,rows,freeze,appending,legacy);
 }
 
-function replayEvents(events:Event[],rows:Fact[],freeze:boolean,appending:boolean) {
+// Read-only compatibility for signed historical projections, never for draft writes.
+export function replayV4(input:unknown,rows:Fact[]) {
+  return replayEvents(z.array(event).parse(input),rows,true,false,true);
+}
+export function replayUnverified(input:unknown,rows:Fact[]) {
+  return replayEvents(z.array(event).parse(input),rows,false,false,true);
+}
+function replayEvents(events:Event[],rows:Fact[],freeze:boolean,appending:boolean,legacy:boolean) {
   const facts = rows.filter(f=>f.status === "CONFIRMED");
   const byId = new Map(facts.map(f=>[f.id,f]));
   const groups = new Map<string,string[]>();
@@ -113,7 +121,9 @@ function replayEvents(events:Event[],rows:Fact[],freeze:boolean,appending:boolea
       if (c.action === "PROPOSE") {
         const [a,b]=routes[c.type];
         check(!link && c.from!==c.to && objects.get(c.from)?.kind===a && objects.get(c.to)?.kind===b,"GRAPH_EDGE_INVALID","关系重复、端点缺失或方向不符");
-        check(!c.proof || c.proof.every(x=>anchors.has(x)),"GRAPH_PROOF","关系证明须引用当前修订已确认事实的锚点");
+        check(legacy || !!c.proof?.length || !appending,"GRAPH_PROOF","新关系必须逐项提供原文证明");
+      const endpointAnchors=new Set([...objects.get(c.from)!.factIds,...objects.get(c.to)!.factIds].flatMap(id=>byId.get(id)!.sources.map(s=>s.anchorId)));
+      check(!c.proof || (c.proof.every(x=>anchors.has(x)) && (legacy || c.proof.every(x=>endpointAnchors.has(x)) || !appending)),"GRAPH_PROOF","关系证明须来自关系端点事实的原文锚点");
         links.set(id,{type:c.type,from:c.from,to:c.to,status:"PENDING",proposedBy:e.actor,proposal:index});
       } else if (c.action === "WITHDRAW") {
         check(link && link.proposedBy!==e.actor,"GRAPH_WITHDRAW_INVALID","须由独立复核人撤回已有关系");
@@ -125,14 +135,14 @@ function replayEvents(events:Event[],rows:Fact[],freeze:boolean,appending:boolea
       }
     }
   }
-  return finalizeGraph({events,facts,byId,objects,links,inactive,differences,groupOf,freeze,appending});
+  return finalizeGraph({events,facts,byId,objects,links,inactive,differences,groupOf,freeze,appending,legacy});
 }
 
 type Difference={groupKey:string;factIds:string[];versions:number[];resolution:null|{selectedId:string|null;eventIndex:number}};
 type Relation=Link & {status:"PENDING"|"CONFIRMED"|"REJECTED";proposedBy:string;proposal:number};
-function finalizeGraph({events,facts,byId,objects,links,inactive,differences,groupOf,freeze,appending}:{
+function finalizeGraph({events,facts,byId,objects,links,inactive,differences,groupOf,freeze,appending,legacy}:{
   events:Event[];facts:Fact[];byId:Map<string,Fact>;objects:Map<string,Node>;links:Map<string,Relation>;
-  inactive:Set<string>;differences:Difference[];groupOf:Map<string,Difference>;freeze:boolean;appending:boolean;
+  inactive:Set<string>;differences:Difference[];groupOf:Map<string,Difference>;freeze:boolean;appending:boolean;legacy:boolean;
 }) {
   const active = (n:Node)=>n.factIds.filter(id=>!inactive.has(id));
   const nodes=[...objects.values()].map(n=>{
@@ -152,7 +162,8 @@ function finalizeGraph({events,facts,byId,objects,links,inactive,differences,gro
     const latest=events[events.length-1]?.command;
     if(freeze || (appending && latest && (latest.action==="PROPOSE" || (latest.action==="REVIEW" && latest.decision==="CONFIRM")) && edgeKey(latest)===edgeKey(l))) {
       check(scope(l.from)===scope(l.to)||p.sharing,"GRAPH_SCOPE_INVALID","跨范围关系必须说明共享范围与依据并独立复核");
-      check(p.proof?.every(id=>liveAnchors.has(id)),"GRAPH_PROOF","请补充有效的关系原文依据，旧关系需撤回重提");
+      const endpointAnchors=new Set([...objects.get(l.from)!.factIds,...objects.get(l.to)!.factIds].flatMap(id=>byId.get(id)!.sources.map(s=>s.anchorId)));
+      check(legacy || (!!p.proof?.length && p.proof.every(id=>liveAnchors.has(id)&&endpointAnchors.has(id))) || !freeze,"GRAPH_PROOF","请补充仍有效且属于关系端点事实的原文依据，旧关系需撤回重提");
       check(l.type!=="NEXT" || p.direction,"GRAPH_DIRECTION","工序方向须说明顺序或返工依据");
     }
   }
@@ -169,18 +180,22 @@ export type Graph = ReturnType<typeof projectGraph>;
 export function suggest(graph:Graph,facts:Fact[],offset=0,limit=100) {
   const index=new Map(facts.map(f=>[f.id,f]));
   const existing=new Set(graph.relations.map(edgeKey));
-  const items:(Link & {basis:string;reference:string})[]=[];
+  const items:(Link & NonNullable<ReturnType<typeof matchPair>>)[]=[];
   const buckets=new Map<string,Set<string>>();
   const nodes=graph.nodes.filter(n=>n.status==="ACTIVE").sort((a,b)=>a.key<b.key?-1:1).map(n=>{
     const rows=n.activeFactIds.map(id=>index.get(id)!);
-    const refs=[...new Set(rows.flatMap(f=>f.sources.map(s=>s.anchorId)))].sort();
+    const refs=[...new Set(rows.flatMap(f=>f.sources.flatMap(s=>{
+      const c=cell(s);
+      return c.blocked?[]:c.key?[`row:${c.key}`]:c.table?[]:[`anchor:${s.anchorId}`];
+    })))].sort();
     const scope=rows[0].scope;
     for(const ref of [...refs,null]) {
       const k=JSON.stringify([scope,n.kind,ref]);
       const keys=buckets.get(k)??new Set<string>();keys.add(n.key);buckets.set(k,keys);
     }
-    return {...n,refs,scope,text:rows.map(f=>f.value)};
+    return {...n,refs,scope,rows,text:rows.map(f=>f.value)};
   });
+  const byKey=new Map(nodes.map(n=>[n.key,n]));
   let skipped=0;
   for(const type of Object.keys(routes) as Link["type"][]) {
     if(type==="NEXT") continue;
@@ -193,10 +208,12 @@ export function suggest(graph:Graph,facts:Fact[],offset=0,limit=100) {
         for(const to of ref?targets:left.text.filter(v=>targets.has(v))) {
           const pair={type,from:left.key,to};
           if(seen.has(to)||existing.has(edgeKey(pair))) continue;
+          const match=matchPair(left.rows,byKey.get(to)!.rows,a,b,to);
+          if(!match) continue;
           seen.add(to);
           if(skipped++<offset) continue;
           if(items.length===limit) return {items,truncated:true,nextOffset:offset+limit};
-          items.push({...pair,basis:ref?"SHARED_ANCHOR":"EXACT_KEY_REFERENCE",reference:ref??to});
+          items.push({...pair,...match});
         }
       }
     }

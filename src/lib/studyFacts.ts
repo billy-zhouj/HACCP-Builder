@@ -17,7 +17,7 @@ export function snapshotDigest(payload: unknown) {
 export function snapshotIntegrity(snapshot: { payload: unknown; sha256: string }) {
   const version = (snapshot.payload as {schemaVersion?: number} | null)?.schemaVersion;
   if (version === 1) return "LEGACY_UNVERIFIED";
-  if (version !== 2 && version !== 3 && version !== 4) return "UNSUPPORTED";
+  if (version !== 2 && version !== 3 && version !== 4 && version !== 5) return "UNSUPPORTED";
   return snapshotDigest(snapshot.payload) === snapshot.sha256 ? "VERIFIED" : "MISMATCH";
 }
 import { listActiveMemberships, PLAN_ACCESS_ROLES } from "./access";
@@ -100,7 +100,7 @@ export async function freezeStudyRevision(db: FactDb, userId: string, studyId: s
       status: fact.status,
       createdById: fact.createdById,
       createdAt: fact.createdAt,
-      sources: fact.sources.map((link) => ({ anchorId: link.anchorId, at: link.anchor.at, raw: link.anchor.raw, heading: link.anchor.heading, batchId: link.anchor.batchId, locatorKind: link.anchor.locatorKind, locator: link.anchor.locator, sha256: link.anchor.batch.parsedDocument?.sha256 ?? null, fileVersionId: link.anchor.batch.sourceFileVersionId, fileName: link.anchor.batch.sourceFileVersion?.name ?? null })),
+      sources: fact.sources.map((link) => ({ anchorId: link.anchorId, at: link.anchor.at, raw: link.anchor.raw, heading: link.anchor.heading, hold:link.anchor.hold, contentRole:link.anchor.contentRole, batchId: link.anchor.batchId, locatorKind: link.anchor.locatorKind, locator: link.anchor.locator, sha256: link.anchor.batch.parsedDocument?.sha256 ?? null, fileVersionId: link.anchor.batch.sourceFileVersionId, fileName: link.anchor.batch.sourceFileVersion?.name ?? null })),
       reviews: fact.reviews.map((review) => ({ id: review.id, decision: review.decision, value: review.value, reason: review.reason, reviewerId: review.reviewerId, reviewedAt: review.reviewedAt })),
     }));
     const revisionScope = await client.studyRevision.findUnique({ where: { id: revisionId }, include: { scopes: true, files: true } });
@@ -108,7 +108,7 @@ export async function freezeStudyRevision(db: FactDb, userId: string, studyId: s
     if (!revisionScope) throw new StudySetupError(409, "REVISION_MISSING", "研究修订不存在");
     const graph = projectGraph(revisionScope.graphEvents, evidence.array().parse(facts), true);
     if(facts.some(f=>f.createdById===userId||f.reviews.some(r=>r.reviewerId===userId))||graph.events.some(e=>e.actor===userId)) throw new StudySetupError(403,"FREEZE_INDEPENDENCE","冻结批准人不能参与本次事实编制、核对或关系操作");
-    const payload = { schemaVersion: 4, graph, studyId, revisionId, revision: revision.revision, statusBeforeFreeze: "DRAFT", frozenById: userId, frozenAt: frozenAt.toISOString(), scopes: revisionScope?.scopes ?? [], files: revisionScope?.files ?? [], facts };
+    const payload = { schemaVersion: 5, graph, studyId, revisionId, revision: revision.revision, statusBeforeFreeze: "DRAFT", frozenById: userId, frozenAt: frozenAt.toISOString(), scopes: revisionScope?.scopes ?? [], files: revisionScope?.files ?? [], facts };
     const digest = snapshotDigest(payload);
     const snapshot = await client.reviewSnapshot.create({ data: { studyRevisionId: revisionId, payload, sha256: digest, frozenById: userId, frozenAt } });
     await client.studyRevision.update({ where: { id: revisionId }, data: { status: "FROZEN", frozenAt } });
