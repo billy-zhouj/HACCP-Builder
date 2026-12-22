@@ -101,8 +101,8 @@ function fromHeader(path: string[]) {
     lookup(last) ??
     path
       .map(norm)
-      .filter((h) => h === "监控" || h === "monitoring")
-      .map((h) => lookup(h + last))
+      .filter((h) => /^(监控|监测|monitoring)$/.test(h))
+      .map((h) => lookup(h + last) ?? lookup('监控' + (last === '周期' ? '频率' : last === '方式' ? '方法' : last)))
       .find(Boolean)
   );
 }
@@ -228,7 +228,7 @@ function table(source: Source, node: Element, index: number) {
     const first = norm(cells[0]?.raw ?? "");
     if (["物料名称", "原料名称", "辅料名称", "包材名称"].includes(first)) material = true;
     if (first === "产品名称") material = false;
-    const pair = cells.length === 2 && !headings.length && !!lookup(first) && !lookup(cells[1].raw);
+    const pair = cells.length === 2 && !cells.some(c => c.span > 1 && /^(监控|监测|monitoring)$/.test(norm(c.raw))) && !headings.length && !!lookup(first) && !lookup(cells[1].raw);
     const numbered = cells.length > 1 && cells.every((c) => /^[（(]\d+[）)]$/.test(c.raw.trim()));
     const repeated =
       headings.length > 0 &&
@@ -241,7 +241,7 @@ function table(source: Source, node: Element, index: number) {
         numbered ||
         !!(props && child(props, "w:tblHeader")) ||
         cells.filter((c) => fromHeader([...(headings[c.start] ?? []), c.raw])).length >= 2 ||
-        cells.some((c) => ["监控", "monitoring"].includes(norm(c.raw))));
+        cells.some((c) => c.span > 1 && /^(监控|监测|monitoring)$/.test(norm(c.raw))));
     for (const c of cells) {
       if (header && !repeated && !numbered && c.raw.trim())
         for (let i = c.start; i < c.start + c.span; i++) (headings[i] ??= []).push(c.raw);

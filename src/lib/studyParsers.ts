@@ -360,6 +360,8 @@ async function parseXlsx(name: string, bytes: Uint8Array): Promise<StudyParseRes
       const merges = mergedRanges(sheet, ranges);
       const headerRows = detectHeaderRows(ranges, sheet.rowCount);
       const firstRowValues=sheet.getRow(1).values as unknown[];
+      const knownLabels=new Set(firstRowValues.map(x=>String(x??'').trim()).filter(x=>/^(条目|产品名称|工序名称|工序|危害描述|危害名称|控制措施|监控对象|监控频率|关键限值|监控方法|行动准则|纠偏措施|验证活动|管理方式)$/.test(x)));
+      if(!headerRows.length && sheet.rowCount>1 && knownLabels.size>=3)headerRows.push(1);
       const headerRowSet=headerRows.length?new Set(headerRows):new Set(firstRowValues.some(value=>String(value??"").trim())?[1]:[]);
       if (!headerRows.length) {
         issues.push(`工作表「${sheet.name}」未能确定表头，暂将首行作为未核实候选，请人工确认`);

@@ -469,10 +469,14 @@ function Panel({
       </p>
       <section className="my-4 rounded-lg border bg-white p-4">
         <h3 className="font-semibold">专业初审 · {reviewResult.findings.length} 条提示</h3>
-        <p className="text-sm">{reviewResult.coverage} 进入判据、监控、纠偏或验证规则检查的原文共 {reviewResult.reviewed} 处。暂不评价 {reviewResult.held} 处（空白、遮蔽、示例或解析待核），不推定原计划缺项。</p>
+        <p className="text-sm">{reviewResult.coverage} 字段或关联检查涉及 {reviewResult.reviewed} 个目标位置。主题提醒不计入专项检查。</p>
+        <div className="my-2 flex flex-wrap gap-2 text-sm">{reviewResult.summary.map(({label,count})=><span className="rounded border bg-white px-2 py-1 text-slate-800" key={label}>{label} · {count}</span>)}</div>
+        <p className="text-xs text-slate-600">按原文位置去重。待核实需补充依据或核实列位；暂缓包括空白、遮蔽、示例及解析不确定项，均不推定为缺项。建议由企业自主采纳。</p>
         <ul className="max-h-80 overflow-auto divide-y">{reviewResult.findings.map((f,i)=><li className="py-2 text-sm" key={i}>
           <button type="button" className="font-semibold text-brand-700 underline" onClick={()=>{setQuery('');setView('全部');setPage(Math.floor(f.index/40));setPosition(f.at);}}>{f.kind} · {f.at}</button>
-          <p className="break-all text-slate-500">{f.raw.slice(0,140)}{f.raw.length>140?'…':''}</p>{f.message}
+          <p className="break-all text-slate-500">{f.raw.slice(0,140)}{f.raw.length>140?'…':''}</p>
+          {f.related && <button type="button" className="block break-all text-left text-brand-700 underline" onClick={()=>{const ref=f.related!;setQuery('');setView('全部');setPage(Math.floor(ref.index/40));setPosition(ref.at);}}>对照原文 · {f.related.at} · {f.related.raw.slice(0,100)}</button>}
+          {f.message}
         </li>)}</ul>
       </section>
       {!!batch.issues.length && (
@@ -587,7 +591,7 @@ function Panel({
                 }
               >
                 <span className="block truncate font-semibold">
-                  {anchor.at} · {names.get(anchor.field ?? "") ?? "未映射"} ·{" "}
+                  {anchor.at} · {reviewResult.statuses[batch.anchors.indexOf(anchor)]} · {names.get(anchor.field ?? "") ?? "未映射"} ·{" "}
                   {latest.get(anchor.at)?.status ?? anchor.hold ?? "待核"}
                 </span>
                 <span className="block truncate">{anchor.raw || "空白"}</span>
@@ -627,7 +631,7 @@ function Panel({
             }}
           >
             <h2 className="break-all font-semibold">
-              {current.at} · {current.heading || "无表头"}
+              {current.at} · {current.heading || "无表头"} · {reviewResult.statuses[batch.anchors.indexOf(current)]} {reviewResult.excluded.get(batch.anchors.indexOf(current))}
             </h2>
             <div className="max-h-48 overflow-auto whitespace-pre-wrap break-words rounded bg-slate-50 p-3">
               {current.raw || "空白"}

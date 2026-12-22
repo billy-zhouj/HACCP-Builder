@@ -1,0 +1,954 @@
+{
+  "basis": "29fda6898deeb10c623a0c26d5790cbf657cc8cbf3f0b3e836cd81054e804566",
+  "version": "2eca6288f2ea26dbad55aebc7801dc20f356cfcc",
+  "data": [
+    {
+      "id": "CN02",
+      "at": "T9R4C7",
+      "original": {
+        "at": "T9R4C7",
+        "raw": "每批",
+        "heading": "监控 / 频率",
+        "field": "monitor.frequency"
+      },
+      "raw": "每批",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN02",
+      "at": "T9R4C7",
+      "original": {
+        "at": "T9R4C7",
+        "raw": "每批",
+        "heading": "监控 / 频率",
+        "field": "monitor.frequency"
+      },
+      "raw": "偶尔",
+      "defect": true,
+      "findings": [
+        {
+          "index": 1051,
+          "at": "T9R4C7",
+          "raw": "偶尔",
+          "kind": "建议修订",
+          "message": "监控频率不可复现：明确触发时点或间隔，说明如何及时发现偏离、确定受影响批次。"
+        }
+      ]
+    },
+    {
+      "id": "CN02",
+      "at": "T9R4C7",
+      "original": {
+        "at": "T9R4C7",
+        "raw": "每批",
+        "heading": "监控 / 频率",
+        "field": "monitor.frequency"
+      },
+      "raw": "每批",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN02",
+      "at": "T9R4C7",
+      "original": {
+        "at": "T9R4C7",
+        "raw": "每批",
+        "heading": "监控 / 频率",
+        "field": "monitor.frequency"
+      },
+      "raw": "定期",
+      "defect": true,
+      "findings": [
+        {
+          "index": 1051,
+          "at": "T9R4C7",
+          "raw": "定期",
+          "kind": "建议修订",
+          "message": "监控频率不可复现：明确触发时点或间隔，说明如何及时发现偏离、确定受影响批次。"
+        }
+      ]
+    },
+    {
+      "id": "CN02",
+      "at": "T9R4C7",
+      "original": {
+        "at": "T9R4C7",
+        "raw": "每批",
+        "heading": "监控 / 频率",
+        "field": "monitor.frequency"
+      },
+      "raw": "每批",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN02",
+      "at": "T9R4C7",
+      "original": {
+        "at": "T9R4C7",
+        "raw": "每批",
+        "heading": "监控 / 频率",
+        "field": "monitor.frequency"
+      },
+      "raw": "经常",
+      "defect": true,
+      "findings": [
+        {
+          "index": 1051,
+          "at": "T9R4C7",
+          "raw": "经常",
+          "kind": "建议修订",
+          "message": "监控频率不可复现：明确触发时点或间隔，说明如何及时发现偏离、确定受影响批次。"
+        }
+      ]
+    },
+    {
+      "id": "CN02",
+      "at": "T9R4C7",
+      "original": {
+        "at": "T9R4C7",
+        "raw": "每批",
+        "heading": "监控 / 频率",
+        "field": "monitor.frequency"
+      },
+      "raw": "每批",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN02",
+      "at": "T9R4C7",
+      "original": {
+        "at": "T9R4C7",
+        "raw": "每批",
+        "heading": "监控 / 频率",
+        "field": "monitor.frequency"
+      },
+      "raw": "不定时",
+      "defect": true,
+      "findings": [
+        {
+          "index": 1051,
+          "at": "T9R4C7",
+          "raw": "不定时",
+          "kind": "建议修订",
+          "message": "监控频率不可复现：明确触发时点或间隔，说明如何及时发现偏离、确定受影响批次。"
+        }
+      ]
+    },
+    {
+      "id": "CN02",
+      "at": "T9R4C7",
+      "original": {
+        "at": "T9R4C7",
+        "raw": "每批",
+        "heading": "监控 / 频率",
+        "field": "monitor.frequency"
+      },
+      "raw": "每批",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN02",
+      "at": "T9R4C7",
+      "original": {
+        "at": "T9R4C7",
+        "raw": "每批",
+        "heading": "监控 / 频率",
+        "field": "monitor.frequency"
+      },
+      "raw": "适时",
+      "defect": true,
+      "findings": [
+        {
+          "index": 1051,
+          "at": "T9R4C7",
+          "raw": "适时",
+          "kind": "建议修订",
+          "message": "监控频率不可复现：明确触发时点或间隔，说明如何及时发现偏离、确定受影响批次。"
+        }
+      ]
+    },
+    {
+      "id": "CN03",
+      "at": "T7R3C6",
+      "original": {
+        "at": "T7R3C6",
+        "raw": "每批",
+        "heading": "监       控 / 频率",
+        "field": "monitor.frequency"
+      },
+      "raw": "每批",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN03",
+      "at": "T7R3C6",
+      "original": {
+        "at": "T7R3C6",
+        "raw": "每批",
+        "heading": "监       控 / 频率",
+        "field": "monitor.frequency"
+      },
+      "raw": "偶尔",
+      "defect": true,
+      "findings": [
+        {
+          "index": 1418,
+          "at": "T7R3C6",
+          "raw": "偶尔",
+          "kind": "建议修订",
+          "message": "监控频率不可复现：明确触发时点或间隔，说明如何及时发现偏离、确定受影响批次。"
+        }
+      ]
+    },
+    {
+      "id": "CN03",
+      "at": "T7R3C6",
+      "original": {
+        "at": "T7R3C6",
+        "raw": "每批",
+        "heading": "监       控 / 频率",
+        "field": "monitor.frequency"
+      },
+      "raw": "每批",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN03",
+      "at": "T7R3C6",
+      "original": {
+        "at": "T7R3C6",
+        "raw": "每批",
+        "heading": "监       控 / 频率",
+        "field": "monitor.frequency"
+      },
+      "raw": "定期",
+      "defect": true,
+      "findings": [
+        {
+          "index": 1418,
+          "at": "T7R3C6",
+          "raw": "定期",
+          "kind": "建议修订",
+          "message": "监控频率不可复现：明确触发时点或间隔，说明如何及时发现偏离、确定受影响批次。"
+        }
+      ]
+    },
+    {
+      "id": "CN03",
+      "at": "T7R3C6",
+      "original": {
+        "at": "T7R3C6",
+        "raw": "每批",
+        "heading": "监       控 / 频率",
+        "field": "monitor.frequency"
+      },
+      "raw": "每批",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN03",
+      "at": "T7R3C6",
+      "original": {
+        "at": "T7R3C6",
+        "raw": "每批",
+        "heading": "监       控 / 频率",
+        "field": "monitor.frequency"
+      },
+      "raw": "经常",
+      "defect": true,
+      "findings": [
+        {
+          "index": 1418,
+          "at": "T7R3C6",
+          "raw": "经常",
+          "kind": "建议修订",
+          "message": "监控频率不可复现：明确触发时点或间隔，说明如何及时发现偏离、确定受影响批次。"
+        }
+      ]
+    },
+    {
+      "id": "CN03",
+      "at": "T7R3C6",
+      "original": {
+        "at": "T7R3C6",
+        "raw": "每批",
+        "heading": "监       控 / 频率",
+        "field": "monitor.frequency"
+      },
+      "raw": "每批",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN03",
+      "at": "T7R3C6",
+      "original": {
+        "at": "T7R3C6",
+        "raw": "每批",
+        "heading": "监       控 / 频率",
+        "field": "monitor.frequency"
+      },
+      "raw": "不定时",
+      "defect": true,
+      "findings": [
+        {
+          "index": 1418,
+          "at": "T7R3C6",
+          "raw": "不定时",
+          "kind": "建议修订",
+          "message": "监控频率不可复现：明确触发时点或间隔，说明如何及时发现偏离、确定受影响批次。"
+        }
+      ]
+    },
+    {
+      "id": "CN03",
+      "at": "T7R3C6",
+      "original": {
+        "at": "T7R3C6",
+        "raw": "每批",
+        "heading": "监       控 / 频率",
+        "field": "monitor.frequency"
+      },
+      "raw": "每批",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN03",
+      "at": "T7R3C6",
+      "original": {
+        "at": "T7R3C6",
+        "raw": "每批",
+        "heading": "监       控 / 频率",
+        "field": "monitor.frequency"
+      },
+      "raw": "适时",
+      "defect": true,
+      "findings": [
+        {
+          "index": 1418,
+          "at": "T7R3C6",
+          "raw": "适时",
+          "kind": "建议修订",
+          "message": "监控频率不可复现：明确触发时点或间隔，说明如何及时发现偏离、确定受影响批次。"
+        }
+      ]
+    },
+    {
+      "id": "CN03",
+      "at": "T7R5C5",
+      "original": {
+        "at": "T7R5C5",
+        "raw": "检查",
+        "heading": "监       控 / 方法",
+        "field": "monitor.method"
+      },
+      "raw": "逐项比对称量记录与批准配方并签字",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN03",
+      "at": "T7R5C5",
+      "original": {
+        "at": "T7R5C5",
+        "raw": "检查",
+        "heading": "监       控 / 方法",
+        "field": "monitor.method"
+      },
+      "raw": "看一下",
+      "defect": true,
+      "findings": [
+        {
+          "index": 1437,
+          "at": "T7R5C5",
+          "raw": "看一下",
+          "kind": "建议修订",
+          "message": "监控方法不明确：写明检查位置、工具或比对依据，以及如何判别偏离。"
+        }
+      ]
+    },
+    {
+      "id": "CN03",
+      "at": "T7R5C5",
+      "original": {
+        "at": "T7R5C5",
+        "raw": "检查",
+        "heading": "监       控 / 方法",
+        "field": "monitor.method"
+      },
+      "raw": "逐项比对称量记录与批准配方并签字",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN03",
+      "at": "T7R5C5",
+      "original": {
+        "at": "T7R5C5",
+        "raw": "检查",
+        "heading": "监       控 / 方法",
+        "field": "monitor.method"
+      },
+      "raw": "检查",
+      "defect": true,
+      "findings": [
+        {
+          "index": 1437,
+          "at": "T7R5C5",
+          "raw": "检查",
+          "kind": "建议修订",
+          "message": "监控方法不明确：写明检查位置、工具或比对依据，以及如何判别偏离。"
+        }
+      ]
+    },
+    {
+      "id": "CN03",
+      "at": "T7R5C5",
+      "original": {
+        "at": "T7R5C5",
+        "raw": "检查",
+        "heading": "监       控 / 方法",
+        "field": "monitor.method"
+      },
+      "raw": "逐项比对称量记录与批准配方并签字",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN03",
+      "at": "T7R5C5",
+      "original": {
+        "at": "T7R5C5",
+        "raw": "检查",
+        "heading": "监       控 / 方法",
+        "field": "monitor.method"
+      },
+      "raw": "注意一下",
+      "defect": true,
+      "findings": []
+    },
+    {
+      "id": "CN03",
+      "at": "T7R5C5",
+      "original": {
+        "at": "T7R5C5",
+        "raw": "检查",
+        "heading": "监       控 / 方法",
+        "field": "monitor.method"
+      },
+      "raw": "逐项比对称量记录与批准配方并签字",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN03",
+      "at": "T7R5C5",
+      "original": {
+        "at": "T7R5C5",
+        "raw": "检查",
+        "heading": "监       控 / 方法",
+        "field": "monitor.method"
+      },
+      "raw": "确认",
+      "defect": true,
+      "findings": []
+    },
+    {
+      "id": "CN03",
+      "at": "T7R5C5",
+      "original": {
+        "at": "T7R5C5",
+        "raw": "检查",
+        "heading": "监       控 / 方法",
+        "field": "monitor.method"
+      },
+      "raw": "逐项比对称量记录与批准配方并签字",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN03",
+      "at": "T7R5C5",
+      "original": {
+        "at": "T7R5C5",
+        "raw": "检查",
+        "heading": "监       控 / 方法",
+        "field": "monitor.method"
+      },
+      "raw": "按要求做",
+      "defect": true,
+      "findings": []
+    },
+    {
+      "id": "CN03",
+      "at": "T7R6C5",
+      "original": {
+        "at": "T7R6C5",
+        "raw": "检查",
+        "heading": "监       控 / 方法",
+        "field": "monitor.method"
+      },
+      "raw": "复核电子秤读数并逐项对照配料单",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN03",
+      "at": "T7R6C5",
+      "original": {
+        "at": "T7R6C5",
+        "raw": "检查",
+        "heading": "监       控 / 方法",
+        "field": "monitor.method"
+      },
+      "raw": "看一下",
+      "defect": true,
+      "findings": [
+        {
+          "index": 1447,
+          "at": "T7R6C5",
+          "raw": "看一下",
+          "kind": "建议修订",
+          "message": "监控方法不明确：写明检查位置、工具或比对依据，以及如何判别偏离。"
+        }
+      ]
+    },
+    {
+      "id": "CN03",
+      "at": "T7R6C5",
+      "original": {
+        "at": "T7R6C5",
+        "raw": "检查",
+        "heading": "监       控 / 方法",
+        "field": "monitor.method"
+      },
+      "raw": "复核电子秤读数并逐项对照配料单",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN03",
+      "at": "T7R6C5",
+      "original": {
+        "at": "T7R6C5",
+        "raw": "检查",
+        "heading": "监       控 / 方法",
+        "field": "monitor.method"
+      },
+      "raw": "检查",
+      "defect": true,
+      "findings": [
+        {
+          "index": 1447,
+          "at": "T7R6C5",
+          "raw": "检查",
+          "kind": "建议修订",
+          "message": "监控方法不明确：写明检查位置、工具或比对依据，以及如何判别偏离。"
+        }
+      ]
+    },
+    {
+      "id": "CN03",
+      "at": "T7R6C5",
+      "original": {
+        "at": "T7R6C5",
+        "raw": "检查",
+        "heading": "监       控 / 方法",
+        "field": "monitor.method"
+      },
+      "raw": "复核电子秤读数并逐项对照配料单",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN03",
+      "at": "T7R6C5",
+      "original": {
+        "at": "T7R6C5",
+        "raw": "检查",
+        "heading": "监       控 / 方法",
+        "field": "monitor.method"
+      },
+      "raw": "注意一下",
+      "defect": true,
+      "findings": []
+    },
+    {
+      "id": "CN03",
+      "at": "T7R6C5",
+      "original": {
+        "at": "T7R6C5",
+        "raw": "检查",
+        "heading": "监       控 / 方法",
+        "field": "monitor.method"
+      },
+      "raw": "复核电子秤读数并逐项对照配料单",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN03",
+      "at": "T7R6C5",
+      "original": {
+        "at": "T7R6C5",
+        "raw": "检查",
+        "heading": "监       控 / 方法",
+        "field": "monitor.method"
+      },
+      "raw": "确认",
+      "defect": true,
+      "findings": []
+    },
+    {
+      "id": "CN03",
+      "at": "T7R6C5",
+      "original": {
+        "at": "T7R6C5",
+        "raw": "检查",
+        "heading": "监       控 / 方法",
+        "field": "monitor.method"
+      },
+      "raw": "复核电子秤读数并逐项对照配料单",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN03",
+      "at": "T7R6C5",
+      "original": {
+        "at": "T7R6C5",
+        "raw": "检查",
+        "heading": "监       控 / 方法",
+        "field": "monitor.method"
+      },
+      "raw": "按要求做",
+      "defect": true,
+      "findings": []
+    },
+    {
+      "id": "CN04",
+      "at": "T11R4C6",
+      "original": {
+        "at": "T11R4C6",
+        "raw": "开、关机\n2h/次",
+        "heading": "监          控 / 监控频次",
+        "field": "monitor.frequency"
+      },
+      "raw": "开、关机及每2小时",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN04",
+      "at": "T11R4C6",
+      "original": {
+        "at": "T11R4C6",
+        "raw": "开、关机\n2h/次",
+        "heading": "监          控 / 监控频次",
+        "field": "monitor.frequency"
+      },
+      "raw": "偶尔",
+      "defect": true,
+      "findings": [
+        {
+          "index": 2223,
+          "at": "T11R4C6",
+          "raw": "偶尔",
+          "kind": "建议修订",
+          "message": "监控频率不可复现：明确触发时点或间隔，说明如何及时发现偏离、确定受影响批次。"
+        }
+      ]
+    },
+    {
+      "id": "CN04",
+      "at": "T11R4C6",
+      "original": {
+        "at": "T11R4C6",
+        "raw": "开、关机\n2h/次",
+        "heading": "监          控 / 监控频次",
+        "field": "monitor.frequency"
+      },
+      "raw": "开、关机及每2小时",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN04",
+      "at": "T11R4C6",
+      "original": {
+        "at": "T11R4C6",
+        "raw": "开、关机\n2h/次",
+        "heading": "监          控 / 监控频次",
+        "field": "monitor.frequency"
+      },
+      "raw": "定期",
+      "defect": true,
+      "findings": [
+        {
+          "index": 2223,
+          "at": "T11R4C6",
+          "raw": "定期",
+          "kind": "建议修订",
+          "message": "监控频率不可复现：明确触发时点或间隔，说明如何及时发现偏离、确定受影响批次。"
+        }
+      ]
+    },
+    {
+      "id": "CN04",
+      "at": "T11R4C6",
+      "original": {
+        "at": "T11R4C6",
+        "raw": "开、关机\n2h/次",
+        "heading": "监          控 / 监控频次",
+        "field": "monitor.frequency"
+      },
+      "raw": "开、关机及每2小时",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN04",
+      "at": "T11R4C6",
+      "original": {
+        "at": "T11R4C6",
+        "raw": "开、关机\n2h/次",
+        "heading": "监          控 / 监控频次",
+        "field": "monitor.frequency"
+      },
+      "raw": "经常",
+      "defect": true,
+      "findings": [
+        {
+          "index": 2223,
+          "at": "T11R4C6",
+          "raw": "经常",
+          "kind": "建议修订",
+          "message": "监控频率不可复现：明确触发时点或间隔，说明如何及时发现偏离、确定受影响批次。"
+        }
+      ]
+    },
+    {
+      "id": "CN04",
+      "at": "T11R4C6",
+      "original": {
+        "at": "T11R4C6",
+        "raw": "开、关机\n2h/次",
+        "heading": "监          控 / 监控频次",
+        "field": "monitor.frequency"
+      },
+      "raw": "开、关机及每2小时",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN04",
+      "at": "T11R4C6",
+      "original": {
+        "at": "T11R4C6",
+        "raw": "开、关机\n2h/次",
+        "heading": "监          控 / 监控频次",
+        "field": "monitor.frequency"
+      },
+      "raw": "不定时",
+      "defect": true,
+      "findings": [
+        {
+          "index": 2223,
+          "at": "T11R4C6",
+          "raw": "不定时",
+          "kind": "建议修订",
+          "message": "监控频率不可复现：明确触发时点或间隔，说明如何及时发现偏离、确定受影响批次。"
+        }
+      ]
+    },
+    {
+      "id": "CN04",
+      "at": "T11R4C6",
+      "original": {
+        "at": "T11R4C6",
+        "raw": "开、关机\n2h/次",
+        "heading": "监          控 / 监控频次",
+        "field": "monitor.frequency"
+      },
+      "raw": "开、关机及每2小时",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN04",
+      "at": "T11R4C6",
+      "original": {
+        "at": "T11R4C6",
+        "raw": "开、关机\n2h/次",
+        "heading": "监          控 / 监控频次",
+        "field": "monitor.frequency"
+      },
+      "raw": "适时",
+      "defect": true,
+      "findings": [
+        {
+          "index": 2223,
+          "at": "T11R4C6",
+          "raw": "适时",
+          "kind": "建议修订",
+          "message": "监控频率不可复现：明确触发时点或间隔，说明如何及时发现偏离、确定受影响批次。"
+        }
+      ]
+    },
+    {
+      "id": "CN04",
+      "at": "T11R4C10",
+      "original": {
+        "at": "T11R4C10",
+        "raw": "1.每日核查金探验证记录；\n2.定期用标准测试块做挑战性测试",
+        "heading": "验证",
+        "field": "verification.task"
+      },
+      "raw": "品控主管每日复核金探记录并签字",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN04",
+      "at": "T11R4C10",
+      "original": {
+        "at": "T11R4C10",
+        "raw": "1.每日核查金探验证记录；\n2.定期用标准测试块做挑战性测试",
+        "heading": "验证",
+        "field": "verification.task"
+      },
+      "raw": "检查",
+      "defect": true,
+      "findings": [
+        {
+          "index": 2227,
+          "at": "T11R4C10",
+          "raw": "检查",
+          "kind": "建议修订",
+          "message": "验证安排不清：注明核查对象、方法、责任岗位及频率。"
+        }
+      ]
+    },
+    {
+      "id": "CN04",
+      "at": "T11R4C10",
+      "original": {
+        "at": "T11R4C10",
+        "raw": "1.每日核查金探验证记录；\n2.定期用标准测试块做挑战性测试",
+        "heading": "验证",
+        "field": "verification.task"
+      },
+      "raw": "品控主管每日复核金探记录并签字",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN04",
+      "at": "T11R4C10",
+      "original": {
+        "at": "T11R4C10",
+        "raw": "1.每日核查金探验证记录；\n2.定期用标准测试块做挑战性测试",
+        "heading": "验证",
+        "field": "verification.task"
+      },
+      "raw": "验证",
+      "defect": true,
+      "findings": [
+        {
+          "index": 2227,
+          "at": "T11R4C10",
+          "raw": "验证",
+          "kind": "建议修订",
+          "message": "验证安排不清：注明核查对象、方法、责任岗位及频率。"
+        }
+      ]
+    },
+    {
+      "id": "CN04",
+      "at": "T11R4C10",
+      "original": {
+        "at": "T11R4C10",
+        "raw": "1.每日核查金探验证记录；\n2.定期用标准测试块做挑战性测试",
+        "heading": "验证",
+        "field": "verification.task"
+      },
+      "raw": "品控主管每日复核金探记录并签字",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN04",
+      "at": "T11R4C10",
+      "original": {
+        "at": "T11R4C10",
+        "raw": "1.每日核查金探验证记录；\n2.定期用标准测试块做挑战性测试",
+        "heading": "验证",
+        "field": "verification.task"
+      },
+      "raw": "定期看看",
+      "defect": true,
+      "findings": []
+    },
+    {
+      "id": "CN04",
+      "at": "T11R4C10",
+      "original": {
+        "at": "T11R4C10",
+        "raw": "1.每日核查金探验证记录；\n2.定期用标准测试块做挑战性测试",
+        "heading": "验证",
+        "field": "verification.task"
+      },
+      "raw": "品控主管每日复核金探记录并签字",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN04",
+      "at": "T11R4C10",
+      "original": {
+        "at": "T11R4C10",
+        "raw": "1.每日核查金探验证记录；\n2.定期用标准测试块做挑战性测试",
+        "heading": "验证",
+        "field": "verification.task"
+      },
+      "raw": "加强管理",
+      "defect": true,
+      "findings": []
+    },
+    {
+      "id": "CN04",
+      "at": "T11R4C10",
+      "original": {
+        "at": "T11R4C10",
+        "raw": "1.每日核查金探验证记录；\n2.定期用标准测试块做挑战性测试",
+        "heading": "验证",
+        "field": "verification.task"
+      },
+      "raw": "品控主管每日复核金探记录并签字",
+      "defect": false,
+      "findings": []
+    },
+    {
+      "id": "CN04",
+      "at": "T11R4C10",
+      "original": {
+        "at": "T11R4C10",
+        "raw": "1.每日核查金探验证记录；\n2.定期用标准测试块做挑战性测试",
+        "heading": "验证",
+        "field": "verification.task"
+      },
+      "raw": "核实",
+      "defect": true,
+      "findings": []
+    }
+  ]
+}

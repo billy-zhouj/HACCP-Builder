@@ -145,7 +145,7 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
             </div>
             {report?.steps.filter(s=>s.stepId===step.id).map(s=>(
               <details key={s.stepId} className="mt-2 rounded-md bg-slate-50 p-3 text-sm text-slate-700">
-                <summary className="cursor-pointer text-brand-700">查看候选危害（{s.candidates.length}）与核对提示</summary>
+                <summary className="cursor-pointer text-brand-700">{s.candidates.length ? `查看候选危害（${s.candidates.length}）与核对提示` : '未生成候选，不代表无危害 · 请人工核查本工序'}</summary>
                 {s.questions.map(q=><p key={q} className="mt-2">{q}</p>)}
                 {s.candidates.map(c=><div key={c.type+c.description} className="mt-3 border-t pt-2">
                   <button disabled={adding||c.existing} onClick={()=>addHazard(step.id,c.type,c.description)} className="float-right ml-3 text-brand-700 disabled:text-slate-500">{c.existing?'已列入':'加入计划'}</button>

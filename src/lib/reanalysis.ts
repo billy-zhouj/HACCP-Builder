@@ -1,7 +1,9 @@
 import {z} from 'zod';
 import {modeFor,criterionFor,controlWarnings,tasksFor,legacyMonitoring,type ControlFields} from './planControls';
 import {hazardIdentity as hazardKey,materialDelta,stepClass} from './qKnowledge';
-import {quality,walk} from './qualityContext';
+import {quality} from './qualityContext';
+import {eventImpact,sameHazard} from './eventImpact';
+export type EventProduct=Product;
 import {assessmentLabel} from './planAssessment';
 
 export const changeAreas={
@@ -147,7 +149,12 @@ export function analyzeEvent(e:ReanalysisInput,products:Product[]){
   }
   if(e.kinds.includes('change')&&e.details.before&&e.details.after){
     const {before,after}=e.details;
-    if(e.area==='供应商或原料'||e.area==='配方或返工')focus.push(materialDelta(before,after));
+    if(e.area==='供应商或原料'||e.area==='配方或返工'){
+      const delta=materialDelta(before,after);
+      if(!delta.startsWith('未能完整识别')||!p)focus.push(delta);
+      else if(!delta.endsWith('新条件线索：待核'))focus.push('部分物料线索，需补证：'+delta.split('新条件线索：').at(-1));
+      else focus.push('物料词典未能完整对比，需结合配方和原料专项线索补证。');
+    }
     if(e.area==='工艺或设备'){
       const a=stepClass(before),b=stepClass(after);
       if(a||b)focus.push(`工序分类：${a??'待核'} → ${b??'待核'}；${a===b?'复核设备能力及原确认范围':'核对原控制是否仍存在，重新评估下游依赖。'}`);
@@ -167,24 +174,26 @@ export function analyzeEvent(e:ReanalysisInput,products:Product[]){
       if(proof)focus.push(`原填报执行记录：${proof.execution||'待补'}；效果：${proof.effect||'待补'}（${proof.result||'待核'}）。复核其与当前措施及异常期间的对应性。`);
     }
   }
-  if(s&&p){
-    const index=p.processSteps.indexOf(s);
-    const adjacent=[p.processSteps[index-1],s,p.processSteps[index+1]].map(x=>x?.name??'边界待核');
-    const q=quality(p.qualityContext);
-    const linked=[...walk(q,s.id),...walk(q,s.id,true),...q.routes.filter(r=>r.rework.includes(s.id)).map(r=>r.step),...q.routes.find(r=>r.step===s.id)?.rework??[]];
-    if(q.routes.some(r=>r.previous.length||r.rework.length))focus.push('已填报上下游及直接返工关联：'+(p.processSteps.filter(x=>linked.includes(x.id)).map(x=>x.name).join('、')||'未找到，请核对路线'));
-    else focus.push(`按流程顺序邻接：${adjacent.join(' → ')}。分支、返工、共线及实际流向须另核。`);
+  const {impacts,notes}=p?eventImpact(p,e):{impacts:[],notes:[]};
+  focus.push(...notes);
+  for(const item of impacts){
+    const path=`${p!.name} / ${item.step}`;
+    const refs=item.hazards.length?item.hazards.map(h=>`${path} / ${h.description}`).join('；'):path;
+    focus.push(`范围复核｜${item.direct?'直接':'关联'} · ${item.reason}｜原计划候选：${refs}。建议：${item.revision}`);
   }
+  if(p&&!impacts.length)focus.push('尚无结构化工序定位，请人工核实实际影响范围，不能推定原计划仍适用。');
+  if(s&&!impacts.some(x=>x.stepId===s.id))focus.push('所选工序未获独立定位支持，需结合现场证据核对。');
+  if(p)focus.push('未定位条目：原料、作业及控制依据均未受影响且证据仍适用时可考虑保留；资料不足先补证，最终由企业决定。');
   if(e.kinds.includes('information')&&e.term?.trim()){
-    const key=hazardKey(e.term);
-    const hits=p?.processSteps.flatMap(step=>step.hazards.filter(row=>hazardKey(row.description)===key).map(row=>`${step.name} / ${row.description}：${row.significance==='NO'?'复查非显著理由': '复查评价依据和控制范围'}`))??[];
-    if(!p)for(const product of products)for(const step of product.processSteps)for(const row of step.hazards)if(hazardKey(row.description)===key)hits.push(`${product.name} / ${step.name} / ${row.description}：分别复核评价依据`);
+    const key=e.term;
+    const hits=p?.processSteps.flatMap(step=>step.hazards.filter(row=>sameHazard(key,row.description)).map(row=>`${step.name} / ${row.description}：${row.significance==='NO'?'复查非显著理由': '复查评价依据和控制范围'}`))??[];
+    if(!p)for(const product of products)for(const step of product.processSteps)for(const row of step.hazards)if(sameHazard(key,row.description))hits.push(`${product.name} / ${step.name} / ${row.description}：分别复核评价依据`);
     focus.push(hits.length?`${p?'同产品':'全计划'}名称或词典别名候选（非控制关系）：${hits.join('；')}`:'未匹配独立名称，请核对复合描述、别名与受控附件，不能据此认定遗漏。');
-    if(h&&hazardKey(h.description)!==key)focus.push('所选条目与输入危害名称不一致，不自动沿用原控制。');
+    if(h&&!sameHazard(key,h.description))focus.push('所选条目与输入危害名称不一致，不自动沿用原控制。');
   }
   const narrative=[e.summary,e.term,e.details.information,e.details.incident,e.details.control,e.details.failure,e.details.after].filter(Boolean).join('；');
   const topics:[RegExp,string,RegExp,string][]=[
-    [/金属丝|金属碎|金属异物|金检|金属检测|金探/,'金属异物',/金检|金属|金探|剔除/,'对照异物来源与设备检查记录；分别复核检测能力和实际剔除，修订功能测试、失败停线及隔离范围。'],
+    [/金属丝|金属碎|金属异物|金检|金属检测|金探/,'金属异物',/金检|金属|金探|剔除/,'对照异物来源与设备检查记录，界定隔离范围；如配有检测及剔除设备，再分别复核检测能力、实际剔除和失败停线安排。'],
     [/未剔除|不剔除|不能正常剔除|剔除.{0,6}(失灵|失效|故障)/,'剔除异常',/金检|金属检测|金探|剔除/,'区分报警与实际去除，核查剔除确认和故障联锁；追溯上次成功测试后通过的批次，补充恢复运行前验证。'],
     [/记录.{0,5}(缺页|缺失|遗失|漏填)|漏记/,'记录缺口',/记录/,'从设备日志和批次记录交叉核对空档，标明不能证明受控的时段，修订交接与记录复核；不倒填记录，不直接等同设备失效。'],
     [/标签|错版|漏标|错标|过敏原|致敏/,'标签与配方',/标签|贴标|包装|过敏原|致敏/,'核对实际配方、返工与标签版本，追查换版和清场记录；修订首件、换卷和换产核对要求，分开评估漏标与交叉接触。'],
@@ -193,8 +202,15 @@ export function analyzeEvent(e:ReanalysisInput,products:Product[]){
   ];
   for(const [trigger,topic,match,revision] of topics){
     if(!trigger.test(narrative))continue;
+    if(e.kinds.length===1&&e.kinds[0]==='failure'&&/^(?:未发生|排除|未发现|未出现)|^(设备|运行)?正常$/.test(e.details.failure??''))continue;
     const locations=(p?[p]:products).flatMap(product=>product.processSteps.flatMap(step=>{
-      const rows=step.hazards.filter(row=>match.test([row.description,row.controlMethod,legacyMonitoring(row)].join(' ')));
+      if(topic==='记录缺口')return impacts.some(x=>x.stepId===step.id&&x.direct&&x.reason.includes('失效描述'))?[`${product.name} / ${step.name}`]:[];
+      if(topic==='黄曲霉毒素'){
+        const target=step.hazards.filter(row=>sameHazard('黄曲霉毒素',row.description));
+        if(target.length)return target.map(row=>`${product.name} / ${step.name} / ${row.description}`);
+        return /花生.*验收/.test(step.name)&&/花生/.test(narrative)?[`${product.name} / ${step.name}`]:[];
+      }
+      const rows=step.hazards.filter(row=>match.test([row.description,row.controlMethod,legacyMonitoring(row)].join(' '))&&!/不存在|已排除|不涉及/.test(row.description));
       const path=`${product.name} / ${step.name}`;
       return rows.length?rows.map(row=>`${path} / ${row.description}（${modeFor(row)}）`):match.test(step.name)?[path]:[];
     }));
@@ -208,6 +224,6 @@ export function analyzeEvent(e:ReanalysisInput,products:Product[]){
     if(held)focus.push('涉及未出货线索：核对库存与放行状态，隔离待评估产品，明确重新放行条件和责任岗位。');
   }
   advice.splice(urgent?1:0,0,...focus);
-  return {scope,urgent,advice,links:[...links],gaps,baseline:h?snapshot(h):null,range:rangeSnapshot(e,products),productId:p?.id??''};
+  return {scope,urgent,advice,impacts,links:[...links],gaps,baseline:h?snapshot(h):null,range:rangeSnapshot(e,products),productId:p?.id??''};
 }
 export type EventReport=NonNullable<ReturnType<typeof analyzeEvent>>;

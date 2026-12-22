@@ -333,7 +333,7 @@ function hazardAnalysisTable(steps: StepWithHazards[]): Table {
             multiLineCell(
               s.hazards.length
                 ? s.hazards.map((h) => `${hazardTypeLetter(h.type)}：${h.description}`)
-                : ["未识别到危害"],
+                : ["尚无企业录入的危害条目，请核对分析记录；不代表无危害"],
               { widthDxa: widths[1] }
             ),
             multiLineCell(
@@ -438,6 +438,7 @@ function haccpWorksheetTable(steps: StepWithHazards[]): Table {
           const missing = modeFor(h)==='PRP' ? '未填写' : '待补充';
           return (tasks.length ? tasks : [null]).map((task,i) =>
             new TableRow({
+              cantSplit: true,
               children: [
                 cell(`${ccpNumbers.get(h.id)} · ${s.name}${tasks.length>1?` · 活动${i+1}`:''}`, { bold: true, widthDxa: widths[0] }),
                 cell(`${hazardTypeLetter(h.type)} — ${h.description}（${assessmentLabel(h)}）；措施：${controlMeasureText(h)}${legacyMonitoring(h)?'；'+legacyMonitoring(h):''}`, { widthDxa: widths[1] }),

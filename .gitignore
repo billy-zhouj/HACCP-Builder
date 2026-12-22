@@ -7,3 +7,4 @@ dev.db-journal
 .env.local
 *.tsbuildinfo
 *.log
+/benchmark/r2v/layout-*/

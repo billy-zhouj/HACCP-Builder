@@ -8,8 +8,14 @@ for(const [standard,aliases] of Object.entries({
   '称量':['称量','称量/溶胶','称量/配液','称量配料','配料称量'],
   '金属检测':['金属检测','金探','金检','金属探测','金属探测器检测'],
   '加热/热处理':['加热','热处理','蒸煮','巴氏杀菌','烘烤','隧道炉烘烤','烤炉烘烤','隧道式烘烤'],
-  '冷却':['自然冷却','冷却输送','风冷冷却'],
-  '混合/调配':['混合','调配','混合调配'],'切割/切片':['切割','切片'],
+  '冷却':['自然冷却','冷却输送','风冷冷却','快速冷却','急速冷却','快速降温','预冷'],
+  '冷藏运输':['冷藏运输','冷藏配送','冷藏发运'],'冷冻运输':['冷冻运输','冷冻配送','冷冻发运'],
+  '速冻':['速冻','快速冻结','隧道速冻','单体速冻'],'成型':['包制成型','包制','成型','成形'],
+  '装罐':['装罐','装罐填充'],'密封':['卷封','二重卷封','封罐','旋盖','封盖','压盖'],
+  '杀菌':['杀菌','釜式杀菌','高温杀菌','商业灭菌'],'成品入库':['成品入库','成品入仓'],
+  '水处理':['生产用水处理','工艺用水处理','水处理'],'筛分':['筛选','过筛','筛分'],
+  '蒸青':['蒸青','蒸汽杀青'],'干燥':['干燥','烘干','热风干燥'],'研磨':['研磨','磨粉','粉碎'],
+  '混合/调配':['混合','调配','混合调配'],'切割/切片':['切割','切片','熟制后切片','熟品切片','熟食切片','切丁'],
   '清洗/漂洗':['清洗','漂洗'],'冷藏储存':['冷藏','冷藏贮存'],'冷冻储存':['冷冻贮存'],
   '过敏原转产/返工':['返工','过敏原转产'],'包装':['内包装'],'贴标':['标签粘贴']
 }))for(const a of aliases)names.set(a,standard);
@@ -21,6 +27,15 @@ export function stepClass(raw:string){
   if(n==='标签核对'||n==='标签复核')return '贴标';
   if(receiptMaterial(n))return '收货（原料接收）';
   return names.get(raw.trim())??names.get(n)??english.get(n.toLowerCase());
+}
+export function receiptForRecipe(name:string,recipe:string[]){
+  const label=name.normalize('NFKC').trim().replace(/\s*\(?CCP[- ]?\d+[A-Z]?\)?$/i,'').trim();
+  const known=receiptMaterial(label);
+  if(known || stepClass(label))return known;
+  const material=/^(.{1,60}?)(?:到货验收|入厂验收|验收|接收)$/.exec(label)?.[1].trim();
+  if(!material||/设备|包材|包装|成品|设施|工程|清洁|维修|不合格/.test(material))return;
+  if(recipe.some(m=>m.normalize('NFKC').trim()===material))return material;
+  if(material==='鸡肉'&&recipe.some(m=>/^鸡(胸|腿)肉$/.test(m.trim())))return material;
 }
 export function receiptMaterial(name:string){
   return /^(花生仁|花生|小麦粉|鸡蛋|奶粉|大豆|玉米|面粉|白砂糖|鲜奶|生乳)验收(?:\s*\(?CCP[- ]?\d+[A-Z]?\)?)?$/i.exec(name.normalize('NFKC').trim())?.[1];

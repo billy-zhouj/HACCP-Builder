@@ -12,8 +12,10 @@ import { suggestAllergenHazardsForStep, suggestHazardsForReceiving, suggestHazar
 
 // Server only. Never promote wizard text or imported labels to verified evidence.
 import {quality,walk,proofReview,validLinks} from './qualityContext';
-import {receiptMaterial} from './qKnowledge';
-const version = 'R2.U';
+import {findFoodCategory,findFoodSubcategory} from './foodCategories';
+import {receiptForRecipe} from './qKnowledge';
+import {receiptHints,routeHints} from './routeScreen';
+const version = 'R2.V4-FIX';
 const knowledge = catalog();
 type Product = {
   id:string; name?:string; qualityContext?:unknown; foodCategory:string|null; foodSubcategory:string|null;
@@ -72,7 +74,12 @@ export function screenPlan(products:Product[],raw?:unknown,sops:Procedure[]=[]){
   });
 }
 export function screenProduct(product:Product,ctx=context()) {
-  const names=product.processSteps.map(step=>stepClass(step.name));
+  const recipeNames=product.ingredients.map(m=>m.name);
+  const receipts=product.processSteps.map(step=>receiptForRecipe(step.name,recipeNames));
+  const names=product.processSteps.map((step,i)=>receipts[i]?'收货（原料接收）':stepClass(step.name));
+  const category=findFoodCategory(product.foodCategory)?.label??product.foodCategory;
+  const sub=findFoodSubcategory(product.foodCategory,product.foodSubcategory)?.label??product.foodSubcategory;
+  const profile=[category,sub,product.name].map(x=>x?.split(/[（(]/)[0].replace(/不含罐头|非罐头/g,'')).join(' ');
   const missing = [!product.intendedUse?.trim() && '预期用途',!product.intendedConsumer?.trim() && '消费人群',
     !product.shelfLifeAndStorage?.trim() && '保质期与储存条件',!product.ingredients.length && '配方原料'].filter(Boolean);
   const materials=product.ingredients.map(i=>({id:i.id,...classifyMaterial(i.name)}));
@@ -85,14 +92,14 @@ export function screenProduct(product:Product,ctx=context()) {
     const upstream=walk(q,step.id),downstream=walk(q,step.id,true);
     const connected=(ids:string[])=>product.processSteps.flatMap((x,j)=>ids.includes(x.id)?[names[j]]:[]);
     const graph=q.routes.some(x=>x.previous.length||x.rework.length);
-    const sequence=graph&&valid?[...connected(upstream),name,...connected(downstream)]:names;
-    const questions=processHints(sequence,graph&&valid?upstream.length:i,q.use||product.intendedUse,ctx.sops);
+    const sequence=graph?(valid?[...connected(upstream),name,...connected(downstream)]:[name]):names;
+    const questions=processHints(sequence,graph?(valid?upstream.length:0):i,q.use||product.intendedUse,ctx.sops);
     if(!valid)questions.push('存在失效关联，请重新核对路线及证据；本次不继承绑定。');
     if(graph&&valid)questions.push('只参考已连接的正常路线；未连接分支和返工另核。');
     if(route?.rework.length)questions.push('返工来源：'+product.processSteps.filter(x=>route.rework.includes(x.id)).map(x=>x.name).join('、')+'，核实批次与过敏原相容性。');
     const local=route?.inputs.length?materials.filter(m=>route.inputs.includes(m.id)):materials;
     if(route?.inputs.length)questions.push('本步物料：'+local.map(m=>m.original).join('、')+'；核对投料位置和后续控制。');
-    if(receiving&&!receiptMaterial(step.name)&&!route?.inputs.length&&names.filter(n=>n===name).length>1)questions.push('多个验收点，请先关联各自原料；不分配配方专项候选。');
+    if(receiving&&!receipts[i]&&!route?.inputs.length&&names.filter(n=>n===name).length>1)questions.push('多个验收点，请先关联各自原料；不分配配方专项候选。');
     const candidates=new Map<string,HazardSuggestion & {basis:string[];materialIds:string[];existing:boolean}>();
     function add(item:HazardSuggestion,basis:string,materialId?:string) {
       const key=JSON.stringify([item.type,item.description.trim()]);
@@ -104,8 +111,8 @@ export function screenProduct(product:Product,ctx=context()) {
       }
       candidates.set(key,{...item,materialIds:materialId?[materialId]:[],basis:[basis],existing:step.hazards.some(h=>h.type===item.type && h.description.trim()===item.description.trim())});
     }
-    const named=receiving?receiptMaterial(step.name):undefined;
-    const assigned=named?local.filter(m=>m.original.trim()===named):receiving&&!route?.inputs.length&&names.filter(n=>n===name).length>1?[]:local;
+    const named=receipts[i];
+    const assigned=named?local.filter(m=>m.original.normalize('NFKC').trim()===named || (named==='鸡肉'&&!recipeNames.includes('鸡肉')&&/^鸡(胸|腿)肉$/.test(m.original.trim()))):receiving&&!route?.inputs.length&&names.filter(n=>n===name).length>1?[]:local;
     if(named)questions.push(assigned.length?`按工序名称仅提示${named}，请确认实际接收物料。`:`${named}与本步物料未精确对应，请核对配方与路线，不套用其他原料建议。`);
     const suspected=(receiving?assigned:materials).filter(m=>allergenReview(m.status==='REVIEW'?m.candidates[0].id:'',m.original));
     if(name&&['收货（原料接收）','称量','混合/调配','包装','贴标','过敏原转产/返工'].includes(name)){
@@ -123,7 +130,8 @@ export function screenProduct(product:Product,ctx=context()) {
     }
     if(receiving) for(const m of assigned) {
       if(m.original.trim()==='鸡蛋')add({type:'CHEMICAL',description:'兽药残留'},'鸡蛋：先核实蛋品形态与供方资料，内部筛查线索，限量和适用性待核',m.id);
-      if(m.status!=='REVIEW') {questions.push(`请核对「${m.original}」的具体物料和状态，暂不按名称推断。`); continue;}
+      const hinted=receiptHints(m,add);
+      if(m.status!=='REVIEW') {if(hinted)continue;questions.push(`请核对「${m.original}」的具体物料和状态，暂不按名称推断。`); continue;}
       const extra=materialChecks.get(m.candidates[0].id)??[];
       for(const description of extra)add({type:'CHEMICAL',description},`${m.original}：内部物料索引 ${m.candidates[0].id}，核对来源、规格和适用限量，非合规结论`,m.id);
       if(m.candidates[0].id==='grain.corn')questions.push('玉米：核实是否干玉米，再核对黄曲霉毒素和伏马毒素，不按名称推定加工状态。');
@@ -137,7 +145,7 @@ export function screenProduct(product:Product,ctx=context()) {
       if(m.storageHint) questions.push(`${m.original}：核实${m.storageHint}运输与接收条件，名称不能替代到货记录。`);
       // Only two-condition receiving rules qualify for name-based prompts.
       const matches=knowledge.filter(k=>k.when.原料接收===true && k.when[key]===true && Object.keys(k.when).length===2);
-      if(!matches.length&&!extra.length) questions.push(`「${m.original}」未匹配专项条目，请结合规格与供应商资料另行分析。`);
+      if(!hinted&&!matches.length&&!extra.length) questions.push(`「${m.original}」未匹配专项条目，请结合规格与供应商资料另行分析。`);
       for(const k of matches) {
         const refs=k.refs.map(r=>{
           const ref=references[r];
@@ -149,6 +157,8 @@ export function screenProduct(product:Product,ctx=context()) {
       }
     }
     if(name) {
+      const before=graph?(valid?connected(upstream):[]):names.slice(0,i);
+      const {can,heated,exposed,ready}=routeHints({name,product:profile,use:(q.use||product.intendedUse||'').trim(),before,route,questions,add});
       const generic=suggestHazardsForReceiving();
       const base=receiving?suggestHazardsForReceiving(product.foodCategory,product.foodSubcategory):specialStep(name)??suggestHazardsForStep(name);
       const recipe=local.map(m=>m.original).join('、');
@@ -158,7 +168,31 @@ export function screenProduct(product:Product,ctx=context()) {
         questions.push('核实实际水分活度、夹心、冷却时间和温度；具备生长条件时另评估增殖及产毒。');
       }
       for(const item of base){
-        if(dryCheck&&/生长|增殖/.test(item.description))continue;
+        if(name==='筛分'&&item.description==='原料带入的硬质异物残留')continue;
+        if(receiving&&base===generic&&assigned.length){
+          if(/过敏原/.test(item.description)&&!suspected.length&&!product.ingredients.some(x=>x.isAllergen&&assigned.some(m=>m.id===x.id))){
+            questions.push('另核供应商配料声明和交叉接触，未标记不等于无过敏原。');continue;
+          }
+          if(/农药残留或兽药残留/.test(item.description)&&assigned.every(m=>/^(茶鲜叶|鲜茶叶|茶叶|绿茶|红茶)$/.test(m.original.trim())))continue;
+        }
+        if(name==='冷却'&&(dryCheck||(can&&before.includes('杀菌'))||(heated&&/肉|鸡|鸭|熟食|水产/.test(profile)))&&/生长|增殖/.test(item.description))continue;
+        if(['贴标','包装','混合/调配'].includes(name)&&/过敏原|致敏成分/.test(item.description)){
+          if(!product.ingredients.length){
+            add(item,'通用工序模板：配方尚未提供，请先核实成分与共线情况。');continue;
+          }
+          if(!suspected.length&&!product.ingredients.some(m=>m.isAllergen)){
+            questions.push('核实复配成分和共线过敏原，当前未据配方直接推定标签或错料风险。');continue;
+          }
+          if(name!=='混合/调配'){
+            add({...item,description:'标签错用或漏标导致未声明过敏原'},'配方标记或原料线索，核实适用市场与实物标签。');continue;
+          }
+        }
+        if(['包装','灌装'].includes(name)&&/加工后污染/.test(item.description)){
+          if(exposed&&(ready||heated))add({...item,description:`${name}时接触面或环境引入再污染`},`${ready?'即食用途':'前序处理线索'}，请确认产品暴露与后续控制。`);
+          else if(exposed)add(item,`通用工序模板：${name}`);
+          else questions.push('已标记无环境暴露，请核实封闭系统完整性和接触面卫生。');
+          continue;
+        }
         if(recipe && (name==='称量'||name==='混合/调配')){
           const fort=/强化剂/.test(item.description);
           if((fort&&!/强化|维生素|营养素|矿物质/.test(recipe))||(!fort&&/添加剂/.test(item.description)&&!/添加剂|防腐|膨松|甜味|色素|香精|泡打粉|碳酸氢|山梨酸|苯甲酸|亚硝酸|乳化/.test(recipe))){
@@ -179,6 +213,7 @@ export function screenProduct(product:Product,ctx=context()) {
         if(term) questions.push(`${term.name}：${term.check}`);
       }
     }
+    if(!candidates.size)questions.unshift('未生成候选，不代表无危害。请核对本步作业、投入和接触方式，并记录企业判断。');
     return {stepId:step.id,questions:[...new Set(questions)],candidates:[...candidates.values()],reviews:step.hazards.map(h=>{
       const review=reviewHazard(h);
       const proof=q.evidence.find(x=>x.hazard===h.id);

@@ -14,5 +14,22 @@ export function practicalIssue(field:string,value?:string|null){
   const rule=hasPracticalRule(field)?rules[field]:undefined;
   if(!v||!rule)return;
   if(/^(待补充|待定|待填写|待确认|未填写|[-—]+)$/.test(v))return '该项仍为占位内容，请核对实际执行文件并补充。';
-  if(rule[0].test(v))return rule[1];
+  if(rule[0].test(v)||vagueStatement(field,v))return rule[1];
+}
+
+// Match only entire statements: a concrete object, procedure reference or timing
+// must not disappear merely because the sentence starts with an adverb.
+function vagueStatement(field:string,v:string){
+  if(v.length>40)return false;
+  const rest=v.replace(/^(?:应当|应|必须|需要|须|确保|保持|做到|进行|及时|立即|认真|仔细|严格|适当(?=.)|妥善|定期|按时|不定期|随时|按情况|视情况|按需|按要求|按规定|加强|适时|尽快|按实际情况)+/,'');
+  switch(field){
+    case 'criterion.value':
+      return /^(?:状态|情况|结果|产品)?(?:良好|适宜|适当|正常|合格|达标|没问题|无问题|无异常|正确|有效)(?:即可)?$/.test(rest)
+        || /^(?:应当|应|须|必须|严格)?(?:按|依照|按照|符合|遵守|达到|满足|执行)(?:相关|有关|相应|规定的|企业|国家|现行)*(?:规定|标准|要求|规范)(?:执行|即可)?$/.test(v);
+    case 'monitor.method': return /^(?:比对|检查|查看|核查|复核|确认|核实|注意|监控|检查确认|做|执行)(?:一下|即可)?$/.test(rest);
+    case 'monitor.frequency': return /^(?:不定时|不定期|定期|随时|适时|偶尔|必要时|按需|视情况|经常|随机)(?:进行)?(?:巡查|检查|抽查|抽检|监测|核对|监控|记录|巡检)?$/.test(v);
+    case 'deviation.action': return /^(?:处理|处置|解决|纠正|整改|调整|采取措施|跟进|改正)(?:问题|异常|即可)?$/.test(rest);
+    case 'verification.task': return /^(?:管理|确认|核实|核查|检查|看看|验证|复查|抽查|复核|跟踪|监督)(?:一下|即可)?$/.test(rest);
+    default:return false;
+  }
 }

@@ -1,0 +1,5055 @@
+[
+  {
+    "id": "A",
+    "name": "花生薄脆饼干",
+    "variant": "花生仁换为南瓜籽",
+    "blank": {
+      "id": "A",
+      "name": "花生薄脆饼干",
+      "foodCategory": "烘焙食品",
+      "foodSubcategory": null,
+      "ingredients": [
+        {
+          "id": "Am0",
+          "order": 1,
+          "name": "花生仁",
+          "isAllergen": true
+        },
+        {
+          "id": "Am1",
+          "order": 2,
+          "name": "小麦粉",
+          "isAllergen": true
+        },
+        {
+          "id": "Am2",
+          "order": 3,
+          "name": "白砂糖",
+          "isAllergen": false
+        }
+      ],
+      "processSteps": [
+        {
+          "name": "花生仁验收",
+          "id": "As0",
+          "order": 1,
+          "hazards": []
+        },
+        {
+          "name": "配料称量",
+          "id": "As1",
+          "order": 2,
+          "hazards": []
+        },
+        {
+          "name": "隧道炉烘烤",
+          "id": "As2",
+          "order": 3,
+          "hazards": []
+        },
+        {
+          "name": "自然冷却",
+          "id": "As3",
+          "order": 4,
+          "hazards": []
+        },
+        {
+          "name": "金检",
+          "id": "As4",
+          "order": 5,
+          "hazards": []
+        },
+        {
+          "name": "包装",
+          "id": "As5",
+          "order": 6,
+          "hazards": []
+        },
+        {
+          "name": "标签核对",
+          "id": "As6",
+          "order": 7,
+          "hazards": []
+        }
+      ],
+      "productDescription": "模拟企业A，仅供内部软件验证，禁止用于生产放行。每步只抽核一个主题；措施为企业拟议，非软件结论。其他辅料验收、分支、判据与现场确认待补。",
+      "intendedUse": "即食",
+      "intendedConsumer": "普通消费者，相关过敏人群除外",
+      "shelfLifeAndStorage": "常温干燥，保质期待验证",
+      "packagingType": "复合膜袋",
+      "qualityContext": {
+        "routes": [
+          {
+            "step": "As0",
+            "inputs": [
+              "Am0"
+            ],
+            "previous": [],
+            "rework": [],
+            "line": "A线",
+            "equipment": "收货台"
+          },
+          {
+            "step": "As1",
+            "inputs": [],
+            "previous": [
+              "As0"
+            ],
+            "rework": [],
+            "line": "A线",
+            "equipment": "共用秤"
+          },
+          {
+            "step": "As2",
+            "inputs": [],
+            "previous": [
+              "As1"
+            ],
+            "rework": [],
+            "line": "A线",
+            "equipment": "隧道炉"
+          },
+          {
+            "step": "As3",
+            "inputs": [],
+            "previous": [
+              "As2"
+            ],
+            "rework": [],
+            "line": "A线",
+            "equipment": "开放输送带"
+          },
+          {
+            "step": "As4",
+            "inputs": [],
+            "previous": [
+              "As3"
+            ],
+            "rework": [],
+            "line": "A线",
+            "equipment": "金属检测机"
+          },
+          {
+            "step": "As5",
+            "inputs": [],
+            "previous": [
+              "As4"
+            ],
+            "rework": [],
+            "line": "A线",
+            "equipment": "包装机"
+          },
+          {
+            "step": "As6",
+            "inputs": [],
+            "previous": [
+              "As5"
+            ],
+            "rework": [],
+            "line": "A线",
+            "equipment": "扫码器"
+          }
+        ],
+        "evidence": [],
+        "scope": {
+          "market": "中国境内",
+          "activity": "生产加工",
+          "asOf": "2026-12-22"
+        },
+        "use": "即食"
+      }
+    },
+    "plan": {
+      "name": "模拟A企业 · 花生薄脆饼干 · 仅内部验证，非生产版",
+      "products": [
+        {
+          "id": "A",
+          "name": "花生薄脆饼干",
+          "foodCategory": "烘焙食品",
+          "foodSubcategory": null,
+          "ingredients": [
+            {
+              "id": "Am0",
+              "order": 1,
+              "name": "花生仁",
+              "isAllergen": true
+            },
+            {
+              "id": "Am1",
+              "order": 2,
+              "name": "小麦粉",
+              "isAllergen": true
+            },
+            {
+              "id": "Am2",
+              "order": 3,
+              "name": "白砂糖",
+              "isAllergen": false
+            }
+          ],
+          "processSteps": [
+            {
+              "name": "花生仁验收",
+              "id": "As0",
+              "order": 1,
+              "hazards": [
+                {
+                  "id": "Ah0",
+                  "type": "CHEMICAL",
+                  "description": "黄曲霉毒素污染",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "按原料风险分批验收",
+                  "monitoringTasks": [
+                    {
+                      "target": "收货台 · 黄曲霉毒素污染",
+                      "method": "核对原料批号和相应检测报告",
+                      "frequency": "每批到货",
+                      "owner": "来料检验员",
+                      "record": "A-1 花生仁验收核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "收货台：需结合黄曲霉毒素污染的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停花生仁验收相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核花生仁验收核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "配料称量",
+              "id": "As1",
+              "order": 2,
+              "hazards": [
+                {
+                  "id": "Ah1",
+                  "type": "CHEMICAL",
+                  "description": "过敏原交叉接触",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "换料清场和用具区分",
+                  "monitoringTasks": [
+                    {
+                      "target": "共用秤 · 过敏原交叉接触",
+                      "method": "比对配方版本及用具标识",
+                      "frequency": "每次换料前",
+                      "owner": "本工序操作员",
+                      "record": "A-2 配料称量核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "共用秤：需结合过敏原交叉接触的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停配料称量相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核配料称量核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "隧道炉烘烤",
+              "id": "As2",
+              "order": 3,
+              "hazards": [
+                {
+                  "id": "Ah2",
+                  "type": "BIOLOGICAL",
+                  "description": "热处理不足导致病原体存活",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "核对经确认的工艺条件",
+                  "monitoringTasks": [
+                    {
+                      "target": "隧道炉 · 热处理不足导致病原体存活",
+                      "method": "比对炉温记录和带速记录",
+                      "frequency": "开机及每批复核",
+                      "owner": "本工序操作员",
+                      "record": "A-3 隧道炉烘烤核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "隧道炉：需结合热处理不足导致病原体存活的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停隧道炉烘烤相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核隧道炉烘烤核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "自然冷却",
+              "id": "As3",
+              "order": 4,
+              "hazards": [
+                {
+                  "id": "Ah3",
+                  "type": "BIOLOGICAL",
+                  "description": "烘烤后再污染",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "控制冷却区暴露",
+                  "monitoringTasks": [
+                    {
+                      "target": "开放输送带 · 烘烤后再污染",
+                      "method": "巡查输送带清洁和防护状态",
+                      "frequency": "开线及每次停线恢复前",
+                      "owner": "本工序操作员",
+                      "record": "A-4 自然冷却核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "开放输送带：需结合烘烤后再污染的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停自然冷却相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核自然冷却核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "金检",
+              "id": "As4",
+              "order": 5,
+              "hazards": [
+                {
+                  "id": "Ah4",
+                  "type": "PHYSICAL",
+                  "description": "金属碎片",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "检测并剔除异常品",
+                  "monitoringTasks": [
+                    {
+                      "target": "金属检测机 · 金属碎片",
+                      "method": "见证测试件通过和剔除反馈",
+                      "frequency": "开机及换产后",
+                      "owner": "本工序操作员",
+                      "record": "A-5 金检核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "金属检测机：需结合金属碎片的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停金检相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核金检核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "包装",
+              "id": "As5",
+              "order": 6,
+              "hazards": [
+                {
+                  "id": "Ah5",
+                  "type": "PHYSICAL",
+                  "description": "包装碎片混入",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "清场并核对包材完整性",
+                  "monitoringTasks": [
+                    {
+                      "target": "包装机 · 包装碎片混入",
+                      "method": "目视核对包装切口及破损",
+                      "frequency": "每卷换膜时",
+                      "owner": "本工序操作员",
+                      "record": "A-6 包装核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "包装机：需结合包装碎片混入的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停包装相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核包装核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "标签核对",
+              "id": "As6",
+              "order": 7,
+              "hazards": [
+                {
+                  "id": "Ah6",
+                  "type": "CHEMICAL",
+                  "description": "花生过敏原漏标",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "按批准版核对标签",
+                  "monitoringTasks": [
+                    {
+                      "target": "扫码器 · 花生过敏原漏标",
+                      "method": "扫描标签版号并对照配方",
+                      "frequency": "每次换版及开线前",
+                      "owner": "本工序操作员",
+                      "record": "A-7 标签核对核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "扫码器：需结合花生过敏原漏标的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停标签核对相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核标签核对核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            }
+          ],
+          "productDescription": "模拟企业A，仅供内部软件验证，禁止用于生产放行。每步只抽核一个主题；措施为企业拟议，非软件结论。其他辅料验收、分支、判据与现场确认待补。",
+          "intendedUse": "即食",
+          "intendedConsumer": "普通消费者，相关过敏人群除外",
+          "shelfLifeAndStorage": "常温干燥，保质期待验证",
+          "packagingType": "复合膜袋",
+          "qualityContext": {
+            "routes": [
+              {
+                "step": "As0",
+                "inputs": [
+                  "Am0"
+                ],
+                "previous": [],
+                "rework": [],
+                "line": "A线",
+                "equipment": "收货台"
+              },
+              {
+                "step": "As1",
+                "inputs": [],
+                "previous": [
+                  "As0"
+                ],
+                "rework": [],
+                "line": "A线",
+                "equipment": "共用秤"
+              },
+              {
+                "step": "As2",
+                "inputs": [],
+                "previous": [
+                  "As1"
+                ],
+                "rework": [],
+                "line": "A线",
+                "equipment": "隧道炉"
+              },
+              {
+                "step": "As3",
+                "inputs": [],
+                "previous": [
+                  "As2"
+                ],
+                "rework": [],
+                "line": "A线",
+                "equipment": "开放输送带"
+              },
+              {
+                "step": "As4",
+                "inputs": [],
+                "previous": [
+                  "As3"
+                ],
+                "rework": [],
+                "line": "A线",
+                "equipment": "金属检测机"
+              },
+              {
+                "step": "As5",
+                "inputs": [],
+                "previous": [
+                  "As4"
+                ],
+                "rework": [],
+                "line": "A线",
+                "equipment": "包装机"
+              },
+              {
+                "step": "As6",
+                "inputs": [],
+                "previous": [
+                  "As5"
+                ],
+                "rework": [],
+                "line": "A线",
+                "equipment": "扫码器"
+              }
+            ],
+            "evidence": [],
+            "scope": {
+              "market": "中国境内",
+              "activity": "生产加工",
+              "asOf": "2026-12-22"
+            },
+            "use": "即食"
+          }
+        }
+      ],
+      "vendors": [],
+      "sops": [],
+      "haccpTeamMembers": [],
+      "recallContacts": [],
+      "mockRecallRecords": []
+    },
+    "check": [
+      {
+        "step": "花生仁验收",
+        "topic": "黄曲霉毒素污染",
+        "pattern": "黄曲霉",
+        "candidates": [
+          "黄曲霉毒素（原料带入真菌毒素）",
+          "来料原料带入的病原体污染",
+          "标签错误或交叉污染原料中的未申报过敏原",
+          "农药残留或兽药残留超过限量",
+          "来料中的异物（玻璃、金属、塑料）",
+          "过敏原交叉接触：花生仁（来自原料「花生仁」）"
+        ],
+        "match": [
+          "黄曲霉毒素（原料带入真菌毒素）"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "后续列有热加工，需核实同路线、适用危害及有效性，不自动降低显著性。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "本步物料：花生仁；核对投料位置和后续控制。",
+          "按工序名称仅提示花生仁，请确认实际接收物料。",
+          "花生仁：已标记过敏原；声明与交叉接触分别评估。",
+          "原料带入：核对原料规格与接收记录",
+          "过敏原交叉接触：核对共线、换产和清洁验证"
+        ],
+        "variantCandidates": [
+          "黄曲霉毒素（原料带入真菌毒素）",
+          "来料原料带入的病原体污染",
+          "农药残留或兽药残留超过限量",
+          "来料中的异物（玻璃、金属、塑料）"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "后续列有热加工，需核实同路线、适用危害及有效性，不自动降低显著性。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "本步物料：南瓜籽；核对投料位置和后续控制。",
+          "按工序名称仅提示南瓜籽，请确认实际接收物料。",
+          "另核供应商配料声明和交叉接触，未标记不等于无过敏原。",
+          "原料带入：核对原料规格与接收记录"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "配料称量",
+        "topic": "过敏原交叉接触",
+        "pattern": "过敏原",
+        "candidates": [
+          "称量错料或共用器具造成未声明过敏原带入"
+        ],
+        "match": [
+          "称量错料或共用器具造成未声明过敏原带入"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "后续列有热加工，需核实同路线、适用危害及有效性，不自动降低显著性。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "配方未明确添加剂，请核实复配成分及实际用途；如涉及，复核使用范围、投料量与称量记录。",
+          "配方未明确营养强化剂，请核实复配成分及实际用途；如涉及，复核使用范围、投料量与称量记录。"
+        ],
+        "variantCandidates": [
+          "称量错料或共用器具造成未声明过敏原带入"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "后续列有热加工，需核实同路线、适用危害及有效性，不自动降低显著性。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "配方未明确添加剂，请核实复配成分及实际用途；如涉及，复核使用范围、投料量与称量记录。",
+          "配方未明确营养强化剂，请核实复配成分及实际用途；如涉及，复核使用范围、投料量与称量记录。"
+        ],
+        "probe": "OPRP",
+        "warnings": [
+          "风险分级尚未完成",
+          "行动准则待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "隧道炉烘烤",
+        "topic": "热处理不足导致病原体存活",
+        "pattern": "病原.*存活",
+        "candidates": [
+          "时间/温度不足导致病原体存活"
+        ],
+        "match": [
+          "时间/温度不足导致病原体存活"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "微生物存活：核对处理有效性证据，不等同于再次引入"
+        ],
+        "variantCandidates": [
+          "时间/温度不足导致病原体存活"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "微生物存活：核对处理有效性证据，不等同于再次引入"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "自然冷却",
+        "topic": "烘烤后再污染",
+        "pattern": "再污染",
+        "candidates": [
+          "冷却暴露期间的环境再污染"
+        ],
+        "match": [
+          "冷却暴露期间的环境再污染"
+        ],
+        "questions": [
+          "流程前方列有热加工，请核对是否同一路线及处理后暴露、再污染风险；不推定处理有效。",
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "核实实际水分活度、夹心、冷却时间和温度；具备生长条件时另评估增殖及产毒。",
+          "微生物增殖：核对过程监控与偏差评价，不能由检出推定",
+          "毒素形成：区分过程形成与原料已携带"
+        ],
+        "variantCandidates": [
+          "冷却暴露期间的环境再污染"
+        ],
+        "variantQuestions": [
+          "流程前方列有热加工，请核对是否同一路线及处理后暴露、再污染风险；不推定处理有效。",
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "核实实际水分活度、夹心、冷却时间和温度；具备生长条件时另评估增殖及产毒。",
+          "微生物增殖：核对过程监控与偏差评价，不能由检出推定",
+          "毒素形成：区分过程形成与原料已携带"
+        ],
+        "probe": "OPRP",
+        "warnings": [
+          "风险分级尚未完成",
+          "行动准则待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "金检",
+        "topic": "金属碎片",
+        "pattern": "金属",
+        "candidates": [
+          "金属异物残留（另核检测能力、剔除和失效处置）"
+        ],
+        "match": [
+          "金属异物残留（另核检测能力、剔除和失效处置）"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "variantCandidates": [
+          "金属异物残留（另核检测能力、剔除和失效处置）"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "包装",
+        "topic": "包装碎片混入",
+        "pattern": "包装.*碎",
+        "candidates": [
+          "包装材料破损或切边碎片混入",
+          "包装时接触面或环境引入再污染",
+          "标签错用或漏标导致未声明过敏原",
+          "过敏原交叉接触：花生仁（来自原料「花生仁」）",
+          "过敏原交叉接触：小麦粉（来自原料「小麦粉」）"
+        ],
+        "match": [
+          "包装材料破损或切边碎片混入"
+        ],
+        "questions": [
+          "流程前方列有热加工，请核对是否同一路线及处理后暴露、再污染风险；不推定处理有效。",
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "包装碎片混入：核对包材和包装完整性",
+          "包装材料迁移：核对接触材料符合性和使用条件",
+          "过敏原交叉接触：核对共线、换产和清洁验证",
+          "过敏原漏标：核对配方与标签声明，不推定交叉接触"
+        ],
+        "variantCandidates": [
+          "包装材料破损或切边碎片混入",
+          "包装时接触面或环境引入再污染",
+          "标签错用或漏标导致未声明过敏原",
+          "过敏原交叉接触：小麦粉（来自原料「小麦粉」）"
+        ],
+        "variantQuestions": [
+          "流程前方列有热加工，请核对是否同一路线及处理后暴露、再污染风险；不推定处理有效。",
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "包装碎片混入：核对包材和包装完整性",
+          "包装材料迁移：核对接触材料符合性和使用条件",
+          "过敏原交叉接触：核对共线、换产和清洁验证",
+          "过敏原漏标：核对配方与标签声明，不推定交叉接触"
+        ],
+        "probe": "OPRP",
+        "warnings": [
+          "风险分级尚未完成",
+          "行动准则待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "标签核对",
+        "topic": "花生过敏原漏标",
+        "pattern": "未声明",
+        "candidates": [
+          "标签错用或漏标导致未声明过敏原"
+        ],
+        "match": [
+          "标签错用或漏标导致未声明过敏原"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "过敏原漏标：核对配方与标签声明，不推定交叉接触"
+        ],
+        "variantCandidates": [
+          "标签错用或漏标导致未声明过敏原"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "过敏原漏标：核对配方与标签声明，不推定交叉接触"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      }
+    ],
+    "finalReviews": [
+      [
+        {
+          "id": "Ah0",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Ah1",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Ah2",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Ah3",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Ah4",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Ah5",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Ah6",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ]
+    ],
+    "file": "A-花生薄脆饼干-模拟草案.docx",
+    "readback": {
+      "missing": [],
+      "issues": [
+        "含控件、图形、修订或特殊内容，须对照原件"
+      ],
+      "anchors": 380
+    }
+  },
+  {
+    "id": "B",
+    "name": "冷藏即食熟鸡胸",
+    "variant": "即食改为非即食（仅作敏感性试验）",
+    "blank": {
+      "id": "B",
+      "name": "冷藏即食熟鸡胸",
+      "foodCategory": "熟肉制品",
+      "foodSubcategory": null,
+      "ingredients": [
+        {
+          "id": "Bm0",
+          "order": 1,
+          "name": "鸡胸肉",
+          "isAllergen": false
+        },
+        {
+          "id": "Bm1",
+          "order": 2,
+          "name": "盐",
+          "isAllergen": false
+        }
+      ],
+      "processSteps": [
+        {
+          "name": "鸡肉验收",
+          "id": "Bs0",
+          "order": 1,
+          "hazards": []
+        },
+        {
+          "name": "冷藏储存",
+          "id": "Bs1",
+          "order": 2,
+          "hazards": []
+        },
+        {
+          "name": "蒸煮",
+          "id": "Bs2",
+          "order": 3,
+          "hazards": []
+        },
+        {
+          "name": "快速冷却",
+          "id": "Bs3",
+          "order": 4,
+          "hazards": []
+        },
+        {
+          "name": "熟制后切片",
+          "id": "Bs4",
+          "order": 5,
+          "hazards": []
+        },
+        {
+          "name": "包装",
+          "id": "Bs5",
+          "order": 6,
+          "hazards": []
+        },
+        {
+          "name": "冷藏运输",
+          "id": "Bs6",
+          "order": 7,
+          "hazards": []
+        }
+      ],
+      "productDescription": "模拟企业B，仅供内部软件验证，禁止用于生产放行。每步只抽核一个主题；措施为企业拟议，非软件结论。其他辅料验收、分支、判据与现场确认待补。",
+      "intendedUse": "即食",
+      "intendedConsumer": "普通消费者，相关过敏人群除外",
+      "shelfLifeAndStorage": "冷藏，保质期待验证",
+      "packagingType": "密封袋",
+      "qualityContext": {
+        "routes": [
+          {
+            "step": "Bs0",
+            "inputs": [
+              "Bm0"
+            ],
+            "previous": [],
+            "rework": [],
+            "line": "B线",
+            "equipment": "验收台"
+          },
+          {
+            "step": "Bs1",
+            "inputs": [],
+            "previous": [
+              "Bs0"
+            ],
+            "rework": [],
+            "line": "B线",
+            "equipment": "原料冷库"
+          },
+          {
+            "step": "Bs2",
+            "inputs": [],
+            "previous": [
+              "Bs1"
+            ],
+            "rework": [],
+            "line": "B线",
+            "equipment": "蒸煮柜"
+          },
+          {
+            "step": "Bs3",
+            "inputs": [],
+            "previous": [
+              "Bs2"
+            ],
+            "rework": [],
+            "line": "B线",
+            "equipment": "冷却间"
+          },
+          {
+            "step": "Bs4",
+            "inputs": [],
+            "previous": [
+              "Bs3"
+            ],
+            "rework": [],
+            "line": "B线",
+            "equipment": "切片机"
+          },
+          {
+            "step": "Bs5",
+            "inputs": [],
+            "previous": [
+              "Bs4"
+            ],
+            "rework": [],
+            "line": "B线",
+            "equipment": "封口机"
+          },
+          {
+            "step": "Bs6",
+            "inputs": [],
+            "previous": [
+              "Bs5"
+            ],
+            "rework": [],
+            "line": "B线",
+            "equipment": "冷藏车"
+          }
+        ],
+        "evidence": [],
+        "scope": {
+          "market": "中国境内",
+          "activity": "生产加工",
+          "asOf": "2026-12-22"
+        },
+        "use": "即食"
+      }
+    },
+    "plan": {
+      "name": "模拟B企业 · 冷藏即食熟鸡胸 · 仅内部验证，非生产版",
+      "products": [
+        {
+          "id": "B",
+          "name": "冷藏即食熟鸡胸",
+          "foodCategory": "熟肉制品",
+          "foodSubcategory": null,
+          "ingredients": [
+            {
+              "id": "Bm0",
+              "order": 1,
+              "name": "鸡胸肉",
+              "isAllergen": false
+            },
+            {
+              "id": "Bm1",
+              "order": 2,
+              "name": "盐",
+              "isAllergen": false
+            }
+          ],
+          "processSteps": [
+            {
+              "name": "鸡肉验收",
+              "id": "Bs0",
+              "order": 1,
+              "hazards": [
+                {
+                  "id": "Bh0",
+                  "type": "BIOLOGICAL",
+                  "description": "原料沙门氏菌污染",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "核对供方和批次风险资料",
+                  "monitoringTasks": [
+                    {
+                      "target": "验收台 · 原料沙门氏菌污染",
+                      "method": "核对批次检验资料及到货状态",
+                      "frequency": "每批到货",
+                      "owner": "来料检验员",
+                      "record": "B-1 鸡肉验收核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "验收台：需结合原料沙门氏菌污染的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停鸡肉验收相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核鸡肉验收核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "冷藏储存",
+              "id": "Bs1",
+              "order": 2,
+              "hazards": [
+                {
+                  "id": "Bh1",
+                  "type": "BIOLOGICAL",
+                  "description": "失温后微生物增殖",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "冷库温度与报警管理",
+                  "monitoringTasks": [
+                    {
+                      "target": "原料冷库 · 失温后微生物增殖",
+                      "method": "核对温度曲线与报警履历",
+                      "frequency": "每班交接",
+                      "owner": "本工序操作员",
+                      "record": "B-2 冷藏储存核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "原料冷库：需结合失温后微生物增殖的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停冷藏储存相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核冷藏储存核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "蒸煮",
+              "id": "Bs2",
+              "order": 3,
+              "hazards": [
+                {
+                  "id": "Bh2",
+                  "type": "BIOLOGICAL",
+                  "description": "加热不足病原体存活",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "核查热加工确认文件",
+                  "monitoringTasks": [
+                    {
+                      "target": "蒸煮柜 · 加热不足病原体存活",
+                      "method": "比对批记录与批准工艺",
+                      "frequency": "每批结束",
+                      "owner": "本工序操作员",
+                      "record": "B-3 蒸煮核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "蒸煮柜：需结合加热不足病原体存活的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停蒸煮相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核蒸煮核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "快速冷却",
+              "id": "Bs3",
+              "order": 4,
+              "hazards": [
+                {
+                  "id": "Bh3",
+                  "type": "BIOLOGICAL",
+                  "description": "冷却延误引起增殖",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "复核冷却过程",
+                  "monitoringTasks": [
+                    {
+                      "target": "冷却间 · 冷却延误引起增殖",
+                      "method": "比对批次时间温度曲线",
+                      "frequency": "每批结束",
+                      "owner": "本工序操作员",
+                      "record": "B-4 快速冷却核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "冷却间：需结合冷却延误引起增殖的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停快速冷却相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核快速冷却核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "熟制后切片",
+              "id": "Bs4",
+              "order": 5,
+              "hazards": [
+                {
+                  "id": "Bh4",
+                  "type": "BIOLOGICAL",
+                  "description": "切片后李斯特菌污染",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "熟区分隔及接触面卫生",
+                  "monitoringTasks": [
+                    {
+                      "target": "切片机 · 切片后李斯特菌污染",
+                      "method": "核对开线清洁放行记录",
+                      "frequency": "每次开线前",
+                      "owner": "本工序操作员",
+                      "record": "B-5 熟制后切片核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "切片机：需结合切片后李斯特菌污染的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停熟制后切片相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核熟制后切片核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "包装",
+              "id": "Bs5",
+              "order": 6,
+              "hazards": [
+                {
+                  "id": "Bh5",
+                  "type": "BIOLOGICAL",
+                  "description": "包装阶段再污染",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "限制熟品暴露",
+                  "monitoringTasks": [
+                    {
+                      "target": "封口机 · 包装阶段再污染",
+                      "method": "核对包装区隔离状态",
+                      "frequency": "每次开线前",
+                      "owner": "本工序操作员",
+                      "record": "B-6 包装核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "封口机：需结合包装阶段再污染的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停包装相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核包装核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "冷藏运输",
+              "id": "Bs6",
+              "order": 7,
+              "hazards": [
+                {
+                  "id": "Bh6",
+                  "type": "BIOLOGICAL",
+                  "description": "运输失温导致增殖",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "交接温度追溯",
+                  "monitoringTasks": [
+                    {
+                      "target": "冷藏车 · 运输失温导致增殖",
+                      "method": "读取运输温度记录仪",
+                      "frequency": "每车交接",
+                      "owner": "本工序操作员",
+                      "record": "B-7 冷藏运输核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "冷藏车：需结合运输失温导致增殖的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停冷藏运输相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核冷藏运输核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            }
+          ],
+          "productDescription": "模拟企业B，仅供内部软件验证，禁止用于生产放行。每步只抽核一个主题；措施为企业拟议，非软件结论。其他辅料验收、分支、判据与现场确认待补。",
+          "intendedUse": "即食",
+          "intendedConsumer": "普通消费者，相关过敏人群除外",
+          "shelfLifeAndStorage": "冷藏，保质期待验证",
+          "packagingType": "密封袋",
+          "qualityContext": {
+            "routes": [
+              {
+                "step": "Bs0",
+                "inputs": [
+                  "Bm0"
+                ],
+                "previous": [],
+                "rework": [],
+                "line": "B线",
+                "equipment": "验收台"
+              },
+              {
+                "step": "Bs1",
+                "inputs": [],
+                "previous": [
+                  "Bs0"
+                ],
+                "rework": [],
+                "line": "B线",
+                "equipment": "原料冷库"
+              },
+              {
+                "step": "Bs2",
+                "inputs": [],
+                "previous": [
+                  "Bs1"
+                ],
+                "rework": [],
+                "line": "B线",
+                "equipment": "蒸煮柜"
+              },
+              {
+                "step": "Bs3",
+                "inputs": [],
+                "previous": [
+                  "Bs2"
+                ],
+                "rework": [],
+                "line": "B线",
+                "equipment": "冷却间"
+              },
+              {
+                "step": "Bs4",
+                "inputs": [],
+                "previous": [
+                  "Bs3"
+                ],
+                "rework": [],
+                "line": "B线",
+                "equipment": "切片机"
+              },
+              {
+                "step": "Bs5",
+                "inputs": [],
+                "previous": [
+                  "Bs4"
+                ],
+                "rework": [],
+                "line": "B线",
+                "equipment": "封口机"
+              },
+              {
+                "step": "Bs6",
+                "inputs": [],
+                "previous": [
+                  "Bs5"
+                ],
+                "rework": [],
+                "line": "B线",
+                "equipment": "冷藏车"
+              }
+            ],
+            "evidence": [],
+            "scope": {
+              "market": "中国境内",
+              "activity": "生产加工",
+              "asOf": "2026-12-22"
+            },
+            "use": "即食"
+          }
+        }
+      ],
+      "vendors": [],
+      "sops": [],
+      "haccpTeamMembers": [],
+      "recallContacts": [],
+      "mockRecallRecords": []
+    },
+    "check": [
+      {
+        "step": "鸡肉验收",
+        "topic": "原料沙门氏菌污染",
+        "pattern": "沙门",
+        "candidates": [
+          "禽肉原料带入沙门氏菌",
+          "来料原料带入的病原体污染",
+          "农药残留或兽药残留超过限量",
+          "来料中的异物（玻璃、金属、塑料）"
+        ],
+        "match": [
+          "禽肉原料带入沙门氏菌"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "后续列有热加工，需核实同路线、适用危害及有效性，不自动降低显著性。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "本步物料：鸡胸肉；核对投料位置和后续控制。",
+          "按工序名称仅提示鸡肉，请确认实际接收物料。",
+          "另核供应商配料声明和交叉接触，未标记不等于无过敏原。",
+          "原料带入：核对原料规格与接收记录"
+        ],
+        "variantCandidates": [
+          "禽肉原料带入沙门氏菌",
+          "来料原料带入的病原体污染",
+          "农药残留或兽药残留超过限量",
+          "来料中的异物（玻璃、金属、塑料）"
+        ],
+        "variantQuestions": [
+          "后续列有热加工，需核实同路线、适用危害及有效性，不自动降低显著性。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "本步物料：鸡胸肉；核对投料位置和后续控制。",
+          "按工序名称仅提示鸡肉，请确认实际接收物料。",
+          "另核供应商配料声明和交叉接触，未标记不等于无过敏原。",
+          "原料带入：核对原料规格与接收记录"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "冷藏储存",
+        "topic": "失温后微生物增殖",
+        "pattern": "生长",
+        "candidates": [
+          "温度滥用导致病原体生长或毒素形成"
+        ],
+        "match": [
+          "温度滥用导致病原体生长或毒素形成"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "后续列有热加工，需核实同路线、适用危害及有效性，不自动降低显著性。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "微生物增殖：核对过程监控与偏差评价，不能由检出推定"
+        ],
+        "variantCandidates": [
+          "温度滥用导致病原体生长或毒素形成"
+        ],
+        "variantQuestions": [
+          "后续列有热加工，需核实同路线、适用危害及有效性，不自动降低显著性。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "微生物增殖：核对过程监控与偏差评价，不能由检出推定"
+        ],
+        "probe": "OPRP",
+        "warnings": [
+          "风险分级尚未完成",
+          "行动准则待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "蒸煮",
+        "topic": "加热不足病原体存活",
+        "pattern": "病原.*存活",
+        "candidates": [
+          "时间/温度不足导致病原体存活"
+        ],
+        "match": [
+          "时间/温度不足导致病原体存活"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "微生物存活：核对处理有效性证据，不等同于再次引入"
+        ],
+        "variantCandidates": [
+          "时间/温度不足导致病原体存活"
+        ],
+        "variantQuestions": [
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "微生物存活：核对处理有效性证据，不等同于再次引入"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "快速冷却",
+        "topic": "冷却延误引起增殖",
+        "pattern": "增殖",
+        "candidates": [
+          "熟制后冷却延误引起微生物增殖"
+        ],
+        "match": [
+          "熟制后冷却延误引起微生物增殖"
+        ],
+        "questions": [
+          "流程前方列有热加工，请核对是否同一路线及处理后暴露、再污染风险；不推定处理有效。",
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "微生物增殖：核对过程监控与偏差评价，不能由检出推定",
+          "毒素形成：区分过程形成与原料已携带"
+        ],
+        "variantCandidates": [
+          "熟制后冷却延误引起微生物增殖"
+        ],
+        "variantQuestions": [
+          "流程前方列有热加工，请核对是否同一路线及处理后暴露、再污染风险；不推定处理有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "微生物增殖：核对过程监控与偏差评价，不能由检出推定",
+          "毒素形成：区分过程形成与原料已携带"
+        ],
+        "probe": "OPRP",
+        "warnings": [
+          "风险分级尚未完成",
+          "行动准则待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "熟制后切片",
+        "topic": "切片后李斯特菌污染",
+        "pattern": "李斯特",
+        "candidates": [
+          "即食产品切分时单核细胞增生李斯特菌再污染",
+          "设备或人员造成的交叉污染",
+          "刀片或磨损设备产生的金属碎片"
+        ],
+        "match": [
+          "即食产品切分时单核细胞增生李斯特菌再污染"
+        ],
+        "questions": [
+          "流程前方列有热加工，请核对是否同一路线及处理后暴露、再污染风险；不推定处理有效。",
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "工器具交叉污染：核对器具分区与清洁记录",
+          "设备部件脱落混入：核对设备完整性及异物调查"
+        ],
+        "variantCandidates": [
+          "设备或人员造成的交叉污染",
+          "刀片或磨损设备产生的金属碎片"
+        ],
+        "variantQuestions": [
+          "流程前方列有热加工，请核对是否同一路线及处理后暴露、再污染风险；不推定处理有效。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "工器具交叉污染：核对器具分区与清洁记录",
+          "设备部件脱落混入：核对设备完整性及异物调查"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "包装",
+        "topic": "包装阶段再污染",
+        "pattern": "再污染",
+        "candidates": [
+          "包装材料破损或切边碎片混入",
+          "包装时接触面或环境引入再污染"
+        ],
+        "match": [
+          "包装时接触面或环境引入再污染"
+        ],
+        "questions": [
+          "流程前方列有热加工，请核对是否同一路线及处理后暴露、再污染风险；不推定处理有效。",
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "核实复配成分和共线过敏原，当前未据配方直接推定标签或错料风险。",
+          "包装碎片混入：核对包材和包装完整性",
+          "包装材料迁移：核对接触材料符合性和使用条件"
+        ],
+        "variantCandidates": [
+          "包装材料破损或切边碎片混入",
+          "包装时接触面或环境引入再污染"
+        ],
+        "variantQuestions": [
+          "流程前方列有热加工，请核对是否同一路线及处理后暴露、再污染风险；不推定处理有效。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "核实复配成分和共线过敏原，当前未据配方直接推定标签或错料风险。",
+          "包装碎片混入：核对包材和包装完整性",
+          "包装材料迁移：核对接触材料符合性和使用条件"
+        ],
+        "probe": "OPRP",
+        "warnings": [
+          "风险分级尚未完成",
+          "行动准则待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "冷藏运输",
+        "topic": "运输失温导致增殖",
+        "pattern": "增殖",
+        "candidates": [
+          "冷链失控、回温引起微生物增殖"
+        ],
+        "match": [
+          "冷链失控、回温引起微生物增殖"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "variantCandidates": [
+          "冷链失控、回温引起微生物增殖"
+        ],
+        "variantQuestions": [
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      }
+    ],
+    "finalReviews": [
+      [
+        {
+          "id": "Bh0",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Bh1",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Bh2",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Bh3",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Bh4",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Bh5",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Bh6",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ]
+    ],
+    "file": "B-冷藏即食熟鸡胸-模拟草案.docx",
+    "readback": {
+      "missing": [],
+      "issues": [
+        "含控件、图形、修订或特殊内容，须对照原件"
+      ],
+      "anchors": 371
+    }
+  },
+  {
+    "id": "C",
+    "name": "常温鲭鱼罐头",
+    "variant": "鲭鱼换为鳕鱼",
+    "blank": {
+      "id": "C",
+      "name": "常温鲭鱼罐头",
+      "foodCategory": "水产罐头",
+      "foodSubcategory": null,
+      "ingredients": [
+        {
+          "id": "Cm0",
+          "order": 1,
+          "name": "鲭鱼",
+          "isAllergen": true
+        },
+        {
+          "id": "Cm1",
+          "order": 2,
+          "name": "水",
+          "isAllergen": false
+        },
+        {
+          "id": "Cm2",
+          "order": 3,
+          "name": "盐",
+          "isAllergen": false
+        }
+      ],
+      "processSteps": [
+        {
+          "name": "鲭鱼验收",
+          "id": "Cs0",
+          "order": 1,
+          "hazards": []
+        },
+        {
+          "name": "切割",
+          "id": "Cs1",
+          "order": 2,
+          "hazards": []
+        },
+        {
+          "name": "装罐",
+          "id": "Cs2",
+          "order": 3,
+          "hazards": []
+        },
+        {
+          "name": "卷封",
+          "id": "Cs3",
+          "order": 4,
+          "hazards": []
+        },
+        {
+          "name": "杀菌",
+          "id": "Cs4",
+          "order": 5,
+          "hazards": []
+        },
+        {
+          "name": "冷却",
+          "id": "Cs5",
+          "order": 6,
+          "hazards": []
+        },
+        {
+          "name": "成品入库",
+          "id": "Cs6",
+          "order": 7,
+          "hazards": []
+        }
+      ],
+      "productDescription": "模拟企业C，仅供内部软件验证，禁止用于生产放行。每步只抽核一个主题；措施为企业拟议，非软件结论。其他辅料验收、分支、判据与现场确认待补。",
+      "intendedUse": "即食",
+      "intendedConsumer": "普通消费者，相关过敏人群除外",
+      "shelfLifeAndStorage": "常温避光，保质期待验证",
+      "packagingType": "金属罐",
+      "qualityContext": {
+        "routes": [
+          {
+            "step": "Cs0",
+            "inputs": [
+              "Cm0"
+            ],
+            "previous": [],
+            "rework": [],
+            "line": "C线",
+            "equipment": "验收台"
+          },
+          {
+            "step": "Cs1",
+            "inputs": [],
+            "previous": [
+              "Cs0"
+            ],
+            "rework": [],
+            "line": "C线",
+            "equipment": "切割机"
+          },
+          {
+            "step": "Cs2",
+            "inputs": [],
+            "previous": [
+              "Cs1"
+            ],
+            "rework": [],
+            "line": "C线",
+            "equipment": "装罐机"
+          },
+          {
+            "step": "Cs3",
+            "inputs": [],
+            "previous": [
+              "Cs2"
+            ],
+            "rework": [],
+            "line": "C线",
+            "equipment": "卷封机"
+          },
+          {
+            "step": "Cs4",
+            "inputs": [],
+            "previous": [
+              "Cs3"
+            ],
+            "rework": [],
+            "line": "C线",
+            "equipment": "杀菌釜"
+          },
+          {
+            "step": "Cs5",
+            "inputs": [],
+            "previous": [
+              "Cs4"
+            ],
+            "rework": [],
+            "line": "C线",
+            "equipment": "冷却系统"
+          },
+          {
+            "step": "Cs6",
+            "inputs": [],
+            "previous": [
+              "Cs5"
+            ],
+            "rework": [],
+            "line": "C线",
+            "equipment": "成品库"
+          }
+        ],
+        "evidence": [],
+        "scope": {
+          "market": "中国境内",
+          "activity": "生产加工",
+          "asOf": "2026-12-22"
+        },
+        "use": "即食"
+      }
+    },
+    "plan": {
+      "name": "模拟C企业 · 常温鲭鱼罐头 · 仅内部验证，非生产版",
+      "products": [
+        {
+          "id": "C",
+          "name": "常温鲭鱼罐头",
+          "foodCategory": "水产罐头",
+          "foodSubcategory": null,
+          "ingredients": [
+            {
+              "id": "Cm0",
+              "order": 1,
+              "name": "鲭鱼",
+              "isAllergen": true
+            },
+            {
+              "id": "Cm1",
+              "order": 2,
+              "name": "水",
+              "isAllergen": false
+            },
+            {
+              "id": "Cm2",
+              "order": 3,
+              "name": "盐",
+              "isAllergen": false
+            }
+          ],
+          "processSteps": [
+            {
+              "name": "鲭鱼验收",
+              "id": "Cs0",
+              "order": 1,
+              "hazards": [
+                {
+                  "id": "Ch0",
+                  "type": "CHEMICAL",
+                  "description": "组胺风险",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "核查原料时温与批次依据",
+                  "monitoringTasks": [
+                    {
+                      "target": "验收台 · 组胺风险",
+                      "method": "核对捕后冷链记录和批次报告",
+                      "frequency": "逐批接收",
+                      "owner": "来料检验员",
+                      "record": "C-1 鲭鱼验收核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "验收台：需结合组胺风险的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停鲭鱼验收相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核鲭鱼验收核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "切割",
+              "id": "Cs1",
+              "order": 2,
+              "hazards": [
+                {
+                  "id": "Ch1",
+                  "type": "PHYSICAL",
+                  "description": "金属碎片",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "刀具完整性控制",
+                  "monitoringTasks": [
+                    {
+                      "target": "切割机 · 金属碎片",
+                      "method": "比对刀具清单和实物",
+                      "frequency": "每班前后",
+                      "owner": "本工序操作员",
+                      "record": "C-2 切割核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "切割机：需结合金属碎片的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停切割相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核切割核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "装罐",
+              "id": "Cs2",
+              "order": 3,
+              "hazards": [
+                {
+                  "id": "Ch2",
+                  "type": "BIOLOGICAL",
+                  "description": "装量差异影响热穿透",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "核对装罐条件",
+                  "monitoringTasks": [
+                    {
+                      "target": "装罐机 · 装量差异影响热穿透",
+                      "method": "按批准规格核对装量记录",
+                      "frequency": "每批及换罐型时",
+                      "owner": "本工序操作员",
+                      "record": "C-3 装罐核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "装罐机：需结合装量差异影响热穿透的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停装罐相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核装罐核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "卷封",
+              "id": "Cs3",
+              "order": 4,
+              "hazards": [
+                {
+                  "id": "Ch3",
+                  "type": "BIOLOGICAL",
+                  "description": "密封失效导致污染",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "按罐型核对卷封完整性",
+                  "monitoringTasks": [
+                    {
+                      "target": "卷封机 · 密封失效导致污染",
+                      "method": "复核卷封检验数据与罐型规范",
+                      "frequency": "开机及换罐型时",
+                      "owner": "本工序操作员",
+                      "record": "C-4 卷封核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "卷封机：需结合密封失效导致污染的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停卷封相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核卷封核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "杀菌",
+              "id": "Cs4",
+              "order": 5,
+              "hazards": [
+                {
+                  "id": "Ch4",
+                  "type": "BIOLOGICAL",
+                  "description": "商业无菌保障不足",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "仅按有资质人员确认的工艺审核",
+                  "monitoringTasks": [
+                    {
+                      "target": "杀菌釜 · 商业无菌保障不足",
+                      "method": "比对罐型产品和完整工艺记录",
+                      "frequency": "每釜放行前",
+                      "owner": "本工序操作员",
+                      "record": "C-5 杀菌核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "杀菌釜：需结合商业无菌保障不足的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停杀菌相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核杀菌核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "冷却",
+              "id": "Cs5",
+              "order": 6,
+              "hazards": [
+                {
+                  "id": "Ch5",
+                  "type": "BIOLOGICAL",
+                  "description": "冷却水引入再污染",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "冷却水及罐体完整性管理",
+                  "monitoringTasks": [
+                    {
+                      "target": "冷却系统 · 冷却水引入再污染",
+                      "method": "核对用水记录和罐体异常",
+                      "frequency": "每批冷却后",
+                      "owner": "本工序操作员",
+                      "record": "C-6 冷却核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "冷却系统：需结合冷却水引入再污染的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停冷却相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核冷却核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "成品入库",
+              "id": "Cs6",
+              "order": 7,
+              "hazards": [
+                {
+                  "id": "Ch6",
+                  "type": "BIOLOGICAL",
+                  "description": "罐体破损失密",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "异常罐隔离",
+                  "monitoringTasks": [
+                    {
+                      "target": "成品库 · 罐体破损失密",
+                      "method": "复核罐体外观记录",
+                      "frequency": "每批入库前",
+                      "owner": "本工序操作员",
+                      "record": "C-7 成品入库核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "成品库：需结合罐体破损失密的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停成品入库相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核成品入库核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            }
+          ],
+          "productDescription": "模拟企业C，仅供内部软件验证，禁止用于生产放行。每步只抽核一个主题；措施为企业拟议，非软件结论。其他辅料验收、分支、判据与现场确认待补。",
+          "intendedUse": "即食",
+          "intendedConsumer": "普通消费者，相关过敏人群除外",
+          "shelfLifeAndStorage": "常温避光，保质期待验证",
+          "packagingType": "金属罐",
+          "qualityContext": {
+            "routes": [
+              {
+                "step": "Cs0",
+                "inputs": [
+                  "Cm0"
+                ],
+                "previous": [],
+                "rework": [],
+                "line": "C线",
+                "equipment": "验收台"
+              },
+              {
+                "step": "Cs1",
+                "inputs": [],
+                "previous": [
+                  "Cs0"
+                ],
+                "rework": [],
+                "line": "C线",
+                "equipment": "切割机"
+              },
+              {
+                "step": "Cs2",
+                "inputs": [],
+                "previous": [
+                  "Cs1"
+                ],
+                "rework": [],
+                "line": "C线",
+                "equipment": "装罐机"
+              },
+              {
+                "step": "Cs3",
+                "inputs": [],
+                "previous": [
+                  "Cs2"
+                ],
+                "rework": [],
+                "line": "C线",
+                "equipment": "卷封机"
+              },
+              {
+                "step": "Cs4",
+                "inputs": [],
+                "previous": [
+                  "Cs3"
+                ],
+                "rework": [],
+                "line": "C线",
+                "equipment": "杀菌釜"
+              },
+              {
+                "step": "Cs5",
+                "inputs": [],
+                "previous": [
+                  "Cs4"
+                ],
+                "rework": [],
+                "line": "C线",
+                "equipment": "冷却系统"
+              },
+              {
+                "step": "Cs6",
+                "inputs": [],
+                "previous": [
+                  "Cs5"
+                ],
+                "rework": [],
+                "line": "C线",
+                "equipment": "成品库"
+              }
+            ],
+            "evidence": [],
+            "scope": {
+              "market": "中国境内",
+              "activity": "生产加工",
+              "asOf": "2026-12-22"
+            },
+            "use": "即食"
+          }
+        }
+      ],
+      "vendors": [],
+      "sops": [],
+      "haccpTeamMembers": [],
+      "recallContacts": [],
+      "mockRecallRecords": []
+    },
+    "check": [
+      {
+        "step": "鲭鱼验收",
+        "topic": "组胺风险",
+        "pattern": "组胺",
+        "candidates": [
+          "易形成组胺鱼种的组胺积累",
+          "来料原料带入的病原体污染",
+          "标签错误或交叉污染原料中的未申报过敏原",
+          "农药残留或兽药残留超过限量",
+          "来料中的异物（玻璃、金属、塑料）",
+          "过敏原交叉接触：鲭鱼（来自原料「鲭鱼」）"
+        ],
+        "match": [
+          "易形成组胺鱼种的组胺积累"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "本步物料：鲭鱼；核对投料位置和后续控制。",
+          "按工序名称仅提示鲭鱼，请确认实际接收物料。",
+          "原料带入：核对原料规格与接收记录",
+          "过敏原交叉接触：核对共线、换产和清洁验证"
+        ],
+        "variantCandidates": [
+          "来料原料带入的病原体污染",
+          "标签错误或交叉污染原料中的未申报过敏原",
+          "农药残留或兽药残留超过限量",
+          "来料中的异物（玻璃、金属、塑料）",
+          "过敏原交叉接触：鳕鱼（来自原料「鳕鱼」）"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "本步物料：鳕鱼；核对投料位置和后续控制。",
+          "按工序名称仅提示鳕鱼，请确认实际接收物料。",
+          "请核对「鳕鱼」的具体物料和状态，暂不按名称推断。",
+          "原料带入：核对原料规格与接收记录",
+          "过敏原交叉接触：核对共线、换产和清洁验证"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "切割",
+        "topic": "金属碎片",
+        "pattern": "金属",
+        "candidates": [
+          "设备或人员造成的交叉污染",
+          "刀片或磨损设备产生的金属碎片"
+        ],
+        "match": [
+          "刀片或磨损设备产生的金属碎片"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "工器具交叉污染：核对器具分区与清洁记录",
+          "设备部件脱落混入：核对设备完整性及异物调查"
+        ],
+        "variantCandidates": [
+          "设备或人员造成的交叉污染",
+          "刀片或磨损设备产生的金属碎片"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "工器具交叉污染：核对器具分区与清洁记录",
+          "设备部件脱落混入：核对设备完整性及异物调查"
+        ],
+        "probe": "OPRP",
+        "warnings": [
+          "风险分级尚未完成",
+          "行动准则待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "装罐",
+        "topic": "装量差异影响热穿透",
+        "pattern": "热穿透",
+        "candidates": [
+          "装量或排列影响热穿透导致微生物存活"
+        ],
+        "match": [
+          "装量或排列影响热穿透导致微生物存活"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "variantCandidates": [
+          "装量或排列影响热穿透导致微生物存活"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "卷封",
+        "topic": "密封失效导致污染",
+        "pattern": "密封",
+        "candidates": [
+          "密封失效导致外界污染进入"
+        ],
+        "match": [
+          "密封失效导致外界污染进入"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "variantCandidates": [
+          "密封失效导致外界污染进入"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "probe": "OPRP",
+        "warnings": [
+          "风险分级尚未完成",
+          "行动准则待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "杀菌",
+        "topic": "商业无菌保障不足",
+        "pattern": "商业无菌",
+        "candidates": [
+          "杀菌不足，商业无菌保障不足"
+        ],
+        "match": [
+          "杀菌不足，商业无菌保障不足"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "variantCandidates": [
+          "杀菌不足，商业无菌保障不足"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "冷却",
+        "topic": "冷却水引入再污染",
+        "pattern": "再污染",
+        "candidates": [
+          "冷却介质经密封缺陷引入再污染"
+        ],
+        "match": [
+          "冷却介质经密封缺陷引入再污染"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "微生物增殖：核对过程监控与偏差评价，不能由检出推定",
+          "毒素形成：区分过程形成与原料已携带"
+        ],
+        "variantCandidates": [
+          "冷却介质经密封缺陷引入再污染"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "微生物增殖：核对过程监控与偏差评价，不能由检出推定",
+          "毒素形成：区分过程形成与原料已携带"
+        ],
+        "probe": "OPRP",
+        "warnings": [
+          "风险分级尚未完成",
+          "行动准则待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "成品入库",
+        "topic": "罐体破损失密",
+        "pattern": "失密",
+        "candidates": [
+          "罐体损伤失密后再污染"
+        ],
+        "match": [
+          "罐体损伤失密后再污染"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "variantCandidates": [
+          "罐体损伤失密后再污染"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      }
+    ],
+    "finalReviews": [
+      [
+        {
+          "id": "Ch0",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Ch1",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Ch2",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Ch3",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Ch4",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Ch5",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Ch6",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ]
+    ],
+    "file": "C-常温鲭鱼罐头-模拟草案.docx",
+    "readback": {
+      "missing": [],
+      "issues": [
+        "含控件、图形、修订或特殊内容，须对照原件"
+      ],
+      "anchors": 380
+    }
+  },
+  {
+    "id": "D",
+    "name": "速冻生制猪肉水饺",
+    "variant": "非即食改即食（仅作矛盾测试）",
+    "blank": {
+      "id": "D",
+      "name": "速冻生制猪肉水饺",
+      "foodCategory": "速冻食品",
+      "foodSubcategory": null,
+      "ingredients": [
+        {
+          "id": "Dm0",
+          "order": 1,
+          "name": "猪肉",
+          "isAllergen": false
+        },
+        {
+          "id": "Dm1",
+          "order": 2,
+          "name": "小麦粉",
+          "isAllergen": true
+        },
+        {
+          "id": "Dm2",
+          "order": 3,
+          "name": "白菜",
+          "isAllergen": false
+        },
+        {
+          "id": "Dm3",
+          "order": 4,
+          "name": "水",
+          "isAllergen": false
+        }
+      ],
+      "processSteps": [
+        {
+          "name": "猪肉验收",
+          "id": "Ds0",
+          "order": 1,
+          "hazards": []
+        },
+        {
+          "name": "斩拌",
+          "id": "Ds1",
+          "order": 2,
+          "hazards": []
+        },
+        {
+          "name": "包制成型",
+          "id": "Ds2",
+          "order": 3,
+          "hazards": []
+        },
+        {
+          "name": "速冻",
+          "id": "Ds3",
+          "order": 4,
+          "hazards": []
+        },
+        {
+          "name": "包装",
+          "id": "Ds4",
+          "order": 5,
+          "hazards": []
+        },
+        {
+          "name": "标签核对",
+          "id": "Ds5",
+          "order": 6,
+          "hazards": []
+        },
+        {
+          "name": "冷冻运输",
+          "id": "Ds6",
+          "order": 7,
+          "hazards": []
+        }
+      ],
+      "productDescription": "模拟企业D，仅供内部软件验证，禁止用于生产放行。每步只抽核一个主题；措施为企业拟议，非软件结论。其他辅料验收、分支、判据与现场确认待补。",
+      "intendedUse": "非即食，须充分加热后食用",
+      "intendedConsumer": "普通消费者，相关过敏人群除外",
+      "shelfLifeAndStorage": "全程冷冻，保质期待验证",
+      "packagingType": "复合膜袋",
+      "qualityContext": {
+        "routes": [
+          {
+            "step": "Ds0",
+            "inputs": [
+              "Dm0"
+            ],
+            "previous": [],
+            "rework": [],
+            "line": "D线",
+            "equipment": "收货区"
+          },
+          {
+            "step": "Ds1",
+            "inputs": [],
+            "previous": [
+              "Ds0"
+            ],
+            "rework": [],
+            "line": "D线",
+            "equipment": "斩拌机"
+          },
+          {
+            "step": "Ds2",
+            "inputs": [],
+            "previous": [
+              "Ds1"
+            ],
+            "rework": [],
+            "line": "D线",
+            "equipment": "成型机"
+          },
+          {
+            "step": "Ds3",
+            "inputs": [],
+            "previous": [
+              "Ds2"
+            ],
+            "rework": [],
+            "line": "D线",
+            "equipment": "速冻隧道"
+          },
+          {
+            "step": "Ds4",
+            "inputs": [],
+            "previous": [
+              "Ds3"
+            ],
+            "rework": [],
+            "line": "D线",
+            "equipment": "包装机"
+          },
+          {
+            "step": "Ds5",
+            "inputs": [],
+            "previous": [
+              "Ds4"
+            ],
+            "rework": [],
+            "line": "D线",
+            "equipment": "检签台"
+          },
+          {
+            "step": "Ds6",
+            "inputs": [],
+            "previous": [
+              "Ds5"
+            ],
+            "rework": [],
+            "line": "D线",
+            "equipment": "冷冻车"
+          }
+        ],
+        "evidence": [],
+        "scope": {
+          "market": "中国境内",
+          "activity": "生产加工",
+          "asOf": "2026-12-22"
+        },
+        "use": "非即食"
+      }
+    },
+    "plan": {
+      "name": "模拟D企业 · 速冻生制猪肉水饺 · 仅内部验证，非生产版",
+      "products": [
+        {
+          "id": "D",
+          "name": "速冻生制猪肉水饺",
+          "foodCategory": "速冻食品",
+          "foodSubcategory": null,
+          "ingredients": [
+            {
+              "id": "Dm0",
+              "order": 1,
+              "name": "猪肉",
+              "isAllergen": false
+            },
+            {
+              "id": "Dm1",
+              "order": 2,
+              "name": "小麦粉",
+              "isAllergen": true
+            },
+            {
+              "id": "Dm2",
+              "order": 3,
+              "name": "白菜",
+              "isAllergen": false
+            },
+            {
+              "id": "Dm3",
+              "order": 4,
+              "name": "水",
+              "isAllergen": false
+            }
+          ],
+          "processSteps": [
+            {
+              "name": "猪肉验收",
+              "id": "Ds0",
+              "order": 1,
+              "hazards": [
+                {
+                  "id": "Dh0",
+                  "type": "BIOLOGICAL",
+                  "description": "生肉病原污染",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "原料准入和批次验收",
+                  "monitoringTasks": [
+                    {
+                      "target": "收货区 · 生肉病原污染",
+                      "method": "核对批号与检验文件",
+                      "frequency": "每批接收",
+                      "owner": "来料检验员",
+                      "record": "D-1 猪肉验收核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "收货区：需结合生肉病原污染的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停猪肉验收相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核猪肉验收核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "斩拌",
+              "id": "Ds1",
+              "order": 2,
+              "hazards": [
+                {
+                  "id": "Dh1",
+                  "type": "PHYSICAL",
+                  "description": "刀片金属破损",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "核对刀组完整性",
+                  "monitoringTasks": [
+                    {
+                      "target": "斩拌机 · 刀片金属破损",
+                      "method": "目视对照刀片状态卡",
+                      "frequency": "开机和停机时",
+                      "owner": "本工序操作员",
+                      "record": "D-2 斩拌核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "斩拌机：需结合刀片金属破损的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停斩拌相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核斩拌核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "包制成型",
+              "id": "Ds2",
+              "order": 3,
+              "hazards": [
+                {
+                  "id": "Dh2",
+                  "type": "BIOLOGICAL",
+                  "description": "生馅交叉污染",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "工器具和人员分区",
+                  "monitoringTasks": [
+                    {
+                      "target": "成型机 · 生馅交叉污染",
+                      "method": "核对生馅区专用器具标识",
+                      "frequency": "开线前及换班时",
+                      "owner": "本工序操作员",
+                      "record": "D-3 包制成型核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "成型机：需结合生馅交叉污染的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停包制成型相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核包制成型核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "速冻",
+              "id": "Ds3",
+              "order": 4,
+              "hazards": [
+                {
+                  "id": "Dh3",
+                  "type": "BIOLOGICAL",
+                  "description": "冻结延迟引起增殖",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "核查冻结时温记录",
+                  "monitoringTasks": [
+                    {
+                      "target": "速冻隧道 · 冻结延迟引起增殖",
+                      "method": "比对出隧道批次和温度记录",
+                      "frequency": "每批出隧道时",
+                      "owner": "本工序操作员",
+                      "record": "D-4 速冻核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "速冻隧道：需结合冻结延迟引起增殖的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停速冻相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核速冻核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "包装",
+              "id": "Ds4",
+              "order": 5,
+              "hazards": [
+                {
+                  "id": "Dh4",
+                  "type": "CHEMICAL",
+                  "description": "小麦过敏原漏标",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "标签版本管理",
+                  "monitoringTasks": [
+                    {
+                      "target": "包装机 · 小麦过敏原漏标",
+                      "method": "对照小麦配方与包装文字",
+                      "frequency": "开线及换卷时",
+                      "owner": "本工序操作员",
+                      "record": "D-5 包装核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "包装机：需结合小麦过敏原漏标的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停包装相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核包装核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "标签核对",
+              "id": "Ds5",
+              "order": 6,
+              "hazards": [
+                {
+                  "id": "Dh5",
+                  "type": "BIOLOGICAL",
+                  "description": "未提示充分加热导致误食",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "明确非即食属性",
+                  "monitoringTasks": [
+                    {
+                      "target": "检签台 · 未提示充分加热导致误食",
+                      "method": "比对批准食用说明和实物标签",
+                      "frequency": "每版首件",
+                      "owner": "本工序操作员",
+                      "record": "D-6 标签核对核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "检签台：需结合未提示充分加热导致误食的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停标签核对相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核标签核对核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "冷冻运输",
+              "id": "Ds6",
+              "order": 7,
+              "hazards": [
+                {
+                  "id": "Dh6",
+                  "type": "BIOLOGICAL",
+                  "description": "解冻回温引起增殖",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "运输冷链追踪",
+                  "monitoringTasks": [
+                    {
+                      "target": "冷冻车 · 解冻回温引起增殖",
+                      "method": "检查记录仪异常和交接单",
+                      "frequency": "每车交接",
+                      "owner": "本工序操作员",
+                      "record": "D-7 冷冻运输核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "冷冻车：需结合解冻回温引起增殖的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停冷冻运输相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核冷冻运输核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            }
+          ],
+          "productDescription": "模拟企业D，仅供内部软件验证，禁止用于生产放行。每步只抽核一个主题；措施为企业拟议，非软件结论。其他辅料验收、分支、判据与现场确认待补。",
+          "intendedUse": "非即食，须充分加热后食用",
+          "intendedConsumer": "普通消费者，相关过敏人群除外",
+          "shelfLifeAndStorage": "全程冷冻，保质期待验证",
+          "packagingType": "复合膜袋",
+          "qualityContext": {
+            "routes": [
+              {
+                "step": "Ds0",
+                "inputs": [
+                  "Dm0"
+                ],
+                "previous": [],
+                "rework": [],
+                "line": "D线",
+                "equipment": "收货区"
+              },
+              {
+                "step": "Ds1",
+                "inputs": [],
+                "previous": [
+                  "Ds0"
+                ],
+                "rework": [],
+                "line": "D线",
+                "equipment": "斩拌机"
+              },
+              {
+                "step": "Ds2",
+                "inputs": [],
+                "previous": [
+                  "Ds1"
+                ],
+                "rework": [],
+                "line": "D线",
+                "equipment": "成型机"
+              },
+              {
+                "step": "Ds3",
+                "inputs": [],
+                "previous": [
+                  "Ds2"
+                ],
+                "rework": [],
+                "line": "D线",
+                "equipment": "速冻隧道"
+              },
+              {
+                "step": "Ds4",
+                "inputs": [],
+                "previous": [
+                  "Ds3"
+                ],
+                "rework": [],
+                "line": "D线",
+                "equipment": "包装机"
+              },
+              {
+                "step": "Ds5",
+                "inputs": [],
+                "previous": [
+                  "Ds4"
+                ],
+                "rework": [],
+                "line": "D线",
+                "equipment": "检签台"
+              },
+              {
+                "step": "Ds6",
+                "inputs": [],
+                "previous": [
+                  "Ds5"
+                ],
+                "rework": [],
+                "line": "D线",
+                "equipment": "冷冻车"
+              }
+            ],
+            "evidence": [],
+            "scope": {
+              "market": "中国境内",
+              "activity": "生产加工",
+              "asOf": "2026-12-22"
+            },
+            "use": "非即食"
+          }
+        }
+      ],
+      "vendors": [],
+      "sops": [],
+      "haccpTeamMembers": [],
+      "recallContacts": [],
+      "mockRecallRecords": []
+    },
+    "check": [
+      {
+        "step": "猪肉验收",
+        "topic": "生肉病原污染",
+        "pattern": "病原",
+        "candidates": [
+          "生肉原料带入病原体",
+          "来料原料带入的病原体污染",
+          "农药残留或兽药残留超过限量",
+          "来料中的异物（玻璃、金属、塑料）"
+        ],
+        "match": [
+          "生肉原料带入病原体",
+          "来料原料带入的病原体污染"
+        ],
+        "questions": [
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "本步物料：猪肉；核对投料位置和后续控制。",
+          "按工序名称仅提示猪肉，请确认实际接收物料。",
+          "另核供应商配料声明和交叉接触，未标记不等于无过敏原。",
+          "原料带入：核对原料规格与接收记录"
+        ],
+        "variantCandidates": [
+          "生肉原料带入病原体",
+          "来料原料带入的病原体污染",
+          "农药残留或兽药残留超过限量",
+          "来料中的异物（玻璃、金属、塑料）"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "本步物料：猪肉；核对投料位置和后续控制。",
+          "按工序名称仅提示猪肉，请确认实际接收物料。",
+          "另核供应商配料声明和交叉接触，未标记不等于无过敏原。",
+          "原料带入：核对原料规格与接收记录"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "斩拌",
+        "topic": "刀片金属破损",
+        "pattern": "金属",
+        "candidates": [
+          "设备或人员造成的交叉污染",
+          "刀片或磨损设备产生的金属碎片"
+        ],
+        "match": [
+          "刀片或磨损设备产生的金属碎片"
+        ],
+        "questions": [
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "variantCandidates": [
+          "设备或人员造成的交叉污染",
+          "刀片或磨损设备产生的金属碎片"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "probe": "OPRP",
+        "warnings": [
+          "风险分级尚未完成",
+          "行动准则待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "包制成型",
+        "topic": "生馅交叉污染",
+        "pattern": "交叉污染",
+        "candidates": [
+          "成型时物料与接触面交叉污染",
+          "成型设备或模具带入的异物"
+        ],
+        "match": [
+          "成型时物料与接触面交叉污染"
+        ],
+        "questions": [
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "variantCandidates": [
+          "成型时物料与接触面交叉污染",
+          "成型设备或模具带入的异物"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "速冻",
+        "topic": "冻结延迟引起增殖",
+        "pattern": "增殖",
+        "candidates": [
+          "冻结前滞留或冻结延迟引起微生物增殖"
+        ],
+        "match": [
+          "冻结前滞留或冻结延迟引起微生物增殖"
+        ],
+        "questions": [
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "variantCandidates": [
+          "冻结前滞留或冻结延迟引起微生物增殖"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "probe": "OPRP",
+        "warnings": [
+          "风险分级尚未完成",
+          "行动准则待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "包装",
+        "topic": "小麦过敏原漏标",
+        "pattern": "未声明",
+        "candidates": [
+          "包装材料破损或切边碎片混入",
+          "包装材料或环境造成的加工后污染",
+          "标签错用或漏标导致未声明过敏原",
+          "过敏原交叉接触：小麦粉（来自原料「小麦粉」）"
+        ],
+        "match": [
+          "标签错用或漏标导致未声明过敏原"
+        ],
+        "questions": [
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "包装碎片混入：核对包材和包装完整性",
+          "包装材料迁移：核对接触材料符合性和使用条件",
+          "过敏原交叉接触：核对共线、换产和清洁验证",
+          "过敏原漏标：核对配方与标签声明，不推定交叉接触"
+        ],
+        "variantCandidates": [
+          "包装材料破损或切边碎片混入",
+          "包装时接触面或环境引入再污染",
+          "标签错用或漏标导致未声明过敏原",
+          "过敏原交叉接触：小麦粉（来自原料「小麦粉」）"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "包装碎片混入：核对包材和包装完整性",
+          "包装材料迁移：核对接触材料符合性和使用条件",
+          "过敏原交叉接触：核对共线、换产和清洁验证",
+          "过敏原漏标：核对配方与标签声明，不推定交叉接触"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "标签核对",
+        "topic": "未提示充分加热导致误食",
+        "pattern": "充分加热",
+        "candidates": [
+          "非即食产品未提示充分加热造成误食风险",
+          "标签错用或漏标导致未声明过敏原"
+        ],
+        "match": [
+          "非即食产品未提示充分加热造成误食风险"
+        ],
+        "questions": [
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "过敏原漏标：核对配方与标签声明，不推定交叉接触"
+        ],
+        "variantCandidates": [
+          "标签错用或漏标导致未声明过敏原"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "即食用途与生制描述可能冲突，请核实食用方式、工艺及标签依据。",
+          "过敏原漏标：核对配方与标签声明，不推定交叉接触"
+        ],
+        "probe": "OPRP",
+        "warnings": [
+          "风险分级尚未完成",
+          "行动准则待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "冷冻运输",
+        "topic": "解冻回温引起增殖",
+        "pattern": "增殖",
+        "candidates": [
+          "冷链失控、回温引起微生物增殖"
+        ],
+        "match": [
+          "冷链失控、回温引起微生物增殖"
+        ],
+        "questions": [
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "variantCandidates": [
+          "冷链失控、回温引起微生物增殖"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      }
+    ],
+    "finalReviews": [
+      [
+        {
+          "id": "Dh0",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Dh1",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Dh2",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Dh3",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Dh4",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Dh5",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Dh6",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ]
+    ],
+    "file": "D-速冻生制猪肉水饺-模拟草案.docx",
+    "readback": {
+      "missing": [],
+      "issues": [
+        "含控件、图形、修订或特殊内容，须对照原件"
+      ],
+      "anchors": 389
+    }
+  },
+  {
+    "id": "E",
+    "name": "抹茶粉",
+    "variant": "改为非即食用途",
+    "blank": {
+      "id": "E",
+      "name": "抹茶粉",
+      "foodCategory": "茶叶制品",
+      "foodSubcategory": null,
+      "ingredients": [
+        {
+          "id": "Em0",
+          "order": 1,
+          "name": "茶鲜叶",
+          "isAllergen": false
+        }
+      ],
+      "processSteps": [
+        {
+          "name": "茶鲜叶验收",
+          "id": "Es0",
+          "order": 1,
+          "hazards": []
+        },
+        {
+          "name": "筛选",
+          "id": "Es1",
+          "order": 2,
+          "hazards": []
+        },
+        {
+          "name": "蒸青",
+          "id": "Es2",
+          "order": 3,
+          "hazards": []
+        },
+        {
+          "name": "干燥",
+          "id": "Es3",
+          "order": 4,
+          "hazards": []
+        },
+        {
+          "name": "研磨",
+          "id": "Es4",
+          "order": 5,
+          "hazards": []
+        },
+        {
+          "name": "金属检测",
+          "id": "Es5",
+          "order": 6,
+          "hazards": []
+        },
+        {
+          "name": "内包装",
+          "id": "Es6",
+          "order": 7,
+          "hazards": []
+        }
+      ],
+      "productDescription": "模拟企业E，仅供内部软件验证，禁止用于生产放行。每步只抽核一个主题；措施为企业拟议，非软件结论。其他辅料验收、分支、判据与现场确认待补。",
+      "intendedUse": "即食",
+      "intendedConsumer": "普通消费者，相关过敏人群除外",
+      "shelfLifeAndStorage": "密封干燥避光，保质期待验证",
+      "packagingType": "阻隔袋",
+      "qualityContext": {
+        "routes": [
+          {
+            "step": "Es0",
+            "inputs": [
+              "Em0"
+            ],
+            "previous": [],
+            "rework": [],
+            "line": "E线",
+            "equipment": "收货台"
+          },
+          {
+            "step": "Es1",
+            "inputs": [],
+            "previous": [
+              "Es0"
+            ],
+            "rework": [],
+            "line": "E线",
+            "equipment": "筛选机"
+          },
+          {
+            "step": "Es2",
+            "inputs": [],
+            "previous": [
+              "Es1"
+            ],
+            "rework": [],
+            "line": "E线",
+            "equipment": "蒸青机"
+          },
+          {
+            "step": "Es3",
+            "inputs": [],
+            "previous": [
+              "Es2"
+            ],
+            "rework": [],
+            "line": "E线",
+            "equipment": "干燥机"
+          },
+          {
+            "step": "Es4",
+            "inputs": [],
+            "previous": [
+              "Es3"
+            ],
+            "rework": [],
+            "line": "E线",
+            "equipment": "研磨机"
+          },
+          {
+            "step": "Es5",
+            "inputs": [],
+            "previous": [
+              "Es4"
+            ],
+            "rework": [],
+            "line": "E线",
+            "equipment": "金检机"
+          },
+          {
+            "step": "Es6",
+            "inputs": [],
+            "previous": [
+              "Es5"
+            ],
+            "rework": [],
+            "line": "E线",
+            "equipment": "包装机"
+          }
+        ],
+        "evidence": [],
+        "scope": {
+          "market": "中国境内",
+          "activity": "生产加工",
+          "asOf": "2026-12-22"
+        },
+        "use": "即食"
+      }
+    },
+    "plan": {
+      "name": "模拟E企业 · 抹茶粉 · 仅内部验证，非生产版",
+      "products": [
+        {
+          "id": "E",
+          "name": "抹茶粉",
+          "foodCategory": "茶叶制品",
+          "foodSubcategory": null,
+          "ingredients": [
+            {
+              "id": "Em0",
+              "order": 1,
+              "name": "茶鲜叶",
+              "isAllergen": false
+            }
+          ],
+          "processSteps": [
+            {
+              "name": "茶鲜叶验收",
+              "id": "Es0",
+              "order": 1,
+              "hazards": [
+                {
+                  "id": "Eh0",
+                  "type": "CHEMICAL",
+                  "description": "农药残留",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "核对产地和用药风险",
+                  "monitoringTasks": [
+                    {
+                      "target": "收货台 · 农药残留",
+                      "method": "比对地块批次与残留报告",
+                      "frequency": "每批到货",
+                      "owner": "来料检验员",
+                      "record": "E-1 茶鲜叶验收核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "收货台：需结合农药残留的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停茶鲜叶验收相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核茶鲜叶验收核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "筛选",
+              "id": "Es1",
+              "order": 2,
+              "hazards": [
+                {
+                  "id": "Eh1",
+                  "type": "PHYSICAL",
+                  "description": "砂石异物",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "筛分除杂",
+                  "monitoringTasks": [
+                    {
+                      "target": "筛选机 · 砂石异物",
+                      "method": "目视检查筛网完整性",
+                      "frequency": "每班前后",
+                      "owner": "本工序操作员",
+                      "record": "E-2 筛选核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "筛选机：需结合砂石异物的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停筛选相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核筛选核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "蒸青",
+              "id": "Es2",
+              "order": 3,
+              "hazards": [
+                {
+                  "id": "Eh2",
+                  "type": "BIOLOGICAL",
+                  "description": "未证明病原降低效果",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "不默认蒸青可控制病原",
+                  "monitoringTasks": [
+                    {
+                      "target": "蒸青机 · 未证明病原降低效果",
+                      "method": "核查工艺目的和确认资料",
+                      "frequency": "工艺变更前",
+                      "owner": "本工序操作员",
+                      "record": "E-3 蒸青核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "蒸青机：需结合未证明病原降低效果的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停蒸青相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核蒸青核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "干燥",
+              "id": "Es3",
+              "order": 4,
+              "hazards": [
+                {
+                  "id": "Eh3",
+                  "type": "BIOLOGICAL",
+                  "description": "水分失控引起霉变",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "成品防潮管理",
+                  "monitoringTasks": [
+                    {
+                      "target": "干燥机 · 水分失控引起霉变",
+                      "method": "比对批次水分检验记录",
+                      "frequency": "每批结束",
+                      "owner": "本工序操作员",
+                      "record": "E-4 干燥核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "干燥机：需结合水分失控引起霉变的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停干燥相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核干燥核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "研磨",
+              "id": "Es4",
+              "order": 5,
+              "hazards": [
+                {
+                  "id": "Eh4",
+                  "type": "PHYSICAL",
+                  "description": "设备磨损金属碎片",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "磨损检查",
+                  "monitoringTasks": [
+                    {
+                      "target": "研磨机 · 设备磨损金属碎片",
+                      "method": "对照磨件点检卡查验缺损",
+                      "frequency": "开机及检修后",
+                      "owner": "本工序操作员",
+                      "record": "E-5 研磨核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "研磨机：需结合设备磨损金属碎片的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停研磨相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核研磨核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "金属检测",
+              "id": "Es5",
+              "order": 6,
+              "hazards": [
+                {
+                  "id": "Eh5",
+                  "type": "PHYSICAL",
+                  "description": "金属异物",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "检测与异常隔离",
+                  "monitoringTasks": [
+                    {
+                      "target": "金检机 · 金属异物",
+                      "method": "核对测试件和剔除反馈",
+                      "frequency": "每次开机及换产时",
+                      "owner": "本工序操作员",
+                      "record": "E-6 金属检测核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "金检机：需结合金属异物的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停金属检测相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核金属检测核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "内包装",
+              "id": "Es6",
+              "order": 7,
+              "hazards": [
+                {
+                  "id": "Eh6",
+                  "type": "BIOLOGICAL",
+                  "description": "粉体暴露后再污染",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "控制包装区接触面卫生",
+                  "monitoringTasks": [
+                    {
+                      "target": "包装机 · 粉体暴露后再污染",
+                      "method": "核对开线卫生记录",
+                      "frequency": "每次开线前",
+                      "owner": "本工序操作员",
+                      "record": "E-7 内包装核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "包装机：需结合粉体暴露后再污染的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停内包装相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核内包装核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            }
+          ],
+          "productDescription": "模拟企业E，仅供内部软件验证，禁止用于生产放行。每步只抽核一个主题；措施为企业拟议，非软件结论。其他辅料验收、分支、判据与现场确认待补。",
+          "intendedUse": "即食",
+          "intendedConsumer": "普通消费者，相关过敏人群除外",
+          "shelfLifeAndStorage": "密封干燥避光，保质期待验证",
+          "packagingType": "阻隔袋",
+          "qualityContext": {
+            "routes": [
+              {
+                "step": "Es0",
+                "inputs": [
+                  "Em0"
+                ],
+                "previous": [],
+                "rework": [],
+                "line": "E线",
+                "equipment": "收货台"
+              },
+              {
+                "step": "Es1",
+                "inputs": [],
+                "previous": [
+                  "Es0"
+                ],
+                "rework": [],
+                "line": "E线",
+                "equipment": "筛选机"
+              },
+              {
+                "step": "Es2",
+                "inputs": [],
+                "previous": [
+                  "Es1"
+                ],
+                "rework": [],
+                "line": "E线",
+                "equipment": "蒸青机"
+              },
+              {
+                "step": "Es3",
+                "inputs": [],
+                "previous": [
+                  "Es2"
+                ],
+                "rework": [],
+                "line": "E线",
+                "equipment": "干燥机"
+              },
+              {
+                "step": "Es4",
+                "inputs": [],
+                "previous": [
+                  "Es3"
+                ],
+                "rework": [],
+                "line": "E线",
+                "equipment": "研磨机"
+              },
+              {
+                "step": "Es5",
+                "inputs": [],
+                "previous": [
+                  "Es4"
+                ],
+                "rework": [],
+                "line": "E线",
+                "equipment": "金检机"
+              },
+              {
+                "step": "Es6",
+                "inputs": [],
+                "previous": [
+                  "Es5"
+                ],
+                "rework": [],
+                "line": "E线",
+                "equipment": "包装机"
+              }
+            ],
+            "evidence": [],
+            "scope": {
+              "market": "中国境内",
+              "activity": "生产加工",
+              "asOf": "2026-12-22"
+            },
+            "use": "即食"
+          }
+        }
+      ],
+      "vendors": [],
+      "sops": [],
+      "haccpTeamMembers": [],
+      "recallContacts": [],
+      "mockRecallRecords": []
+    },
+    "check": [
+      {
+        "step": "茶鲜叶验收",
+        "topic": "农药残留",
+        "pattern": "农药",
+        "candidates": [
+          "茶叶原料农药残留",
+          "来料原料带入的病原体污染",
+          "来料中的异物（玻璃、金属、塑料）"
+        ],
+        "match": [
+          "茶叶原料农药残留"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "本步物料：茶鲜叶；核对投料位置和后续控制。",
+          "按工序名称仅提示茶鲜叶，请确认实际接收物料。",
+          "另核供应商配料声明和交叉接触，未标记不等于无过敏原。",
+          "原料带入：核对原料规格与接收记录"
+        ],
+        "variantCandidates": [
+          "茶叶原料农药残留",
+          "来料原料带入的病原体污染",
+          "来料中的异物（玻璃、金属、塑料）"
+        ],
+        "variantQuestions": [
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "本步物料：茶鲜叶；核对投料位置和后续控制。",
+          "按工序名称仅提示茶鲜叶，请确认实际接收物料。",
+          "另核供应商配料声明和交叉接触，未标记不等于无过敏原。",
+          "原料带入：核对原料规格与接收记录"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "筛选",
+        "topic": "砂石异物",
+        "pattern": "砂石",
+        "candidates": [
+          "砂石等硬质异物残留",
+          "破损筛网脱落的碎片"
+        ],
+        "match": [
+          "砂石等硬质异物残留"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "variantCandidates": [
+          "砂石等硬质异物残留",
+          "破损筛网脱落的碎片"
+        ],
+        "variantQuestions": [
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "probe": "OPRP",
+        "warnings": [
+          "风险分级尚未完成",
+          "行动准则待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "蒸青",
+        "topic": "未证明病原降低效果",
+        "pattern": "病原.*存活",
+        "candidates": [
+          "蒸青后病原体存活"
+        ],
+        "match": [
+          "蒸青后病原体存活"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "variantCandidates": [
+          "蒸青后病原体存活"
+        ],
+        "variantQuestions": [
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "干燥",
+        "topic": "水分失控引起霉变",
+        "pattern": "霉",
+        "candidates": [
+          "干燥不足或回潮造成霉变及潜在毒素风险"
+        ],
+        "match": [
+          "干燥不足或回潮造成霉变及潜在毒素风险"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "variantCandidates": [
+          "干燥不足或回潮造成霉变及潜在毒素风险"
+        ],
+        "variantQuestions": [
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "probe": "OPRP",
+        "warnings": [
+          "风险分级尚未完成",
+          "行动准则待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "研磨",
+        "topic": "设备磨损金属碎片",
+        "pattern": "金属",
+        "candidates": [
+          "磨件破损带入金属碎片"
+        ],
+        "match": [
+          "磨件破损带入金属碎片"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "variantCandidates": [
+          "磨件破损带入金属碎片"
+        ],
+        "variantQuestions": [
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "金属检测",
+        "topic": "金属异物",
+        "pattern": "金属",
+        "candidates": [
+          "金属异物残留（另核检测能力、剔除和失效处置）"
+        ],
+        "match": [
+          "金属异物残留（另核检测能力、剔除和失效处置）"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "variantCandidates": [
+          "金属异物残留（另核检测能力、剔除和失效处置）"
+        ],
+        "variantQuestions": [
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "probe": "OPRP",
+        "warnings": [
+          "风险分级尚未完成",
+          "行动准则待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "内包装",
+        "topic": "粉体暴露后再污染",
+        "pattern": "再污染",
+        "candidates": [
+          "包装材料破损或切边碎片混入",
+          "包装时接触面或环境引入再污染"
+        ],
+        "match": [
+          "包装时接触面或环境引入再污染"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "核实复配成分和共线过敏原，当前未据配方直接推定标签或错料风险。",
+          "包装碎片混入：核对包材和包装完整性",
+          "包装材料迁移：核对接触材料符合性和使用条件"
+        ],
+        "variantCandidates": [
+          "包装材料破损或切边碎片混入",
+          "包装材料或环境造成的加工后污染"
+        ],
+        "variantQuestions": [
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "核实复配成分和共线过敏原，当前未据配方直接推定标签或错料风险。",
+          "包装碎片混入：核对包材和包装完整性",
+          "包装材料迁移：核对接触材料符合性和使用条件"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      }
+    ],
+    "finalReviews": [
+      [
+        {
+          "id": "Eh0",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Eh1",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Eh2",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Eh3",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Eh4",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Eh5",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Eh6",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ]
+    ],
+    "file": "E-抹茶粉-模拟草案.docx",
+    "readback": {
+      "missing": [],
+      "issues": [
+        "含控件、图形、修订或特殊内容，须对照原件"
+      ],
+      "anchors": 362
+    }
+  },
+  {
+    "id": "F",
+    "name": "冷藏苹果汁饮料",
+    "variant": "苹果浓缩汁改为梨浓缩汁",
+    "blank": {
+      "id": "F",
+      "name": "冷藏苹果汁饮料",
+      "foodCategory": "饮料",
+      "foodSubcategory": null,
+      "ingredients": [
+        {
+          "id": "Fm0",
+          "order": 1,
+          "name": "苹果浓缩汁",
+          "isAllergen": false
+        },
+        {
+          "id": "Fm1",
+          "order": 2,
+          "name": "水",
+          "isAllergen": false
+        },
+        {
+          "id": "Fm2",
+          "order": 3,
+          "name": "白砂糖",
+          "isAllergen": false
+        }
+      ],
+      "processSteps": [
+        {
+          "name": "苹果浓缩汁验收",
+          "id": "Fs0",
+          "order": 1,
+          "hazards": []
+        },
+        {
+          "name": "生产用水处理",
+          "id": "Fs1",
+          "order": 2,
+          "hazards": []
+        },
+        {
+          "name": "调配",
+          "id": "Fs2",
+          "order": 3,
+          "hazards": []
+        },
+        {
+          "name": "巴氏杀菌",
+          "id": "Fs3",
+          "order": 4,
+          "hazards": []
+        },
+        {
+          "name": "灌装",
+          "id": "Fs4",
+          "order": 5,
+          "hazards": []
+        },
+        {
+          "name": "旋盖",
+          "id": "Fs5",
+          "order": 6,
+          "hazards": []
+        },
+        {
+          "name": "冷藏储存",
+          "id": "Fs6",
+          "order": 7,
+          "hazards": []
+        }
+      ],
+      "productDescription": "模拟企业F，仅供内部软件验证，禁止用于生产放行。每步只抽核一个主题；措施为企业拟议，非软件结论。其他辅料验收、分支、判据与现场确认待补。",
+      "intendedUse": "即食",
+      "intendedConsumer": "普通消费者，相关过敏人群除外",
+      "shelfLifeAndStorage": "冷藏避光，保质期待验证",
+      "packagingType": "塑料瓶",
+      "qualityContext": {
+        "routes": [
+          {
+            "step": "Fs0",
+            "inputs": [
+              "Fm0"
+            ],
+            "previous": [],
+            "rework": [],
+            "line": "F线",
+            "equipment": "收货台"
+          },
+          {
+            "step": "Fs1",
+            "inputs": [],
+            "previous": [
+              "Fs0"
+            ],
+            "rework": [],
+            "line": "F线",
+            "equipment": "水处理系统"
+          },
+          {
+            "step": "Fs2",
+            "inputs": [],
+            "previous": [
+              "Fs1"
+            ],
+            "rework": [],
+            "line": "F线",
+            "equipment": "调配罐"
+          },
+          {
+            "step": "Fs3",
+            "inputs": [],
+            "previous": [
+              "Fs2"
+            ],
+            "rework": [],
+            "line": "F线",
+            "equipment": "换热系统"
+          },
+          {
+            "step": "Fs4",
+            "inputs": [],
+            "previous": [
+              "Fs3"
+            ],
+            "rework": [],
+            "line": "F线",
+            "equipment": "灌装机"
+          },
+          {
+            "step": "Fs5",
+            "inputs": [],
+            "previous": [
+              "Fs4"
+            ],
+            "rework": [],
+            "line": "F线",
+            "equipment": "旋盖机"
+          },
+          {
+            "step": "Fs6",
+            "inputs": [],
+            "previous": [
+              "Fs5"
+            ],
+            "rework": [],
+            "line": "F线",
+            "equipment": "成品冷库"
+          }
+        ],
+        "evidence": [],
+        "scope": {
+          "market": "中国境内",
+          "activity": "生产加工",
+          "asOf": "2026-12-22"
+        },
+        "use": "即食"
+      }
+    },
+    "plan": {
+      "name": "模拟F企业 · 冷藏苹果汁饮料 · 仅内部验证，非生产版",
+      "products": [
+        {
+          "id": "F",
+          "name": "冷藏苹果汁饮料",
+          "foodCategory": "饮料",
+          "foodSubcategory": null,
+          "ingredients": [
+            {
+              "id": "Fm0",
+              "order": 1,
+              "name": "苹果浓缩汁",
+              "isAllergen": false
+            },
+            {
+              "id": "Fm1",
+              "order": 2,
+              "name": "水",
+              "isAllergen": false
+            },
+            {
+              "id": "Fm2",
+              "order": 3,
+              "name": "白砂糖",
+              "isAllergen": false
+            }
+          ],
+          "processSteps": [
+            {
+              "name": "苹果浓缩汁验收",
+              "id": "Fs0",
+              "order": 1,
+              "hazards": [
+                {
+                  "id": "Fh0",
+                  "type": "CHEMICAL",
+                  "description": "展青霉素污染",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "核查原料来源及检测依据",
+                  "monitoringTasks": [
+                    {
+                      "target": "收货台 · 展青霉素污染",
+                      "method": "比对报告批次和适用规格",
+                      "frequency": "每批到货",
+                      "owner": "来料检验员",
+                      "record": "F-1 苹果浓缩汁验收核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "收货台：需结合展青霉素污染的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停苹果浓缩汁验收相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核苹果浓缩汁验收核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "生产用水处理",
+              "id": "Fs1",
+              "order": 2,
+              "hazards": [
+                {
+                  "id": "Fh1",
+                  "type": "BIOLOGICAL",
+                  "description": "用水微生物污染",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "核实末端用水质量",
+                  "monitoringTasks": [
+                    {
+                      "target": "水处理系统 · 用水微生物污染",
+                      "method": "核对用水点和水质记录",
+                      "frequency": "开线前及维护后",
+                      "owner": "本工序操作员",
+                      "record": "F-2 生产用水处理核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "水处理系统：需结合用水微生物污染的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停生产用水处理相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核生产用水处理核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "调配",
+              "id": "Fs2",
+              "order": 3,
+              "hazards": [
+                {
+                  "id": "Fh2",
+                  "type": "CHEMICAL",
+                  "description": "清洗剂残留",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "确认清洗后放行",
+                  "monitoringTasks": [
+                    {
+                      "target": "调配罐 · 清洗剂残留",
+                      "method": "核查末次冲洗结果与放行单",
+                      "frequency": "清洗后投料前",
+                      "owner": "本工序操作员",
+                      "record": "F-3 调配核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "调配罐：需结合清洗剂残留的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停调配相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核调配核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "巴氏杀菌",
+              "id": "Fs3",
+              "order": 4,
+              "hazards": [
+                {
+                  "id": "Fh3",
+                  "type": "BIOLOGICAL",
+                  "description": "加热不足病原体存活",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "审核经确认的加工条件",
+                  "monitoringTasks": [
+                    {
+                      "target": "换热系统 · 加热不足病原体存活",
+                      "method": "比对连续过程记录及报警",
+                      "frequency": "每批放行前",
+                      "owner": "本工序操作员",
+                      "record": "F-4 巴氏杀菌核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "换热系统：需结合加热不足病原体存活的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停巴氏杀菌相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核巴氏杀菌核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "灌装",
+              "id": "Fs4",
+              "order": 5,
+              "hazards": [
+                {
+                  "id": "Fh4",
+                  "type": "BIOLOGICAL",
+                  "description": "灌装过程再污染",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "灌装系统卫生放行",
+                  "monitoringTasks": [
+                    {
+                      "target": "灌装机 · 灌装过程再污染",
+                      "method": "核对灌装头清洁状态和记录",
+                      "frequency": "开机及停机恢复前",
+                      "owner": "本工序操作员",
+                      "record": "F-5 灌装核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "灌装机：需结合灌装过程再污染的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停灌装相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核灌装核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "旋盖",
+              "id": "Fs5",
+              "order": 6,
+              "hazards": [
+                {
+                  "id": "Fh5",
+                  "type": "BIOLOGICAL",
+                  "description": "密封失效引入污染",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "核对封盖完整性",
+                  "monitoringTasks": [
+                    {
+                      "target": "旋盖机 · 密封失效引入污染",
+                      "method": "复核旋盖检测与泄漏检查记录",
+                      "frequency": "每批及换瓶型时",
+                      "owner": "本工序操作员",
+                      "record": "F-6 旋盖核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "旋盖机：需结合密封失效引入污染的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停旋盖相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核旋盖核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            },
+            {
+              "name": "冷藏储存",
+              "id": "Fs6",
+              "order": 7,
+              "hazards": [
+                {
+                  "id": "Fh6",
+                  "type": "BIOLOGICAL",
+                  "description": "失温后微生物生长",
+                  "ccpStatus": "NOT_EVALUATED",
+                  "ccpQ1CanBeControlledByPrp": null,
+                  "ccpQ2HasSpecificControlMeasures": null,
+                  "ccpQ3WillLaterStepPreventOrEliminate": null,
+                  "ccpQ4CanStepPreventOrEliminate": null,
+                  "managementMode": "PENDING",
+                  "controlMethod": "冷藏状态管理",
+                  "monitoringTasks": [
+                    {
+                      "target": "成品冷库 · 失温后微生物生长",
+                      "method": "核对记录仪曲线及报警",
+                      "frequency": "每班交接",
+                      "owner": "本工序操作员",
+                      "record": "F-7 冷藏储存核查表"
+                    }
+                  ],
+                  "significance": "INSUFFICIENT",
+                  "severity": "PENDING",
+                  "likelihood": "PENDING",
+                  "justification": "成品冷库：需结合失温后微生物生长的发生历史、后续控制及措施有效性资料评估。",
+                  "correctionAction": "暂停冷藏储存相关放行，追溯并隔离受影响批次，查因纠正后由品控评估处置并记录。",
+                  "verificationProcedure": "品控主管每批放行前复核冷藏储存核查表和异常处置记录，留存复核结论。"
+                }
+              ]
+            }
+          ],
+          "productDescription": "模拟企业F，仅供内部软件验证，禁止用于生产放行。每步只抽核一个主题；措施为企业拟议，非软件结论。其他辅料验收、分支、判据与现场确认待补。",
+          "intendedUse": "即食",
+          "intendedConsumer": "普通消费者，相关过敏人群除外",
+          "shelfLifeAndStorage": "冷藏避光，保质期待验证",
+          "packagingType": "塑料瓶",
+          "qualityContext": {
+            "routes": [
+              {
+                "step": "Fs0",
+                "inputs": [
+                  "Fm0"
+                ],
+                "previous": [],
+                "rework": [],
+                "line": "F线",
+                "equipment": "收货台"
+              },
+              {
+                "step": "Fs1",
+                "inputs": [],
+                "previous": [
+                  "Fs0"
+                ],
+                "rework": [],
+                "line": "F线",
+                "equipment": "水处理系统"
+              },
+              {
+                "step": "Fs2",
+                "inputs": [],
+                "previous": [
+                  "Fs1"
+                ],
+                "rework": [],
+                "line": "F线",
+                "equipment": "调配罐"
+              },
+              {
+                "step": "Fs3",
+                "inputs": [],
+                "previous": [
+                  "Fs2"
+                ],
+                "rework": [],
+                "line": "F线",
+                "equipment": "换热系统"
+              },
+              {
+                "step": "Fs4",
+                "inputs": [],
+                "previous": [
+                  "Fs3"
+                ],
+                "rework": [],
+                "line": "F线",
+                "equipment": "灌装机"
+              },
+              {
+                "step": "Fs5",
+                "inputs": [],
+                "previous": [
+                  "Fs4"
+                ],
+                "rework": [],
+                "line": "F线",
+                "equipment": "旋盖机"
+              },
+              {
+                "step": "Fs6",
+                "inputs": [],
+                "previous": [
+                  "Fs5"
+                ],
+                "rework": [],
+                "line": "F线",
+                "equipment": "成品冷库"
+              }
+            ],
+            "evidence": [],
+            "scope": {
+              "market": "中国境内",
+              "activity": "生产加工",
+              "asOf": "2026-12-22"
+            },
+            "use": "即食"
+          }
+        }
+      ],
+      "vendors": [],
+      "sops": [],
+      "haccpTeamMembers": [],
+      "recallContacts": [],
+      "mockRecallRecords": []
+    },
+    "check": [
+      {
+        "step": "苹果浓缩汁验收",
+        "topic": "展青霉素污染",
+        "pattern": "展青霉素",
+        "candidates": [
+          "霉变果实带入展青霉素",
+          "来料原料带入的病原体污染",
+          "农药残留或兽药残留超过限量",
+          "来料中的异物（玻璃、金属、塑料）"
+        ],
+        "match": [
+          "霉变果实带入展青霉素"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "后续列有热加工，需核实同路线、适用危害及有效性，不自动降低显著性。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "本步物料：苹果浓缩汁；核对投料位置和后续控制。",
+          "按工序名称仅提示苹果浓缩汁，请确认实际接收物料。",
+          "另核供应商配料声明和交叉接触，未标记不等于无过敏原。",
+          "原料带入：核对原料规格与接收记录"
+        ],
+        "variantCandidates": [
+          "霉变果实带入展青霉素",
+          "来料原料带入的病原体污染",
+          "农药残留或兽药残留超过限量",
+          "来料中的异物（玻璃、金属、塑料）"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "后续列有热加工，需核实同路线、适用危害及有效性，不自动降低显著性。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "本步物料：梨浓缩汁；核对投料位置和后续控制。",
+          "按工序名称仅提示梨浓缩汁，请确认实际接收物料。",
+          "另核供应商配料声明和交叉接触，未标记不等于无过敏原。",
+          "原料带入：核对原料规格与接收记录"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "生产用水处理",
+        "topic": "用水微生物污染",
+        "pattern": "微生物",
+        "candidates": [
+          "用水处理失效或末端微生物污染"
+        ],
+        "match": [
+          "用水处理失效或末端微生物污染"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "后续列有热加工，需核实同路线、适用危害及有效性，不自动降低显著性。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "variantCandidates": [
+          "用水处理失效或末端微生物污染"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "后续列有热加工，需核实同路线、适用危害及有效性，不自动降低显著性。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "probe": "OPRP",
+        "warnings": [
+          "风险分级尚未完成",
+          "行动准则待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "调配",
+        "topic": "清洗剂残留",
+        "pattern": "清洗剂",
+        "candidates": [
+          "调配设备清洗剂残留"
+        ],
+        "match": [
+          "调配设备清洗剂残留"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "后续列有热加工，需核实同路线、适用危害及有效性，不自动降低显著性。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "核实复配成分和共线过敏原，当前未据配方直接推定标签或错料风险。",
+          "配方未明确添加剂，请核实复配成分及实际用途；如涉及，复核使用范围、投料量与称量记录。",
+          "超量添加：核对配方、称量及适用限量",
+          "工器具交叉污染：核对器具分区与清洁记录"
+        ],
+        "variantCandidates": [
+          "调配设备清洗剂残留"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "后续列有热加工，需核实同路线、适用危害及有效性，不自动降低显著性。",
+          "未匹配模板编号，请另查自定程序和受控引用；核对适用范围、执行记录与效果验证，文件存在不证明有效。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "核实复配成分和共线过敏原，当前未据配方直接推定标签或错料风险。",
+          "配方未明确添加剂，请核实复配成分及实际用途；如涉及，复核使用范围、投料量与称量记录。",
+          "超量添加：核对配方、称量及适用限量",
+          "工器具交叉污染：核对器具分区与清洁记录"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "巴氏杀菌",
+        "topic": "加热不足病原体存活",
+        "pattern": "病原.*存活",
+        "candidates": [
+          "时间/温度不足导致病原体存活"
+        ],
+        "match": [
+          "时间/温度不足导致病原体存活"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "微生物存活：核对处理有效性证据，不等同于再次引入"
+        ],
+        "variantCandidates": [
+          "时间/温度不足导致病原体存活"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "微生物存活：核对处理有效性证据，不等同于再次引入"
+        ],
+        "probe": "OPRP",
+        "warnings": [
+          "风险分级尚未完成",
+          "行动准则待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "灌装",
+        "topic": "灌装过程再污染",
+        "pattern": "再污染",
+        "candidates": [
+          "灌装时接触面或环境引入再污染",
+          "灌装设备带入的异物"
+        ],
+        "match": [
+          "灌装时接触面或环境引入再污染"
+        ],
+        "questions": [
+          "流程前方列有热加工，请核对是否同一路线及处理后暴露、再污染风险；不推定处理有效。",
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "variantCandidates": [
+          "灌装时接触面或环境引入再污染",
+          "灌装设备带入的异物"
+        ],
+        "variantQuestions": [
+          "流程前方列有热加工，请核对是否同一路线及处理后暴露、再污染风险；不推定处理有效。",
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "旋盖",
+        "topic": "密封失效引入污染",
+        "pattern": "密封",
+        "candidates": [
+          "密封失效导致外界污染进入"
+        ],
+        "match": [
+          "密封失效导致外界污染进入"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "variantCandidates": [
+          "密封失效导致外界污染进入"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。"
+        ],
+        "probe": "OPRP",
+        "warnings": [
+          "风险分级尚未完成",
+          "行动准则待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      },
+      {
+        "step": "冷藏储存",
+        "topic": "失温后微生物生长",
+        "pattern": "生长",
+        "candidates": [
+          "温度滥用导致病原体生长或毒素形成"
+        ],
+        "match": [
+          "温度滥用导致病原体生长或毒素形成"
+        ],
+        "questions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "微生物增殖：核对过程监控与偏差评价，不能由检出推定"
+        ],
+        "variantCandidates": [
+          "温度滥用导致病原体生长或毒素形成"
+        ],
+        "variantQuestions": [
+          "标明即食，核实食用前是否还有有效控制，不依赖消费者再次加热。",
+          "只参考已连接的正常路线；未连接分支和返工另核。",
+          "微生物增殖：核对过程监控与偏差评价，不能由检出推定"
+        ],
+        "probe": "CCP",
+        "warnings": [
+          "风险分级尚未完成",
+          "关键限值待补充",
+          "监控要素待补充"
+        ],
+        "detected": true
+      }
+    ],
+    "finalReviews": [
+      [
+        {
+          "id": "Fh0",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Fh1",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Fh2",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Fh3",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Fh4",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Fh5",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ],
+      [
+        {
+          "id": "Fh6",
+          "messages": [
+            "显著性待核对",
+            "定位后续控制，核实路线与评价前提，不推定失控",
+            "本条尚未关联控制证据，核对实际作用途径和实施效果。"
+          ]
+        }
+      ]
+    ],
+    "file": "F-冷藏苹果汁饮料-模拟草案.docx",
+    "readback": {
+      "missing": [],
+      "issues": [
+        "含控件、图形、修订或特殊内容，须对照原件"
+      ],
+      "anchors": 380
+    }
+  }
+]

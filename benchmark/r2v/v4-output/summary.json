@@ -1,0 +1,118 @@
+{
+  "scope": "六个模拟产品，单线简化路线。每步一个预设主题，不代表完整危害标注。只计同工序候选文字，不计追问。空表为blank，模拟企业补充后为plan，不能混计。对照为敏感性测试，不是再分析。",
+  "manualReview": "A标签核对、D包装的过敏原声明，B包装、E内包装、F灌装的加工后污染，均有相关提示而未命中原匹配式。仅作人工备注，不改原始分数。",
+  "limits": "非生产草案，不用于放行。显著性、判据、分级、现场确认、工艺依据和其他分支未定。每份回读均提示特殊内容须核对原件。",
+  "summary": [
+    {
+      "id": "A",
+      "product": "花生薄脆饼干",
+      "withCandidates": 7,
+      "patternHits": 5,
+      "unknown": 0,
+      "probeHits": 7,
+      "changed": 2,
+      "changedQuestions": 1,
+      "canonical": [
+        "黄曲霉毒素（原料带入真菌毒素）",
+        "来料原料带入的病原体污染",
+        "标签错误或交叉污染原料中的未申报过敏原",
+        "农药残留或兽药残留超过限量",
+        "来料中的异物（玻璃、金属、塑料）",
+        "过敏原交叉接触：花生仁（来自原料「花生仁」）"
+      ],
+      "canonicalHits": [
+        "黄曲霉毒素（原料带入真菌毒素）"
+      ]
+    },
+    {
+      "id": "B",
+      "product": "冷藏即食熟鸡胸",
+      "withCandidates": 3,
+      "patternHits": 2,
+      "unknown": 4,
+      "probeHits": 7,
+      "changed": 0,
+      "changedQuestions": 3,
+      "canonical": [
+        "来料原料带入的病原体污染",
+        "标签错误或交叉污染原料中的未申报过敏原",
+        "农药残留或兽药残留超过限量",
+        "来料中的异物（玻璃、金属、塑料）"
+      ],
+      "canonicalHits": []
+    },
+    {
+      "id": "C",
+      "product": "常温鲭鱼罐头",
+      "withCandidates": 2,
+      "patternHits": 1,
+      "unknown": 5,
+      "probeHits": 7,
+      "changed": 0,
+      "changedQuestions": 1,
+      "canonical": [
+        "来料原料带入的病原体污染",
+        "标签错误或交叉污染原料中的未申报过敏原",
+        "农药残留或兽药残留超过限量",
+        "来料中的异物（玻璃、金属、塑料）",
+        "过敏原交叉接触：鲭鱼（来自原料「鲭鱼」）"
+      ],
+      "canonicalHits": []
+    },
+    {
+      "id": "D",
+      "product": "速冻生制猪肉水饺",
+      "withCandidates": 3,
+      "patternHits": 1,
+      "unknown": 4,
+      "probeHits": 7,
+      "changed": 0,
+      "changedQuestions": 3,
+      "canonical": [
+        "来料原料带入的病原体污染",
+        "标签错误或交叉污染原料中的未申报过敏原",
+        "农药残留或兽药残留超过限量",
+        "来料中的异物（玻璃、金属、塑料）"
+      ],
+      "canonicalHits": [
+        "来料原料带入的病原体污染"
+      ]
+    },
+    {
+      "id": "E",
+      "product": "抹茶粉",
+      "withCandidates": 2,
+      "patternHits": 1,
+      "unknown": 5,
+      "probeHits": 7,
+      "changed": 0,
+      "changedQuestions": 2,
+      "canonical": [
+        "来料原料带入的病原体污染",
+        "标签错误或交叉污染原料中的未申报过敏原",
+        "农药残留或兽药残留超过限量",
+        "来料中的异物（玻璃、金属、塑料）"
+      ],
+      "canonicalHits": [
+        "农药残留或兽药残留超过限量"
+      ]
+    },
+    {
+      "id": "F",
+      "product": "冷藏苹果汁饮料",
+      "withCandidates": 4,
+      "patternHits": 2,
+      "unknown": 3,
+      "probeHits": 7,
+      "changed": 0,
+      "changedQuestions": 1,
+      "canonical": [
+        "来料原料带入的病原体污染",
+        "标签错误或交叉污染原料中的未申报过敏原",
+        "农药残留或兽药残留超过限量",
+        "来料中的异物（玻璃、金属、塑料）"
+      ],
+      "canonicalHits": []
+    }
+  ]
+}

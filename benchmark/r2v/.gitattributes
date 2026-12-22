@@ -1,0 +1,4 @@
+# Frozen benchmark hashes use LF bytes, including on Windows.
+*.json text eol=lf
+*.cjs text eol=lf
+*.docx binary

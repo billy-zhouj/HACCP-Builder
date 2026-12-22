@@ -11,7 +11,17 @@ const box='mt-1 block w-full rounded border border-slate-300 bg-white p-2 text-s
 function Guidance({report,id}:{report:EventReport;id:string}){
   return <section className="my-4 rounded-lg bg-slate-50 p-4 text-sm leading-6">
     <h2 className="font-semibold">再分析建议 · {report.scope}</h2>
-    <ol className="ml-5 list-decimal space-y-1">{report.advice.map((a,i)=><li key={i} className={i===0&&report.urgent?'font-medium text-red-800':''}>{a}</li>)}</ol>
+    {report.impacts && <section className="my-3 space-y-2">
+      <h3 className="font-medium">原计划复核范围 · {report.impacts.length} 处</h3>
+      {report.impacts.map(item=><article key={item.stepId} className="rounded border bg-white p-3">
+        <strong>{item.direct?'直接复核':'关联待核'} · {item.step}</strong>
+        <p>{item.reason}</p>
+        <p className="text-slate-600">{item.hazards.length?'建议复核的原危害（非失控认定）：'+item.hazards.map(h=>h.description).join('、'):'仅定位工序，尚需逐条确认危害及控制措施。'}</p>
+        <p>建议：{item.revision}</p>
+      </article>)}
+      <p className="text-sm text-slate-600">未列出的工序不等于不受影响。复核共线、返工和未记录的路径后，再决定保留、补证或修订。</p>
+    </section>}
+    <ol className="ml-5 list-decimal space-y-1">{report.advice.filter(a=>!report.impacts?.length||!a.startsWith('范围复核｜')).map((a,i)=><li key={i} className={i===0&&report.urgent?'font-medium text-red-800':''}>{a}</li>)}</ol>
     {!!report.gaps.length&&<p className="mt-3 text-amber-800">建议补充：{report.gaps.join('、')}</p>}
     <p className="mt-3">前往原计划核对（新窗口）：</p>
     <div className="flex flex-wrap gap-x-4">{report.links.map(slug=><Link key={slug} target="_blank" rel="noopener" className="text-brand-700 underline" href={`/plans/${id}/${slug}${slug==='hazard-analysis'&&report.productId?'?product='+encodeURIComponent(report.productId):''}`}>{pages[slug]}</Link>)}</div>
