@@ -17,6 +17,7 @@ const STEPS = [
   { slug: "recall", label: "11. 召回计划" },
   { slug: "sops", label: "12. SOP" },
   { slug: "review-export", label: "13. 审核与导出" },
+  { slug: "reanalysis", label: "计划维护 · 变更与再分析" },
 ];
 
 export default function WizardNav({ planId }: { planId: string }) {

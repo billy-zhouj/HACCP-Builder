@@ -5,7 +5,9 @@ import ProductSelector from "@/components/ProductSelector";
 import DecisionTreeGuide from "@/components/DecisionTreeGuide";
 import { evaluateDecisionTree, controlLabels, toAnswers, describeAnswerPath, type DecisionTreeAnswers } from "@/lib/ccpDecisionTree";
 
+import { modeFor, modeNames } from '@/lib/planControls';
 interface Hazard {
+  managementMode: string;
   id: string;
   type: string;
   description: string;
@@ -94,7 +96,7 @@ export default function CcpDeterminationPage({ params }: { params: { id: string 
 
       {active &&
         [...active.processSteps].sort((a, b) => a.order - b.order).map((step) => {
-          const hazards = step.hazards.filter((h) => showAll || h.requiresPreventiveControl || h.ccpQ1CanBeControlledByPrp != null);
+          const hazards = step.hazards.filter((h) => showAll || h.requiresPreventiveControl || modeFor(h)!=='PENDING' || h.ccpQ1CanBeControlledByPrp != null);
           if (hazards.length === 0) return null;
           return (
             <div key={step.id} className="mb-6 rounded-lg border border-slate-200 bg-white p-4">
@@ -128,7 +130,7 @@ export default function CcpDeterminationPage({ params }: { params: { id: string 
                             : "bg-amber-100 text-amber-800"
                         }`}
                       >
-                        {controlLabels[result.controlStatus]}
+                        判断树：{controlLabels[result.controlStatus]} · 计划管理方式：{modeNames[modeFor(h)]}
                       </p>
                       {result.reason && <p className="mt-1 text-xs text-slate-600">{result.reason}</p>}
 

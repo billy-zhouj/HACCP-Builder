@@ -3,6 +3,7 @@ import { getCurrentUser, getOwnedPlan } from "@/lib/session";
 import { getAccessiblePlan } from "@/lib/access";
 import { db } from "@/lib/db";
 import { apiHandler } from "@/lib/apiHandler";
+import { scopeSchema } from '@/lib/screenContext';
 import { parseFacilityProfile } from "@/lib/safeJsonParse";
 
 export const GET = apiHandler(async (req: Request, { params }: { params: { id: string } }) => {
@@ -15,6 +16,7 @@ export const GET = apiHandler(async (req: Request, { params }: { params: { id: s
   // wizard pages fetch a much smaller payload on every navigation.
   const include = new URL(req.url).searchParams.get("include") ?? "";
   const includeSops = include.split(",").includes("sops");
+  const screening=include.split(',').includes('screening');
 
   const accessible = await getAccessiblePlan(db, params.id, user.id);
   if (!accessible) return NextResponse.json({ error: "未找到" }, { status: 404 });
@@ -41,9 +43,12 @@ export const GET = apiHandler(async (req: Request, { params }: { params: { id: s
   });
   if (!plan) return NextResponse.json({ error: "未找到" }, { status: 404 });
 
+  const facilityProfile=parseFacilityProfile(plan.facilityProfile);
+  const reports=screening ? (await import('@/lib/professionalEngine')).screenPlan(plan.products,facilityProfile?.screeningScope,
+    await db.sop.findMany({where:{planId:plan.id},select:{templateKey:true,title:true,isCustom:true}})) : undefined;
   return NextResponse.json({
-    ...plan,
-    facilityProfile: parseFacilityProfile(plan.facilityProfile),
+    ...plan, screening:reports,
+    facilityProfile,
   });
 });
 
@@ -59,6 +64,7 @@ export const PATCH = apiHandler(async (req: Request, { params }: { params: { id:
   if (typeof body.name === "string") data.name = body.name;
   if (typeof body.status === "string") data.status = body.status;
   if (body.facilityProfile && typeof body.facilityProfile === "object") {
+    if(body.facilityProfile.screeningScope!==undefined&&!scopeSchema.safeParse(body.facilityProfile.screeningScope).success) return NextResponse.json({error:'评价范围输入无效'},{status:400});
     data.facilityProfile = JSON.stringify(body.facilityProfile);
   }
 

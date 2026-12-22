@@ -22,6 +22,19 @@ export const PATCH = apiHandler(async (req: Request, { params }: { params: { id:
 
   const body = await req.json().catch(() => ({}));
   const data: Record<string, unknown> = {};
+  if('qualityContext' in body){
+    const {listActiveMemberships,membershipAllowsPlan,PLAN_CREATE_ROLES}=await import('@/lib/access');
+    const plan=await db.plan.findUniqueOrThrow({where:{id:owned.planId}});
+    if(plan.userId!==user.id&&(!plan.organizationId||!(await listActiveMemberships(db,user.id,plan.organizationId)).some(m=>PLAN_CREATE_ROLES.has(m.role)&&membershipAllowsPlan(m,plan))))return NextResponse.json({error:'当前账号仅可查看。'},{status:403});
+    const {qualitySchema,validLinks}=await import('@/lib/qualityContext');
+    const q=qualitySchema.safeParse(body.qualityContext);
+    const p=await db.product.findUniqueOrThrow({where:{id:owned.id},include:{ingredients:true,processSteps:{include:{hazards:true}}}});
+    if(!q.success||!validLinks(q.data,p))return NextResponse.json({error:'核对产品范围、工序连接、返工和证据字段。'},{status:400});
+    if(body.version!==p.updatedAt.toISOString())return NextResponse.json({error:'版本已变化，请刷新。'},{status:409});
+    const changed=await db.product.updateMany({where:{id:owned.id,updatedAt:p.updatedAt},data:{qualityContext:q.data}});
+    if(!changed.count)return NextResponse.json({error:'版本已变化，请刷新。'},{status:409});
+    return NextResponse.json({saved:true});
+  }
   for (const f of STRING_FIELDS) {
     if (typeof body[f] === "string") data[f] = body[f];
   }

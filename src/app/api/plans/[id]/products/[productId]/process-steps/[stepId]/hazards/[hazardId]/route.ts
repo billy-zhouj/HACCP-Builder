@@ -16,6 +16,9 @@ async function getOwnedHazard(
   return db.hazard.findFirst({ where: { id: hazardId, processStepId: step.id } });
 }
 
+import { controlSchema } from '@/lib/planControls';
+import { assessmentSchema } from '@/lib/planAssessment';
+
 const STRING_FIELDS = [
   "type",
   "description",
@@ -49,13 +52,19 @@ export const PATCH = apiHandler(async (
   if (!owned) return NextResponse.json({ error: "未找到" }, { status: 404 });
 
   const body = await req.json().catch(() => ({}));
-  const data: Record<string, unknown> = {};
+  const control = controlSchema.safeParse(body);
+  if (!control.success) return NextResponse.json({error:'管理方式或监控字段无效，每项限2000字，最多30组活动。'}, {status:400});
+  const data: Record<string, unknown> = {...control.data};
 
   for (const f of STRING_FIELDS) {
     if (typeof body[f] === "string") data[f] = body[f];
   }
+  if (('description' in data && data.description!==owned.description)||('type' in data && data.type!==owned.type)) data.originFacts=(await import('@prisma/client')).Prisma.DbNull;
   if (typeof body.isLikelyToOccur === "boolean") data.isLikelyToOccur = body.isLikelyToOccur;
-  if (typeof body.requiresPreventiveControl === "boolean") data.requiresPreventiveControl = body.requiresPreventiveControl;
+  const assessment = assessmentSchema.safeParse(body);
+  if (!assessment.success || 'requiresPreventiveControl' in body) return NextResponse.json({error:'请使用有效评价状态，旧版页面请刷新。'}, {status:400});
+  Object.assign(data, assessment.data);
+  if (assessment.data.significance) data.requiresPreventiveControl = assessment.data.significance === 'YES';
 
   let touchedAnswers = false;
   for (const f of CCP_ANSWER_FIELDS) {

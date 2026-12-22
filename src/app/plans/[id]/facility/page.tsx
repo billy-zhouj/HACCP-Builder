@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { EMPTY_FACILITY_PROFILE, type FacilityProfile } from "@/types";
+import {scopeOptions,scopeSchema} from '@/lib/screenContext';
 import GuidancePanel from "@/components/GuidancePanel";
 
 export default function FacilityProfilePage({ params }: { params: { id: string } }) {
@@ -23,14 +24,17 @@ export default function FacilityProfilePage({ params }: { params: { id: string }
     setProfile((p) => ({ ...p, [key]: value }));
   }
 
+  const [error,setError]=useState('');
+  const scope=scopeSchema.safeParse(profile.screeningScope).data??{};
   async function save() {
-    setSaving(true);
-    await fetch(`/api/plans/${params.id}`, {
+    setSaving(true);setError('');setSavedAt(null);
+    const result=await fetch(`/api/plans/${params.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ facilityProfile: profile }),
-    });
+    }).catch(()=>null);
     setSaving(false);
+    if(!result?.ok) return setError('未保存，请检查范围、日期和连接。');
     setSavedAt(Date.now());
   }
 
@@ -90,6 +94,16 @@ export default function FacilityProfilePage({ params }: { params: { id: string }
           </div>
         </div>
 
+        <fieldset className="grid gap-3 rounded border p-4 text-sm sm:grid-cols-2">
+          <legend>法规范围初筛（可选，按各产品另行核实）</legend>
+          {(Object.keys(scopeOptions) as (keyof typeof scopeOptions)[]).map(k=><label key={k}>{scopeOptions[k][0]}
+            <select className="mt-1 block w-full rounded border p-2" value={scope[k]??''} onChange={ev=>set('screeningScope',{...scope,[k]:ev.target.value})}>
+              <option value="">待确定</option>{scopeOptions[k].slice(1).map(v=><option key={v}>{v}</option>)}
+            </select></label>)}
+          <label>评价日期<input className="block w-full rounded border p-2" type="date" value={scope.asOf??''} onChange={ev=>set('screeningScope',{...scope,asOf:ev.target.value})}/></label>
+          <label>范围、版本和豁免依据<textarea className="block w-full rounded border p-2" maxLength={1000} value={scope.basis??''} onChange={ev=>set('screeningScope',{...scope,basis:ev.target.value})}/></label>
+        </fieldset>
+        {error&&<p role="alert">{error}</p>}
         <button
           onClick={save}
           disabled={saving}

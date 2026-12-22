@@ -285,41 +285,28 @@ const PRODUCT_INGREDIENTS_NOTES = `**填写说明**
 - 本表与后续危害识别表（Form 5/6/7）和危害分析衔接：此处标注的每一种危害，都必须在危害识别表中逐一分析。
 - 过敏原按 **C**（化学危害）标注；本导出已根据配方中的过敏原标记自动标注为「C（过敏原：…）」，其余物料请在危害分析后补全。`;
 
+import { assessmentLabel } from './planAssessment';
+
+import { controlWarnings, criterionFor, includeControl, legacyMonitoring, modeFor, modeNames, tasksFor } from './planControls';
 function controlMeasureText(h: Hazard): string {
-  if (!h.requiresPreventiveControl) return "—";
-  const mon = h.monitoringProcedure?.trim();
-  const limit = h.criticalLimit?.trim();
-  if (mon && limit) return `${mon}（关键限值：${limit}）`;
-  if (mon) return mon;
-  if (limit) return `待补充控制程序（关键限值：${limit}）`;
-  return "待补充控制程序";
+  return h.controlMethod?.trim() || (h.significance === 'NO' ? '未填写' : '措施待补充');
 }
 
 type StepWithHazards = ProcessStep & { hazards: Hazard[] };
-
-/** Re-runs the 2022 decision tree from the stored answers (same engine as
- *  the API routes), so the exported worksheets always reflect the answers. */
-function evaluateCcpStatus(h: Hazard): "NOT_EVALUATED" | "NOT_A_CCP" | "CCP" | "PRW" {
-  return evaluateDecisionTree(toAnswers(h)).status;
-}
 
 /** CCP numbering per product (step order): CCP-1, CCP-2, … / PRW-1, …
  *  Shared by the CCP-determination worksheet and the HACCP worksheet so the
  *  numbers agree across the document. */
 function assignCcpNumbers(steps: StepWithHazards[]): Map<string, string> {
   const map = new Map<string, string>();
-  let ccpSeq = 0;
-  let prwSeq = 0;
+  const counts = new Map<string, number>();
   for (const s of steps) {
     for (const h of s.hazards) {
-      const status = evaluateCcpStatus(h);
-      if (status === "CCP") {
-        ccpSeq++;
-        map.set(h.id, `CCP-${ccpSeq}`);
-      } else if (status === "PRW") {
-        prwSeq++;
-        map.set(h.id, `PRW-${prwSeq}`);
-      }
+      if (!includeControl(h)) continue;
+      const mode = modeFor(h);
+      const number = (counts.get(mode) ?? 0) + 1;
+      counts.set(mode,number);
+      map.set(h.id, `${mode === 'PENDING' || mode === 'OTHER' ? modeNames[mode] : mode}-${number}`);
     }
   }
   return map;
@@ -332,7 +319,7 @@ function hazardAnalysisTable(steps: StepWithHazards[]): Table {
       [
         "(1) 步骤 *",
         "(2) 识别本步骤引入、受控或加剧的潜在危害（B/C/P）",
-        "(3) 该潜在危害是否需要在 HACCP 计划中处理？（是/否，B/C/P）",
+        "(3) 显著性评价（含待核状态）",
         "(4) 对第 (3) 栏判定的依据说明",
         "(5) 可施加何种措施以预防、消除或将该危害降至可接受水平？（B/C/P）",
       ],
@@ -351,13 +338,13 @@ function hazardAnalysisTable(steps: StepWithHazards[]): Table {
             ),
             multiLineCell(
               s.hazards.length
-                ? s.hazards.map((h) => `${hazardTypeLetter(h.type)}：${h.requiresPreventiveControl ? "是" : "否"}`)
+                ? s.hazards.map((h) => `${hazardTypeLetter(h.type)}：${assessmentLabel(h)}`)
                 : ["—"],
               { widthDxa: widths[2] }
             ),
             multiLineCell(
               s.hazards.length
-                ? s.hazards.map((h) => `${hazardTypeLetter(h.type)}：${h.justification?.trim() ? h.justification : "—"}`)
+                ? s.hazards.map((h) => `${hazardTypeLetter(h.type)}：${h.justification?.trim() || "依据待补充"}${h.severity==='PENDING'||h.likelihood==='PENDING'?'（风险分级尚未完成）':''}`)
                 : ["—"],
               { widthDxa: widths[3] }
             ),
@@ -382,7 +369,7 @@ function ccpDeterminationTable(steps: StepWithHazards[]): Table {
       s.hazards
         .filter(
           (h) =>
-            h.requiresPreventiveControl ||
+            includeControl(h) || h.requiresPreventiveControl ||
             h.ccpQ1CanBeControlledByPrp !== null ||
             h.ccpQ2HasSpecificControlMeasures !== null ||
             h.ccpQ3WillLaterStepPreventOrEliminate !== null ||
@@ -391,7 +378,7 @@ function ccpDeterminationTable(steps: StepWithHazards[]): Table {
         .map(
           (h): TableRow => {
             const { status, controlStatus } = evaluateDecisionTree(toAnswers(h));
-            const ccpNo = ccpNumbers.get(h.id) ?? controlLabels[controlStatus];
+            const ccpNo = [ccpNumbers.get(h.id), `判断树：${controlLabels[controlStatus]}`, ...controlWarnings(h)].filter(Boolean).join('；');
             return new TableRow({
               children: [
                 cell(`${s.order}. ${s.name}`, { widthDxa: widths[0] }),
@@ -422,7 +409,7 @@ function ccpDeterminationTable(steps: StepWithHazards[]): Table {
     headerRow(
       [
         "流程步骤",
-        "显著危害",
+        "危害（显著性见分析表）",
         "Q1. 该显著危害能否通过前提方案（如 GHP）在本步骤被控制在可接受水平？a",
         "Q2. 本步骤是否存在针对该已识别显著危害的特定控制措施？",
         "Q3. 后续步骤是否将预防或消除该已识别显著危害，或将其降至可接受水平？",
@@ -446,30 +433,32 @@ function haccpWorksheetTable(steps: StepWithHazards[]): Table {
     (s): TableRow[] =>
       s.hazards
         .filter((h) => ccpNumbers.has(h.id))
-        .map(
-          (h): TableRow =>
+        .flatMap(h => {
+          const tasks = tasksFor(h);
+          const missing = modeFor(h)==='PRP' ? '未填写' : '待补充';
+          return (tasks.length ? tasks : [null]).map((task,i) =>
             new TableRow({
               children: [
-                cell(ccpNumbers.get(h.id)!, { bold: true, widthDxa: widths[0] }),
-                cell(`${hazardTypeLetter(h.type)} — ${h.description}`, { widthDxa: widths[1] }),
-                cell(h.criticalLimit?.trim() || "—", { widthDxa: widths[2] }),
-                cell(h.monitoringProcedure?.trim() || "—", { widthDxa: widths[3] }),
-                cell("—", { widthDxa: widths[4] }),
-                cell(h.monitoringFrequency?.trim() || "—", { widthDxa: widths[5] }),
-                cell(h.responsibleParty?.trim() || "—", { widthDxa: widths[6] }),
+                cell(`${ccpNumbers.get(h.id)} · ${s.name}${tasks.length>1?` · 活动${i+1}`:''}`, { bold: true, widthDxa: widths[0] }),
+                cell(`${hazardTypeLetter(h.type)} — ${h.description}（${assessmentLabel(h)}）；措施：${controlMeasureText(h)}${legacyMonitoring(h)?'；'+legacyMonitoring(h):''}`, { widthDxa: widths[1] }),
+                cell(criterionFor(h), { widthDxa: widths[2] }),
+                cell(task?.target.trim() || missing, { widthDxa: widths[3] }),
+                cell(task?.method.trim() || missing, { widthDxa: widths[4] }),
+                cell(task?.frequency.trim() || missing, { widthDxa: widths[5] }),
+                cell(task?.owner.trim() || missing, { widthDxa: widths[6] }),
                 cell(h.correctionAction?.trim() || "—", { widthDxa: widths[7] }),
                 cell(h.verificationProcedure?.trim() || "—", { widthDxa: widths[8] }),
-                cell(h.recordkeepingProcedure?.trim() || "—", { widthDxa: widths[9] }),
+                cell(task?.record.trim() || missing, { widthDxa: widths[9] }),
               ],
-            })
-        )
+            }));
+        })
   );
   const rows = [
     headerRow(
       [
-        "关键控制点（CCP）",
-        "显著危害",
-        "关键限值",
+        "管理方式与工序",
+        "危害与控制措施",
+        "适用判据",
         "监控：监控什么",
         "监控：如何监控",
         "监控：何时（频率）",
@@ -487,9 +476,8 @@ function haccpWorksheetTable(steps: StepWithHazards[]): Table {
 
 const HACCP_WORKSHEET_NOTES = `**各栏填写说明**
 
-- **关键控制点（CCP）**：沿用 Annex IV 表 1 判定出的 CCP 编号。
-- **显著危害**：该 CCP 所控制的显著危害（注明 B/C/P）。
-- **关键限值**：可测量（时间、温度、pH、Aw 等）或可观察的判据。
+- **管理方式**：编号按产品内危害条目生成，不表示独立设备数量。企业选择与判断树提示分列，待判定不表示受控。
+- **适用判据**：CCP 列关键限值，OPRP 列行动准则，其他方式列管理要求。未填写不代表不适用。
 - **监控**：四要素——**什么**（what）/ **如何**（how）/ **频率**（when）/ **谁**（who，职位）。
 - **纠正措施**：偏离发生时对**产品**与**过程**的预先确定措施，确保 CCP 恢复受控、潜在不安全食品不到达消费者。
 - **验证活动**：计划性验证（记录审查、抽样检测、校准、内审等）。
@@ -499,7 +487,7 @@ const HAZARD_WORKSHEET_NOTES = `**栏位说明**
 
 - **(1) 步骤**：*危害分析应对食品所用的每种原料开展，这通常在该原料的「接收」步骤完成；另一种做法是对原料与加工步骤分别做危害分析。*
 - **(2) 潜在危害**：按 **B**（生物）/ **C**（化学）/ **P**（物理）标注；R 为放射性（如适用）。
-- **(3) 是否需入 HACCP 计划**：是/否，并按 B/C/P 标注。
+- **(3) 显著性评价**：是、否、待评价或资料不足；历史未确认记录不作否定判断。
 - **(4) 判定依据**：说明第 (3) 栏「是/否」的理由（如危害显著性、是否可被前提方案充分控制等）。
 - **(5) 控制措施**：可施加的预防/消除/降低措施，按 B/C/P 标注。`;
 
@@ -1113,15 +1101,12 @@ export async function buildPlanDocx(plan: PlanWithRelations): Promise<Buffer> {
   // critical limit, monitoring (what/how/when/who), corrective action,
   // verification and records. CCP numbers match the determination worksheet.
   children.push(sectionHeading("8. 预防控制措施详情（原则 3-7）"));
-  const hasCcp = (h: Hazard) => {
-    const st = evaluateCcpStatus(h);
-    return st === "CCP" || st === "PRW";
-  };
+  const hasCcp = includeControl;
   const anyCcps = products.some((p) => p.processSteps.some((s) => s.hazards.some(hasCcp)));
   if (!anyCcps) {
     children.push(
       new Paragraph({
-        text: "尚未指定任何关键控制点或工艺预防控制。在「CCP 判定工作表」中判定各重大危害后，此表将自动汇总。",
+        text: "尚无可汇总的控制条目，请结合危害分析核对；这不表示所有危害均已受控。",
       })
     );
   } else {

@@ -1,0 +1,19 @@
+import {NextResponse} from 'next/server';
+import {getAccessiblePlan} from '@/lib/access';
+import {db} from '@/lib/db';
+import {getCurrentUser} from '@/lib/session';
+import {importApiHandler} from '@/lib/importRoute';
+import {limit} from '@/lib/planImport';
+import {parseEnterpriseFile} from '@/lib/enterpriseParse';
+
+export const POST=importApiHandler(async(req:Request,{params}:{params:{id:string}})=>{
+  const user=await getCurrentUser();
+  if(!user)return NextResponse.json({error:'未授权'},{status:401});
+  if(!await getAccessiblePlan(db,params.id,user.id))return NextResponse.json({error:'未找到计划'},{status:404});
+  if(Number(req.headers.get('content-length'))>limit+65536)return NextResponse.json({error:'文件过大'},{status:413});
+  const form=await req.formData().catch(()=>null);
+  const file=form?.get('file');
+  if(!(file instanceof File)||!file.size||file.size>limit||! /\.(pdf|xlsx)$/i.test(file.name))return NextResponse.json({error:'请上传不超过 10 MiB 的 PDF 或 XLSX 原件'},{status:422});
+  const parsed=await parseEnterpriseFile(file.name,new Uint8Array(await file.arrayBuffer()));
+  return NextResponse.json(parsed,{headers:{'Cache-Control':'no-store'}});
+});

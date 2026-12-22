@@ -463,6 +463,7 @@ model Plan {
   fieldCandidates   FieldCandidate[]
   factVersions      FactVersion[]
   revisions         PlanRevision[]
+  reanalyses        PlanReanalysis[]
 
   @@index([userId])
   @@index([organizationId, siteId])
@@ -584,6 +585,7 @@ model Product {
   flowConfirmedBy       String?
   flowConfirmedAt       DateTime?
   flowConfirmationNotes String?
+  qualityContext Json?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -655,9 +657,16 @@ model Hazard {
   description     String
   isLikelyToOccur Boolean @default(false)
   // Allowed values: "LOW" | "MODERATE" | "HIGH" | "SEVERE"
-  severity        String  @default("MODERATE")
+  severity        String  @default("PENDING")
+  significance    String  @default("PENDING")
+  controlMethod   String?
+  managementMode  String  @default("AUTO")
+  actionCriterion String?
+  otherCriterion  String?
+  monitoringTasks Json?
+  originFacts Json?
   // Allowed values: "RARE" | "POSSIBLE" | "LIKELY" | "ALMOST_CERTAIN"
-  likelihood      String  @default("POSSIBLE")
+  likelihood      String  @default("PENDING")
   justification   String?
 
   requiresPreventiveControl Boolean @default(false)
@@ -765,6 +774,17 @@ model PlanExport {
 // Revisions are appended rather than edited in place. Approved snapshots are
 // immutable in application code; the legacy Plan/Product/ProcessStep rows stay
 // readable as the old representation and are never rewritten by this layer.
+model PlanReanalysis {
+  id        String   @id @default(cuid())
+  planId    String
+  plan      Plan     @relation(fields: [planId], references: [id], onDelete: Cascade)
+  input     Json
+  report    Json
+  createdAt DateTime @default(now())
+
+  @@index([planId, createdAt])
+}
+
 model PlanRevision {
   id     String @id @default(cuid())
   planId String

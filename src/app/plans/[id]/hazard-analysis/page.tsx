@@ -3,13 +3,8 @@
 import { useEffect, useState } from "react";
 import ProductSelector from "@/components/ProductSelector";
 import GuidancePanel from "@/components/GuidancePanel";
-import {
-  suggestHazardsForStep,
-  suggestHazardsForReceiving,
-  suggestAllergenHazardsForStep,
-  isReceivingStepName,
-  type HazardTypeKey,
-} from "@/lib/hazardLibrary";
+import type { HazardTypeKey } from '@/lib/hazardLibrary';
+import type { Screening } from '@/lib/professionalEngine';
 
 interface Hazard {
   id: string;
@@ -19,6 +14,7 @@ interface Hazard {
   likelihood: string;
   isLikelyToOccur: boolean;
   requiresPreventiveControl: boolean;
+  significance: string;
   justification: string | null;
   ccpStatus: string;
 }
@@ -37,7 +33,9 @@ interface Ingredient {
   allergenType: string | null;
 }
 
+import QualityPanel from '@/components/QualityPanel';
 interface ProductData {
+  updatedAt:string;
   id: string;
   name: string;
   foodCategory: string | null;
@@ -47,18 +45,28 @@ interface ProductData {
 }
 
 const HAZARD_TYPES: HazardTypeKey[] = ["BIOLOGICAL", "CHEMICAL", "PHYSICAL", "RADIOLOGICAL"];
-const SEVERITIES = ["LOW", "MODERATE", "HIGH", "SEVERE"];
-const LIKELIHOODS = ["RARE", "POSSIBLE", "LIKELY", "ALMOST_CERTAIN"];
+import { severityLabels, likelihoodLabels, significanceLabels } from '@/lib/planAssessment';
+const SEVERITIES = Object.keys(severityLabels);
+const LIKELIHOODS = Object.keys(likelihoodLabels);
 
 export default function HazardAnalysisPage({ params }: { params: { id: string } }) {
   const [products, setProducts] = useState<ProductData[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [saveError,setSaveError]=useState('');
 
+  const [reports,setReports]=useState<Screening[]>([]);
+  const [adding,setAdding]=useState(false);
+  const report=reports.find(r=>r.productId===activeId);
   async function load(keepActive = true) {
-    const plan = await fetch(`/api/plans/${params.id}`).then((r) => r.json());
+    const plan=await fetch(`/api/plans/${params.id}?include=screening`).then(r=>r.ok?r.json():null).catch(()=>null);
+    if(!plan) {setLoading(false); setReports([]); setSaveError('未能刷新计划，请重新加载核对。'); return;}
+    setReports(plan.screening??[]);
     setProducts(plan.products ?? []);
-    if (!keepActive || !activeId) setActiveId(plan.products?.[0]?.id ?? null);
+    if (!keepActive || !activeId) {
+      const target=new URLSearchParams(window.location.search).get('product');
+      setActiveId(plan.products?.find((p:ProductData)=>p.id===target)?.id??plan.products?.[0]?.id??null);
+    }
     setLoading(false);
   }
 
@@ -71,33 +79,30 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
 
   async function addHazard(stepId: string, type: HazardTypeKey, description: string) {
     if (!active) return;
-    await fetch(`/api/plans/${params.id}/products/${active.id}/process-steps/${stepId}/hazards`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ type, description }),
-    });
-    load();
-  }
-
-  async function suggestForStep(step: Step) {
-    if (!active) return;
-    const baseSuggestions = isReceivingStepName(step.name)
-      ? suggestHazardsForReceiving(active.foodCategory, active.foodSubcategory)
-      : suggestHazardsForStep(step.name);
-    const suggestions = [...baseSuggestions, ...suggestAllergenHazardsForStep(step.name, active.ingredients)];
-    for (const s of suggestions) {
-      await addHazard(step.id, s.type, s.description);
-    }
+    if(adding) return;
+    setAdding(true);
+    try {
+      const result=await fetch(`/api/plans/${params.id}/products/${active.id}/process-steps/${stepId}/hazards`, {
+        method: 'POST', headers: {'Content-Type':'application/json'}, body:JSON.stringify({type,description,candidate:description!=='新危害'}),
+      });
+      if(!result.ok) throw Error();
+      await load();
+    } catch {setSaveError('未能确认新增结果，请刷新核对后再试。');}
+    finally {setAdding(false);}
   }
 
   async function updateHazard(stepId: string, hazardId: string, patch: Partial<Hazard>) {
     if (!active) return;
-    await fetch(`/api/plans/${params.id}/products/${active.id}/process-steps/${stepId}/hazards/${hazardId}`, {
+    const response=await fetch(`/api/plans/${params.id}/products/${active.id}/process-steps/${stepId}/hazards/${hazardId}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(patch),
-    });
-    load();
+    }).catch(()=>null);
+    if(!response?.ok) {
+      setSaveError('有修改未保存，请检查连接并刷新核对后重试。');
+      return;
+    }
+    await load();
   }
 
   async function removeHazard(stepId: string, hazardId: string) {
@@ -117,14 +122,19 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
         识别每个工艺步骤上的生物性、化学性、物理性和放射性危害。
       </p>
 
-      <GuidancePanel title="预填建议">
-        点击任意步骤上的「建议危害」，即可基于步骤名称获得一个起始清单；若「配方」步骤中
-        有原料被标记为过敏原，还会在收货、混合、包装和转产步骤建议过敏原交叉接触危害。
-        这始终只是一个起点——可自由编辑或删除。
+      {saveError && <p role="alert" className="text-red-700">{saveError}</p>}
+      <GuidancePanel title="候选危害与核对提示">
+        展开各工序查看候选，按实际情况逐条加入。候选不代表危害已发生或显著，未匹配也不代表没有危害。
+        {report && <details className="mt-2"><summary>适用范围与参考依据 · {report.version}</summary>
+          <p>{report.applicability.reason}</p>
+          {report.profiles.filter(p=>p.relevant).map(p=><p key={p.id}><a href={p.url} target="_blank" rel="noopener noreferrer" className="underline">{p.title}</a>（{p.level}） · {p.checks.join('；')}</p>)}
+        </details>}
+        {!!report?.missing.length && <p>建议补充：{report.missing.join('、')}</p>}
       </GuidancePanel>
 
       <ProductSelector products={products} activeProductId={activeId} onSelect={setActiveId} />
 
+      {active&&<QualityPanel key={active.id+active.updatedAt} product={active} url={`/api/plans/${params.id}/products/${active.id}`} reload={()=>load()}/>}
       {active &&
         [...active.processSteps].sort((a, b) => a.order - b.order).map((step) => (
           <div key={step.id} className="mb-6 rounded-lg border border-slate-200 bg-white p-4">
@@ -132,17 +142,23 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
               <h2 className="text-sm font-semibold text-slate-800">
                 步骤 {step.order}：{step.name}
               </h2>
-              <button
-                onClick={() => suggestForStep(step)}
-                className="text-xs font-medium text-brand-700 hover:underline"
-              >
-                建议危害
-              </button>
             </div>
+            {report?.steps.filter(s=>s.stepId===step.id).map(s=>(
+              <details key={s.stepId} className="mt-2 rounded-md bg-slate-50 p-3 text-sm text-slate-700">
+                <summary className="cursor-pointer text-brand-700">查看候选危害（{s.candidates.length}）与核对提示</summary>
+                {s.questions.map(q=><p key={q} className="mt-2">{q}</p>)}
+                {s.candidates.map(c=><div key={c.type+c.description} className="mt-3 border-t pt-2">
+                  <button disabled={adding||c.existing} onClick={()=>addHazard(step.id,c.type,c.description)} className="float-right ml-3 text-brand-700 disabled:text-slate-500">{c.existing?'已列入':'加入计划'}</button>
+                  <strong>{c.description}</strong>
+                  {c.basis.map(b=><p key={b} className="text-xs text-slate-600">{b}</p>)}
+                </div>)}
+              </details>
+            ))}
 
             <div className="mt-3 space-y-3">
               {step.hazards.map((h) => (
                 <div key={h.id} className="rounded-md border border-slate-100 bg-slate-50 p-3">
+                  <p className="mb-2 text-xs text-amber-800">{report?.steps.find(s=>s.stepId===step.id)?.reviews.find(r=>r.id===h.id)?.messages.join('；')}</p>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <select
                       defaultValue={h.type}
@@ -167,7 +183,7 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
                     >
                       {SEVERITIES.map((s) => (
                         <option key={s} value={s}>
-                          严重性：{s}
+                          严重性：{severityLabels[s]}
                         </option>
                       ))}
                     </select>
@@ -178,7 +194,7 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
                     >
                       {LIKELIHOODS.map((l) => (
                         <option key={l} value={l}>
-                          可能性：{l}
+                          可能性：{likelihoodLabels[l]}
                         </option>
                       ))}
                     </select>
@@ -192,12 +208,12 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
                   />
                   <div className="mt-2 flex items-center justify-between">
                     <label className="flex items-center gap-2 text-xs text-slate-700">
-                      <input
-                        type="checkbox"
-                        checked={h.requiresPreventiveControl}
-                        onChange={(e) => updateHazard(step.id, h.id, { requiresPreventiveControl: e.target.checked })}
-                      />
-                      重大——需要预防控制措施
+                      显著危害
+                      <select className="rounded border p-1" defaultValue={h.significance}
+                        onChange={e => updateHazard(step.id,h.id,{significance:e.target.value})}>
+                        {Object.entries(significanceLabels).map(([k,v]) => k==='LEGACY' && h.significance!==k ? null : <option key={k} value={k} disabled={k==='LEGACY'}>{v}</option>)}
+                      </select>
+                      {h.significance==='LEGACY' && <span>原分级可能来自默认值；原需控制标记：{h.requiresPreventiveControl?'是':'未勾选'}。请核对。</span>}
                     </label>
                     <button
                       onClick={() => removeHazard(step.id, h.id)}

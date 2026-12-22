@@ -2,6 +2,7 @@
 // 产品级细节（产品描述、预期用途/消费者、包装、保质期）位于 Product 模型，
 // 因为一个计划可能覆盖多个产品。
 export interface FacilityProfile {
+  screeningScope?: import('../lib/screenContext').ScreenScope;
   facilityName: string;
   address: string;
   // 本企业生产内容的概述（例如「即食烘焙食品、常温货架期酱料」）。产品级细节按产品记录。

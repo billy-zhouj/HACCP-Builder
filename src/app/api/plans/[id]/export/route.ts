@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/session";
 import { getAccessiblePlan } from "@/lib/access";
 import { db } from "@/lib/db";
-import { canExportPlan } from "@/lib/entitlements";
 import { buildPlanDocx } from "@/lib/exportDocx";
 import { apiHandler } from "@/lib/apiHandler";
 
@@ -44,9 +43,6 @@ export const GET = apiHandler(async (_req: Request, { params }: { params: { id: 
   });
   if (!plan) return NextResponse.json({ error: "未找到" }, { status: 404 });
 
-  if (!canExportPlan(plan)) {
-    return NextResponse.json({ error: "请先解锁此计划，再进行导出。" }, { status: 402 });
-  }
 
   // Scale guard: count hazards (the dominant driver of docx object churn) and
   // refuse to generate for plans that would likely OOM / stall the event loop.
@@ -54,6 +50,10 @@ export const GET = apiHandler(async (_req: Request, { params }: { params: { id: 
     (n, p) => n + p.processSteps.reduce((m, s) => m + s.hazards.length, 0),
     0
   );
+  const expandedRows = plan.products.reduce((n,p)=>n+p.processSteps.reduce((m,s)=>m+s.hazards.reduce((sum,h)=>sum+Math.max(1,Array.isArray(h.monitoringTasks)?h.monitoringTasks.length:0),0),0),0);
+  if (expandedRows > MAX_EXPORT_HAZARDS && totalHazards <= MAX_EXPORT_HAZARDS) {
+    return NextResponse.json({error:`按监控活动展开共 ${expandedRows} 行，超过单次容量 ${MAX_EXPORT_HAZARDS} 行。请按产品拆分导出。`}, {status:413});
+  }
   if (totalHazards > MAX_EXPORT_HAZARDS) {
     return NextResponse.json(
       {

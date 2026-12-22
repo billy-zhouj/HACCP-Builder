@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import {importAdvice} from '@/lib/importAdvice';
 import Link from "next/link";
 import ControlPanel from './ControlPanel';
 import { fields, limit, parsePlan, type Source } from "../../../lib/planImport";
@@ -255,6 +256,12 @@ export default function ImportPage() {
           ...parsed.issues,
           "旧版 DOC 已由服务端转换后解析；旧计划批次未保存转换件明细，请对照原件复核。",
         ];
+      } else if (/\.(pdf|xlsx)$/i.test(file.name)) {
+        setMessage('正在服务端定位原文…');
+        const form=new FormData();
+        form.append('file',file);
+        parsed=await api<Source>(`/api/plans/${planId}/imports/parse`,{method:'POST',body:form});
+        if(parsed.sha256!==await sha256Hex(originalBytes))throw Error('原件摘要不一致，请重新选择文件');
       } else {
         parsed = await parsePlan(file.name, originalBytes);
       }
@@ -315,7 +322,7 @@ export default function ImportPage() {
       </Link>
       <h1 className="text-2xl font-bold">已有计划 · 原文核对</h1>
       <p className="text-sm">
-        选择归属计划后导入原件。解析在本机完成，仅把文件摘要、原文锚点和核对记录保存到该计划；原件文件本身不上传。仅核对文字，不作专业评价。
+        选择归属计划后导入。DOCX / DOTX 在本机解析；DOC、PDF、XLSX 将发送至服务端转换或解析。本入口保存摘要、原文定位和核对记录，不保存原件。自动初审仅提供修订建议，不改写原计划。
       </p>
       <section className="space-y-3 rounded-xl border border-brand-100 bg-brand-50 p-5">
         <div className="flex flex-wrap items-end gap-3">
@@ -368,7 +375,7 @@ export default function ImportPage() {
           </div>
         )}
         <label className="block text-sm font-semibold">
-          选择原件（≤ 10 MiB） · DOCX / DOTX 读取正文和常规表格，PDF / DOC / XLSX 仅人工定位
+          选择原件（≤ 10 MiB） · DOCX / DOTX / DOC / PDF / XLSX，扫描页可能需要人工补录
           <input
             className="mt-3 block max-w-full"
             type="file"
@@ -410,6 +417,7 @@ function Panel({
   const [notice, setNotice] = useState("");
   const [pending, setPending] = useState(false);
 
+  const reviewResult=useMemo(()=>importAdvice(batch),[batch]);
   const latest = new Map<string, ReviewRow>();
   for (const review of batch.reviews) {
     if (!latest.has(review.at)) latest.set(review.at, review);
@@ -459,6 +467,14 @@ function Panel({
         共 {batch.anchors.length} 处定位 · {batch.anchors.filter((anchor) => anchor.field).length}{" "}
         个自动候选 · 已处理 {latest.size} 处。T / R / C 表示表、行、起始列。图片、页眉及复杂版式请看原件。
       </p>
+      <section className="my-4 rounded-lg border bg-white p-4">
+        <h3 className="font-semibold">专业初审 · {reviewResult.findings.length} 条提示</h3>
+        <p className="text-sm">{reviewResult.coverage} 进入判据、监控、纠偏或验证规则检查的原文共 {reviewResult.reviewed} 处。暂不评价 {reviewResult.held} 处（空白、遮蔽、示例或解析待核），不推定原计划缺项。</p>
+        <ul className="max-h-80 overflow-auto divide-y">{reviewResult.findings.map((f,i)=><li className="py-2 text-sm" key={i}>
+          <button type="button" className="font-semibold text-brand-700 underline" onClick={()=>{setQuery('');setView('全部');setPage(Math.floor(f.index/40));setPosition(f.at);}}>{f.kind} · {f.at}</button>
+          <p className="break-all text-slate-500">{f.raw.slice(0,140)}{f.raw.length>140?'…':''}</p>{f.message}
+        </li>)}</ul>
+      </section>
       {!!batch.issues.length && (
         <details open className="rounded-lg bg-amber-50 p-3 text-sm text-amber-900">
           <summary>解析提示（{batch.issues.length}）· 不代表计划缺项</summary>

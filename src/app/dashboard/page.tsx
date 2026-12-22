@@ -51,7 +51,7 @@ export default async function DashboardPage() {
           </div>
           <h2 className="mt-6 text-xl font-semibold">检查已有计划</h2>
           <p className="mt-2 text-sm leading-relaxed text-slate-300">
-            导入 Word 原文，核对事实、消解字段冲突，并保留核对记录和计划修订边界。
+            导入 Word、PDF 或 XLSX，查看专业初审建议，点击定位原文，自主决定是否修订。
           </p>
           <span className="mt-5 inline-block text-sm font-medium text-brand-100">进入原文核对 →</span>
         </Link>
@@ -130,7 +130,7 @@ export default async function DashboardPage() {
                         ? `${p.organization.name}${p.site ? ` / ${p.site.name}` : ""} · `
                         : "个人计划 · "}
                       状态：{p.status} · {p.products.length} 个产品 ·{" "}
-                      {p.isPaid ? "已解锁" : "尚未解锁"}
+                      可直接导出
                     </p>
                   </div>
                   <div className="flex items-center gap-2">

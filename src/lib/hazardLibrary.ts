@@ -68,11 +68,12 @@ const LIBRARY: Record<string, HazardSuggestion[]> = {
     { type: "BIOLOGICAL", description: "温度滥用导致病原体生长或毒素形成" },
   ],
   "冷冻储存": [
-    { type: "BIOLOGICAL", description: "冷冻温度控制不当导致病原体存活/生长" },
+    { type: "BIOLOGICAL", description: "原有病原体可能存活；发生解冻时另评估增殖风险，不将冷冻视为杀灭" },
   ],
   "干储存": [
     { type: "BIOLOGICAL", description: "受潮导致的霉菌生长" },
-    { type: "PHYSICAL", description: "干储区的虫害污染" },
+    { type: "PHYSICAL", description: "虫害破坏包装后混入的硬质异物（核实伤害可能性）" },
+    { type: "BIOLOGICAL", description: "虫害活动带入的病原体污染" },
   ],
   "清洗/漂洗": [
     { type: "BIOLOGICAL", description: "清洗用水或共用设备造成的交叉污染" },
@@ -83,7 +84,7 @@ const LIBRARY: Record<string, HazardSuggestion[]> = {
     { type: "PHYSICAL", description: "刀片或磨损设备产生的金属碎片" },
   ],
   "混合/调配": [
-    { type: "CHEMICAL", description: "过敏原或添加剂配比错误" },
+    { type: "CHEMICAL", description: "错投含致敏成分的配料导致未声明过敏原" },
     { type: "CHEMICAL", description: "化学防腐剂/添加剂过量使用" },
   ],
   "加热/热处理": [
@@ -98,11 +99,12 @@ const LIBRARY: Record<string, HazardSuggestion[]> = {
   ],
   "贴标": [{ type: "CHEMICAL", description: "标签上缺失或错误的过敏原声明" }],
   "金属检测/X 射线": [
-    { type: "PHYSICAL", description: "设备故障导致金属或高密度异物未被检出" },
+    { type: "PHYSICAL", description: "金属异物残留（核对实际检测设备能力）" },
+    { type: "PHYSICAL", description: "高密度非金属异物残留（仅按实际来源和设备适用性评价）" },
   ],
-  "筛分": [{ type: "PHYSICAL", description: "筛网破损或网目不当导致异物未被去除" }],
+  "筛分": [{ type: "PHYSICAL", description: "原料带入的硬质异物残留" },{type:'PHYSICAL',description:'破损筛网脱落的碎片'}],
   "脱水/干燥": [
-    { type: "BIOLOGICAL", description: "水分活度（Aw）降低不足导致病原体存活" },
+    { type: "BIOLOGICAL", description: "水分活度控制不足时病原体增殖风险（抑制生长不等于杀灭）" },
   ],
   "斩拌": [
     { type: "BIOLOGICAL", description: "设备或人员造成的交叉污染" },
@@ -123,7 +125,8 @@ const LIBRARY: Record<string, HazardSuggestion[]> = {
   ],
   "油炸": [
     { type: "BIOLOGICAL", description: "油温或时间不足导致病原体存活" },
-    { type: "CHEMICAL", description: "油过热或劣化产生的丙烯酰胺/油脂分解产物" },
+    { type: "CHEMICAL", description: "油脂劣化产生的有害分解产物" },
+    { type: "CHEMICAL", description: "丙烯酰胺（按食品基质和热加工条件评价）" },
   ],
   "蒸制": [{ type: "BIOLOGICAL", description: "蒸汽时间/温度不足导致病原体存活" }],
   "烟熏": [
@@ -139,12 +142,12 @@ const LIBRARY: Record<string, HazardSuggestion[]> = {
     { type: "BIOLOGICAL", description: "萃取设备或工艺用水造成的污染" },
   ],
   "冷冻库储存": [
-    { type: "BIOLOGICAL", description: "冷冻温度控制不当导致病原体存活/生长" },
+    { type: "BIOLOGICAL", description: "原有病原体可能存活；发生解冻时另评估增殖风险，不将冷冻视为杀灭" },
   ],
   "过敏原转产/返工": [
     { type: "CHEMICAL", description: "转产清洁不当或返工处理不当导致未申报过敏原交叉接触" },
   ],
-  "发运": [{ type: "BIOLOGICAL", description: "运输过程中的温度滥用" }],
+  "发运": [{ type: "BIOLOGICAL", description: "需温控食品运输失温时病原体增殖或产毒风险" }],
 };
 
 /** Keywords that mark a process step as the receiving step, even when the
@@ -732,9 +735,9 @@ export function suggestHazardsForReceiving(
   foodCategoryId?: string | null,
   foodSubcategoryId?: string | null
 ): HazardSuggestion[] {
-  const categoryMap = RECEIVING_CATEGORY_HAZARDS[foodCategoryId ?? ""];
+  const categoryMap = foodCategoryId && Object.prototype.hasOwnProperty.call(RECEIVING_CATEGORY_HAZARDS,foodCategoryId) ? RECEIVING_CATEGORY_HAZARDS[foodCategoryId] : undefined;
   if (!categoryMap) return LIBRARY["收货（原料接收）"] ?? [];
-  const subcategoryList = foodSubcategoryId ? categoryMap[foodSubcategoryId] : undefined;
+  const subcategoryList = foodSubcategoryId && Object.prototype.hasOwnProperty.call(categoryMap,foodSubcategoryId) ? categoryMap[foodSubcategoryId] : undefined;
   if (subcategoryList && subcategoryList.length > 0) return subcategoryList;
   // No subcategory-level list defined — fall back to the generic receiving list.
   return LIBRARY["收货（原料接收）"] ?? [];
