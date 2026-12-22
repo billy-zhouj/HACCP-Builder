@@ -65,9 +65,10 @@ for(const [id,labels] of Object.entries(rows)) test(`public pairs: ${id}`,async(
     for(const [other] of labels)if(other!==row)check('RECORDED_IN',mon,other+'C'+record,false);
   }
   if(id==='CN04')for(const r of ['T12R4','T12R5']){
-    check('ADDRESSED_BY',r+'C2',r+'C3',true);
-    check('APPLIED_AT',r+'C3',r+'C1',true);
-    check('CHECKED_BY',r+'C3',r+'C4',true);
+    // A criterion is not proof of a distinct measure.
+    check('ADDRESSED_BY',r+'C2',r+'C3',false);
+    check('APPLIED_AT',r+'C3',r+'C1',false);
+    check('CHECKED_BY',r+'C3',r+'C4',false);
     for(const c of [5,6,7,8,9,10])check('CHECKED_BY',r+'C3',r+'C'+c,false);
   }
   if(id==='CN01')check('CHECKED_BY','P25L13','P25L13',false);

@@ -57,7 +57,7 @@ export function replayGraph(snapshot:{payload:unknown;sha256:string}|null,study:
     facts:evidence.array(),graph:z.object({events:z.array(z.unknown())}).passthrough()}).safeParse(snapshot.payload);
   if(!p.success) throw new StudySetupError(409,"GRAPH_UNAVAILABLE","快照不含可回放的本修订关系图");
   const project=p.data.schemaVersion===3?legacyGraph:p.data.schemaVersion===4?replayV4:p.data.schemaVersion===5?projectGraph:replayUnverified;
-  const graph=project(p.data.graph.events,p.data.facts,true);
+  const graph=p.data.schemaVersion===5?projectGraph(p.data.graph.events,p.data.facts,true,false):project(p.data.graph.events,p.data.facts,true);
   if(snapshotDigest(graph)!==snapshotDigest(p.data.graph)) throw new StudySetupError(409,"GRAPH_INCONSISTENT","快照事件与关系图不一致");
   return {graph,facts:p.data.facts.filter(f=>f.status==="CONFIRMED"),allFacts:p.data.facts,scopes:p.data.scopes,files:p.data.files};
 }

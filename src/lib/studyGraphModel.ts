@@ -147,6 +147,9 @@ function finalizeGraph({events,facts,byId,objects,links,inactive,differences,gro
   const active = (n:Node)=>n.factIds.filter(id=>!inactive.has(id));
   const nodes=[...objects.values()].map(n=>{
     const activeFactIds=active(n);
+    if(!legacy && n.kind==='CONTROL' && appending && freeze){
+      check(!activeFactIds.some(id=>byId.get(id)!.sources.some(s=>['CRITICAL_LIMIT','ACTION_CRITERION'].includes(cell(s).role))), 'CRITERION_NOT_CONTROL','限值和行动准则不能直接作为控制措施');
+    }
     const status=!activeFactIds.length?"UNSUPPORTED":n.factIds.some(id=>groupOf.get(id)?.resolution===null)?"NEEDS_REVIEW":"ACTIVE";
     return {...n,activeFactIds,status};
   });

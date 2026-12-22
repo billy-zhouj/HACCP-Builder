@@ -31,7 +31,46 @@ datasource db {
 
 // --- Accounts -----------------------------------------------------------
 
+model SemanticEvent {
+  studyRevision StudyRevision @relation(fields:[revision], references:[id], onDelete:NoAction, onUpdate:NoAction)
+  user User @relation(fields:[actor], references:[id], onDelete:NoAction, onUpdate:NoAction)
+  seq BigInt @id @default(autoincrement())
+  revision String
+  actor String
+  body Json
+  at DateTime @default(now()) @db.Timestamptz(6)
+  @@index([revision])
+}
+model BlindSigner {
+  location Site @relation(fields:[site], references:[id], onDelete:NoAction, onUpdate:NoAction)
+  user User @relation(fields:[actor], references:[id], onDelete:NoAction, onUpdate:NoAction)
+  site String
+  actor String
+  role String
+  pem String
+  enabled Boolean @default(true)
+  @@id([site,actor])
+}
+model BlindEvent {
+  seal String
+  phase String
+  location Site @relation(fields:[site], references:[id], onDelete:NoAction, onUpdate:NoAction)
+  user User @relation(fields:[actor], references:[id], onDelete:NoAction, onUpdate:NoAction)
+  site String
+  actor String
+  body String
+  at DateTime @default(now()) @db.Timestamptz(6)
+  @@id([seal,phase])
+}
+model BlindExposure {
+  hash String @id
+  seal String
+}
+
 model User {
+  semanticEvents SemanticEvent[]
+  blindEvents BlindEvent[]
+  blindSigners BlindSigner[]
   id           String   @id @default(cuid())
   email        String   @unique
   passwordHash String
@@ -89,6 +128,8 @@ model Organization {
 }
 
 model Site {
+  blindEvents BlindEvent[]
+  blindSigners BlindSigner[]
   id             String       @id @default(cuid())
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -240,6 +281,7 @@ model HaccpStudy {
 // revision. The evaluation period and as-of date belong to the revision so a
 // historical fact set never depends on the wall clock.
 model StudyRevision {
+  semanticEvents SemanticEvent[]
   id          String          @id @default(cuid())
   studyId     String
   study       HaccpStudy      @relation(fields: [studyId], references: [id], onDelete: Cascade)

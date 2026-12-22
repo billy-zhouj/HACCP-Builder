@@ -546,7 +546,29 @@ async function parsePdf(bytes: Uint8Array): Promise<StudyParseResult> {
   }
 }
 
+import {cell} from './studyRow';
+import {fragments} from './studyFragments';
+
 export async function parseStudyFile(name: string, bytes: Uint8Array): Promise<StudyParseResult> {
+  const result=await parseSource(name,bytes);
+  const methods=new Map<string,StudyParsedAnchor[]>();
+  const classify=(a:StudyParsedAnchor)=>cell({...a,fileVersionId:'local',anchorId:a.at});
+  for(const a of result.anchors){
+    const c=classify(a);
+    if(c.key && c.role==='METHOD')methods.set(c.key,[...(methods.get(c.key)??[]),a]);
+  }
+  for(const a of result.anchors){
+    const c=classify(a);
+    if(!c.key||!['MONITOR','FORM','METHOD'].includes(c.role))continue;
+    const method=c.role==='MONITOR'?methods.get(c.key):undefined;
+    const review=method?.length===1 && /审查|审核|核对|review/i.test(method[0].raw);
+    a.locator.reviewParts=fragments(a.at,a.raw,c.role).map(({anchorId,...part})=>({
+      ...part,at:anchorId,...(review && method && part.kind==='REPORT_REFERENCE'?{kind:'REPORT_REVIEW',methodAt:method[0].at}:{})
+    }));
+  }
+  return result;
+}
+async function parseSource(name:string,bytes:Uint8Array):Promise<StudyParseResult> {
   const ext = fileExtension(name);
   if (ext === "docx" || ext === "dotx") {
     try {

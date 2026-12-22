@@ -56,7 +56,7 @@ test("same business row yields auditable candidate with roles and evidence",()=>
 test("CN04 real OPRP row separates monitoring, frequency, correction, form and verification",async()=>{
  const bytes=fs.readFileSync("benchmark/samples/CN04/CN04_matcha_hazard_control_plan.docx");
  const parsed=await parseStudyFile("CN04_matcha_hazard_control_plan.docx",bytes);
- const expected=new Map([["T12R4C3","CONTROL"],["T12R4C4","MONITOR"],["T12R4C5","METHOD"],["T12R4C6","FREQUENCY"],["T12R4C8","CORRECTION"],["T12R4C9","FORM"],["T12R4C10","VERIFY"]]);
+ const expected=new Map([["T12R4C3","ACTION_CRITERION"],["T12R4C4","MONITOR"],["T12R4C5","METHOD"],["T12R4C6","FREQUENCY"],["T12R4C8","CORRECTION"],["T12R4C9","FORM"],["T12R4C10","VERIFY"]]);
  for(const [at,role] of expected) { const a=parsed.anchors.find(x=>x.at===at)!; const s={anchorId:at,fileVersionId:"cn04",batchId:"batch",at:a.at,raw:a.raw,heading:a.heading,locator:a.locator,hold:a.hold,contentRole:a.contentRole}; assert.equal(cell(s).role,role,at); assert.equal(cell(s).blocked,false,at); }
  const control=parsed.anchors.find(x=>x.at==="T12R4C3")!,record=parsed.anchors.find(x=>x.at==="T12R4C9")!;
  assert.equal(matchPair([{value:control.raw,sources:[{anchorId:"c",fileVersionId:"cn04",batchId:"batch",at:control.at,raw:control.raw,heading:control.heading,locator:control.locator}]}],[{value:record.raw,sources:[{anchorId:"r",fileVersionId:"cn04",batchId:"batch",at:record.at,raw:record.raw,heading:record.heading,locator:record.locator}]}],"CONTROL","MONITOR","r"),undefined);

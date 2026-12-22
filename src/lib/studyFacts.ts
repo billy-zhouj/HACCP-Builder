@@ -66,6 +66,17 @@ export async function reviewStudyFact(db: FactDb, userId: string, studyId: strin
   });
 }
 
+import {semanticCommand,loadSemantic} from './studySemantic';
+export async function recordSemantic(db:FactDb,user:string,study:string,revision:string,input:unknown){
+  const parsed=semanticCommand.safeParse(input);
+  if(!parsed.success)throw new StudySetupError(422,'INVALID_SEMANTIC_COMMAND','片段或关联字段不完整');
+  const body=parsed.data;
+  return db.$transaction(async tx=>{
+    await writableRevision(tx,user,study,revision,body.action==='PROPOSE'?'AUTHOR':body.action==='REVIEW'?'REVIEWER':'APPROVER');
+    await tx.semanticEvent.create({data:{revision,actor:user,body}});
+    return loadSemantic(tx,revision);
+  });
+}
 export async function freezeStudyRevision(db: FactDb, userId: string, studyId: string, revisionId: string) {
   return db.$transaction(async (client) => {
     const revision = await writableRevision(client, userId, studyId, revisionId,"APPROVER");
@@ -108,7 +119,9 @@ export async function freezeStudyRevision(db: FactDb, userId: string, studyId: s
     if (!revisionScope) throw new StudySetupError(409, "REVISION_MISSING", "研究修订不存在");
     const graph = projectGraph(revisionScope.graphEvents, evidence.array().parse(facts), true);
     if(facts.some(f=>f.createdById===userId||f.reviews.some(r=>r.reviewerId===userId))||graph.events.some(e=>e.actor===userId)) throw new StudySetupError(403,"FREEZE_INDEPENDENCE","冻结批准人不能参与本次事实编制、核对或关系操作");
-    const payload = { schemaVersion: 5, graph, studyId, revisionId, revision: revision.revision, statusBeforeFreeze: "DRAFT", frozenById: userId, frozenAt: frozenAt.toISOString(), scopes: revisionScope?.scopes ?? [], files: revisionScope?.files ?? [], facts };
+    const semantic=await loadSemantic(client,revisionId,true);
+    if(semantic.events.some(e=>e.actor===userId && semanticCommand.parse(e.body).action!=='FREEZE'))throw new StudySetupError(403,'FREEZE_INDEPENDENCE','批准人参与了语义事实编制或复核');
+    const payload = { schemaVersion: 5, ...(semantic.events.length?{semantic}:{}), graph, studyId, revisionId, revision: revision.revision, statusBeforeFreeze: "DRAFT", frozenById: userId, frozenAt: frozenAt.toISOString(), scopes: revisionScope?.scopes ?? [], files: revisionScope?.files ?? [], facts };
     const digest = snapshotDigest(payload);
     const snapshot = await client.reviewSnapshot.create({ data: { studyRevisionId: revisionId, payload, sha256: digest, frozenById: userId, frozenAt } });
     await client.studyRevision.update({ where: { id: revisionId }, data: { status: "FROZEN", frozenAt } });
@@ -119,5 +132,5 @@ export async function freezeStudyRevision(db: FactDb, userId: string, studyId: s
 export async function getStudyRevisionReview(db: FactDb, userId: string, studyId: string, revisionId: string) {
   const revision = await getStudyRevision(db, userId, studyId, revisionId);
   const result = await db.studyRevision.findUnique({ where: { id: revision.id }, include: { facts: { include: { sources: { include: { anchor: true } }, reviews: { orderBy: { reviewedAt: "asc" } } }, orderBy: [{ field: "asc" }, { scope: "asc" }] }, snapshot: true } });
-  return result && { ...result, snapshotIntegrity: result.snapshot ? snapshotIntegrity(result.snapshot) : null };
+  return result && { ...result, semantic:result.snapshot?(result.snapshot.payload as {semantic?:unknown})?.semantic??null:await loadSemantic(db,revision.id), snapshotIntegrity: result.snapshot ? snapshotIntegrity(result.snapshot) : null };
 }

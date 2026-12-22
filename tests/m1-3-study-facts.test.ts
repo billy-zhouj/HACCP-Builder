@@ -34,6 +34,7 @@ function makeDb(status = "DRAFT", initialFactStatus = "PENDING") {
     haccpStudy: {},
     membership: { findMany: async ({where}:any) => state.memberships.map((m:any)=>({...m,userId:where.userId,role:where.userId==="approver"?"APPROVER":where.userId==="author"?"AUTHOR":m.role})) },
     sourceAnchor: { findMany: async ({ where }: any) => state.anchors.filter((a: any) => where.id.in.includes(a.id)) },
+    semanticEvent: { findMany: async () => [] },
     studyFact: {
       create: async ({ data }: any) => { const row = { id: `fact${++sequence}`, ...data }; state.facts.push(row); state.sources.push(...data.sources.create.map((s: any) => ({ factId: row.id, ...s }))); return row; },
       findFirst: async ({ where }: any) => state.facts.find((f: any) => f.id === where.id && f.studyRevisionId === where.studyRevisionId) ?? null,
