@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react";
 import { FOOD_CATEGORIES } from "@/lib/foodCategories";
 
-interface ProductData {
+import FactPreview from '@/components/FactPreview';
+import type {Input} from '@/lib/professional/facts';
+
+interface ProductData extends Input {
   id: string;
   name: string;
   foodCategory: string | null;
@@ -16,11 +19,13 @@ interface ProductData {
 }
 
 export default function ProductsPage({ params }: { params: { id: string } }) {
+  const [tenant,setTenant]=useState('');
   const [products, setProducts] = useState<ProductData[]>([]);
   const [loading, setLoading] = useState(true);
 
   async function load() {
     const plan = await fetch(`/api/plans/${params.id}`).then((r) => r.json());
+    setTenant(plan.organizationId ?? plan.userId ?? '');
     setProducts(plan.products ?? []);
     setLoading(false);
   }
@@ -141,6 +146,7 @@ export default function ProductsPage({ params }: { params: { id: string } }) {
                   className="rounded-md border border-slate-300 px-3 py-2 text-sm"
                 />
               </div>
+              <FactPreview tenant={tenant} plan={params.id} product={p}/>
               <button onClick={() => removeProduct(p.id)} className="mt-3 text-xs font-medium text-red-600 hover:underline">
                 删除产品
               </button>

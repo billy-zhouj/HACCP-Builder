@@ -18,13 +18,17 @@ interface IngredientData {
   notes: string | null;
 }
 
-interface ProductData {
+import FactPreview from '@/components/FactPreview';
+import type {Input} from '@/lib/professional/facts';
+
+interface ProductData extends Input {
   id: string;
   name: string;
   ingredients: IngredientData[];
 }
 
 export default function FormulationsPage({ params }: { params: { id: string } }) {
+  const [tenant,setTenant]=useState('');
   const [products, setProducts] = useState<ProductData[]>([]);
   const [vendors, setVendors] = useState<VendorData[]>([]);
   const [activeId, setActiveId] = useState<string | null>(null);
@@ -32,6 +36,7 @@ export default function FormulationsPage({ params }: { params: { id: string } })
 
   async function load(keepActive = true) {
     const plan = await fetch(`/api/plans/${params.id}`).then((r) => r.json());
+    setTenant(plan.organizationId ?? plan.userId ?? '');
     setProducts(plan.products ?? []);
     setVendors(plan.vendors ?? []);
     if (!keepActive || !activeId) setActiveId(plan.products?.[0]?.id ?? null);
@@ -109,6 +114,7 @@ export default function FormulationsPage({ params }: { params: { id: string } })
 
       {active && (
         <div className="space-y-4">
+          <FactPreview key={active.id} tenant={tenant} plan={params.id} product={active}/>
           {active.ingredients.map((i) => (
             <div key={i.id} className="rounded-lg border border-slate-200 bg-white p-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
