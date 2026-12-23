@@ -18,8 +18,9 @@ const pack:Record<string,RegExp>={真空:/真空/,托盘:/托盘/,散装:/散装
 const uses:Record<string,RegExp>={非即食:/非即食|烹饪后|煮熟后|加热后|熟制后|需加热/,即食:/(?<!非)即食|开袋即食|直接食用/,生食:/生食|生吃/};
 const split=(s:string)=>s.split(/[,，、；;。\n或/]/).map(x=>x.trim()).filter(Boolean);
 function polarity(s:string):Fact['polarity']{
+ if(/示例|举例|例如|样例|如采用|如使用|请说明|\bexample\b/i.test(s))return 'uncertain';
  if(/是否|可能|待|拟|不确定|未确定|尚未明确|可选|若|如需|[？?]|二选一|不排除/.test(s))return 'uncertain';
- if(/不加|未加|不投|未投|不涉及|不进行|不使用|不用于|不直接|严禁|取消|未采用|非真空|不抽真空/.test(s))return 'negative';
+ if(/未使用|不加|未加|不投|未投|不涉及|不进行|不使用|不用于|不直接|严禁|取消|未采用|非真空|不抽真空/.test(s))return 'negative';
  return /不采用|不使用|不含|不得|禁止|无需|无须|未用|不添加|未添加|不用|不进行|不挂|取消|不适用|不做|不宜|^未|^无|^非(?!即食)|^不/.test(s)?'negative':'positive';
 }
 const families:[RegExp,string,string][]=[
@@ -159,6 +160,8 @@ export function project(p:Input,scope:Snapshot['scope'],revision:string){
   if(materials[i].role==='待辨识')questions.add(`${part.name}：请提供来源类别、原始物种、处理状态、规格及实际功能。`);
   if(profile.path[1]==='水产'&&!profile.species)questions.add(`${part.name}：请核实具体鱼种、来源、加工状态及供应商致敏信息。`);
   if(profile.category==='gelatin'||profile.category==='phospholipid'||profile.category==='oil'&&profile.allergen)questions.add(`${part.name}：请核实原始来源、精制程度及供应商致敏声明。`);
+  if(profile.category==='algae'&&!evidence?.uses?.length)questions.add(`${part.name}：请核实藻种、组成和实际用途，不凭凝胶形态判定添加剂身份。`);
+  if(profile.functions.includes('液体配料')&&!part.children.length&&!evidence?.specification)questions.add(`${part.name}：请核实是否为复合配料并提供规格或配料表。`);
   if(profile.category==='water'&&!evidence?.uses?.length)questions.add(`${part.name}：请分别核实配方、清洗及浸泡等实际用途与使用点。`);
   return {id,...profile};
  });

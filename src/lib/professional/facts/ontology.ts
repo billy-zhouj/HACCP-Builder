@@ -1,5 +1,6 @@
 // Open-world source families: a material can supply a constituent without proving its dose or legal function.
 const categories={
+ algae:['藻类来源','食用藻类及其制品','藻类物料'],
  fish:['动物源','水产','鱼类'],fishOil:['动物源','水产','鱼油'],fishPart:['动物源','水产','鱼类制品'],
  poultry:['动物源','畜禽','畜禽肉'],egg:['动物源','畜禽','蛋类'],milk:['动物源','乳','乳制品'],
  gelatin:['动物源','蛋白制品','明胶'],wax:['动物源','蜂产品','蜂蜡'],
@@ -15,13 +16,31 @@ type Category=keyof typeof categories;
 export type MaterialEvidence={category?:Category;species?:string;state?:string;specification?:string;uses?:readonly string[];constituents?:readonly string[]};
 type Entry=[RegExp,Category,string?,string?,string?,string?];
 // Pattern, class, role, possible functions, potential allergen source, potential constituents.
+// Compositional fallback: a form alone never establishes a source or additive status.
+const roots:[RegExp,Category][]=[
+ [/^(谷物|杂粮|藜麦|燕麦|小米|大米|糙米|荞麦|高粱|玉米|黑米|薏米|青稞|大麦|稻米)$/,'cereal'],
+ [/^(水果|果实|桂圆|龙眼|红枣|枸杞|苹果|梨|葡萄|荔枝|芒果|蓝莓|草莓|榴莲|菠萝|菠萝蜜|香蕉|黄桃|树莓|猕猴桃|柑橘|火龙果)$/,'fruit'],
+ [/^(食用菌|食用菇|银耳|白木耳|黑木耳|香菇|平菇|猴头菇|杏鲍菇|金针菇|双孢菇|竹荪)$/,'fungus'],
+ [/^(食用藻|海藻|海带|紫菜|裙带菜|螺旋藻|小球藻)$/,'algae']
+];
+const forms:[RegExp,string][]=[
+ [/饮料$|饮$|原浆$|浆$|汁$/,'液体配料'],[/凝胶$|果冻$|泥$|膏$/,'质构配料'],
+ [/颗粒$|粉末$|粉$|粒$|片$|块$|干$/,'固体配料']
+];
+function decompose(name:string,states:string[]):Entry|undefined{
+ const form=forms.find(([re])=>re.test(name));
+ const suffix=form?.[0].exec(name)?.[0];
+ const stem=suffix?name.slice(0,-suffix.length):name;
+ const source=roots.find(([re])=>re.test(stem));
+ if(!source)return;
+ if(suffix)states.push(suffix);
+ return [source[0],source[1],'原料',form?.[1]??'食品配料'];
+}
 const entries:Entry[]=[
  [/^(?:深海|海洋)?(?:鱼|鳕鱼|沙丁鱼|金枪鱼|三文鱼)油$/,'fishOil','原料','油脂、成分来源','鱼','DHA、EPA'],
  [/^(?:鱼胶|花胶|鱼鳔|鱼肚|鱼皮|鱼骨粉)$/,'fishPart','原料','食品配料','鱼'],
  [/^(?:鲑鱼|三文鱼|金枪鱼|草鱼|鳙鱼|鲤鱼|鲫鱼|罗非鱼|鲭鱼|鲈鱼|鳕鱼|鱼)(?:肉|片|糜)?$/,'fish','原料','食品配料','鱼'],
- [/^(?:藜麦|燕麦|小米|大米|糙米|荞麦|高粱|玉米|黑米|薏米)(?:粒|粉|片)?$/,'cereal'],
- [/^(?:桂圆|龙眼|红枣|枸杞|苹果|梨|葡萄|荔枝|芒果|蓝莓|草莓)(?:肉|干|片|粒|泥|汁)?$/,'fruit'],
- [/^(?:银耳|白木耳|黑木耳|香菇|平菇|猴头菇|杏鲍菇)(?:片|粉|干)?$/,'fungus'],
+ [/^(?:桂圆|龙眼|红枣|枸杞|苹果|梨|葡萄|荔枝|芒果|蓝莓|草莓)肉$/,'fruit'],
  [/^(?:水|纯净水|纯化水|饮用水|配方用水|配料水|矿泉水)$/,'water','配方用水','配方、清洗、浸泡'],
  [/^(?:食用)?(?:鱼|猪|牛)?明胶$/,'gelatin','辅料','成膜、胶凝'],[/^(甘油|丙三醇)$/,'polyol','辅料','增塑、保湿'],
  [/^(蜂蜡|黄蜂蜡|白蜂蜡)$/,'wax','辅料','助悬、稳定'],[/^(?:大豆|蛋黄)?(?:卵磷脂|磷脂)$/,'phospholipid','原料','成分来源、乳化',undefined,'磷脂酰胆碱'],
@@ -37,7 +56,7 @@ export function identify(text:string,identity?:string,h:MaterialEvidence={}){
  const states:string[]=[];let name=text.trim().replace(/\s+/g,'');
  const blocked=/不含|可能|未添加|待定|共线|疑似|不使用|[?？]|^非/.test(name);
  if(!blocked)for(;;){const prefix=name.match(/^(冷冻|速冻|生鲜|干制|熟制|干燥|冻干|精炼|精制|浓缩|养殖|捕捞|野生)/)?.[0];if(!prefix)break;states.push(prefix);name=name.slice(prefix.length);}
- const hit=blocked?undefined:entries.find(([re])=>re.test(name));
+ const hit=blocked?undefined:entries.find(([re])=>re.test(name))??decompose(name,states);
  const inferred=hit?.[1]??(identity&&Object.hasOwn(inherited,identity)?inherited[identity]:undefined);
  const conflict=!!(inferred&&h.category&&inferred!==h.category);
  const category=h.category??inferred;

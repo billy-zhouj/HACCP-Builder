@@ -26,7 +26,7 @@ const pairs:Record<string,string>={'（':'）','(':')','【':'】','[':']'};
 export function parsePart(raw:string,depth=0):Part{
  const text=raw.trim(),start=text.search(/[（(【\[]/),name=(start<0?text:text.slice(0,start)).trim();
  const part:Part={raw,name,children:[],unclear:false};
- if(!name||depth>6||text.length>4096||/不含|可能|未添加|不使用|无添加|香精味|[?？]/.test(name))return {...part,unclear:true};
+ if(!name||depth>6||text.length>4096||/示例|例如|可选|假设|未使用|不含|可能|未添加|不使用|无添加|香精味|[?？]/.test(name)||/^[（(【\[]\s*(?:示例|可选|未使用|不使用|未添加|不添加|不适用|待定|仅供参考)/.test(text.slice(start)))return {...part,unclear:true};
  const match=rules.find(([re])=>re.test(name));
  if(match){const [,identity,role,allergen,check]=match;Object.assign(part,{identity,role,allergen,check});}
  const profile=identify(name);
