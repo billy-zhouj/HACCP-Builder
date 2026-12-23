@@ -36,16 +36,18 @@ import {previewReview,type Mark,type Marks} from '@/lib/professional/facts/revie
 type Props={product:Input;tenant:string;plan:string};
 export default function FactPreview(props:Props){
  if(process.env.NEXT_PUBLIC_R3_FACTS!=='1')return null;
- return <Preview {...props}/>;
+ return <Preview key={JSON.stringify([props.plan,props.tenant,props.product])} {...props}/>;
 }
 function Preview({product,tenant,plan}:Props){
  const [open,setOpen]=useState(false);
+ const [extra,setExtra]=useState({indicators:'',analysisConsumer:'',serving:'',packageDetails:''});
  let report:Projection|undefined;
  if(open)try{
-  report=project(product,{tenant,plan,product:product.id,scenario:'base'},'screen-v1');
+  report=project({...product,...Object.fromEntries(Object.entries(extra).filter(([,v])=>v.trim()))},{tenant,plan,product:product.id,scenario:'base'},'screen-v3');
  }catch{ /* Keep the R2 editor available when historic route references are invalid. */ }
  return <section className="my-3 rounded-lg border border-teal-200 bg-teal-50 p-3 text-sm text-slate-800">
   <button type="button" aria-expanded={open} className="font-semibold text-teal-800" onClick={()=>setOpen(!open)}>{open?'收起':'展开'}产品与物料核对 · 试用</button>
+  {open&&<details><summary>补充核对依据（临时输入，刷新或切换后清空）</summary>{(['indicators','analysisConsumer','serving','packageDetails'] as const).map((k,i)=><label className="block py-1" key={k}>{['营养及标志性成分指标','危害分析采用的人群','食用量原文','包装组件清单'][i]} <input className="rounded border p-1" value={extra[k]} onChange={e=>setExtra({...extra,[k]:e.target.value})}/></label>)}</details>}
   {open&&(report?<Review key={JSON.stringify([report.scope,report.facts,report.edges])} report={report}/>:<p role="alert">未执行核对，请检查产品归属和工艺路线中的物料引用。原有编辑不受影响。</p>)}
  </section>;
 }
@@ -61,6 +63,8 @@ function Review({report:r}:{report:Projection}){
  return <div className="mt-2 space-y-3">
   <p className="text-xs">仅核对当前页面，不保存、不改变计划或危害分析。收起、切换产品、资料变化或刷新后重置。</p>
   <p>包装选项：{r.packaging.join(' / ')||'待核实'}　用途：{r.uses.join(' / ')||'待核实'}</p>
+  {r.components.length>0&&<p>组件候选：{r.components.map(x=>x.type+' · '+x.role).join('；')}</p>}
+  {r.issues.map(x=><p className="rounded border border-amber-300 bg-white p-2" key={x.text}>{x.text}</p>)}
   <details><summary className="cursor-pointer">产品属性与原文来源</summary>
    {r.facts.filter(f=>f.subject===r.scope.product).map(f=>{
     const label=`${f.predicate}：${f.value??'待补充'}`;
@@ -70,6 +74,8 @@ function Review({report:r}:{report:Projection}){
   </details>
   {r.materials.map(m=><div key={m.id} className="rounded bg-white p-2">
    <strong>{m.name}</strong> · {m.registered?'配方已登记':'非配方候选'} · {m.identity} / {m.role}
+   {r.profilesByMaterial.filter(x=>x.id===m.id).map(x=><div className="text-xs text-slate-600" key={x.id}>{x.path.join(' / ')} {x.states.join('、')} {x.species} {x.functions.length>0&&`· 功能候选：${x.functions.join('、')}`} {x.conflict&&' · 登记与推断冲突'}</div>)}
+   {r.constituents.filter(x=>x.material===m.id).map((x,i)=><p key={i}>成分线索：{x.component} · {x.indirect?'复合带入':'一级物料'}，含量待核实</p>)}
    {r.composition.filter(c=>c.id===m.id&&c.part.children.length>0).map(c=><div key={c.id}>括注子成分候选（不等于直接投料）<Children part={c.part}/></div>)}
    {r.allergens.filter(a=>a.material===m.id).map(a=><p key={a.source}>致敏来源候选：{a.group} · {a.origin}{a.conflict?' · 登记未勾选，请核实':''}</p>)}
    {m.registered&&r.facts.filter(f=>f.subject===m.id&&f.predicate==='角色'&&f.state==='inferred').map(f=><div key={f.id} className="mt-1 flex justify-between gap-2"><span>按名称推测角色</span>{picker(f.id,m.name+'角色')}</div>)}

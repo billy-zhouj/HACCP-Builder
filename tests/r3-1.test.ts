@@ -39,6 +39,35 @@ test('登记角色优先，未勾选与名称候选不互相覆盖',()=>{
 test('包装材质与形态保留，否定和不确定项除外',()=>{
  assert.deepEqual(run({packagingType:'卷膜、PET透明盒、注塑盒、铁罐、可能散装、不采用真空'}).packaging,['卷膜','PET盒','注塑盒','铁罐']);
 });
+test('来源和状态分层，不由名称猜定物种',()=>{
+ const x=recipe('冷冻养殖草鱼片');assert.deepEqual(x.profilesByMaterial[0].states,['冷冻','养殖']);assert.equal(x.profilesByMaterial[0].species,'草鱼');
+ assert.equal(recipe('鱼胶').profilesByMaterial[0].species,undefined);assert.equal(recipe('鱼胶').allergens[0].group,'鱼');
+});
+test('未知商品名可用企业规格补充，保留多用途，不虚构角色',()=>{
+ const r=run({ingredients:[{id:'m',name:'基料甲',evidence:{category:'fruit',state:'冻干',uses:['浸泡','配料'],specification:'企业规格A'}}]});
+ assert.equal(r.materials[0].role,'待辨识');assert.equal(r.profilesByMaterial[0].path[0],'植物源');assert.equal(r.facts.filter(f=>f.predicate==='登记用途').length,2);
+});
+test('营养角色与实际用途分离，复合带入不直接投料',()=>{
+ const r=run({name:'维生素DE钙补充剂',ingredients:[{id:'m',name:'预拌粉（VD3、柠檬酸钙）'}]});
+ assert.equal(r.issues.length,1);assert.match(r.issues[0].text,/维生素E/);assert.ok(r.constituents.every(x=>x.indirect));assert.equal(r.constituents.length,2);
+ assert.equal(recipe('乳酸锌').allergens.length,0);assert.deepEqual(recipe('VE').profilesByMaterial[0].functions,['营养成分来源','抗氧化']);
+});
+test('负面或不确定成分不填补来源缺口',()=>{
+ for(const name of ['可能含VD','不含VD','VD味香精','未添加VD'])assert.equal(recipe(name).constituents.length,0);
+});
+test('限制人群与一般消费者冲突，补充证据触发指标对照',()=>{
+ const r=run({name:'锌补充剂',ingredients:[{id:'m',name:'葡萄糖酸锌'}],indicators:'维生素E',intendedConsumer:'适宜人群：成人；不适宜人群：孕妇及乳母',analysisConsumer:'一般消费者'});
+ assert.deepEqual(r.people.exclude,['孕妇及乳母']);assert.deepEqual(r.issues.map(x=>x.code).sort(),['audience','indicator','source']);
+});
+test('仅明确列出配套组件才提出配对，外包材验收不默认直接接触',()=>{
+ const r=run({packagingType:'铝碗、礼盒',packageDetails:'铝盖、勺子',processSteps:[{id:'s',name:'外包装材料验收'}]});
+ assert.equal(r.pair?.confirmed,false);assert.equal(r.components.length,4);assert.equal(r.edges.length,0);
+ assert.equal(run({packagingType:'铝碗',packageDetails:'不使用铝盖'}).pair,null);assert.equal(run({packagingType:'铝碗'}).pair,null);
+});
+test('冲突分类不擅用推断成分，显式信息保留',()=>{
+ const r=run({ingredients:[{id:'m',name:'碳酸钙',functionalRole:'企业登记',evidence:{category:'fruit'}}]});
+ assert.ok(r.profilesByMaterial[0].conflict);assert.equal(r.constituents.length,0);assert.equal(r.materials[0].role,'企业登记');
+});
 const familyScope={tenant:'t',plan:'p',scenario:'trial'};
 test('共性建议不覆盖产品，缺配方不借用相邻产品，问题合并保留归属',()=>{
  const p={...base,ingredients:[{id:'m',name:'腰果'}],packagingType:'袋装'};

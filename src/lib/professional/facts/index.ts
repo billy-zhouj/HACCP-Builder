@@ -3,8 +3,10 @@ import {z} from 'zod';
 import {parsePart,walkParts,type Part} from './composition';
 
 type Named={id:string;name:string;productId?:string};
-type Material=Named & {functionalRole?:string|null;supplierVendorId?:string|null;countryOfOrigin?:string|null;isAllergen?:boolean;allergenType?:string|null};
+import {identify,targets,audience,packageRoles,type MaterialEvidence} from './ontology';
+type Material=Named & {evidence?:MaterialEvidence;functionalRole?:string|null;supplierVendorId?:string|null;countryOfOrigin?:string|null;isAllergen?:boolean;allergenType?:string|null};
 export type Input=Named & {
+ indicators?:string;analysisConsumer?:string;serving?:string;packageDetails?:string;
  planId?:string; qualityContext?:unknown; ingredients:readonly Material[]; processSteps:readonly Named[];
  foodCategory?:string|null;foodSubcategory?:string|null;productDescription?:string|null;
  intendedUse?:string|null;intendedConsumer?:string|null;packagingType?:string|null;shelfLifeAndStorage?:string|null;
@@ -12,7 +14,7 @@ export type Input=Named & {
 const routeInput=z.object({routes:z.array(z.object({step:z.string(),inputs:z.array(z.string())}))});
 const fields={name:'产品',foodCategory:'大类',foodSubcategory:'子类',productDescription:'产品描述',intendedConsumer:'消费人群',packagingType:'包装原文',intendedUse:'用途原文',shelfLifeAndStorage:'保质期与储存'} as const;
 const profiles:Record<string,RegExp>={物种:/罗非鱼|鲭鱼|鲈鱼|鳕鱼|鸡|猪|牛肉|苹果|花生|小麦/g,来源:/养殖|野生|捕捞|种植/g,形态:/鱼片|鱼排|鱼柳|鱼块|肉片|粉末|饮料|果汁/g,状态:/生鲜|生制|熟制|发酵|干制/g};
-const pack:Record<string,RegExp>={真空:/真空/,托盘:/托盘/,散装:/散装/,气调:/气调|充气/,罐装:/罐装/,瓶装:/瓶装/,袋装:/袋装/,卷膜:/卷膜/,PET盒:/PET\s*(?:透明)?盒/i,注塑盒:/注塑盒/,铁罐:/铁罐|马口铁罐/,复合膜:/复合膜/,纸箱:/瓦楞纸箱/};
+const pack:Record<string,RegExp>={真空:/真空/,托盘:/托盘/,散装:/散装/,气调:/气调|充气/,罐装:/罐装/,瓶装:/瓶装/,袋装:/袋装/,卷膜:/卷膜/,PET盒:/PET\s*(?:透明)?盒/i,注塑盒:/注塑盒/,铁罐:/铁罐|马口铁罐/,复合膜:/复合膜/,纸箱:/纸箱/,纸盒:/纸盒/,礼盒:/礼盒/,塑料瓶:/塑料瓶/,玻璃瓶:/玻璃瓶/,瓶盖:/瓶盖/,铝碗:/铝碗/,铝盖:/铝盖/,勺子:/勺子/};
 const uses:Record<string,RegExp>={非即食:/非即食|烹饪后|煮熟后|加热后|熟制后|需加热/,即食:/(?<!非)即食|开袋即食|直接食用/,生食:/生食|生吃/};
 const split=(s:string)=>s.split(/[,，、；;。\n或/]/).map(x=>x.trim()).filter(Boolean);
 function polarity(s:string):Fact['polarity']{
@@ -28,9 +30,11 @@ const families:[RegExp,string,string][]=[
 ];
 function classify(m:Material,part:Part){
  const match=!part.unclear&&!/^(非|无|不|未)|味(?:粉|剂|料)$/.test(part.name)?families.find(([pattern])=>pattern.test(part.name)):undefined;
- return {id:m.id,name:m.name,registered:true,identity:part.identity??match?.[1]??part.name,role:m.functionalRole?.trim()||part.role||match?.[2]||'待辨识'};
+ const path=m.evidence?.category?identify('',undefined,m.evidence).path:[];
+ const fallback=path.length?path[2]:undefined;
+ return {id:m.id,name:m.name,registered:true,identity:part.identity??match?.[1]??fallback??part.name,role:m.functionalRole?.trim()||part.role||match?.[2]||'待辨识'};
 }
-const contacts:[RegExp,string,string][]=[[/挂冰衣|镀冰|包冰/,'挂冰衣用水或冰','加工投入物'],[/清洗|漂洗|喷淋/,'清洗用水','加工投入物'],[/包装|封口|灌装/,'食品接触包装材料','接触材料']];
+const contacts:[RegExp,string,string][]=[[/挂冰衣|镀冰|包冰/,'挂冰衣用水或冰','加工投入物'],[/清洗|漂洗|喷淋/,'清洗用水','加工投入物'],[/包装|封口|灌装|装瓶/,'食品接触包装材料','接触材料']];
 
 // Project only one authorized product. No persistence or hazard decisions in this layer.
 export function project(p:Input,scope:Snapshot['scope'],revision:string){
@@ -56,7 +60,7 @@ export function project(p:Input,scope:Snapshot['scope'],revision:string){
  for(const c of split(p.shelfLifeAndStorage??''))for(const word of c.match(/冷冻|冷藏|常温|\d+(?:\.\d+)?\s*(?:年|个月|月|天|日)/g)??[])
   put(p.id,/^\d/.test(word)?'期限':'储存',word,'shelfLifeAndStorage','inferred',polarity(c));
  put(p.id,'市场',null,'market','unknown','uncertain');
- function alternatives(k:'packagingType'|'intendedUse',label:string,dict:Record<string,RegExp>){
+ function alternatives(k:'packagingType'|'intendedUse'|'packageDetails',label:string,dict:Record<string,RegExp>){
   const found=new Set<string>(),excluded=new Set<string>();
   for(const clause of split(p[k]??'')){
    const sign=polarity(clause);let matched=false;
@@ -127,13 +131,60 @@ export function project(p:Input,scope:Snapshot['scope'],revision:string){
   }else questions.add(`${m.name}的实际用途和投入或接触位置是什么？`);
  }
  for(const s of p.processSteps)for(const [re,name,role] of contacts){
-  if(!split(s.name).some(c=>polarity(c)==='positive'&&re.test(c)))continue;
+  if(!split(s.name).some(c=>polarity(c)==='positive'&&re.test(c)&&!(role==='接触材料'&&/外包装|包(?:装)?材.*(?:验收|储存|存放|消毒)|包装消毒/.test(c))))continue;
   const id='aux:'+key(s.id,name);entities[id]=name;
   materials.push({id,name,role,identity:name,registered:false});
   link(id,s.id,[put(id,'接触物候选',name,`processSteps.${s.id}.name`,'inferred','uncertain')],false,'contact');
   questions.add(`“${s.name}”是否直接接触${name}？如有，请核对来源及用途。`);
  }
+ // Enrich without changing recipe or promoting a proposed function to a registered input.
+ const constituents:{material:string;component:string;locator:string;indirect:boolean}[]=[];
+ const profilesByMaterial=composition.map(({id,part},i)=>{
+  const evidence=p.ingredients[i].evidence,base=`ingredients.${id}.`,profile=identify(part.unclear?'':part.name,materials[i].identity,evidence);
+  const add=(component:string,locator:string,indirect:boolean,explicit=false)=>{
+   constituents.push({material:id,component,locator,indirect});
+   put(id,explicit?'登记成分':'成分来源候选',component,locator,explicit?'explicit':'inferred');
+  };
+  if(profile.conflict){put(id,'来源分类矛盾',profile.path.join('/'),base+'evidence.category','conflict','uncertain');questions.add(`${part.name}：登记分类与名称不一致，请核实来源。`);}
+  if(profile.path.length)put(id,'分类路径',profile.path.join('/'),base+(evidence?.category?'evidence.category':'name'),'inferred');
+  for(const state of profile.states)put(id,'状态或来源',state,base+'name','inferred');
+  if(profile.species)put(id,'物种或原料来源',profile.species,base+(evidence?.species?'evidence.species':'name'),evidence?.species?'explicit':'inferred');
+  for(const field of ['state','specification'] as const)if(evidence?.[field])put(id,field==='state'?'登记状态':'登记规格',evidence[field]!,base+'evidence.'+field);
+  for(const use of evidence?.uses??[])put(id,'登记用途',use,base+'evidence.uses');
+  for(const use of profile.functions)put(id,'功能候选',use,base+'name','inferred');
+  for(const c of evidence?.constituents??[])add(c,base+'evidence.constituents',false,true);
+  if(!profile.conflict&&!part.unclear)walkParts(part,(node,suffix)=>{
+   if(!node.unclear)for(const c of identify(node.name).components)add(c,base+'name'+suffix,!!suffix);
+  });
+  if(materials[i].role==='待辨识')questions.add(`${part.name}：请提供来源类别、原始物种、处理状态、规格及实际功能。`);
+  if(profile.path[1]==='水产'&&!profile.species)questions.add(`${part.name}：请核实具体鱼种、来源、加工状态及供应商致敏信息。`);
+  if(profile.category==='gelatin'||profile.category==='phospholipid'||profile.category==='oil'&&profile.allergen)questions.add(`${part.name}：请核实原始来源、精制程度及供应商致敏声明。`);
+  if(profile.category==='water'&&!evidence?.uses?.length)questions.add(`${part.name}：请分别核实配方、清洗及浸泡等实际用途与使用点。`);
+  return {id,...profile};
+ });
+ const people=audience(p.intendedConsumer??'');
+ for(const [key,list] of Object.entries(people))for(const text of list)put(p.id,key==='exclude'?'限制人群':key==='include'?'适宜人群':'人群待核实',text,'intendedConsumer',key==='uncertain'?'unknown':'inferred',key==='uncertain'?'uncertain':'positive');
+ for(const k of ['analysisConsumer','indicators','serving','packageDetails'] as const)if(p[k])put(p.id,({analysisConsumer:'分析对象',indicators:'产品指标',serving:'食用量',packageDetails:'包装组件原文'})[k],p[k]!,k);
+ const issues:{code:string;text:string;fields:string[]}[]=[];
+ function flag(code:string,text:string,...fields:string[]){issues.push({code,text,fields});questions.add(text);put(p.id,'一致性待核实',text,fields.join('+'),'unknown','uncertain');}
+ if((people.exclude.length||people.include.some(t=>/成人|以上|以下|儿童|需要补充|偏高|低下/.test(t)))&&/^(一般消费者|普通人群)$/.test(p.analysisConsumer?.trim()??''))flag('audience','分析采用一般人群，请核实与产品适用及限制人群是否一致。','intendedConsumer','analysisConsumer');
+ if(people.exclude.length)questions.add('请核对标签版本、不适宜人群提示及误用风险。');
+ const nutrition=/保健食品|营养补充|软胶囊|补充剂/.test(p.name+(p.productDescription??''))||!!p.indicators;
+ if(nutrition){
+  const expected=targets([p.name,...people.include.filter(x=>x.includes('补充'))].join('；')),indicators=targets(p.indicators??'');
+  for(const c of new Set([...expected,...indicators])){
+   if(!constituents.some(x=>x.component===c))flag('source',`${c}：配方中未识别明确来源，请核实复合带入、规格或文件遗漏。`,'name','intendedConsumer','ingredients','indicators');
+   if(p.indicators?.trim()&&expected.includes(c)&&!indicators.includes(c))flag('indicator',`${c}：所给指标中未见对应项目，请核实指标范围。`,'name','intendedConsumer','indicators');
+  }
+  if(!p.serving?.trim())questions.add('请核实单份规格、每日食用量、成分含量及换算依据，不以投入量代替摄入量。');
+ }
+ const details=p.packageDetails?alternatives('packageDetails','组件',pack):[];
+ const negated=new Set(facts.filter(f=>['组件','包装'].includes(f.predicate)&&f.polarity!=='positive').map(f=>f.value));
+ const components=[...new Set([...packaging,...details])].filter(t=>!negated.has(t)).flatMap(type=>packageRoles[type]?[{type,role:packageRoles[type]}]:[]);
+ const containers=components.filter(c=>c.role==='容器'),closures=components.filter(c=>c.role==='封闭组件');
+ const pair=containers.length===1&&closures.length===1&&((containers[0].type==='铝碗'&&closures[0].type==='铝盖')||(containers[0].type.endsWith('瓶')&&closures[0].type==='瓶盖'))?{container:containers[0].type,closure:closures[0].type,confirmed:false}:null;
+ if(pair)questions.add(`请确认${pair.container}与${pair.closure}是否配套、对应规格及密封依据。`);
  const snapshot:Snapshot={scope:{...scope},revision,entities,facts,edges};
- return {...snapshot,materials,composition,allergens,packaging,uses:useList,questions:[...questions]};
+ return {...snapshot,profilesByMaterial,people,issues,components,pair,constituents,materials,composition,allergens,packaging,uses:useList,questions:[...questions]};
 }
 export type Projection=ReturnType<typeof project>;

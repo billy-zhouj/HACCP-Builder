@@ -1,4 +1,5 @@
 // Ingredient evidence only. A name match neither validates a label nor establishes shared equipment.
+import {identify} from './ontology';
 type Rule=[RegExp,string,string,string?,string?];
 const rules:Rule[]=[
  [/^(?:夏威夷果|澳洲坚果|核桃|碧根果|山核桃|杏仁|扁桃仁|榛子|开心果|腰果|巴旦木|松子)(?:仁|片|碎|粉|酱)?$/,'坚果','原料','坚果','核实生熟状态、供应商处理、硬壳异物控制和烘烤前后投入位置'],
@@ -28,6 +29,8 @@ export function parsePart(raw:string,depth=0):Part{
  if(!name||depth>6||text.length>4096||/不含|可能|未添加|不使用|无添加|香精味|[?？]/.test(name))return {...part,unclear:true};
  const match=rules.find(([re])=>re.test(name));
  if(match){const [,identity,role,allergen,check]=match;Object.assign(part,{identity,role,allergen,check});}
+ const profile=identify(name);
+ if(!match&&profile.identity)Object.assign(part,{identity:profile.identity,role:profile.role,allergen:profile.allergen});
  if(start<0)return {...part,unclear:/[）)】\]、，,]/.test(text)};
  const stack:string[]=[],items:string[]=[];let from=start+1;
  for(let i=start;i<text.length;i++){
