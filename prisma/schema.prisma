@@ -464,6 +464,7 @@ model Plan {
   factVersions      FactVersion[]
   revisions         PlanRevision[]
   reanalyses        PlanReanalysis[]
+  evidenceVersions  PlanEvidence[]
 
   @@index([userId])
   @@index([organizationId, siteId])
@@ -774,6 +775,31 @@ model PlanExport {
 // Revisions are appended rather than edited in place. Approved snapshots are
 // immutable in application code; the legacy Plan/Product/ProcessStep rows stay
 // readable as the old representation and are never rewritten by this layer.
+model PlanEvidence {
+  id String @id @default(cuid())
+  planId String
+  plan Plan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  series String
+  revision Int
+  productId String?
+  payload Json
+  actor String
+  createdAt DateTime @default(now())
+  decisions EvidenceReview[]
+  @@unique([planId, series, revision])
+}
+
+model EvidenceReview {
+  id String @id @default(cuid())
+  sourceId String
+  source PlanEvidence @relation(fields:[sourceId], references:[id], onDelete: Cascade)
+  position Int
+  decision String
+  actor String
+  createdAt DateTime @default(now())
+  @@index([sourceId, position])
+}
+
 model PlanReanalysis {
   id        String   @id @default(cuid())
   planId    String

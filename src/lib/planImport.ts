@@ -14,7 +14,9 @@ export type Anchor = {
   hold?: string;
   transcription?: { by: string; time: string };
 };
+import {drawingEvidence,type DrawingEvidence} from './professional/facts/drawing';
 export type Source = {
+  drawing?:DrawingEvidence;
   name: string;
   sha256: string;
   parser: string;
@@ -361,6 +363,7 @@ export async function parsePlan(name: string, bytes: Uint8Array): Promise<Source
     if (source.template) source.issues.push("模板仅供参考，不生成业务候选");
     const xml = await part(zip, "word/document.xml");
     const body = child(child(readXml(xml), "w:document"), "w:body");
+    if(xml.includes('wps:wsp')&&!source.template&&!source.example)source.drawing=drawingEvidence(body);
     let p = 0,
       t = 0;
     for (const e of body.elements ?? []) {

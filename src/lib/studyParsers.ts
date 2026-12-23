@@ -6,6 +6,7 @@
 // existing DOCX/DOTX extractor and adds structured locators; XLSX and PDF use
 // workbook/text-layer extraction and leave image/scanned/legacy formats for
 // manual positioning.
+import {vectorFlow,rasterFlow} from './professional/facts/pdfFlow';
 import ExcelJS from "exceljs";
 import JSZip from "jszip";
 import { xml2js, type Element } from "xml-js";
@@ -25,6 +26,8 @@ export type StudyParsedAnchor = {
 };
 
 export type StudyParseResult = {
+  drawing?:import('./professional/facts/drawing').DrawingEvidence;
+  flowPages?: {page:number;images:number;paths:number;vector?:ReturnType<typeof vectorFlow>;raster?:ReturnType<typeof rasterFlow>}[];
   parser: string;
   status: "PARSED" | "PARTIAL" | "FAILED";
   issues: string[];
@@ -228,6 +231,7 @@ async function parseWord(name: string, bytes: Uint8Array): Promise<StudyParseRes
     parser: source.parser,
     status: statusFor(anchors.length, source.issues.length),
     issues: source.issues,
+    drawing: source.drawing,
     anchors,
   };
 }
@@ -467,6 +471,7 @@ async function parsePdf(bytes: Uint8Array): Promise<StudyParseResult> {
     const anchors: StudyParsedAnchor[] = [];
     const issues: string[] = [];
     const pagesWithoutText: number[] = [];
+    const flowPages:NonNullable<StudyParseResult['flowPages']>=[];
     for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
       const page = await pdf.getPage(pageNumber);
       const content = await page.getTextContent();
@@ -487,6 +492,26 @@ async function parsePdf(bytes: Uint8Array): Promise<StudyParseResult> {
         continue;
       }
       const lines = pdfLines(items);
+      if(flowPages.length<12&&/工艺流程图/.test(items.map(t=>t.str).join('').replace(/\s/g,''))){
+        try{
+          const {fnArray,argsArray}=await page.getOperatorList(),ops=pdfjs.OPS;
+          const count=(op:number)=>fnArray.filter((x:number)=>x===op).length;
+          const info:NonNullable<StudyParseResult['flowPages']>[number]={page:pageNumber,images:count(ops.paintImageXObject)+count(ops.paintInlineImageXObject),paths:count(ops.constructPath)};
+          flowPages.push(info);
+          if(!page.rotate&&!count(ops.transform)&&info.paths<=400){
+            info.vector=vectorFlow(pageNumber,items,fnArray.flatMap((op:number,i:number)=>{
+              if(op!==ops.constructPath||![ops.stroke,ops.fill,ops.eoFill].includes(fnArray[i+1]))return [];
+              const [commands,v]=argsArray[i];
+              return (commands.length===2)===(fnArray[i+1]===ops.stroke)?[{id:`P${pageNumber}:OP${i}`,ops:commands,v}]:[];
+            }));
+          }
+          if(info.images===1&&count(ops.paintImageXObject)){
+            const id=argsArray[fnArray.indexOf(ops.paintImageXObject)][0];
+            const img=await new Promise<any>(resolve=>{const timer=setTimeout(()=>resolve(null),1200);page.objs.get(id,(v:unknown)=>{clearTimeout(timer);resolve(v);});});
+            if(img?.data)info.raster=rasterFlow(pageNumber,img);
+          }
+        }catch{issues.push(`第${pageNumber}页图形未解析，请核对原图`);}
+      }
       const pageWidth = page.view ? Math.abs(page.view[2] - page.view[0]) : null;
       const pageHeight = page.view ? Math.abs(page.view[3] - page.view[1]) : null;
       lines.forEach((line, lineIndex) => {
@@ -534,6 +559,7 @@ async function parsePdf(bytes: Uint8Array): Promise<StudyParseResult> {
     if (anchors.length) {
       return {
         parser: "m1-pdf-1",
+        flowPages,
         status: statusFor(anchors.length, issues.length),
         issues,
         anchors,
