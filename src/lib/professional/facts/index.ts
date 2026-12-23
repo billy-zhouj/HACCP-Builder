@@ -1,5 +1,6 @@
 import type {Fact, Edge, Snapshot} from '../../../../benchmark/r3/contracts';
 import {z} from 'zod';
+import {parsePart,walkParts,type Part} from './composition';
 
 type Named={id:string;name:string;productId?:string};
 type Material=Named & {functionalRole?:string|null;supplierVendorId?:string|null;countryOfOrigin?:string|null;isAllergen?:boolean;allergenType?:string|null};
@@ -11,7 +12,7 @@ export type Input=Named & {
 const routeInput=z.object({routes:z.array(z.object({step:z.string(),inputs:z.array(z.string())}))});
 const fields={name:'产品',foodCategory:'大类',foodSubcategory:'子类',productDescription:'产品描述',intendedConsumer:'消费人群',packagingType:'包装原文',intendedUse:'用途原文',shelfLifeAndStorage:'保质期与储存'} as const;
 const profiles:Record<string,RegExp>={物种:/罗非鱼|鲭鱼|鲈鱼|鳕鱼|鸡|猪|牛肉|苹果|花生|小麦/g,来源:/养殖|野生|捕捞|种植/g,形态:/鱼片|鱼排|鱼柳|鱼块|肉片|粉末|饮料|果汁/g,状态:/生鲜|生制|熟制|发酵|干制/g};
-const pack:Record<string,RegExp>={真空:/真空/,托盘:/托盘/,散装:/散装/,气调:/气调|充气/,罐装:/罐装/,瓶装:/瓶装/,袋装:/袋装/};
+const pack:Record<string,RegExp>={真空:/真空/,托盘:/托盘/,散装:/散装/,气调:/气调|充气/,罐装:/罐装/,瓶装:/瓶装/,袋装:/袋装/,卷膜:/卷膜/,PET盒:/PET\s*(?:透明)?盒/i,注塑盒:/注塑盒/,铁罐:/铁罐|马口铁罐/,复合膜:/复合膜/,纸箱:/瓦楞纸箱/};
 const uses:Record<string,RegExp>={非即食:/非即食|烹饪后|煮熟后|加热后|熟制后|需加热/,即食:/(?<!非)即食|开袋即食|直接食用/,生食:/生食|生吃/};
 const split=(s:string)=>s.split(/[,，、；;。\n或/]/).map(x=>x.trim()).filter(Boolean);
 function polarity(s:string):Fact['polarity']{
@@ -25,9 +26,9 @@ const families:[RegExp,string,string][]=[
  [/挂冰衣用水|清洗水|加工用冰/,'水或冰','加工投入物'],[/返工|回用料/,'返工物料','返工物料'],[/加工助剂/,'加工助剂','加工投入物'],
  [/罗非鱼|鲭鱼|鲈鱼|鳕鱼|鱼肉/,'鱼类','原料'],[/鸡肉|牛肉|猪肉/,'畜禽肉','原料'],[/面粉|小麦粉/,'小麦粉','原料'],[/食盐|白砂糖|调味料/,'调味原料','辅料'],[/^水$|饮用水|配料水/,'水','配方用水']
 ];
-function classify(m:Material){
- const match=families.find(([pattern])=>pattern.test(m.name));
- return {id:m.id,name:m.name,registered:true,identity:match?.[1]??m.name,role:m.functionalRole?.trim()||match?.[2]||'待辨识'};
+function classify(m:Material,part:Part){
+ const match=!part.unclear&&!/^(非|无|不|未)|味(?:粉|剂|料)$/.test(part.name)?families.find(([pattern])=>pattern.test(part.name)):undefined;
+ return {id:m.id,name:m.name,registered:true,identity:part.identity??match?.[1]??part.name,role:m.functionalRole?.trim()||part.role||match?.[2]||'待辨识'};
 }
 const contacts:[RegExp,string,string][]=[[/挂冰衣|镀冰|包冰/,'挂冰衣用水或冰','加工投入物'],[/清洗|漂洗|喷淋/,'清洗用水','加工投入物'],[/包装|封口|灌装/,'食品接触包装材料','接触材料']];
 
@@ -75,7 +76,10 @@ export function project(p:Input,scope:Snapshot['scope'],revision:string){
  if(packaging.length>1||useList.length>1)questions.add('各包装、用途与产品规格如何对应？不要默认所有组合均适用。');
  if(!p.shelfLifeAndStorage?.trim())questions.add('不同规格的储存条件及期限是什么？');
  if(!p.ingredients.length)questions.add('请核实配方中实际使用的原辅料。');
- const materials=p.ingredients.map(classify);
+ const composition=p.ingredients.map(m=>({id:m.id,part:parsePart(m.name)}));
+ const materials=p.ingredients.map((m,i)=>classify(m,composition[i].part));
+ const allergens:{material:string;group:string;origin:'直接配料'|'子成分';source:string;conflict:boolean}[]=[];
+ if(p.shelfLifeAndStorage?.trim()&&!facts.some(f=>f.predicate==='期限'&&f.polarity==='positive'))questions.add('请核实各规格实际保质期。');
  const routes=p.qualityContext==null?[]:routeInput.parse(p.qualityContext).routes;
  const stepIds=new Set(p.processSteps.map(s=>s.id)),materialIds=new Set(materials.map(m=>m.id));
  if(new Set(routes.map(r=>r.step)).size!==routes.length||routes.some(r=>!stepIds.has(r.step)||new Set(r.inputs).size!==r.inputs.length||r.inputs.some(id=>!materialIds.has(id))))throw Error('路线引用无效');
@@ -89,6 +93,22 @@ export function project(p:Input,scope:Snapshot['scope'],revision:string){
   put(m.id,'身份',m.identity,path+'name','inferred');
   put(m.id,'角色',m.role,path+(raw.functionalRole?'functionalRole':'name'),raw.functionalRole?'explicit':'inferred');
   for(const k of ['supplierVendorId','countryOfOrigin','isAllergen','allergenType'] as const)if(raw[k]!=null)put(m.id,k,raw[k],path+k);
+  const part=composition[i].part;
+  if(part.unclear)questions.add(`${m.name}：请核实括注、成分边界及未识别内容。`);
+  walkParts(part,(node,suffix)=>{
+   const locator=path+'name'+suffix;
+   if(suffix){
+    put(m.id,'子成分',node.raw,locator,'inferred');
+    if(node.role==='食品添加剂')questions.add(`${m.name}中的${node.name}是否仅随复合配料带入？请另核实是否直接称量。`);
+   }
+   if(node.check)questions.add(`${node.name}：${node.check}。`);
+   if(!node.allergen)return;
+   const conflict=raw.isAllergen===false;
+   const source=put(m.id,'致敏来源候选',node.allergen,locator,conflict?'conflict':'inferred',conflict?'uncertain':'positive');
+   allergens.push({material:m.id,group:node.allergen,origin:suffix?'子成分':'直接配料',source,conflict});
+   if(conflict)questions.add(`${m.name}：名称提示${node.allergen}，请核实未勾选致敏原是否为默认值。`);
+  });
+  if(raw.isAllergen||raw.allergenType?.trim())questions.add(`${m.name}：请核对登记致敏信息与供应商声明及标签。`);
   const known=routes.filter(r=>r.inputs.includes(m.id));
   if(known.length){
    for(const r of known)link(m.id,r.step,[name,put(m.id,'已登记投入点',r.step,`qualityContext.routes.${r.step}.inputs`)],true);
@@ -114,6 +134,6 @@ export function project(p:Input,scope:Snapshot['scope'],revision:string){
   questions.add(`“${s.name}”是否直接接触${name}？如有，请核对来源及用途。`);
  }
  const snapshot:Snapshot={scope:{...scope},revision,entities,facts,edges};
- return {...snapshot,materials,packaging,uses:useList,questions:[...questions]};
+ return {...snapshot,materials,composition,allergens,packaging,uses:useList,questions:[...questions]};
 }
 export type Projection=ReturnType<typeof project>;

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { FOOD_CATEGORIES } from "@/lib/foodCategories";
 
-import FactPreview from '@/components/FactPreview';
+import FactPreview,{FamilyPreview} from '@/components/FactPreview';
 import type {Input} from '@/lib/professional/facts';
 
 interface ProductData extends Input {
@@ -67,6 +67,7 @@ export default function ProductsPage({ params }: { params: { id: string } }) {
       </p>
 
       <div className="mt-4 space-y-4">
+        <FamilyPreview products={products} tenant={tenant} plan={params.id}/>
         {products.map((p) => {
           const selectedCategory = FOOD_CATEGORIES.find((c) => c.id === p.foodCategory);
           return (

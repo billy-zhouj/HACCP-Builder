@@ -1,5 +1,35 @@
 'use client';
 import {useState} from 'react';
+import {projectFamily} from '@/lib/professional/facts/family';
+import type {Part} from '@/lib/professional/facts/composition';
+
+function Children({part}:{part:Part}){
+ if(!part.children.length)return null;
+ return <ul className="ml-3 border-l pl-3 text-xs">{part.children.map((c,i)=><li key={i}>{c.name} · {c.identity??'待核实'}{c.allergen&&` · ${c.allergen}候选`}<Children part={c}/></li>)}</ul>;
+}
+export function FamilyPreview({products,plan,tenant}:{products:Input[];plan:string;tenant:string}){
+ const [open,setOpen]=useState(false);
+ if(process.env.NEXT_PUBLIC_R3_FACTS!=='1'||products.length<2)return null;
+ return <section className="my-3 rounded border bg-white p-3 text-sm">
+  <button type="button" aria-expanded={open} className="font-semibold text-teal-800" onClick={()=>setOpen(!open)}>产品族核对 · 配方致敏来源与共性问题 {open?'收起':'展开'}</button>
+  {open&&<FamilyTable key={JSON.stringify([tenant,plan,products])} products={products} plan={plan} tenant={tenant}/>}
+ </section>;
+}
+function FamilyTable({products,plan,tenant}:{products:Input[];plan:string;tenant:string}){
+ const [excluded,setExcluded]=useState<string[]>([]),[packagingType,setPackaging]=useState('');
+ let family;
+ try{family=projectFamily(products.filter(p=>!excluded.includes(p.id)),{plan,tenant,scenario:'base'},'screen-v2',{packagingType});}
+ catch{return <p role="alert">请核实产品和工艺路线引用后重试。</p>;}
+ const {rows,groups,queue}=family;
+ return <div className="mt-3 space-y-3">
+  <p>勾选本次对照产品。仅作临时核对，不保存、不默认共线。空白或“—”不证明不含，交叉接触需另查设备和转产记录。</p>
+  <div className="flex flex-wrap gap-3">{products.map(p=><label key={p.id}><input type="checkbox" checked={!excluded.includes(p.id)} onChange={e=>setExcluded(e.target.checked?excluded.filter(id=>id!==p.id):[...excluded,p.id])}/> {p.name}</label>)}</div>
+  <label>共用包装建议（仅供未填产品核实） <input className="rounded border p-1" value={packagingType} onChange={e=>setPackaging(e.target.value)}/></label>
+  <div className="overflow-x-auto"><table className="w-full whitespace-nowrap text-left text-xs"><thead><tr>{['产品名称','包装选项','企业登记',...groups.map(g=>g+'候选')].map(g=><th className="p-2" key={g}>{g}</th>)}</tr></thead>
+   <tbody>{rows.map(r=><tr className="border-t" key={r.id}><td>{r.name}{r.missingRecipe?' · 缺配方':''}</td><td>{r.packaging.join('、')||(r.proposed.packagingType?'建议：'+r.proposed.packagingType:'待核实')}</td><td>{r.declared.map(x=>x.name+'：'+x.type).join('、')||'—'}</td>{groups.map(g=><td className="p-2" key={g}>{[...new Set(r.allergens.filter(a=>a.group===g).map(a=>a.origin+(a.conflict?'待核实':'')))].join('/')||'—'}</td>)}</tr>)}</tbody></table></div>
+  <details><summary className="cursor-pointer">合并核对清单 · {queue.length} 组（逐产品 {rows.reduce((n,r)=>n+r.questions,0)} 项）</summary>{queue.map(q=><div className="border-t py-2" key={q.text}>{q.text}<div className="text-xs text-slate-600">{q.ids.length===rows.length?'全部所选产品':rows.filter(r=>q.ids.includes(r.id)).map(r=>r.name).join('、')}</div></div>)}</details>
+ </div>;
+}
 import {project,type Input,type Projection} from '@/lib/professional/facts';
 import {previewReview,type Mark,type Marks} from '@/lib/professional/facts/review';
 
@@ -40,6 +70,8 @@ function Review({report:r}:{report:Projection}){
   </details>
   {r.materials.map(m=><div key={m.id} className="rounded bg-white p-2">
    <strong>{m.name}</strong> · {m.registered?'配方已登记':'非配方候选'} · {m.identity} / {m.role}
+   {r.composition.filter(c=>c.id===m.id&&c.part.children.length>0).map(c=><div key={c.id}>括注子成分候选（不等于直接投料）<Children part={c.part}/></div>)}
+   {r.allergens.filter(a=>a.material===m.id).map(a=><p key={a.source}>致敏来源候选：{a.group} · {a.origin}{a.conflict?' · 登记未勾选，请核实':''}</p>)}
    {m.registered&&r.facts.filter(f=>f.subject===m.id&&f.predicate==='角色'&&f.state==='inferred').map(f=><div key={f.id} className="mt-1 flex justify-between gap-2"><span>按名称推测角色</span>{picker(f.id,m.name+'角色')}</div>)}
    {r.edges.filter(e=>e.from===m.id).map(e=><div key={e.id} className="mt-1 flex flex-wrap items-center justify-between gap-2">
     <span>{e.kind==='contact'?'接触':'投入或接收'} → {r.entities[e.to]}</span>{e.confirmed?'路线已登记':picker(e.id,m.name+r.entities[e.to])}</div>)}
