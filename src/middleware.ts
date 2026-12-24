@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
+import { safeCallbackUrl } from "@/lib/authRedirect";
 
 // Session-gating for the wizard/dashboard, plus a lightweight rate limit on
 // the auth-related endpoints (login attempts and account creation).
@@ -50,12 +51,16 @@ export async function middleware(req: NextRequest) {
     }
   }
 
-  if (PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))) {
+  if (PROTECTED_PREFIXES.some((p) => pathname.startsWith(p)) || pathname === "/login" || pathname === "/register") {
     const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
-    if (!token) {
+    if (!token && PROTECTED_PREFIXES.some((p) => pathname.startsWith(p))) {
       const loginUrl = new URL("/login", req.url);
-      loginUrl.searchParams.set("callbackUrl", pathname);
+      loginUrl.searchParams.set("callbackUrl", pathname + req.nextUrl.search);
       return NextResponse.redirect(loginUrl);
+    }
+    if (token && (pathname === "/login" || pathname === "/register")) {
+      const target = safeCallbackUrl(req.nextUrl.searchParams.get("callbackUrl"));
+      return NextResponse.redirect(new URL(target, req.url));
     }
   }
 
@@ -63,5 +68,5 @@ export async function middleware(req: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/plans/:path*", "/api/register", "/api/auth/callback/credentials"],
+  matcher: ["/dashboard/:path*", "/plans/:path*", "/login", "/register", "/api/register", "/api/auth/callback/credentials"],
 };

@@ -4,20 +4,39 @@ import { useEffect, useState } from "react";
 import { EMPTY_FACILITY_PROFILE, type FacilityProfile } from "@/types";
 import {scopeOptions,scopeSchema} from '@/lib/screenContext';
 import GuidancePanel from "@/components/GuidancePanel";
+import PrefillBar from "@/components/PrefillBar";
 
 export default function FacilityProfilePage({ params }: { params: { id: string } }) {
   const [profile, setProfile] = useState<FacilityProfile>(EMPTY_FACILITY_PROFILE);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savedAt, setSavedAt] = useState<number | null>(null);
+  const [prefilled, setPrefilled] = useState<string[]>([]);
 
   useEffect(() => {
-    fetch(`/api/plans/${params.id}`)
-      .then((r) => r.json())
-      .then((plan) => {
-        if (plan.facilityProfile) setProfile({ ...EMPTY_FACILITY_PROFILE, ...plan.facilityProfile });
-        setLoading(false);
-      });
+    let alive = true;
+    async function load() {
+      const plan = await fetch(`/api/plans/${params.id}`).then((r) => r.json());
+      const current = { ...EMPTY_FACILITY_PROFILE, ...(plan.facilityProfile || {}) };
+      const pre = await fetch(`/api/plans/${params.id}/prefill`, { cache: "no-store" }).then((r) => r.ok ? r.json() : null).catch(() => null);
+      if (!alive) return;
+      const keys: string[] = [];
+      if (pre?.facility) {
+        for (const [key, candidate] of Object.entries(pre.facility) as [keyof typeof current, { value: string }][]) {
+          if (candidate?.value && !String(current[key] || "").trim()) {
+            current[key] = candidate.value;
+            keys.push(String(key));
+          }
+        }
+      }
+      setProfile(current);
+      setPrefilled(keys);
+      setLoading(false);
+    }
+    load().catch(() => { if (alive) setLoading(false); });
+    const onApplied = () => load();
+    window.addEventListener("prefill-applied", onApplied);
+    return () => { alive = false; window.removeEventListener("prefill-applied", onApplied); };
   }, [params.id]);
 
   function set<K extends keyof FacilityProfile>(key: K, value: FacilityProfile[K]) {
@@ -42,7 +61,8 @@ export default function FacilityProfilePage({ params }: { params: { id: string }
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-slate-900">企业概况</h1>
+      <PrefillBar planId={params.id} variant="facility"/>
+      <h1 className="mt-4 text-2xl font-bold text-slate-900">企业概况</h1>
 
       <GuidancePanel title="为何重要">
         本计划下所有产品共用此信息。
@@ -50,7 +70,7 @@ export default function FacilityProfilePage({ params }: { params: { id: string }
 
       <div className="space-y-4">
         <div>
-          <label className="block text-sm font-medium text-slate-700">企业名称</label>
+          <label className="block text-sm font-medium text-slate-700">企业名称 {prefilled.includes("facilityName") && <span className="ml-1 text-xs font-normal text-teal-700">· 资料预填，待核实</span>}</label>
           <input
             value={profile.facilityName}
             onChange={(e) => set("facilityName", e.target.value)}
@@ -58,7 +78,7 @@ export default function FacilityProfilePage({ params }: { params: { id: string }
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-slate-700">地址</label>
+          <label className="block text-sm font-medium text-slate-700">地址 {prefilled.includes("address") && <span className="ml-1 text-xs font-normal text-teal-700">· 资料预填，待核实</span>}</label>
           <input
             value={profile.address}
             onChange={(e) => set("address", e.target.value)}
@@ -66,7 +86,7 @@ export default function FacilityProfilePage({ params }: { params: { id: string }
           />
         </div>
         <div>
-          <label className="block text-sm font-medium text-slate-700">生产的食品类别</label>
+          <label className="block text-sm font-medium text-slate-700">生产的食品类别 {prefilled.includes("foodCategories") && <span className="ml-1 text-xs font-normal text-teal-700">· 资料预填，待核实</span>}</label>
           <input
             value={profile.foodCategories}
             onChange={(e) => set("foodCategories", e.target.value)}

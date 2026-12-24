@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { FOOD_CATEGORIES } from "@/lib/foodCategories";
 
 import FactPreview,{FamilyPreview} from '@/components/FactPreview';
+import PrefillBar from '@/components/PrefillBar';
 import type {Input} from '@/lib/professional/facts';
 
 interface ProductData extends Input {
@@ -32,6 +33,9 @@ export default function ProductsPage({ params }: { params: { id: string } }) {
 
   useEffect(() => {
     load();
+    const onApplied = () => load();
+    window.addEventListener("prefill-applied", onApplied);
+    return () => window.removeEventListener("prefill-applied", onApplied);
   }, [params.id]);
 
   async function addProduct() {
@@ -61,7 +65,8 @@ export default function ProductsPage({ params }: { params: { id: string } }) {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-slate-900">产品（预备步骤 2 和 3）</h1>
+      <PrefillBar planId={params.id} variant="products"/>
+      <h1 className="mt-4 text-2xl font-bold text-slate-900">产品（预备步骤 2 和 3）</h1>
       <p className="mt-1 text-sm text-slate-600">
         添加本企业生产的每个产品。每个产品在后续步骤中都有各自的工艺流程、配方和危害分析。
       </p>

@@ -6,6 +6,8 @@ import {parseEvidence,extractEvidence} from '../src/lib/professional/facts/docum
 import {initialDraft,taskProjection} from '../src/lib/professional/facts/initialDraft';
 import {separateInformation,inputDigestOf} from '../src/lib/professional/facts/infoIdentity';
 import type {StudyParsedAnchor} from '../src/lib/studyParsers';
+import {safeCallbackUrl,withCallback} from '../src/lib/authRedirect';
+import {buildPrefill} from '../src/lib/professional/facts/prefill';
 
 const scope={tenant:'local',enterprise:'local',plan:'b2-plan'};
 function anchor(at:string,raw:string,hold:string|null=null):StudyParsedAnchor{
@@ -160,4 +162,46 @@ test('PlanAssessment 模型与迁移强制 SYSTEM_ASSESSMENT 身份且独立于�
   const route=fs.readFileSync(path.join(process.cwd(),'src/app/api/plans/[id]/assessments/route.ts'),'utf8');
   assert.ok(!route.includes('db.product.create')&&!route.includes('db.product.update')&&!route.includes('db.planEvidence.update'));
   assert.match(route,/identity:'SYSTEM_ASSESSMENT'/);
+});
+
+test('登录注册回跳保留三个入口路径且拦截外站开放重定向',()=>{
+  for(const p of ['/plans/new','/plans/review','/plans/update']){
+    assert.equal(safeCallbackUrl(p),p);
+    assert.equal(withCallback('/login',p),`/login?callbackUrl=${encodeURIComponent(p)}`);
+  }
+  assert.equal(safeCallbackUrl('https://evil.example/x'),'/dashboard');
+  assert.equal(safeCallbackUrl('//evil.example'),'/dashboard');
+  assert.equal(safeCallbackUrl('/\\evil.example'),'/dashboard');
+  assert.equal(safeCallbackUrl(null),'/dashboard');
+});
+
+test('预填只带客观事实：产品级字段与原料级分离、包材不进配方、不带原 CCP/CL',()=>{
+  const anchors:StudyParsedAnchor[]=[
+    anchor('p2','4.1原料描述'),
+    anchor('T4R1C1','物料名称','表头'),anchor('T4R1C3','茶鲜叶'),
+    anchor('p3','5.2 包装材料描述'),
+    anchor('T5R1C1','物料名称','表头'),anchor('T5R1C2','食品级复合膜袋/卷膜'),
+    anchor('T9R1C1','产品名称','表头'),anchor('T9R1C2','抹茶粉'),
+    anchor('T9R2C1','主要原料及辅料','表头'),anchor('T9R2C2','遮阴栽培的茶树鲜叶，无添加辅料。'),
+    anchor('T9R9C1','保质期','表头'),anchor('T9R9C2','12个月'),
+    anchor('T9R10C1','预期用途','表头'),anchor('T9R10C2','直接冲泡饮用'),
+    anchor('p20','6.2生产工艺流程描述'),
+    anchor('p21','（1）原料验收'),anchor('p22','（2）蒸汽杀青'),anchor('p23','（3）气流灭菌（CCP1）'),
+    anchor('T11R1C1','关键控制点名称','表头'),anchor('T11R3C1','CCP1：灭菌'),anchor('T11R3C3','灭菌温度：125-140℃'),
+  ];
+  const r=extractEvidence(Buffer.from('x'),{...scope,title:'HACCP计划.docx',version:'1',document:'D1'},{status:'PARSED',issues:[],parser:'fixture',anchors});
+  const file=wrap(r);
+  const b=buildPrefill([file],scope);
+  assert.equal(b.product.name?.value,'抹茶粉');
+  assert.equal(b.product.productDescription?.value,'遮阴栽培的茶树鲜叶，无添加辅料。');
+  assert.equal(b.product.intendedUse?.value,'直接冲泡饮用');
+  assert.equal(b.product.shelfLifeAndStorage?.value,'12个月');
+  assert.match(b.product.shelfLifeAndStorage?.source.locator||'',/^T9R9/);
+  assert.ok(b.product.packagingType?.value.includes('食品级复合膜袋/卷膜'));
+  assert.deepEqual(b.ingredients.map(x=>x.value),['茶鲜叶']);
+  assert.deepEqual(b.steps.map(x=>x.value),['原料验收','蒸汽杀青','气流灭菌']);
+  assert.match(b.steps[0].source.locator,/^p21\b/);
+  assert.ok(b.excludedJudgments.some(x=>x.includes('CCP')));
+  assert.ok(b.notes.some(x=>x.includes('CCP/OPRP')));
+  assert.ok(!JSON.stringify(b).includes('125-140℃'));
 });
