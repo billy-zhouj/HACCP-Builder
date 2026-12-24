@@ -1,7 +1,7 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   experimental: {
-    serverComponentsExternalPackages: ["@prisma/client", "bcryptjs", "pdfjs-dist"],
+    serverComponentsExternalPackages: ["@prisma/client", "bcryptjs", "pdfjs-dist", "@huggingface/transformers", "onnxruntime-node", "sharp"],
   },
   async headers() {
     return [

@@ -13,7 +13,19 @@ export type SemanticStep = {
   useBase?: boolean;     // false: do not pull LIBRARY template for name
   routeName?: string;    // override passed to routeHints (default: name)
   questions?: string[];
+  matchNote?: string;    // optional custom note replacing default semantic-match question
+  basisTag?: string;     // optional provenance prefix for candidate basis strings
 };
+
+// Pre-resolved per-step semantic result supplied by an external resolver (e.g. the
+// local embedding model). Injected into screenProduct/screenPlan without making
+// the synchronous screening engine depend on any model runtime.
+export type StepOverride = {
+  sem?: SemanticStep;
+  questions?: string[];
+  suppressUnmatchedHint?: boolean; // true when override supplies its own specific unmatched/ambiguous questions
+};
+export type StepOverrideMap = ReadonlyMap<string, StepOverride>;
 
 const NEGATIVE = /^(?:不|非|未|无需|禁止)|(?:失败|作废|取消|无效)$/;
 const COMPOUND = /[、/／;；]|及|后/;

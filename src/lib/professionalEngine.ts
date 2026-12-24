@@ -9,7 +9,7 @@ import { controlWarnings, modeFor, type ControlFields } from './planControls';
 import { refer } from './controlReferral';
 import {stepClass,materialChecks,allergenReview,specialStep,hazardIdentity} from './qKnowledge';
 import { suggestAllergenHazardsForStep, suggestHazardsForReceiving, suggestHazardsForStep, type AllergenIngredientLike, type HazardSuggestion } from './hazardLibrary';
-import { semanticStep, semanticStepQuestions } from './stepSemantics';
+import { semanticStep, semanticStepQuestions, type StepOverrideMap } from './stepSemantics';
 
 // Server only. Never promote wizard text or imported labels to verified evidence.
 import {quality,walk,proofReview,validLinks} from './qualityContext';
@@ -64,21 +64,24 @@ function context(raw?:unknown,sops:Procedure[]=[]){
   });
   return {scope,profiles,sops,check};
 }
-export function screenPlan(products:Product[],raw?:unknown,sops:Procedure[]=[]){
+export function screenPlan(products:Product[],raw?:unknown,sops:Procedure[]=[],overrides?:StepOverrideMap){
   const ctx=context(raw,sops);
   return products.map(p=>{
     const scope=quality(p.qualityContext).scope;
-    const report=screenProduct(p,scope?context(scope,sops):ctx);
+    const report=screenProduct(p,scope?context(scope,sops):ctx,overrides);
     const selected=scope??ctx.scope.s;
     const reason=`${scope?'产品单独设置':'企业默认范围'} · ${selected.market||'市场待核'} / ${selected.activity||'活动待核'} / ${selected.asOf||'日期待核'}。${report.applicability.reason}`;
     return {...report,applicability:{...report.applicability,reason}};
   });
 }
-export function screenProduct(product:Product,ctx=context()) {
+export function screenProduct(product:Product,ctx=context(),overrides?:StepOverrideMap) {
   const recipeNames=product.ingredients.map(m=>m.name);
   const receipts=product.processSteps.map(step=>receiptForRecipe(step.name,recipeNames));
   const strictNames=product.processSteps.map((step,i)=>receipts[i]?'收货（原料接收）':stepClass(step.name));
-  const semSteps=product.processSteps.map((step,i)=>strictNames[i]?undefined:semanticStep(step.name));
+  // A supplied override map is authoritative for non-strict steps present in it
+  // (even when the override has no `sem`, meaning "questions only"). When no
+  // override entry exists (model offline / sync callers), keep rule fallback.
+  const semSteps=product.processSteps.map((step,i)=>strictNames[i]?undefined:(overrides?.has(step.id)?overrides.get(step.id)?.sem:semanticStep(step.name)));
   const names=product.processSteps.map((_,i)=>strictNames[i]||semSteps[i]?.name);
   const category=findFoodCategory(product.foodCategory)?.label??product.foodCategory;
   const sub=findFoodSubcategory(product.foodCategory,product.foodSubcategory)?.label??product.foodSubcategory;
@@ -98,12 +101,14 @@ export function screenProduct(product:Product,ctx=context()) {
     const graph=q.routes.some(x=>x.previous.length||x.rework.length);
     const sequence=graph?(valid?[...connected(upstream),name,...connected(downstream)]:[name]):names;
     const questions=processHints(sequence,graph?(valid?upstream.length:0):i,q.use||product.intendedUse,ctx.sops);
+    const ovr=!strictNames[i]?overrides?.get(step.id):undefined;
     if(sem){
-      questions.push(`工序「${step.name}」按通用操作语义「${sem.label}」匹配候选（非严格同义词匹配），请结合现场作业核实适用性。`);
+      questions.push(sem.matchNote??`工序「${step.name}」按通用操作语义「${sem.label}」匹配候选（非严格同义词匹配），请结合现场作业核实适用性。`);
       for(const q of sem.questions??[])questions.push(q);
       if(receiving&&/包材/.test(step.name))questions.push('本工序含包材验收部分：此处仅对原辅料提示原料接收候选，食品接触材料迁移与包材完整性请另行核实。');
     }
-    if(!name) for(const q of semanticStepQuestions(step.name))questions.push(q);
+    if(ovr?.questions?.length)for(const q of ovr.questions)questions.push(q);
+    if(!name&&!ovr?.suppressUnmatchedHint)for(const q of semanticStepQuestions(step.name))questions.push(q);
     if(!valid)questions.push('存在失效关联，请重新核对路线及证据；本次不继承绑定。');
     if(graph&&valid)questions.push('只参考已连接的正常路线；未连接分支和返工另核。');
     if(route?.rework.length)questions.push('返工来源：'+product.processSteps.filter(x=>route.rework.includes(x.id)).map(x=>x.name).join('、')+'，核实批次与过敏原相容性。');
@@ -129,7 +134,7 @@ export function screenProduct(product:Product,ctx=context()) {
       const missingMarks=suspected.filter(m=>!product.ingredients.find(x=>x.id===m.id)?.isAllergen).map(m=>m.original);
       if(missingMarks.length)questions.push(`${[...new Set(missingMarks)].join('、')}：未标记过敏原，请核对成分、加工状态、市场清单与例外；交叉接触和标签漏标分别核查。`);
     }
-    if(!name) questions.push('工序名称未明确匹配，请结合实际作业逐项识别，不能据此排除危害。');
+    if(!name&&!ovr?.suppressUnmatchedHint) questions.push('工序名称未明确匹配，请结合实际作业逐项识别，不能据此排除危害。');
     if(route?.facts){
       const facts:Record<string,boolean>={...route.facts,原料接收:receiving};
       for(const k of knowledge){
@@ -210,10 +215,10 @@ export function screenProduct(product:Product,ctx=context()) {
             continue;
           }
         }
-        add(item,receiving && base!==generic ? `产品子类模板：${product.foodSubcategory}，请核对具体原料` : sem ? `通用操作语义（${sem.label}）· 原工序名「${step.name}」· 通用模板线索，请结合物料与现场核实` : `通用工序模板：${name}`);
+        add(item,receiving && base!==generic ? `产品子类模板：${product.foodSubcategory}，请核对具体原料` : sem?.basisTag ? `${sem.basisTag} · 机理「${sem.label}」· 原工序名「${step.name}」· 通用模板线索，请结合物料与现场核实` : sem ? `通用操作语义（${sem.label}）· 原工序名「${step.name}」· 通用模板线索，请结合物料与现场核实` : `通用工序模板：${name}`);
       }
       if(sem?.extra)for(const item of sem.extra){
-        add(item,`通用操作语义（${sem.label}）提示 · 原工序名「${step.name}」：请核实物料状态、接触方式与工艺参数；候选不代表显著危害或控制有效性结论`);
+        add(item,sem.basisTag ? `${sem.basisTag}提示 · 机理「${sem.label}」· 原工序名「${step.name}」：请核实物料状态、接触方式与工艺参数；候选不代表显著危害或控制有效性结论` : `通用操作语义（${sem.label}）提示 · 原工序名「${step.name}」：请核实物料状态、接触方式与工艺参数；候选不代表显著危害或控制有效性结论`);
       }
       if(name==='称量'&&suspected.length)add({type:'CHEMICAL',description:'称量错料或共用器具造成未声明过敏原带入'},'配方含疑似致敏成分，请核对称量器具、清场和配方版本。');
       const allergens=suggestAllergenHazardsForStep(name,receiving?product.ingredients.filter(x=>assigned.some(m=>m.id===x.id)):product.ingredients);

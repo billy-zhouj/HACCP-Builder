@@ -8,7 +8,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "test": "tsx --test tests/ccp.test.ts tests/sop-templates.test.ts tests/allergen-library.test.ts tests/standards-version.test.ts tests/compliance-claims.test.ts tests/m0.test.ts tests/m0-labels.test.ts tests/m0-validation.test.ts tests/m0b.test.ts tests/hazardKnowledge.test.ts tests/prp.test.ts tests/controlReview.test.ts tests/reliability.test.ts tests/foodMaterials.test.ts tests/m1.test.ts tests/import-persistence.test.ts tests/m1-pairing-conflicts.test.ts tests/t02-access.test.ts tests/t02-revisions.test.ts tests/m1-1-study-setup.test.ts tests/m1-2-parsers.test.ts tests/m1-2-upload.test.ts tests/m1-3-study-facts.test.ts tests/m1-4-comparison.test.ts tests/m1-4-graph.test.ts tests/m1-4-remediation.test.ts tests/m1-5-row.test.ts tests/m1-public-relations.test.ts tests/m1-reference.test.ts tests/m1-admission.test.ts tests/m1-semantic.test.ts tests/r1-plan.test.ts tests/r2-engine.test.ts tests/reanalysis.test.ts tests/r2-depth.test.ts tests/r2-quality.test.ts tests/r2-use.test.ts tests/r2-v-fix.test.ts tests/r2-v-q.test.ts tests/r2-v4-fix.test.ts tests/r2-v5-fix.test.ts benchmark/r2v/v6.test.cjs tests/r3-1.test.ts tests/k0.test.ts tests/c5.test.ts tests/b2-34.test.ts tests/step-semantics.test.ts",
+    "test": "tsx --test tests/ccp.test.ts tests/sop-templates.test.ts tests/allergen-library.test.ts tests/standards-version.test.ts tests/compliance-claims.test.ts tests/m0.test.ts tests/m0-labels.test.ts tests/m0-validation.test.ts tests/m0b.test.ts tests/hazardKnowledge.test.ts tests/prp.test.ts tests/controlReview.test.ts tests/reliability.test.ts tests/foodMaterials.test.ts tests/m1.test.ts tests/import-persistence.test.ts tests/m1-pairing-conflicts.test.ts tests/t02-access.test.ts tests/t02-revisions.test.ts tests/m1-1-study-setup.test.ts tests/m1-2-parsers.test.ts tests/m1-2-upload.test.ts tests/m1-3-study-facts.test.ts tests/m1-4-comparison.test.ts tests/m1-4-graph.test.ts tests/m1-4-remediation.test.ts tests/m1-5-row.test.ts tests/m1-public-relations.test.ts tests/m1-reference.test.ts tests/m1-admission.test.ts tests/m1-semantic.test.ts tests/r1-plan.test.ts tests/r2-engine.test.ts tests/reanalysis.test.ts tests/r2-depth.test.ts tests/r2-quality.test.ts tests/r2-use.test.ts tests/r2-v-fix.test.ts tests/r2-v-q.test.ts tests/r2-v4-fix.test.ts tests/r2-v5-fix.test.ts benchmark/r2v/v6.test.cjs tests/r3-1.test.ts tests/k0.test.ts tests/c5.test.ts tests/b2-34.test.ts tests/step-semantics.test.ts tests/step-embedding.test.ts",
     "m1:typecheck": "tsc --noEmit --strict --skipLibCheck --moduleResolution bundler --module esnext --target ES2020 --jsx preserve --resolveJsonModule --esModuleInterop src/app/dashboard/import/page.tsx tests/m1.test.ts",
     "m0:rulings": "tsx benchmark/m0/controlRulings.ts",
     "m0:manual-check": "tsx benchmark/m0/manualCheck.ts",
@@ -38,9 +38,12 @@
     "typecheck": "tsc --noEmit",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
-    "prisma:studio": "prisma studio"
+    "prisma:studio": "prisma studio",
+    "model:semantic": "node scripts/ensure-semantic-model.mjs",
+    "model:archetypes": "node scripts/build-archetype-embeddings.mjs"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.3.2",
     "@prisma/client": "^5.19.1",
     "bcryptjs": "^2.4.3",
     "docx": "^9.0.2",

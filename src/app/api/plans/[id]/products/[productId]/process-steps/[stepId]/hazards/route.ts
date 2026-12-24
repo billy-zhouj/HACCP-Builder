@@ -17,7 +17,8 @@ export const POST = apiHandler(async (
   if(body.candidate===true){
     const product=await db.product.findUniqueOrThrow({where:{id:params.productId},include:{ingredients:true,processSteps:{orderBy:{order:'asc'},include:{hazards:true}}}});
     const engine=await import('@/lib/professionalEngine');
-    const match=engine.screenProduct(product).steps.find(s=>s.stepId===step.id)?.candidates.find(c=>c.description===body.description&&c.type===body.type&&!c.existing);
+    const overrides=await (await import('@/lib/stepSemanticResolver')).buildStepOverrides([product]);
+    const match=engine.screenProduct(product,undefined,overrides).steps.find(s=>s.stepId===step.id)?.candidates.find(c=>c.description===body.description&&c.type===body.type&&!c.existing);
     if(!match)return NextResponse.json({error:'候选已变化，请刷新'}, {status:409});
     originFacts={...engine.identifyCandidate(match.description),sources:match.basis,materials:match.materialIds};
   }

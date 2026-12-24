@@ -44,8 +44,9 @@ export const GET = apiHandler(async (req: Request, { params }: { params: { id: s
   if (!plan) return NextResponse.json({ error: "未找到" }, { status: 404 });
 
   const facilityProfile=parseFacilityProfile(plan.facilityProfile);
+  const overrides=screening ? await (await import('@/lib/stepSemanticResolver')).buildStepOverrides(plan.products) : undefined;
   const reports=screening ? (await import('@/lib/professionalEngine')).screenPlan(plan.products,facilityProfile?.screeningScope,
-    await db.sop.findMany({where:{planId:plan.id},select:{templateKey:true,title:true,isCustom:true}})) : undefined;
+    await db.sop.findMany({where:{planId:plan.id},select:{templateKey:true,title:true,isCustom:true}}), overrides) : undefined;
   return NextResponse.json({
     ...plan, screening:reports,
     facilityProfile,

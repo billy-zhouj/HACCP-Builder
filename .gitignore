@@ -9,3 +9,4 @@ dev.db-journal
 *.log
 /benchmark/r2v/layout-*/
 /.venv-c5/
+/models/
