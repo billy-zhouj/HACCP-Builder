@@ -6,7 +6,8 @@
 // existing DOCX/DOTX extractor and adds structured locators; XLSX and PDF use
 // workbook/text-layer extraction and leave image/scanned/legacy formats for
 // manual positioning.
-import {vectorFlow,rasterFlow} from './professional/facts/pdfFlow';
+import {recognizeBoxes} from './professional/facts/localRecognition';
+import {vectorFlow,rasterFlow,toRgb} from './professional/facts/pdfFlow';
 import ExcelJS from "exceljs";
 import JSZip from "jszip";
 import { xml2js, type Element } from "xml-js";
@@ -27,7 +28,7 @@ export type StudyParsedAnchor = {
 
 export type StudyParseResult = {
   drawing?:import('./professional/facts/drawing').DrawingEvidence;
-  flowPages?: {page:number;images:number;paths:number;vector?:ReturnType<typeof vectorFlow>;raster?:ReturnType<typeof rasterFlow>}[];
+  flowPages?: {page:number;images:number;paths:number;vector?:ReturnType<typeof vectorFlow>;raster?:ReturnType<typeof rasterFlow>;ocr?:Awaited<ReturnType<typeof recognizeBoxes>>;derived?:{sha256:string;heading:string;refs:{label:string;locator:string}[];image?:boolean}}[];
   parser: string;
   status: "PARSED" | "PARTIAL" | "FAILED";
   issues: string[];
@@ -458,7 +459,7 @@ function pdfLines(items: PdfTextItem[]) {
   return lines.map((line) => line.slice().sort((a, b) => a.x - b.x));
 }
 
-async function parsePdf(bytes: Uint8Array): Promise<StudyParseResult> {
+export async function parsePdf(bytes: Uint8Array,recognize=false): Promise<StudyParseResult> {
   try {
     const pdfjs: any = await import("pdfjs-dist/legacy/build/pdf.mjs");
     const pdf = await pdfjs.getDocument({
@@ -508,7 +509,11 @@ async function parsePdf(bytes: Uint8Array): Promise<StudyParseResult> {
           if(info.images===1&&count(ops.paintImageXObject)){
             const id=argsArray[fnArray.indexOf(ops.paintImageXObject)][0];
             const img=await new Promise<any>(resolve=>{const timer=setTimeout(()=>resolve(null),1200);page.objs.get(id,(v:unknown)=>{clearTimeout(timer);resolve(v);});});
-            if(img?.data)info.raster=rasterFlow(pageNumber,img);
+            const rgb=img?.data?toRgb(img):undefined;
+            if(rgb&&img)info.raster=rasterFlow(pageNumber,{width:img.width,height:img.height,kind:2,data:rgb});
+            if(recognize&&info.raster&&rgb&&flowPages.filter(p=>p.raster).length<=2){
+              info.ocr=await recognizeBoxes(info.raster,rgb,reason=>issues.push(`第${pageNumber}页本地文字识别不可用（${reason}），仅保留框线`));
+            }
           }
         }catch{issues.push(`第${pageNumber}页图形未解析，请核对原图`);}
       }
@@ -577,8 +582,8 @@ async function parsePdf(bytes: Uint8Array): Promise<StudyParseResult> {
 import {cell} from './studyRow';
 import {fragments} from './studyFragments';
 
-export async function parseStudyFile(name: string, bytes: Uint8Array): Promise<StudyParseResult> {
-  const result=await parseSource(name,bytes);
+export async function parseStudyFile(name: string, bytes: Uint8Array,recognize=false): Promise<StudyParseResult> {
+  const result=await (recognize&&/\.pdf$/i.test(name)?parsePdf(bytes,true):parseSource(name,bytes));
   const methods=new Map<string,StudyParsedAnchor[]>();
   const classify=(a:StudyParsedAnchor)=>cell({...a,fileVersionId:'local',anchorId:a.at});
   for(const a of result.anchors){

@@ -37,13 +37,16 @@ export function recipeRow(a:Anchor[],i:number,header:number){
   return {name:compact(name),value:compact(value),end};
 }
 
-export type LayoutHint={label:string;values:string[];header:number;refs:number[]};
+export type LayoutHint={label:string;values:string[];header:number;refs:number[];mark?:string};
 export function processRows(a:Anchor[],lines:ContextLine[]){
-  const found=new Map<number,LayoutHint>();let section='',header=-1,serial=0,split=0,desc=0;
+  const found=new Map<number,LayoutHint>();let section='',header=-1,serial=0,split=0,desc=0,descSection='';
+  const isDescSection=(s:string)=>/工艺(流程|过程)?描述|生产工艺流程描述|工艺说明/.test(s);
   for(const [i,x] of a.entries()){
     if(lines[i].role==='目录')continue;
     const s=x.raw.trim();if(!s)continue;
     if(x.locatorKind==='PARAGRAPH'){
+      if(isDescSection(s)&&lines[i].role==='章节'){section='context-description';header=i;serial=0;descSection=lines[i].section;continue;}
+      if(section==='context-description'&&lines[i].section!==descSection){section='';serial=0;}
       if(/(?:工艺流程图|加工流程图|工艺描述|工艺说明)[:：]?$/.test(s)){
         section=/图[:：]?$/.test(s)?'diagram':'description';header=i;serial=0;continue;
       }
@@ -55,6 +58,15 @@ export function processRows(a:Anchor[],lines:ContextLine[]){
         const m=/^(\d{1,3})[.、．](?!\d)\s*([^:：。；，]{2,30})[:：]?$/.exec(s);
         if(m&&Number(m[1])===serial+1){serial++;found.set(i,{label:'工序标题',values:[compact(m[2])],header,refs:[]});}
         else if(/^\d+[.、．](?!\d)/.test(s))section='';
+      }else if(section==='context-description'){
+        const m=/^(?:[（(](\d{1,3})[）)]|(\d{1,3})[.、．](?!\d))\s*([^:：。；，]{2,32})[:：]?$/u.exec(s);
+        if(m&&Number(m[1]||m[2])===serial+1){
+          const raw=compact(m[3]).replace(/[。；]$/,''),mark=raw.match(/(?:[（(]\s*CCP\s*\d*\s*[）)]|\s+CCP\s*\d+)\s*$/i)?.[0]?.trim();
+          const name=(mark?raw.slice(0,raw.length-mark.length):raw).trim();
+          if(name.length>=2&&!/示例|假设|是否|作废|取消|未采用/.test(name)){
+            serial++;found.set(i,{label:'工序标题',values:[name],header,refs:[],...(mark?{mark}: {})});
+          }
+        }else if(/^(?:[（(]\d{1,3}[）)]|\d{1,3}[.、．](?!\d))\s*\S/.test(s)&&!/^\d+\.\d+/.test(s))section='';
       }
       continue;
     }

@@ -7,8 +7,9 @@ import {apiHandler} from '@/lib/apiHandler';
 import {getAccessiblePlan,listActiveMemberships,membershipAllowsPlan,PLAN_CREATE_ROLES} from '@/lib/access';
 import {parseEvidence} from '@/lib/professional/facts/documents';
 import {projectWithEvidence,resolveK0} from '@/lib/professional/facts/k0';
-import {initialDraft} from '@/lib/professional/facts/initialDraft';
+import {taskProjection} from '@/lib/professional/facts/initialDraft';
 import {buildObjects} from '@/lib/professional/facts/objects';
+import {separateInformation} from '@/lib/professional/facts/infoIdentity';
 
 type Payload=Awaited<ReturnType<typeof parseEvidence>>;
 type Params={params:{id:string}};
@@ -19,7 +20,11 @@ async function access(id:string){
   const plan=await getAccessiblePlan(db,id,user.id);
   if(!plan)return fail('未找到计划',404);
   const writable=plan.userId===user.id||!!plan.organizationId&&(await listActiveMemberships(db,user.id,plan.organizationId)).some(m=>PLAN_CREATE_ROLES.has(m.role)&&membershipAllowsPlan(m,plan));
-  return {actor:user.id,writable,scope:{tenant:plan.organizationId||plan.userId,enterprise:plan.organizationId||id,plan:id}};
+  const mode=plan.taskMode??'CREATE';
+  const ref=plan.baselineId?await getAccessiblePlan(db,plan.baselineId,user.id):null;
+  const baseline=!plan.baselineId?null:ref&&ref.siteId===plan.siteId&&ref.organizationId===plan.organizationId?
+    {name:ref.name,at:plan.baselineAt,changed:ref.updatedAt.getTime()!==plan.baselineAt?.getTime(),products:await db.product.count({where:{planId:ref.id}})}:{unavailable:true};
+  return {mode,baseline,actor:user.id,writable,scope:{tenant:plan.organizationId||plan.userId,enterprise:plan.organizationId||id,plan:id}};
 }
 export const GET=apiHandler(async (req:Request,{params:{id}}:Params)=>{
   const auth=await access(id);
@@ -63,8 +68,9 @@ export const GET=apiHandler(async (req:Request,{params:{id}}:Params)=>{
     const professional=payload.professional&&{...payload.professional,items:payload.professional.items.filter(x=>![x.locator,x.basis,...(x.refs||[]).map(r=>r.locator)].some(k=>excluded.includes(k)))};
     return {id:row.id,planId:row.planId,excluded,series:row.series,revision:row.revision,productId:row.productId,current,eligible,payload:{...payload,batch,professional}};
   });
-  const objects=buildObjects(products,inputs,auth.scope),draft=initialDraft(inputs,auth.scope);
-  return NextResponse.json({files,checks,objects,draft,writable:auth.writable},{headers:{'Cache-Control':'private, no-store'}});
+  const create=auth.mode==='CREATE';
+  const objects=create?buildObjects(products,inputs,auth.scope):[];
+  return NextResponse.json({mode:auth.mode,baseline:auth.baseline,files,checks:create?checks:[],objects,...taskProjection(auth.mode,inputs,auth.scope),info:separateInformation(auth.mode,inputs,auth.scope),writable:auth.writable},{headers:{'Cache-Control':'private, no-store'}});
 });
 const review=z.object({source:z.string().min(1),position:z.number().int().nonnegative(),decision:z.enum(['confirm','dismiss','pending'])});
 export const POST=apiHandler(async (req:Request,{params:{id}}:Params)=>{
@@ -73,6 +79,7 @@ export const POST=apiHandler(async (req:Request,{params:{id}}:Params)=>{
   if(!auth.writable)return fail('仅可查看',403);
   if(req.headers.get('x-evidence')!=='C5')return fail('请从资料核实页操作',403);
   if(req.headers.get('content-type')?.startsWith('application/json')){
+    if(auth.mode!=='CREATE')return fail('当前任务仅核对原文',403);
     const data=review.safeParse(await req.json().catch(()=>null));
     if(!data.success)return fail('核实输入无效');
     const {source,position,decision}=data.data;
@@ -94,6 +101,7 @@ export const POST=apiHandler(async (req:Request,{params:{id}}:Params)=>{
   const parsed=z.object({series:z.string().trim().min(1).max(80),product:z.string().max(100),previous:z.string().max(100)}).safeParse(Object.fromEntries(['series','product','previous'].map(k=>[k,form?.get(k)])));
   if(!parsed.success||!file||typeof file==='string'||!file.size||file.size>8*1024*1024||!/^\s*[^\\/\x00-\x1f]{1,180}\.(docx|xlsx|pdf)$/i.test(file.name))return fail('请检查资料编号和文件格式或大小');
   const {series,product,previous}=parsed.data;
+  if(product&&auth.mode!=='CREATE')return fail('请上传完整计划，不绑定单一产品');
   if(product&&!await db.product.count({where:{planId:id,id:product}}))return fail('产品不属于此计划');
   const latest=await db.planEvidence.findFirst({where:{planId:id,series},orderBy:{revision:'desc'}});
   if((latest?.id||'')!==previous||latest&&latest.productId!==(product||null))return fail('资料编号已存在或范围变化，请刷新并选择换版',409);

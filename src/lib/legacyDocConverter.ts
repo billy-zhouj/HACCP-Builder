@@ -96,11 +96,13 @@ function runConversion(command: string, args: string[]) {
   });
 }
 
-export async function convertDocToDocx(bytes: Uint8Array): Promise<LegacyDocConversion> {
+export function convertDocToDocx(bytes:Uint8Array){return convertOffice(bytes,false);}
+export function renderWordLayout(bytes:Uint8Array){return convertOffice(bytes,true);}
+async function convertOffice(bytes: Uint8Array, layout:boolean): Promise<LegacyDocConversion> {
   const soffice = findSofficePath();
   const directory = await mkdtemp(path.join(tmpdir(), "haccp-doc-"));
   try {
-    const input = path.join(directory, "input.doc");
+    const input = path.join(directory, layout ? "input.docx" : "input.doc");
     const profile = path.join(directory, "lo-profile");
     await mkdir(profile, { recursive: true });
     await writeFile(input, bytes);
@@ -112,7 +114,7 @@ export async function convertDocToDocx(bytes: Uint8Array): Promise<LegacyDocConv
       "--nodefault",
       `-env:UserInstallation=${profileUrl}`,
       "--convert-to",
-      "docx",
+      layout ? "pdf:writer_pdf_Export" : "docx",
       "--outdir",
       directory,
       input,
@@ -127,7 +129,7 @@ export async function convertDocToDocx(bytes: Uint8Array): Promise<LegacyDocConv
     if (result.timedOut) {
       return { ok: false, issue: "旧版 DOC 自动转换超时，请上传转换件或人工定位" };
     }
-    const output = path.join(directory, "input.docx");
+    const output = path.join(directory, layout ? "input.pdf" : "input.docx");
     if (result.code !== 0 || !existsSync(output)) {
       const detail = result.code === null ? "未正常退出" : `退出码 ${result.code}`;
       return {

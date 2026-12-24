@@ -434,6 +434,9 @@ model Plan {
   site           Site?         @relation(fields: [siteId], references: [id], onDelete: SetNull)
 
   name   String @default("Untitled HACCP Plan")
+  taskMode String? // null keeps legacy workspaces intact
+  baselineId String?
+  baselineAt DateTime?
   // Allowed values: "DRAFT" | "HAZARD_ANALYSIS_COMPLETE" | "CCP_COMPLETE" | "FINALIZED"
   status String @default("DRAFT")
 
@@ -465,6 +468,7 @@ model Plan {
   revisions         PlanRevision[]
   reanalyses        PlanReanalysis[]
   evidenceVersions  PlanEvidence[]
+  assessments       PlanAssessment[]
 
   @@index([userId])
   @@index([organizationId, siteId])
@@ -787,6 +791,24 @@ model PlanEvidence {
   createdAt DateTime @default(now())
   decisions EvidenceReview[]
   @@unique([planId, series, revision])
+}
+
+// B2-4: system professional assessments are stored separately from source facts
+// and enterprise judgments, and never written into Product or PlanEvidence claims.
+model PlanAssessment {
+  id          String   @id @default(cuid())
+  planId      String
+  plan        Plan     @relation(fields: [planId], references: [id], onDelete: Cascade)
+  identity    String   // fixed to SYSTEM_ASSESSMENT by database CHECK and server code
+  engine      String
+  inputDigest String
+  subject     String
+  conclusion  String
+  report      Json
+  actor       String
+  createdAt   DateTime @default(now())
+
+  @@index([planId, createdAt])
 }
 
 model EvidenceReview {

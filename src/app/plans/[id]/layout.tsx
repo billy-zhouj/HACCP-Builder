@@ -1,12 +1,18 @@
 import WizardNav from "@/components/WizardNav";
 
-export default function PlanWizardLayout({
+import {getCurrentUser} from '@/lib/session';
+import {getAccessiblePlan} from '@/lib/access';
+import {db} from '@/lib/db';
+export default async function PlanWizardLayout({
   children,
   params,
 }: {
   children: React.ReactNode;
   params: { id: string };
 }) {
+  const user=await getCurrentUser();
+  const plan=user&&await getAccessiblePlan(db,params.id,user.id);
+  if(plan?.taskMode==='REVIEW'||plan?.taskMode==='UPDATE')return <main className="mx-auto max-w-5xl px-6 py-10"><a href="/dashboard" className="text-sm text-teal-800">← 工作台</a><p className="my-4">{plan.name}</p>{children}</main>;
   return (
     <main className="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-10 sm:flex-row">
       <WizardNav planId={params.id} />

@@ -54,7 +54,7 @@ function diff(actual,expected){
   const id=ids[0],draft=initialDraft(ids.map(k=>inputs[k]),scope);
   if(id==='F06'){assert.equal(draft.documents.length,0);assert.equal(draft.products.length,0);assert.equal(draft.batch.length,0);continue;}
   const expected=frozen[id],doc=draft.documents[0];
-  console.log('drawing',id,JSON.stringify([doc.drawing.lines,doc.drawing.pages,doc.drawing.charts.map(c=>[c.edges.map(e=>e.from+'→'+e.to),c.unresolved,c.joins,c.diagramOnly,c.descriptionOnly])]));
+  console.log('drawing',id,JSON.stringify([doc.drawing.lines,doc.drawing.pages.map(p=>[p.page,p.vector?.edges.length,p.image?.edges.length,p.image?.held.length]),doc.drawing.charts.map(c=>[c.edges.map(e=>e.from+'→'+e.to),c.unresolved,c.joins,c.diagramOnly,c.descriptionOnly])]));
   const key=x=>id==='F03'?'':norm(x).replace(/^X{2,}牌?/i,'')+':';
   const materials=diff(draft.products.flatMap(p=>p.recipes.flatMap(r=>r.items.map(v=>key(p.name)+v))),expected.flatMap(p=>p.ingredients.map(i=>key(p.name)+i.name)));
   assert.equal(draft.products.length,expected.length);assert.equal(materials.extra,0);assert.equal(materials.matched,materials.expected);
@@ -72,21 +72,32 @@ function diff(actual,expected){
   if(id==='F02'){
    const image=doc.drawing.pages.find(p=>p.page===24&&p.images>0).raster;
    assert.equal(image.boxes.length,18);
+   const aligned=doc.drawing.pages.find(p=>p.page===24).image;
+   assert.ok(aligned,'需配置本地 C5 OCR 模型与 Python 运行环境');
+   assert.equal(aligned.nodes.length,18);assert.equal(aligned.held.length,2);
+   assert.ok(aligned.held.some(a=>a.from==='P24:B16'&&a.to==='P24:B15'&&a.direction==='向右'));
+   assert.deepEqual(aligned.nodes.filter(n=>n.role==='异常处置').map(n=>n.label),['不合格','拒收/让步接收']);
+   assert.equal(aligned.nodes.filter(n=>n.role==='控制说明').length,2);
+   const named=['原料验收→原料存放→生产领料→过筛→黄油融化→配料→打料、搅拌→成型→烘烤→冷却→包装','包材验收→包材存放→包材领用'].flatMap(s=>{const a=s.split('→');return a.slice(1).map((v,i)=>a[i]+'→'+v);});
+   assert.deepEqual(aligned.edges.map(e=>e.from+'→'+e.to).sort(),named.sort());
+   assert.equal(aligned.edges.filter(e=>e.aligned).length,6);
    const pairs=seq=>seq.slice(1).map((to,i)=>`P24:B${seq[i]}→P24:B${to}`);
-   assert.deepEqual(image.links.map(a=>a.from+'→'+a.to).sort(),[...pairs([1,4,7,9,11,12,13,14,16,17,18]),...pairs([3,5,8,10])].sort());
+   assert.deepEqual(image.links.map(a=>a.from+'→'+a.to).sort(),[...pairs([1,4,7,9,11,12,13,14,16,17,18]),...pairs([3,5,8,10]),...pairs([16,15])].sort());
   }
-  // Optional separate layout witness, never merged into the Word source.
-  if(id==='F04'&&process.argv[5]){
-   const file=process.argv[5],payload=await parseEvidence(fs.readFileSync(file),{...scope,title:path.basename(file),version:'1',document:'layout'});
-   const witness={...inputs.F04,id:'layout',series:'layout',payload};
-   const [page]=initialDraft([witness],scope).documents[0].drawing.pages.filter(p=>p.page===12);
+  if(id==='F04'){
+   const witness=inputs.F04;
+   const [page]=doc.drawing.pages;
+   assert.ok(page?.derived,'DOCX 自动版面未还原，检查 LibreOffice');
+   assert.equal(page.derived.refs.length,19);assert.equal(page.derived.sha256.length,64);
+   assert.equal(doc.drawing.sheets.filter(x=>x.onDiagram&&x.descriptions.length&&x.cells.length).length,13);
+   assert.ok(page.review.routes.some(r=>r.downstream.some(e=>e.to==='运输')));
    const chain=s=>{const a=s.split('→');return a.slice(1).map((v,i)=>a[i]+'→'+v);};
    const oracle=['原辅料验收→原辅料储存→原辅料处理→称量/溶胶→制丸→定型→干燥→洗丸→挑选→装瓶→外包装→入库→运输','原辅料处理→称量/配液→制丸','内包装材料验收→内包装材料储存→内包装材料消毒→装瓶','外包装材料验收→外包装材料储存→外包装'].flatMap(chain);
    assert.deepEqual(page.vector.edges.map(e=>e.from+'→'+e.to).sort(),oracle.sort());
    assert.equal(page.vector.edges.filter(e=>e.junction).length,4);
    assert.equal(page.review.components,1);assert.equal(page.review.cycle,false);assert.equal(page.review.joins.length,3);
    assert.equal(page.vector.unresolved.length,0);assert.equal(page.review.isolated.length,0);
-   assert.equal(initialDraft([{...witness,excluded:['P12L4']}],scope).documents[0].drawing.pages.length,0);
+   assert.equal(initialDraft([{...witness,excluded:[page.derived.refs[0].locator]}],scope).documents[0].drawing.pages.length,0);
    console.log('layout witness',oracle.length,'matched');
   }
   if(id==='F04'){assert.equal(doc.drawing.lines,25);assert.equal(doc.drawing.charts.length,0);}
@@ -98,6 +109,6 @@ function diff(actual,expected){
    assert.ok(doc.settings.every(x=>x.quote.replace(/\s/g,'').includes(x.value)&&x.quote.startsWith(x.product+' ')));
    assert.ok(draft.batch.every(p=>!('parameters' in p)&&!('settings' in p)));
    assert.ok(draft.documents[1].management.length);assert.ok(draft.products.every(p=>p.sources.length===1&&p.sources[0]==='F02'));}
-  console.log('blank',ids.join('+'),JSON.stringify({products:draft.products.length,materials,steps:doc.steps.length,textEdges:doc.flow.edges.length,drawingEdges:doc.drawing.charts.reduce((n,c)=>n+c.edges.length,0),parameters:doc.parameters.length,batch:draft.batch.length,management:draft.documents.flatMap(d=>d.management).length}));
+  console.log('blank',ids.join('+'),JSON.stringify({products:draft.products.length,materials,steps:doc.steps.length,textEdges:doc.flow.edges.length,drawingEdges:doc.drawing.charts.reduce((n,c)=>n+c.edges.length,0)+doc.drawing.pages.reduce((n,p)=>n+(p.image?.edges.length||0)+(p.vector?.edges.length||0),0),parameters:doc.parameters.length,batch:draft.batch.length,management:draft.documents.flatMap(d=>d.management).length}));
  }
 })().catch(e=>{console.error(e);process.exitCode=1});

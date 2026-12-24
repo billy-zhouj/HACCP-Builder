@@ -1,10 +1,69 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import ExcelJS from 'exceljs';
-import {initialDraft} from '../src/lib/professional/facts/initialDraft';
+import {initialDraft,taskProjection} from '../src/lib/professional/facts/initialDraft';
+import {taskInput} from '../src/lib/planIntent';
+test('B2：仅更新允许选择基准，未知入口拒绝，旧客户端不改写历史模式',()=>{
+ assert.equal(taskInput('REVIEW','id'),null);assert.equal(taskInput('CREATE','id'),null);
+ assert.equal(taskInput('UPDATE','id')?.base,'id');assert.equal(taskInput('record',undefined),null);
+ assert.equal(taskInput(undefined,undefined)?.mode,null);
+});
+test('B2：同一份误标记录按任务投影，不能跨模式继承或覆盖原文',()=>{
+ const scope={tenant:'t',enterprise:'e',plan:'plan'};
+ const payload=fixture([['p1','监控记录'],['p2','产品名称：甲产品'],['p3','原计划CCP2']]);
+ const f={id:'d',series:'d',revision:1,current:true,eligible:true,planId:scope.plan,productId:null,payload};
+ assert.equal(payload.batch.source.kind,'record');
+ const original=JSON.stringify(payload);
+ const d=taskProjection('CREATE',[f],scope).draft!;
+ assert.equal(d.products[0].name,'甲产品');assert.equal(d.batch.length,0);
+ for(const mode of ['REVIEW','UPDATE']){
+  const r=taskProjection(mode,[f],scope);assert.equal(r.draft,null);
+  assert.equal(r.sources[0].role,mode==='REVIEW'?'待审原文':'更新基准候选');
+  assert.equal(taskProjection(mode,[{...f,planId:'other'}],scope).sources.length,0);
+  assert.equal(taskProjection(mode,[{...f,current:false}],scope).sources.length,0);
+ }
+ assert.equal(JSON.stringify(payload),original);
+});
 import {drawingEvidence} from '../src/lib/professional/facts/drawing';
 import {compareDirections,reviewFlow} from '../src/lib/professional/facts/flowReview';
 import {vectorFlow,rasterFlow} from '../src/lib/professional/facts/pdfFlow';
+import {alignImage,checkSheets,relatedSteps} from '../src/lib/professional/facts/flowAlignment';
+test('名称仅提示完整拆分、唯一简称，不强并歧义和否定',()=>{
+ assert.deepEqual(relatedSteps('打料、搅拌',['打料','搅拌']),['打料','搅拌']);
+ assert.deepEqual(relatedSteps('生产领料',['生产领用拆包']),['生产领用拆包']);
+ assert.deepEqual(relatedSteps('包装',['包装/分装','包装/贴标']),[]);
+ assert.deepEqual(relatedSteps('包装',['未采用/包装']),[]);
+ assert.deepEqual(relatedSteps('杀菌、冷却',['杀菌']),[]);
+});
+test('独立合成图：左右箭头、单折线、无箭头和悬空端点',()=>{
+ function sample(reverse=false,bend=false,head=true,gap=3){
+  const data=new Uint8Array(220*130*3).fill(255);
+  function pixel(x:number,y:number,red=false){data.set([red?255:0,0,0],3*(220*y+(reverse?219-x:x)));}
+  function box(x:number,y:number){for(let i=0;i<=60;i++){pixel(x+i,y);pixel(x+i,y+24);}for(let i=0;i<=24;i++){pixel(x,y+i);pixel(x+60,y+i);}}
+  box(10,bend?10:70);box(145,70);
+  if(bend)for(let y=37;y<=82;y++)pixel(40,y,true);
+  for(let x=bend?40:70+gap;x<=142;x++)pixel(x,82,true);
+  if(head)for(let i=1;i<=6;i++){pixel(142-i,82-i,true);pixel(142-i,82+i,true);}
+  return rasterFlow(3,{width:220,height:130,kind:2,data});
+ }
+ assert.equal(sample()?.links[0].from,'P3:B1');assert.equal(sample(true)?.links[0].from,'P3:B2');
+ assert.equal(sample(false,true)?.links[0].to,'P3:B2');
+ assert.equal(sample(false,false,false),undefined);assert.equal(sample(false,false,true,18),undefined);
+});
+test('框中文字低分、处置、限值、否定不得接入工序；无模型只保留几何',()=>{
+ const box={x:1,y:1,right:30,bottom:20};
+ const boxes=['a','b'].map(id=>({...box,id}));
+ const page={page:1,images:1,paths:0,raster:{width:120,height:120,boxes,links:[{id:'arrow',from:'a',to:'b',x:4,y:30,bottom:50}]}};
+ assert.equal(alignImage(page,[],[]),undefined);
+ const image=(text:string,score=1)=>alignImage({...page,ocr:[{...boxes[0],text,score},{...boxes[1],text:'包装',score:1}]},['冷却','包装'],[])!;
+ for(const name of ['拒收','返工包装','CCP温度','未采用冷却','是否包装？'])assert.equal(image(name).edges.length,0);
+ const low=image('冷却',0.6);assert.equal(low.held.length,0);assert.equal(low.edges.length,1);assert.equal(low.edges[0].scoreHold,true);assert.equal(low.edges[0].aligned,false);
+ assert.equal(image('冷部',0.6).held.length,1);assert.equal(image('冷却').edges[0].aligned,true);
+});
+test('控制点列不跨表继承，不将简写强并为描述工序',()=>{
+ const rows=checkSheets([{locator:'T1R1C1 #1',text:'关键控制点'},{locator:'T1R3C1 #3',text:'杀菌\nCCP1'},{locator:'T2R3C1 #4',text:'冷却'}],[{name:'杀菌、冷却',locator:'段落8'}],['杀菌']);
+ assert.equal(rows.length,2);assert.equal(rows[0].cells.length,1);assert.equal(rows[0].descriptions.length,0);
+});
 test('同名异节点、孤点、回路和物料身份边界',()=>{
  const nodes=['糖验收','称量','称量','混合','冷却','待查'].map((label,i)=>({label,locator:String(i)}));
  const edges=[[0,1],[1,3],[2,3],[3,4]].map(([a,b])=>({from:nodes[a].label,to:nodes[b].label,start:String(a),end:String(b)}));

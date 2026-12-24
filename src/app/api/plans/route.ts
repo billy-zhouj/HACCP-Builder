@@ -3,7 +3,8 @@ import { getCurrentUser } from "@/lib/session";
 import { db } from "@/lib/db";
 import { computeRetentionExpiry } from "@/lib/entitlements";
 import { organizationApiHandler } from "@/lib/organizationRoute";
-import { listAccessiblePlanIds } from "@/lib/access";
+import { getAccessiblePlan, listAccessiblePlanIds } from "@/lib/access";
+import {taskInput} from '@/lib/planIntent';
 import { resolvePlanCreateScope } from "@/lib/organizations";
 
 export const GET = organizationApiHandler(async () => {
@@ -26,12 +27,18 @@ export const POST = organizationApiHandler(async (req: Request) => {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "未授权" }, { status: 401 });
 
-  const body = await req.json().catch(() => ({}));
+  const body = await req.json().catch(() => null);
+  const task=body && typeof body==='object' && !Array.isArray(body) ? taskInput(body.mode,body.baselineId) : null;
+  if(!task)return NextResponse.json({error:'任务或基准无效'},{status:400});
   const name = typeof body.name === "string" && body.name.trim() ? body.name.trim() : "未命名 HACCP 计划";
   const scope = await resolvePlanCreateScope(db, user.id, body);
 
+  const baseline=task.base?await getAccessiblePlan(db,task.base,user.id):null;
+  if(task.base && (!baseline || baseline.organizationId!==scope.organizationId || baseline.siteId!==scope.siteId || (baseline.taskMode && baseline.taskMode!=='CREATE')))
+    return NextResponse.json({error:'请选择同一归属和场所下可访问的原计划'},{status:422});
   const plan = await db.plan.create({
     data: {
+      taskMode:task.mode,baselineId:baseline?.id,baselineAt:baseline?.updatedAt,
       userId: user.id,
       name,
       organizationId: scope.organizationId,

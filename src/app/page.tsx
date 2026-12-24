@@ -96,21 +96,21 @@ export default function HomePage() {
               再谈专业评价。
             </h1>
             <p className="mt-6 max-w-xl text-base leading-relaxed text-slate-300">
-              面向已有 HACCP 计划、需要定期复审或因工艺、设备、产品变化重新评价的企业。把散落在
-              Word、表格与旧版计划里的判断放回原文，先核对事实，再评价、复评和改进。
+              没有计划，可以从空白或手头资料开始。已有计划，可以核对原文，或为生产变化建立独立的更新任务。
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link
-                href="/dashboard/import"
+                href="/plans/new"
                 className="rounded-lg bg-brand-500 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-600"
               >
-                检查已有计划
+                新建计划
               </Link>
+              <Link href="/plans/review" className="rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold">审查计划</Link>
               <Link
-                href="/plans/new"
+                href="/plans/update"
                 className="rounded-lg border border-white/20 px-5 py-3 text-sm font-semibold text-slate-100 transition-colors hover:border-white/40 hover:bg-white/5"
               >
-                新建计划
+                计划更新
               </Link>
             </div>
             <p className="mt-5 max-w-xl text-xs leading-relaxed text-slate-400">
@@ -268,9 +268,9 @@ export default function HomePage() {
             ))}
           </ul>
           <div className="mt-8 rounded-2xl border border-slate-200 bg-slate-50 p-5">
-            <p className="text-sm font-semibold text-slate-900">新建计划仍保留</p>
+            <p className="text-sm font-semibold text-slate-900">从零新建计划</p>
             <p className="mt-2 text-sm leading-relaxed text-slate-600">
-              确需补写、修订或为新产品建立计划时，可以继续使用保留的新建向导；它不是平台的主路径。
+              上传产品资料、配方或工艺文件，先核对建档线索。也可以不上传，直接开始填写。
             </p>
             <Link href="/plans/new" className="mt-3 inline-block text-sm font-medium text-brand-700 hover:underline">
               进入新建向导 →
@@ -300,11 +300,11 @@ export default function HomePage() {
             <p className="font-mono text-xs uppercase tracking-[0.2em] text-brand-100">Start from evidence</p>
             <h2 className="mt-2 text-2xl font-semibold">从一份现有 HACCP 计划开始检查</h2>
             <p className="mt-2 max-w-xl text-sm leading-relaxed text-brand-100">
-              导入原文、核对事实、留下修订与复核边界。新建计划作为保留能力，仍可从次入口进入。
+              核对原文与企业原有判断，审查任务与新建、更新任务分别保存。
             </p>
           </div>
           <Link
-            href="/dashboard/import"
+            href="/plans/review"
             className="shrink-0 rounded-lg bg-white px-5 py-3 text-sm font-semibold text-brand-900 transition-colors hover:bg-brand-50"
           >
             进入原文核对

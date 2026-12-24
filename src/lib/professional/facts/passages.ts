@@ -11,7 +11,7 @@ function register(group:string,labels:string){
   }
 }
 register('组织','企业名称|公司名称|company name;生产地址|生产场所|厂址|企业地址|公司地址|site address;部门|部门范围|责任部门|department;职责|岗位职责|职责权限|responsibilities;产品范围|生产范围|认证范围|适用范围|product scope');
-register('产品','产品名称|品名|product name;原辅料|配料|配料表|原料名称|原辅料描述|原辅料、配料|原材料|配方|ingredients;复合配料|复配配料|子配料;包装方式|包装形式|包装材料|内包装材料|包装规格|packaging;预期用途|食用方法|预期使用方式|intended use;消费人群|预期消费者|适宜人群;贮存条件|储存条件;保质期');
+register('产品','产品名称|品名|product name;原辅料|配料|配料表|原料名称|物料名称|原辅料描述|原辅料、配料|原材料|配方|ingredients;主要原料及辅料;复合配料|复配配料|子配料;包装方式|包装形式|包装材料|内包装材料|包装规格|packaging;预期用途|食用方法|预期使用方式|intended use;消费人群|预期消费者|适宜人群;贮存条件|储存条件;保质期');
 register('产品','原辅料|原辅料名称|成分;包装方式|包装|包材名称;产品名称及成分;贮存条件和保质期;标签说明');
 register('工艺','工艺流程|加工流程|生产流程|工艺流程图|process flow;工序|流程|工序名称|工艺步骤|process step;特殊过程;外部过程|外包过程|外包项目|外包服务;设备设施|设备|设施|主要设备|设备名称|设备清单|equipment');
 register('管理','程序文件|程序名称|程序编号|procedure;控制措施|预防措施|control measure;监控要求|监控对象|监控频率|监控方法|监控人员|monitoring;验证要求|验证方法|验证频率|验证活动|verification;纠偏措施|纠正措施');
@@ -49,6 +49,7 @@ export function passages(anchors:Anchor[],lines:ContextLine[],kind:string,left:M
     const hint=flow.get(i);
     if(hint){
       add('工艺',hint.label,s,'',position(anchors[hint.header],hint.header),hint.label==='流程图同行'?'按原图同行保留，不推定连接关系':'工序候选，非生产顺序',0,'',hint.refs,hint.values);
+      if(hint.mark)items.push({group:'控制判断',label:'工序CCP标注',locator,offset:a.raw.indexOf(s),quote:s,items:[hint.mark],basis:position(anchors[hint.header],hint.header),note:note+' · 仅还原原资料标注，不代表新计划判定'});
       continue;
     }
     const formContext=(forms.has(l.table)&&dated.has(l.table))||/(?:记录表|检查表|登记表|运行记录|监控记录|检查记录|\blog\b)/i.test(l.table+' '+l.section);

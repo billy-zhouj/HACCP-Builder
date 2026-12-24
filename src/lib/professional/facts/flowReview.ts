@@ -2,9 +2,11 @@ type Edge={from:string;to:string;start?:string;end?:string;locator?:string;path?
 export function reviewFlow(nodes:{label:string;locator:string}[],edges:Edge[],materials:string[]=[]){
  const labels=new Map(nodes.map(n=>[n.locator,n.label]));
  const next=new Map<string,Set<string>>(),prev=new Map<string,Set<string>>();
+ const witnesses=new Map<string,Edge>();
  const link=(map:typeof next,a:string,b:string)=>{if(!map.has(a))map.set(a,new Set());map.get(a)!.add(b);};
  for(const e of edges){
   const a=e.start??e.from,b=e.end??e.to;
+  witnesses.set(JSON.stringify([a,b]),e);
   labels.set(a,e.from);labels.set(b,e.to);link(next,a,b);link(prev,b,a);
  }
  const ids=[...labels.keys()],counts=new Map<string,number>();
@@ -30,7 +32,19 @@ export function reviewFlow(nodes:{label:string;locator:string}[],edges:Edge[],ma
   }
   const label=labels.get(id)!,input=edges.some(e=>e.kind==='投入'&&(e.start??e.from)===id);
   const material=materials.find(v=>v===label&&(input||!!nodes.length)||v+'验收'===label)||'';
-  return {material,path:path.map(name),ids:path,stop};
+  // Continue by segment, not as an assertion that the input survives mixing.
+  const downstream:{from:string;to:string;refs:string[]}[]=[];
+  const visited=new Set(path.slice(0,-1)),pending=[path.at(-1)!];
+  while(pending.length&&downstream.length<80){
+   const u=pending.shift()!;if(visited.has(u))continue;visited.add(u);
+   for(const v of next.get(u)||[]){
+    if(downstream.length>=80)break;
+    const witness=witnesses.get(JSON.stringify([u,v]));
+    downstream.push({from:name(u),to:name(v),refs:witness?.path||[witness?.locator||'']});
+    if(!visited.has(v))pending.push(v);
+   }
+  }
+  return {material,path:path.map(name),ids:path,stop,downstream};
  });
  return {components,cycle:queue.length!==ids.length,isolated:select(id=>!prev.has(id)&&!next.has(id)),splits:select(id=>(next.get(id)?.size||0)>1),joins:select(id=>(prev.get(id)?.size||0)>1),routes};
 }

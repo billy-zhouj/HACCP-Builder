@@ -1,0 +1,84 @@
+{
+  "stage": "B2-0",
+  "parent": "9db4f9a + local B/B1",
+  "existingSuites": [
+    "four.cjs",
+    "cases-c.cjs",
+    "c5-replay.cjs"
+  ],
+  "F01": {
+    "products": 1,
+    "recipes": 2,
+    "steps": 12,
+    "scope": "four-v1"
+  },
+  "F02": [
+    12,
+    82,
+    16,
+    12
+  ],
+  "F03": [
+    1,
+    7,
+    14,
+    17
+  ],
+  "F04": [
+    7,
+    39,
+    19,
+    19
+  ],
+  "columns": [
+    "products",
+    "recipeItems",
+    "sharedSteps",
+    "candidateLinks"
+  ],
+  "F05": "manual reference, no assignment by name",
+  "F06": "template, no enterprise facts",
+  "F07": {
+    "phase": "B1 first blind run, now regression only",
+    "blocks": 1319,
+    "kind": "record",
+    "products": 0,
+    "materials": 0,
+    "steps": 0,
+    "ccps": 0,
+    "batch": 0,
+    "B2_2": "recover product candidate without renaming; no inherited decisions",
+    "laterTargets": {
+      "products": 1,
+      "materials": 2,
+      "steps": 20,
+      "reviewAndUpdateOriginalCCPs": 2
+    },
+    "B2_34_verified": {
+      "sourceSha256": "ebc4b828c53209b12740626e3db3e03482f43d34fcb385bc5e8fa71dd7b0dc03",
+      "kind": "plan",
+      "products": 1,
+      "productTableName": "抹茶粉",
+      "paragraphNameVariant": "抹茶",
+      "materials": 2,
+      "packagingMaterials": 4,
+      "steps": 20,
+      "createBatch": 0,
+      "ccps": 2,
+      "oprs": 3,
+      "oprsEvidence": "T12 原表共 3 行 OPRP（OPRP1 原料验收、OPRP2 蒸汽杀青、OPRP3 烘干），更正早前口头核查的 1 行估计",
+      "rasterBoxes": 22,
+      "rasterLinks": 21,
+      "ocrLowScoreExactMatchesRetained": 2,
+      "note": "layout witness requires local LibreOffice and C5 OCR runtime; structural facts and original judgments are independent of OCR"
+    }
+  },
+  "invariants": [
+    "Entry fixes intent across save and resume",
+    "CREATE: facts only, optional uploads",
+    "REVIEW: full source, no draft adoption",
+    "UPDATE: separate workspace, preserve reference",
+    "Incomplete input never switches mode",
+    "No automatic formal writes"
+  ]
+}

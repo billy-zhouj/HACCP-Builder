@@ -32,7 +32,7 @@ export default async function SiteHeader() {
               <Link href="/dashboard" className="text-sm font-medium text-slate-600 hover:text-slate-900">
                 工作台
               </Link>
-              <Link href="/dashboard/import" className="hidden text-sm font-medium text-brand-700 hover:text-brand-900 sm:inline">
+              <Link href="/plans/review" className="hidden text-sm font-medium text-brand-700 hover:text-brand-900 sm:inline">
                 检查已有计划
               </Link>
               <SignOutButton />
@@ -43,7 +43,7 @@ export default async function SiteHeader() {
                 登录
               </Link>
               <Link
-                href="/dashboard/import"
+                href="/plans/review"
                 className="rounded-md bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700"
               >
                 开始检查

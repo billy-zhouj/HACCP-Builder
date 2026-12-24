@@ -8,3 +8,4 @@ dev.db-journal
 *.tsbuildinfo
 *.log
 /benchmark/r2v/layout-*/
+/.venv-c5/
