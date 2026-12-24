@@ -248,7 +248,7 @@ export const ARCHETYPES: ArchetypeDef[] = [
     useBase: false,
     routeName: '',
     extra: [
-      { type: BIO, description: '冷却或除湿过程中接触环境空气、冷凝水或设备表面引起再污染' },
+      { type: BIO, description: '冷却/降温过程中接触环境、冷凝水或设备表面引起再污染' },
       { type: BIO, description: '降温或除湿不充分导致后续存放吸潮霉变' },
     ],
     questions: ['请核实冷却环境的相对湿度（避免低于露点导致结露）、冷却风速与时间，以及冷却后物料水分活度是否回升。'],
@@ -353,15 +353,14 @@ export const ARCHETYPES: ArchetypeDef[] = [
     hintLabel: '食品内层包装与封口',
     name: '包装',
     useBase: false,
-    routeName: '',
+    routeName: '包装',
     extra: [
-      { type: BIO, description: '包装时包材内壁、设备接触面或环境清洁不足引起加工后再污染' },
-      { type: PHYS, description: '包材切边碎屑、封口膜碎片或包装异物混入食品' },
-      { type: CHEM, description: '预印包材或标签版式错用导致配料/过敏原标识与实际内容不符' },
+      { type: BIO, description: '包装时接触面或环境引入再污染' },
     ],
     questions: [
       '请核实封口温度/压力/强度与密封完整性检测频次，以及内包装前环境微生物与接触面清洁消毒状态。',
       '如本步为液体灌装或充氮/气调包装，请核实灌装系统清洗消毒（CIP/SIP）和气调气体食品级证明。',
+      '如使用预印包材或标签，请核实版式与配方批次核对，防止标识与实际内容不符。',
     ],
     prototypes: [
       '内包装封口', '食品装袋包装', '把食品直接装进包装袋或瓶子并热封封口', '灌装充填旋盖密封',

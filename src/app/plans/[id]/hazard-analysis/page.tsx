@@ -77,13 +77,13 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
 
   const active = products.find((p) => p.id === activeId) ?? null;
 
-  async function addHazard(stepId: string, type: HazardTypeKey, description: string) {
+  async function addHazard(stepId: string, type: HazardTypeKey, description: string, candidateKey?: string) {
     if (!active) return;
     if(adding) return;
     setAdding(true);
     try {
       const result=await fetch(`/api/plans/${params.id}/products/${active.id}/process-steps/${stepId}/hazards`, {
-        method: 'POST', headers: {'Content-Type':'application/json'}, body:JSON.stringify({type,description,candidate:description!=='新危害'}),
+        method: 'POST', headers: {'Content-Type':'application/json'}, body:JSON.stringify({type,description,candidateKey,candidate:description!=='新危害'}),
       });
       if(!result.ok) throw Error();
       await load();
@@ -148,7 +148,7 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
                 <summary className="cursor-pointer text-brand-700">{s.candidates.length ? `查看候选危害（${s.candidates.length}）与核对提示` : '未生成候选，不代表无危害 · 请人工核查本工序'}</summary>
                 {s.questions.map(q=><p key={q} className="mt-2">{q}</p>)}
                 {s.candidates.map(c=><div key={c.type+c.description} className="mt-3 border-t pt-2">
-                  <button disabled={adding||c.existing} onClick={()=>addHazard(step.id,c.type,c.description)} className="float-right ml-3 text-brand-700 disabled:text-slate-500">{c.existing?'已列入':'加入计划'}</button>
+                  <button disabled={adding||c.existing} onClick={()=>addHazard(step.id,c.type,c.description,c.key)} className="float-right ml-3 text-brand-700 disabled:text-slate-500">{c.existing?'已列入':'加入计划'}</button>
                   <strong>{c.description}</strong>
                   {c.basis.map(b=><p key={b} className="text-xs text-slate-600">{b}</p>)}
                 </div>)}

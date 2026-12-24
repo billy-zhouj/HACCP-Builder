@@ -25,6 +25,9 @@ export type HazardTypeKey = "BIOLOGICAL" | "CHEMICAL" | "PHYSICAL" | "RADIOLOGIC
 export interface HazardSuggestion {
   type: HazardTypeKey;
   description: string;
+  /** Optional recipe-carrier prerequisite: only offer when at least one listed
+   *  material group (grain/dairy/soy/...) is present in assigned materials. */
+  requiresAnyMaterial?: string[];
 }
 
 export const COMMON_STEP_NAMES = [
@@ -663,8 +666,8 @@ const RECEIVING_CATEGORY_HAZARDS: Record<string, Record<string, HazardSuggestion
       { type: "PHYSICAL", description: "来料中的异物（金属、石粒）" },
     ],
     "14.06": [
-      { type: "BIOLOGICAL", description: "固体饮料原料中的沙门氏菌污染（低水分）" },
-      { type: "BIOLOGICAL", description: "谷物/乳粉原料中的霉菌毒素污染" },
+      { type: "BIOLOGICAL", description: "低水分原料中的沙门氏菌污染" },
+      { type: "BIOLOGICAL", description: "谷物/乳粉原料中的霉菌毒素污染", requiresAnyMaterial: ["grain", "dairy"] },
       { type: "CHEMICAL", description: "未申报过敏原交叉接触（乳、大豆、坚果）" },
       { type: "CHEMICAL", description: "原料中的重金属污染" },
     ],

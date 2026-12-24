@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getCurrentUser, getOwnedProcessStep } from "@/lib/session";
 import { db } from "@/lib/db";
 import { apiHandler } from "@/lib/apiHandler";
+import { resolveCandidateAccept } from "@/lib/candidateAccept";
 
 export const POST = apiHandler(async (
   req: Request,
@@ -12,22 +13,67 @@ export const POST = apiHandler(async (
   const step = await getOwnedProcessStep(params.id, params.productId, params.stepId, user.id);
   if (!step) return NextResponse.json({ error: "未找到" }, { status: 404 });
 
-  const body = await req.json().catch(() => ({}));
-  let originFacts;
-  if(body.candidate===true){
-    const product=await db.product.findUniqueOrThrow({where:{id:params.productId},include:{ingredients:true,processSteps:{orderBy:{order:'asc'},include:{hazards:true}}}});
-    const engine=await import('@/lib/professionalEngine');
-    const overrides=await (await import('@/lib/stepSemanticResolver')).buildStepOverrides([product]);
-    const match=engine.screenProduct(product,undefined,overrides).steps.find(s=>s.stepId===step.id)?.candidates.find(c=>c.description===body.description&&c.type===body.type&&!c.existing);
-    if(!match)return NextResponse.json({error:'候选已变化，请刷新'}, {status:409});
-    originFacts={...engine.identifyCandidate(match.description),sources:match.basis,materials:match.materialIds};
+  const rawBody = await req.json().catch(() => null);
+  if (!rawBody || typeof rawBody !== 'object' || Array.isArray(rawBody)) {
+    return NextResponse.json({ error: "请求格式不正确" }, { status: 400 });
   }
+  const body = rawBody as Record<string, unknown>;
+  const MANUAL_TYPES = ["BIOLOGICAL", "CHEMICAL", "PHYSICAL", "RADIOLOGICAL"];
+  if (
+    body.candidate !== true &&
+    (typeof body.type !== "string" || !MANUAL_TYPES.includes(body.type) || typeof body.description !== "string" || !body.description.trim())
+  ) {
+    return NextResponse.json({ error: "危害类型或描述缺失" }, { status: 400 });
+  }
+  let originFacts;
+  let createType: string = body.type as string;
+  let createDescription: string = body.description as string;
+
+  if (body.candidate === true) {
+    const product = await db.product.findUniqueOrThrow({
+      where: { id: params.productId },
+      include: { ingredients: true, processSteps: { orderBy: { order: 'asc' }, include: { hazards: true } } },
+    });
+    const planRow = await db.plan.findUniqueOrThrow({
+      where: { id: params.id },
+      select: { facilityProfile: true },
+    });
+    // Same screening service & context as GET ?include=screening.
+    const report = (await (await import('@/lib/screeningService')).screenProductsWithPlanContext(
+      [product],
+      params.id,
+      planRow.facilityProfile,
+    ))[0];
+    const candidates = report?.steps.find((s) => s.stepId === step.id)?.candidates ?? [];
+    const fullHazards = product.processSteps.find((s) => s.id === step.id)?.hazards ?? [];
+    const decision = resolveCandidateAccept(candidates, body, fullHazards);
+
+    if (decision.kind === 'not_found') {
+      return NextResponse.json({ error: '候选已变化，请刷新' }, { status: 409 });
+    }
+    // Idempotent: already recorded (or equivalent wording) -> return existing row.
+    if (decision.kind === 'existing') {
+      return NextResponse.json({ ...decision.hazard, alreadyExists: true }, { status: 200 });
+    }
+
+    const engine = await import('@/lib/professionalEngine');
+    const match = decision.candidate;
+    originFacts = {
+      ...engine.identifyCandidate(match.description),
+      conceptKey: decision.conceptKey,
+      sources: match.basis,
+      materials: match.materialIds,
+    };
+    createType = match.type;
+    createDescription = match.description;
+  }
+
   const hazard = await db.hazard.create({
     data: {
       processStepId: step.id,
-      ...(originFacts?{originFacts}:{}),
-      type: body.type || "BIOLOGICAL",
-      description: body.description || "新危害",
+      ...(originFacts ? { originFacts } : {}),
+      type: createType,
+      description: createDescription,
     },
   });
   return NextResponse.json(hazard, { status: 201 });

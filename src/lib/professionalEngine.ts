@@ -10,6 +10,7 @@ import { refer } from './controlReferral';
 import {stepClass,materialChecks,allergenReview,specialStep,hazardIdentity} from './qKnowledge';
 import { suggestAllergenHazardsForStep, suggestHazardsForReceiving, suggestHazardsForStep, type AllergenIngredientLike, type HazardSuggestion } from './hazardLibrary';
 import { semanticStep, semanticStepQuestions, type StepOverrideMap } from './stepSemantics';
+import { allergenGroupsInText, candidateConceptKey, hazardConceptKey, materialGroupPresent } from './hazardConcept';
 
 // Server only. Never promote wizard text or imported labels to verified evidence.
 import {quality,walk,proofReview,validLinks} from './qualityContext';
@@ -22,7 +23,7 @@ type Product = {
   id:string; name?:string; qualityContext?:unknown; foodCategory:string|null; foodSubcategory:string|null;
   intendedUse?:string|null; intendedConsumer?:string|null; shelfLifeAndStorage?:string|null;
   ingredients:(AllergenIngredientLike & {id:string})[];
-  processSteps:{id:string; name:string; hazards:(ControlFields & {id:string;description:string;type:string})[]}[];
+  processSteps:{id:string; name:string; hazards:(ControlFields & {id:string;description:string;type:string;originFacts?:unknown})[]}[];
 };
 export function identifyCandidate(description:string){
   const rule=knowledge.find(k=>`${k.hazard}（${k.pathway}）`===description);
@@ -115,16 +116,16 @@ export function screenProduct(product:Product,ctx=context(),overrides?:StepOverr
     const local=route?.inputs.length?materials.filter(m=>route.inputs.includes(m.id)):materials;
     if(route?.inputs.length)questions.push('本步物料：'+local.map(m=>m.original).join('、')+'；核对投料位置和后续控制。');
     if(receiving&&!receipts[i]&&!route?.inputs.length&&names.filter(n=>n===name).length>1)questions.push('多个验收点，请先关联各自原料；不分配配方专项候选。');
-    const candidates=new Map<string,HazardSuggestion & {basis:string[];materialIds:string[];existing:boolean}>();
+    const candidates=new Map<string,HazardSuggestion & {key:string;basis:string[];materialIds:string[];existing:boolean}>();
     function add(item:HazardSuggestion,basis:string,materialId?:string) {
-      const key=JSON.stringify([item.type,item.description.trim()]);
+      const key=candidateConceptKey(item.type,item.description);
       const previous=candidates.get(key);
       if(previous) {
         if(!previous.basis.includes(basis)) previous.basis.push(basis);
         if(materialId&&!previous.materialIds.includes(materialId)) previous.materialIds.push(materialId);
         return;
       }
-      candidates.set(key,{...item,materialIds:materialId?[materialId]:[],basis:[basis],existing:step.hazards.some(h=>h.type===item.type && h.description.trim()===item.description.trim())});
+      candidates.set(key,{...item,key,materialIds:materialId?[materialId]:[],basis:[basis],existing:step.hazards.some(h=>h.type===item.type && hazardConceptKey(h.type,h.description,h.originFacts)===key)});
     }
     const named=receipts[i];
     const assigned=named?local.filter(m=>m.original.normalize('NFKC').trim()===named || (named==='鸡肉'&&!recipeNames.includes('鸡肉')&&/^鸡(胸|腿)肉$/.test(m.original.trim()))):receiving&&!route?.inputs.length&&names.filter(n=>n===name).length>1?[]:local;
@@ -177,6 +178,10 @@ export function screenProduct(product:Product,ctx=context(),overrides?:StepOverr
       const generic=suggestHazardsForReceiving();
       const base=receiving?suggestHazardsForReceiving(product.foodCategory,product.foodSubcategory):sem?.useBase===false?[]:specialStep(name)??suggestHazardsForStep(name);
       const recipe=local.map(m=>m.original).join('、');
+      const assignedRefs=assigned.map(m=>{
+        const ing=product.ingredients.find(x=>x.id===m.id);
+        return {...m,isAllergen:ing?.isAllergen,allergenType:ing?.allergenType};
+      });
       const dryCheck=name==='冷却' && (/饼干|低水分/.test([product.name,product.foodSubcategory].join(' ')) || route?.facts?.人食用低水分食品===true);
       if(dryCheck) {
         add({type:'BIOLOGICAL',description:'冷却暴露期间的环境再污染'},'核实暴露、接触面、冷凝和后续控制；产品名称不能证明水分活度。');
@@ -184,6 +189,27 @@ export function screenProduct(product:Product,ctx=context(),overrides?:StepOverr
       }
       for(const item of base){
         if(name==='筛分'&&item.description==='原料带入的硬质异物残留')continue;
+        // Subcategory receiving templates describe a typical finished-product
+        // family. Gate carrier-specific and allergen-specific assumptions on the
+        // actual recipe so pure botanical/other recipes do not inherit unrelated
+        // allergens (e.g. milk/soy/nut) or grain/dairy mycotoxin candidates.
+        if(receiving&&base!==generic){
+          if(item.requiresAnyMaterial?.length&&!item.requiresAnyMaterial.some(g=>materialGroupPresent(g,assignedRefs))){
+            questions.push(`子类模板提示「${item.description}」，但本步接收原料未识别到对应原料类别（${item.requiresAnyMaterial.join('/')}）；如未使用此类原料可忽略，如有复配辅料请补充核实。`);
+            continue;
+          }
+          if(/过敏原交叉接触|未申报过敏原/.test(item.description)){
+            const groups=allergenGroupsInText(item.description);
+            const hasMentioned=groups.length>0&&groups.some(g=>materialGroupPresent(g,assignedRefs));
+            const hasAnyAllergen=assignedRefs.some(m=>m.isAllergen||suspected.some(s=>s.id===m.id));
+            if(groups.length?!hasMentioned:!hasAnyAllergen){
+              questions.push(groups.length
+                ?`子类模板提示「${item.description}」，但本步原料中未识别到相应致敏原料；请核实复配辅料标签及供应商交叉接触声明。`
+                :'子类模板提示未申报过敏原交叉接触，当前配方未标记致敏原料；请核实复配成分与交叉接触。');
+              continue;
+            }
+          }
+        }
         if(receiving&&base===generic&&assigned.length){
           if(/过敏原/.test(item.description)&&!suspected.length&&!product.ingredients.some(x=>x.isAllergen&&assigned.some(m=>m.id===x.id))){
             questions.push('另核供应商配料声明和交叉接触，未标记不等于无过敏原。');continue;
@@ -232,8 +258,11 @@ export function screenProduct(product:Product,ctx=context(),overrides?:StepOverr
       }
     }
     if(!candidates.size)questions.unshift('未生成候选，不代表无危害。请核对本步作业、投入和接触方式，并记录企业判断。');
+    const conceptCounts=new Map<string,number>();
+    for(const h of step.hazards){const ck=hazardConceptKey(h.type,h.description,h.originFacts);conceptCounts.set(ck,(conceptCounts.get(ck)??0)+1);}
     return {stepId:step.id,questions:[...new Set(questions)],candidates:[...candidates.values()],reviews:step.hazards.map(h=>{
       const review=reviewHazard(h);
+      if((conceptCounts.get(hazardConceptKey(h.type,h.description,h.originFacts))??0)>1)review.messages.unshift('本步已有多条同一机理/致病因子的危害记录（可能由历史模板文案变化造成），建议核实后保留一条，避免重复评估。');
       const proof=q.evidence.find(x=>x.hazard===h.id);
       if(proof)review.messages.push(...proofReview(h,proof,identifyCandidate(h.description).key));
       else if(h.controlMethod?.trim())review.messages.push('本条尚未关联控制证据，核对实际作用途径和实施效果。');
