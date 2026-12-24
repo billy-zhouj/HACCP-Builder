@@ -9,6 +9,7 @@ import { controlWarnings, modeFor, type ControlFields } from './planControls';
 import { refer } from './controlReferral';
 import {stepClass,materialChecks,allergenReview,specialStep,hazardIdentity} from './qKnowledge';
 import { suggestAllergenHazardsForStep, suggestHazardsForReceiving, suggestHazardsForStep, type AllergenIngredientLike, type HazardSuggestion } from './hazardLibrary';
+import { semanticStep, semanticStepQuestions } from './stepSemantics';
 
 // Server only. Never promote wizard text or imported labels to verified evidence.
 import {quality,walk,proofReview,validLinks} from './qualityContext';
@@ -76,7 +77,9 @@ export function screenPlan(products:Product[],raw?:unknown,sops:Procedure[]=[]){
 export function screenProduct(product:Product,ctx=context()) {
   const recipeNames=product.ingredients.map(m=>m.name);
   const receipts=product.processSteps.map(step=>receiptForRecipe(step.name,recipeNames));
-  const names=product.processSteps.map((step,i)=>receipts[i]?'收货（原料接收）':stepClass(step.name));
+  const strictNames=product.processSteps.map((step,i)=>receipts[i]?'收货（原料接收）':stepClass(step.name));
+  const semSteps=product.processSteps.map((step,i)=>strictNames[i]?undefined:semanticStep(step.name));
+  const names=product.processSteps.map((_,i)=>strictNames[i]||semSteps[i]?.name);
   const category=findFoodCategory(product.foodCategory)?.label??product.foodCategory;
   const sub=findFoodSubcategory(product.foodCategory,product.foodSubcategory)?.label??product.foodSubcategory;
   const profile=[category,sub,product.name].map(x=>x?.split(/[（(]/)[0].replace(/不含罐头|非罐头/g,'')).join(' ');
@@ -87,6 +90,7 @@ export function screenProduct(product:Product,ctx=context()) {
   const valid=validLinks(q,product);
   const steps=product.processSteps.map((step,i)=>{
     const name=names[i];
+    const sem=semSteps[i];
     const receiving=name==='收货（原料接收）';
     const route=valid?q.routes.find(x=>x.step===step.id):undefined;
     const upstream=walk(q,step.id),downstream=walk(q,step.id,true);
@@ -94,6 +98,12 @@ export function screenProduct(product:Product,ctx=context()) {
     const graph=q.routes.some(x=>x.previous.length||x.rework.length);
     const sequence=graph?(valid?[...connected(upstream),name,...connected(downstream)]:[name]):names;
     const questions=processHints(sequence,graph?(valid?upstream.length:0):i,q.use||product.intendedUse,ctx.sops);
+    if(sem){
+      questions.push(`工序「${step.name}」按通用操作语义「${sem.label}」匹配候选（非严格同义词匹配），请结合现场作业核实适用性。`);
+      for(const q of sem.questions??[])questions.push(q);
+      if(receiving&&/包材/.test(step.name))questions.push('本工序含包材验收部分：此处仅对原辅料提示原料接收候选，食品接触材料迁移与包材完整性请另行核实。');
+    }
+    if(!name) for(const q of semanticStepQuestions(step.name))questions.push(q);
     if(!valid)questions.push('存在失效关联，请重新核对路线及证据；本次不继承绑定。');
     if(graph&&valid)questions.push('只参考已连接的正常路线；未连接分支和返工另核。');
     if(route?.rework.length)questions.push('返工来源：'+product.processSteps.filter(x=>route.rework.includes(x.id)).map(x=>x.name).join('、')+'，核实批次与过敏原相容性。');
@@ -158,9 +168,9 @@ export function screenProduct(product:Product,ctx=context()) {
     }
     if(name) {
       const before=graph?(valid?connected(upstream):[]):names.slice(0,i);
-      const {can,heated,exposed,ready}=routeHints({name,product:profile,use:(q.use||product.intendedUse||'').trim(),before,route,questions,add});
+      const {can,heated,exposed,ready}=routeHints({name:sem?.routeName??name,product:profile,use:(q.use||product.intendedUse||'').trim(),before,route,questions,add});
       const generic=suggestHazardsForReceiving();
-      const base=receiving?suggestHazardsForReceiving(product.foodCategory,product.foodSubcategory):specialStep(name)??suggestHazardsForStep(name);
+      const base=receiving?suggestHazardsForReceiving(product.foodCategory,product.foodSubcategory):sem?.useBase===false?[]:specialStep(name)??suggestHazardsForStep(name);
       const recipe=local.map(m=>m.original).join('、');
       const dryCheck=name==='冷却' && (/饼干|低水分/.test([product.name,product.foodSubcategory].join(' ')) || route?.facts?.人食用低水分食品===true);
       if(dryCheck) {
@@ -200,7 +210,10 @@ export function screenProduct(product:Product,ctx=context()) {
             continue;
           }
         }
-        add(item,receiving && base!==generic ? `产品子类模板：${product.foodSubcategory}，请核对具体原料` : `通用工序模板：${name}`);
+        add(item,receiving && base!==generic ? `产品子类模板：${product.foodSubcategory}，请核对具体原料` : sem ? `通用操作语义（${sem.label}）· 原工序名「${step.name}」· 通用模板线索，请结合物料与现场核实` : `通用工序模板：${name}`);
+      }
+      if(sem?.extra)for(const item of sem.extra){
+        add(item,`通用操作语义（${sem.label}）提示 · 原工序名「${step.name}」：请核实物料状态、接触方式与工艺参数；候选不代表显著危害或控制有效性结论`);
       }
       if(name==='称量'&&suspected.length)add({type:'CHEMICAL',description:'称量错料或共用器具造成未声明过敏原带入'},'配方含疑似致敏成分，请核对称量器具、清场和配方版本。');
       const allergens=suggestAllergenHazardsForStep(name,receiving?product.ingredients.filter(x=>assigned.some(m=>m.id===x.id)):product.ingredients);
