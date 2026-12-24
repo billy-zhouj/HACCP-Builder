@@ -28,6 +28,7 @@ export const POST = apiHandler(async (
   let originFacts;
   let createType: string = body.type as string;
   let createDescription: string = body.description as string;
+  let suggestion: import('@/lib/significanceEngine').SuggestedAssessment | undefined;
 
   if (body.candidate === true) {
     const product = await db.product.findUniqueOrThrow({
@@ -66,6 +67,21 @@ export const POST = apiHandler(async (
     };
     createType = match.type;
     createDescription = match.description;
+    suggestion = match.assessment;
+  }
+
+  if (suggestion) {
+    originFacts = {
+      ...(originFacts ?? {}),
+      mechanismSuggestion: {
+        engineVersion: suggestion.engineVersion,
+        ruleCode: suggestion.ruleCode,
+        controlLocation: suggestion.controlLocation,
+        ...(suggestion.suggestedControlMode ? { suggestedControlMode: suggestion.suggestedControlMode } : {}),
+        inherentSignificance: suggestion.inherentSignificance,
+        source: 'MECHANISM_RULES_NO_REFERENCE_DOC',
+      },
+    };
   }
 
   const hazard = await db.hazard.create({
@@ -74,6 +90,16 @@ export const POST = apiHandler(async (
       ...(originFacts ? { originFacts } : {}),
       type: createType,
       description: createDescription,
+      ...(suggestion
+        ? {
+            severity: suggestion.severity,
+            likelihood: suggestion.likelihood,
+            significance: suggestion.significance,
+            justification: suggestion.justification,
+            isLikelyToOccur: suggestion.likelihood !== 'RARE',
+            requiresPreventiveControl: suggestion.significance === 'YES',
+          }
+        : {}),
     },
   });
   return NextResponse.json(hazard, { status: 201 });

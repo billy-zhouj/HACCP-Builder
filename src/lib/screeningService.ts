@@ -4,6 +4,7 @@ import { screenPlan, type Screening } from './professionalEngine';
 import { buildStepOverrides } from './stepSemanticResolver';
 import { applyPackagingScreening } from './packagingHazards';
 import { applyTeaRouteScreening } from './teaRouteHazards';
+import { applySignificanceSuggestions } from './significanceEngine';
 
 type ProductsInput = Parameters<typeof screenPlan>[0];
 
@@ -29,9 +30,13 @@ export async function screenProductsWithPlanContext(
       rep,
       product as Parameters<typeof applyPackagingScreening>[1],
     );
-    return applyTeaRouteScreening(
+    const withTea = applyTeaRouteScreening(
       withPack,
       product as Parameters<typeof applyTeaRouteScreening>[1],
+    );
+    return applySignificanceSuggestions(
+      withTea,
+      product as Parameters<typeof applySignificanceSuggestions>[1],
     );
   });
 }

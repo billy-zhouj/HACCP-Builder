@@ -7,6 +7,7 @@ export type AcceptCandidate = {
   existing?: boolean;
   basis: string[];
   materialIds: string[];
+  assessment?: import('./significanceEngine').SuggestedAssessment;
 };
 
 export type AcceptStepHazard = {

@@ -116,7 +116,7 @@ export function screenProduct(product:Product,ctx=context(),overrides?:StepOverr
     const local=route?.inputs.length?materials.filter(m=>route.inputs.includes(m.id)):materials;
     if(route?.inputs.length)questions.push('本步物料：'+local.map(m=>m.original).join('、')+'；核对投料位置和后续控制。');
     if(receiving&&!receipts[i]&&!route?.inputs.length&&names.filter(n=>n===name).length>1)questions.push('多个验收点，请先关联各自原料；不分配配方专项候选。');
-    const candidates=new Map<string,HazardSuggestion & {key:string;basis:string[];materialIds:string[];existing:boolean}>();
+    const candidates=new Map<string,HazardSuggestion & {key:string;basis:string[];materialIds:string[];existing:boolean;assessment?:import('./significanceEngine').SuggestedAssessment}>();
     function add(item:HazardSuggestion,basis:string,materialId?:string) {
       const key=candidateConceptKey(item.type,item.description);
       const previous=candidates.get(key);

@@ -52,6 +52,57 @@ export const PATCH = apiHandler(async (
   if (!owned) return NextResponse.json({ error: "未找到" }, { status: 404 });
 
   const body = await req.json().catch(() => ({}));
+
+  // Mechanism-based suggestion (pure rules + this product's route graph; no reference document).
+  if (body && typeof body === 'object' && body.applyMechanismSuggestion === true) {
+    const { buildStepContexts } = await import('@/lib/significanceContext');
+    const { assessHazardSignificance } = await import('@/lib/significanceEngine');
+    const product = await db.product.findUniqueOrThrow({
+      where: { id: params.productId },
+      include: {
+        ingredients: true,
+        processSteps: { include: { hazards: { select: { description: true } } } },
+      },
+    });
+    const ctx = buildStepContexts(product).get(owned.processStepId);
+    if (!ctx) return NextResponse.json({ error: '工序上下文不存在' }, { status: 400 });
+    const stepRow = product.processSteps.find((s) => s.id === owned.processStepId);
+    const peers = (stepRow?.hazards ?? []).map((h) => h.description);
+    const origin = (owned.originFacts && typeof owned.originFacts === 'object' ? owned.originFacts : {}) as Record<string, unknown>;
+    const s = assessHazardSignificance(
+      {
+        type: owned.type,
+        description: owned.description,
+        conceptKey: typeof origin.conceptKey === 'string' ? origin.conceptKey : undefined,
+      },
+      ctx,
+      peers,
+    );
+    const updated = await db.hazard.update({
+      where: { id: owned.id },
+      data: {
+        severity: s.severity,
+        likelihood: s.likelihood,
+        significance: s.significance,
+        justification: s.justification,
+        isLikelyToOccur: s.likelihood !== 'RARE',
+        requiresPreventiveControl: s.significance === 'YES',
+        originFacts: {
+          ...origin,
+          mechanismSuggestion: {
+            engineVersion: s.engineVersion,
+            ruleCode: s.ruleCode,
+            controlLocation: s.controlLocation,
+            ...(s.suggestedControlMode ? { suggestedControlMode: s.suggestedControlMode } : {}),
+            inherentSignificance: s.inherentSignificance,
+            source: 'MECHANISM_RULES_NO_REFERENCE_DOC',
+          },
+        },
+      },
+    });
+    return NextResponse.json(updated);
+  }
+
   const control = controlSchema.safeParse(body);
   if (!control.success) return NextResponse.json({error:'管理方式或监控字段无效，每项限2000字，最多30组活动。'}, {status:400});
   const data: Record<string, unknown> = {...control.data};

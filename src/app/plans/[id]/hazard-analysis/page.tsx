@@ -105,6 +105,25 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
     await load();
   }
 
+  async function applyMechanism(stepId: string, hazardId: string) {
+    if (!active || adding) return;
+    setAdding(true);
+    setSaveError('');
+    try {
+      const response = await fetch(`/api/plans/${params.id}/products/${active.id}/process-steps/${stepId}/hazards/${hazardId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ applyMechanismSuggestion: true }),
+      });
+      if (!response.ok) throw new Error('apply failed');
+      await load();
+    } catch {
+      setSaveError('机理重评未成功，请检查连接后重试。');
+    } finally {
+      setAdding(false);
+    }
+  }
+
   async function removeHazard(stepId: string, hazardId: string) {
     if (!active) return;
     await fetch(`/api/plans/${params.id}/products/${active.id}/process-steps/${stepId}/hazards/${hazardId}`, {
@@ -124,7 +143,7 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
 
       {saveError && <p role="alert" className="text-red-700">{saveError}</p>}
       <GuidancePanel title="候选危害与核对提示">
-        展开各工序查看候选，按实际情况逐条加入。候选不代表危害已发生或显著，未匹配也不代表没有危害。
+        展开各工序查看候选与基于通用机理/支路工艺的显著性建议（不依赖任何参考计划文档）。点击“加入计划”会同时写入建议的严重性、可能性、显著性与理由；入库后仍可人工修改或点“按机理重评”。未匹配也不代表没有危害。
         {report && <details className="mt-2"><summary>适用范围与参考依据 · {report.version}</summary>
           <p>{report.applicability.reason}</p>
           {report.profiles.filter(p=>p.relevant).map(p=><p key={p.id}><a href={p.url} target="_blank" rel="noopener noreferrer" className="underline">{p.title}</a>（{p.level}） · {p.checks.join('；')}</p>)}
@@ -150,14 +169,26 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
                 {s.candidates.map(c=><div key={c.type+c.description} className="mt-3 border-t pt-2">
                   <button disabled={adding||c.existing} onClick={()=>addHazard(step.id,c.type,c.description,c.key)} className="float-right ml-3 text-brand-700 disabled:text-slate-500">{c.existing?'已列入':'加入计划'}</button>
                   <strong>{c.description}</strong>
-                  {c.basis.map(b=><p key={b} className="text-xs text-slate-600">{b}</p>)}
+                  {c.assessment && (
+                    <div className="mt-1 rounded bg-emerald-50 p-2 text-xs text-slate-700">
+                      <p className="font-medium text-emerald-900">
+                        机理建议：{c.assessment.significance === 'YES'
+                          ? `显著（本步建议 ${c.assessment.suggestedControlMode ?? 'OPRP'}）`
+                          : c.assessment.controlLocation === 'DOWNSTREAM' ? '非显著（下游同支路工序承接）' : '非显著（基础 PRP 管理）'}
+                        {' · '}严重性：{severityLabels[c.assessment.severity] ?? c.assessment.severity}
+                        {' · '}可能性：{likelihoodLabels[c.assessment.likelihood] ?? c.assessment.likelihood}
+                      </p>
+                      <p className="mt-1 text-slate-600">{c.assessment.justification}</p>
+                    </div>
+                  )}
+                  {c.basis.map(b=><p key={b} className="mt-1 text-xs text-slate-600">{b}</p>)}
                 </div>)}
               </details>
             ))}
 
             <div className="mt-3 space-y-3">
               {step.hazards.map((h) => (
-                <div key={h.id} className="rounded-md border border-slate-100 bg-slate-50 p-3">
+                <div key={`${h.id}-${h.severity}-${h.likelihood}-${h.significance}`} className="rounded-md border border-slate-100 bg-slate-50 p-3">
                   <p className="mb-2 text-xs text-amber-800">{report?.steps.find(s=>s.stepId===step.id)?.reviews.find(r=>r.id===h.id)?.messages.join('；')}</p>
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <select
@@ -215,12 +246,22 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
                       </select>
                       {h.significance==='LEGACY' && <span>原分级可能来自默认值；原需控制标记：{h.requiresPreventiveControl?'是':'未勾选'}。请核对。</span>}
                     </label>
-                    <button
-                      onClick={() => removeHazard(step.id, h.id)}
-                      className="text-xs font-medium text-red-600 hover:underline"
-                    >
-                      删除
-                    </button>
+                    <div className="flex items-center gap-3">
+                      <button
+                        disabled={adding}
+                        onClick={() => applyMechanism(step.id, h.id)}
+                        title="依据通用机理与本支路流程重新计算显著性及理由（不改动 CCP 判断树与管理方式）"
+                        className="text-xs font-medium text-brand-700 hover:underline disabled:text-slate-400"
+                      >
+                        按机理重评
+                      </button>
+                      <button
+                        onClick={() => removeHazard(step.id, h.id)}
+                        className="text-xs font-medium text-red-600 hover:underline"
+                      >
+                        删除
+                      </button>
+                    </div>
                   </div>
                 </div>
               ))}
