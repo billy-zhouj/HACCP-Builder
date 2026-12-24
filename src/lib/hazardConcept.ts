@@ -53,6 +53,9 @@ const ALIAS_GROUPS: Array<{ code: string; members: string[] }> = [
   { code: 'chem.pack.sanitizer', members: ['包材化学消毒剂残留污染产品'] },
   { code: 'bio.pack.seal', members: ['内包装封口密封不良导致外界污染与吸潮霉变'] },
   { code: 'phys.pack.glass', members: ['玻璃包装破损或玻璃碎片混入'] },
+  { code: 'chem.tencha.mycotoxin', members: ['碾茶吸潮霉变导致的真菌毒素污染'] },
+  { code: 'phys.raw.foreign', members: ['原料携带砂石、金属屑、虫体等外来异物'] },
+  { code: 'phys.tencha.storage', members: ['碾茶储存及转运混入异物碎片'] },
 ];
 
 const aliasByText = new Map<string, string>();
