@@ -40,6 +40,19 @@ const ALIAS_GROUPS: Array<{ code: string; members: string[] }> = [
       '包材切边碎屑、封口膜碎片或包装异物混入食品',
     ],
   },
+  {
+    code: 'chem.pack.migration',
+    members: ['食品接触材料中有害物质迁移（按材质和用途核对重金属等项目）'],
+  },
+  { code: 'chem.pack.solvent', members: ['复合包材溶剂残留或油墨、粘合剂迁移污染'] },
+  { code: 'chem.pack.coating', members: ['金属罐内涂层或密封胶迁移、脱落污染'] },
+  { code: 'bio.pack.surface', members: ['内包材表面微生物污染（供方储运或防护不当沾染）'] },
+  { code: 'phys.pack.defect', members: ['包材异物附着、针孔破损或碎片混入'] },
+  { code: 'bio.pack.storage', members: ['包材储存防护不当引起受潮霉变或表面微生物污染'] },
+  { code: 'bio.pack.disinfect', members: ['内包材消毒不彻底或清洁后污染导致微生物残留'] },
+  { code: 'chem.pack.sanitizer', members: ['包材化学消毒剂残留污染产品'] },
+  { code: 'bio.pack.seal', members: ['内包装封口密封不良导致外界污染与吸潮霉变'] },
+  { code: 'phys.pack.glass', members: ['玻璃包装破损或玻璃碎片混入'] },
 ];
 
 const aliasByText = new Map<string, string>();

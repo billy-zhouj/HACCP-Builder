@@ -2,6 +2,7 @@ import { db } from './db';
 import { parseFacilityProfile } from './safeJsonParse';
 import { screenPlan, type Screening } from './professionalEngine';
 import { buildStepOverrides } from './stepSemanticResolver';
+import { applyPackagingScreening } from './packagingHazards';
 
 type ProductsInput = Parameters<typeof screenPlan>[0];
 
@@ -20,5 +21,8 @@ export async function screenProductsWithPlanContext(
     select: { templateKey: true, title: true, isCustom: true },
   });
   const overrides = await buildStepOverrides(products);
-  return screenPlan(products, facilityProfile?.screeningScope, sops, overrides);
+  const base = screenPlan(products, facilityProfile?.screeningScope, sops, overrides);
+  return base.map((rep, i) =>
+    applyPackagingScreening(rep, products[i] as Parameters<typeof applyPackagingScreening>[1]),
+  );
 }
