@@ -94,6 +94,8 @@ export const PATCH = apiHandler(async (
             ruleCode: s.ruleCode,
             controlLocation: s.controlLocation,
             ...(s.suggestedControlMode ? { suggestedControlMode: s.suggestedControlMode } : {}),
+            ...(s.downstreamControlMode ? { downstreamControlMode: s.downstreamControlMode } : {}),
+            ...(s.downstreamStepNames.length ? { downstreamStepNames: s.downstreamStepNames } : {}),
             inherentSignificance: s.inherentSignificance,
             source: 'MECHANISM_RULES_NO_REFERENCE_DOC',
           },

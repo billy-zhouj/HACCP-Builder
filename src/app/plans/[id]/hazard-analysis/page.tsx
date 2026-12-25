@@ -6,6 +6,15 @@ import GuidancePanel from "@/components/GuidancePanel";
 import type { HazardTypeKey } from '@/lib/hazardLibrary';
 import type { Screening } from '@/lib/professionalEngine';
 
+interface MechanismSuggestionMeta {
+  engineVersion?: string;
+  ruleCode?: string;
+  controlLocation?: 'THIS_STEP' | 'DOWNSTREAM' | 'PRP_BASELINE';
+  suggestedControlMode?: 'CCP' | 'OPRP';
+  downstreamControlMode?: 'CCP' | 'OPRP';
+  downstreamStepNames?: string[];
+}
+
 interface Hazard {
   id: string;
   type: string;
@@ -17,6 +26,18 @@ interface Hazard {
   significance: string;
   justification: string | null;
   ccpStatus: string;
+  updatedAt?: string;
+  originFacts?: { mechanismSuggestion?: MechanismSuggestionMeta } | null;
+}
+
+function placementLabel(ms?: MechanismSuggestionMeta): string {
+  if (!ms?.controlLocation) return '';
+  if (ms.controlLocation === 'THIS_STEP') return `本步建议设 ${ms.suggestedControlMode ?? 'OPRP'}`;
+  if (ms.controlLocation === 'DOWNSTREAM') {
+    const ds = ms.downstreamStepNames?.length ? `（${ms.downstreamStepNames.join('、')}）` : '';
+    return `由下游同支路工序${ds}承接，本步不单独设 CCP/OPRP${ms.downstreamControlMode ? `（下游建议 ${ms.downstreamControlMode}）` : ''}`;
+  }
+  return '基础前提方案（PRP）管理，本步不设 OPRP/CCP';
 }
 
 interface Step {
@@ -143,7 +164,7 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
 
       {saveError && <p role="alert" className="text-red-700">{saveError}</p>}
       <GuidancePanel title="候选危害与核对提示">
-        展开各工序查看候选与基于通用机理/支路工艺的显著性建议（不依赖任何参考计划文档）。点击“加入计划”会同时写入建议的严重性、可能性、显著性与理由；入库后仍可人工修改或点“按机理重评”。未匹配也不代表没有危害。
+        显著性按危害在<strong>本步骤的固有严重度×固有发生可能性</strong>评定（不预扣下游杀菌或拦截效果）；由哪一步控制则按判定树方向与本支路拓扑单独给出。点击“加入计划”会写入建议的固有分级、显著性与理由；入库后仍可人工修改或点“按机理重评”。未匹配也不代表没有危害。
         {report && <details className="mt-2"><summary>适用范围与参考依据 · {report.version}</summary>
           <p>{report.applicability.reason}</p>
           {report.profiles.filter(p=>p.relevant).map(p=><p key={p.id}><a href={p.url} target="_blank" rel="noopener noreferrer" className="underline">{p.title}</a>（{p.level}） · {p.checks.join('；')}</p>)}
@@ -172,11 +193,12 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
                   {c.assessment && (
                     <div className="mt-1 rounded bg-emerald-50 p-2 text-xs text-slate-700">
                       <p className="font-medium text-emerald-900">
-                        机理建议：{c.assessment.significance === 'YES'
-                          ? `显著（本步建议 ${c.assessment.suggestedControlMode ?? 'OPRP'}）`
-                          : c.assessment.controlLocation === 'DOWNSTREAM' ? '非显著（下游同支路工序承接）' : '非显著（基础 PRP 管理）'}
-                        {' · '}严重性：{severityLabels[c.assessment.severity] ?? c.assessment.severity}
-                        {' · '}可能性：{likelihoodLabels[c.assessment.likelihood] ?? c.assessment.likelihood}
+                        本步固有显著性：{c.assessment.significance === 'YES' ? '显著' : '非显著'}
+                        {' · '}固有严重性：{severityLabels[c.assessment.severity] ?? c.assessment.severity}
+                        {' · '}固有发生可能性：{likelihoodLabels[c.assessment.likelihood] ?? c.assessment.likelihood}
+                      </p>
+                      <p className="mt-1 font-medium text-slate-800">
+                        控制位置：{placementLabel(c.assessment)}
                       </p>
                       <p className="mt-1 text-slate-600">{c.assessment.justification}</p>
                     </div>
@@ -187,9 +209,20 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
             ))}
 
             <div className="mt-3 space-y-3">
-              {step.hazards.map((h) => (
-                <div key={`${h.id}-${h.severity}-${h.likelihood}-${h.significance}`} className="rounded-md border border-slate-100 bg-slate-50 p-3">
+              {step.hazards.map((h) => {
+                const ms = h.originFacts?.mechanismSuggestion;
+                const oldEngine = ms?.engineVersion && ms.engineVersion !== 'SIG.M2';
+                return (
+                <div key={`${h.id}-${h.severity}-${h.likelihood}-${h.significance}-${h.updatedAt ?? ''}`} className="rounded-md border border-slate-100 bg-slate-50 p-3">
                   <p className="mb-2 text-xs text-amber-800">{report?.steps.find(s=>s.stepId===step.id)?.reviews.find(r=>r.id===h.id)?.messages.join('；')}</p>
+                  {ms && (
+                    <p className={`mb-2 text-xs ${oldEngine ? 'text-amber-700' : 'text-emerald-800'}`}>
+                      机理控制位置建议：{placementLabel(ms)}
+                      {oldEngine
+                        ? `（当前记录为旧口径 ${ms.engineVersion} 结果，可能性可能已折入下游承接效果；点击右侧“按机理重评”更新为固有显著性口径 SIG.M2）`
+                        : `（固有显著性口径 ${ms.engineVersion}）`}
+                    </p>
+                  )}
                   <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <select
                       defaultValue={h.type}
@@ -264,7 +297,8 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
                     </div>
                   </div>
                 </div>
-              ))}
+              );
+              })}
               <button
                 onClick={() => addHazard(step.id, "BIOLOGICAL", "新危害")}
                 className="text-xs font-medium text-brand-700 hover:underline"

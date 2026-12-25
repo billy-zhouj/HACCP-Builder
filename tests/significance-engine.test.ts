@@ -102,14 +102,21 @@ test('unsterilized merge topology: pre-merge steaming compromised, post-merge st
   assert.ok(s11.exposedStepsBeforeFirstReliableKillCount > 0, 'dry tencha branch has open mechanical steps before kill');
 });
 
-test('pathogen at fresh-leaf receiving vs purchased dry tencha receiving differ by mechanism & branch', () => {
+test('pathogen at fresh-leaf receiving vs purchased dry tencha receiving: D2 inherent significance + tree placement', () => {
   const p = dualRouteProduct();
   const freshSal = assessHazardSignificance({ type: 'BIOLOGICAL', description: '沙门氏菌' }, ctxAt(p, 's1'));
-  assert.equal(freshSal.significance, 'NO');
-  assert.equal(freshSal.likelihood, 'RARE');
+  // D2: inherent L at fresh receiving is POSSIBLE -> significance YES even though controlled downstream.
+  assert.equal(freshSal.likelihood, 'POSSIBLE');
+  assert.equal(freshSal.severity, 'HIGH');
+  assert.equal(freshSal.significance, 'YES');
+  assert.equal(freshSal.inherentSignificance, 'YES');
   assert.equal(freshSal.controlLocation, 'DOWNSTREAM');
+  assert.equal(freshSal.suggestedControlMode, undefined, 'this-step mode is never set when placed downstream');
+  assert.equal(freshSal.downstreamControlMode, 'CCP');
+  assert.deepEqual(freshSal.downstreamStepNames, ['气流灭菌']);
   assert.match(freshSal.justification, /气流灭菌/);
   assert.match(freshSal.justification, /蒸汽杀青.*位于与未杀菌支路汇合点之前/, 'explains why pre-merge steaming is not relied on');
+  assert.doesNotMatch(freshSal.justification, /显著性为 NO|显著性 NO/);
 
   const drySal = assessHazardSignificance({ type: 'BIOLOGICAL', description: '低水分原料中的沙门氏菌污染' }, ctxAt(p, 's11'));
   assert.equal(drySal.significance, 'YES');
@@ -121,7 +128,23 @@ test('pathogen at fresh-leaf receiving vs purchased dry tencha receiving differ 
   assert.match(drySal.justification, /蒸汽杀青.*位于其他支路/);
 });
 
-test('general consistency invariants: no doc references, D1 self-consistency, refer() clean', () => {
+test('D2 kill chain placement: pre-merge/backup kill follows Q3 to final kill CCP; final kill takes THIS_STEP CCP', () => {
+  const p = dualRouteProduct();
+  const steam = assessHazardSignificance({ type: 'BIOLOGICAL', description: '蒸青后病原体存活' }, ctxAt(p, 's4'));
+  assert.equal(steam.likelihood, 'POSSIBLE');
+  assert.equal(steam.significance, 'YES');
+  assert.equal(steam.controlLocation, 'DOWNSTREAM');
+  assert.deepEqual(steam.downstreamStepNames, ['气流灭菌']);
+  assert.equal(steam.suggestedControlMode, undefined);
+
+  const finalKill = assessHazardSignificance({ type: 'BIOLOGICAL', description: '杀菌/灭菌强度不足' }, ctxAt(p, 's15'));
+  assert.equal(finalKill.likelihood, 'POSSIBLE');
+  assert.equal(finalKill.significance, 'YES');
+  assert.equal(finalKill.controlLocation, 'THIS_STEP');
+  assert.equal(finalKill.suggestedControlMode, 'CCP');
+});
+
+test('general consistency invariants: inherent matrix, tree placement decoupled from significance, refer() clean', () => {
   const p = dualRouteProduct();
   const contexts = buildStepContexts(p);
   const samples: Array<[string, string, string]> = [
@@ -159,15 +182,22 @@ test('general consistency invariants: no doc references, D1 self-consistency, re
     const s = assessHazardSignificance({ type, description }, ctxAt(p, stepId), [description]);
     const tag = `${stepId} ${description}`;
     assert.equal(s.significance, matrixSignificance(s.severity, s.likelihood), tag);
-    if (s.significance === 'YES') {
-      assert.equal(s.controlLocation, 'THIS_STEP', tag);
+    assert.equal(s.inherentSignificance, s.significance, tag);
+    assert.equal(s.engineVersion, 'SIG.M2', tag);
+    if (s.controlLocation === 'THIS_STEP') {
       assert.ok(s.suggestedControlMode === 'CCP' || s.suggestedControlMode === 'OPRP', tag);
+      assert.equal(s.downstreamControlMode, undefined, tag);
+    } else if (s.controlLocation === 'DOWNSTREAM') {
+      assert.equal(s.suggestedControlMode, undefined, `${tag}: downstream control must not set this-step mode`);
+      assert.ok(s.downstreamStepNames.length > 0, `${tag}: downstream placement names carrying steps`);
     } else {
+      assert.equal(s.controlLocation, 'PRP_BASELINE', tag);
       assert.equal(s.suggestedControlMode, undefined, tag);
-      assert.ok(s.controlLocation === 'DOWNSTREAM' || s.controlLocation === 'PRP_BASELINE', tag);
+      assert.equal(s.significance, 'NO', `${tag}: PRP-only placement is reserved for non-significant inherent ratings`);
     }
     assert.ok(s.justification.length > 120, `${tag}: justification should be substantive`);
     assert.doesNotMatch(s.justification, /CN04|参考文档|T10|后续|后道|下道|downstream/i, tag);
+    assert.ok(s.justification.includes(`固有发生可能性：${s.likelihood === 'RARE' ? '罕见' : s.likelihood === 'POSSIBLE' ? '可能' : s.likelihood === 'LIKELY' ? '很可能' : '几乎确定'}`), `${tag}: slTag likelihood matches returned likelihood`);
 
     const ref = refer({
       hazard: description,
@@ -197,14 +227,19 @@ test('chemical hazards never drop likelihood from downstream kill/drying steps',
   assert.match(metal.justification, /GB 2762/);
 });
 
-test('drying interim vs final drying and storage mycotoxin differentiate by branch drying position', () => {
+test('drying interim vs final drying: inherent POSSIBLE both, interim control placed at downstream drying', () => {
   const p = dualRouteProduct();
   const interim = assessHazardSignificance({ type: 'BIOLOGICAL', description: '干燥不足或回潮造成霉变及潜在毒素风险' }, ctxAt(p, 's6'));
-  assert.equal(interim.significance, 'NO');
+  assert.equal(interim.likelihood, 'POSSIBLE');
+  assert.equal(interim.significance, 'YES');
   assert.equal(interim.controlLocation, 'DOWNSTREAM');
+  assert.equal(interim.suggestedControlMode, undefined);
+  assert.ok(interim.downstreamStepNames.length > 0);
 
   const finalDry = assessHazardSignificance({ type: 'BIOLOGICAL', description: '干燥不足或回潮造成霉变及潜在毒素风险' }, ctxAt(p, 's8'));
+  assert.equal(finalDry.likelihood, 'POSSIBLE');
   assert.equal(finalDry.significance, 'YES');
+  assert.equal(finalDry.controlLocation, 'THIS_STEP');
   assert.equal(finalDry.suggestedControlMode, 'OPRP');
   assert.match(finalDry.justification, /不能消除已经形成/);
 
@@ -258,8 +293,43 @@ test('physical interception matches mechanism: metal-only gold check cannot clea
   assert.equal(wearNoCd.suggestedControlMode, 'OPRP');
 
   const matchaWear = assessHazardSignificance({ type: 'PHYSICAL', description: '刀片或磨损设备产生的金属碎片' }, ctxAt(dualRouteProduct(), 's3'));
-  assert.equal(matchaWear.significance, 'NO');
+  assert.equal(matchaWear.likelihood, 'POSSIBLE');
+  assert.equal(matchaWear.significance, 'YES');
   assert.equal(matchaWear.controlLocation, 'DOWNSTREAM');
+  assert.equal(matchaWear.suggestedControlMode, undefined);
+  assert.ok(matchaWear.downstreamStepNames.some((n) => /金属检测/.test(n)));
+});
+
+test('user matcha scenario: merge at 碾茶储存 -> fresh-leaf Salmonella is HIGH x POSSIBLE = YES, placed at 气流灭菌 via Q3', () => {
+  // Exact current production topology after user merged 碾茶验收 into 碾茶储存 (merge AFTER 蒸汽杀青).
+  const steps = [
+    ['u1', '原料、包材验收'], ['u2', '贮青'], ['u3', '切叶'], ['u4', '蒸汽杀青'], ['u5', '冷却除湿'],
+    ['u6', '初烘'], ['u7', '梗叶分离（除梗）'], ['u8', '复烘'], ['u9', '茎叶分离（除茎）'], ['u10', '碾茶储存'],
+    ['uBuy', '碾茶验收'], ['u11', '碾茶碎切'], ['u15', '气流灭菌'], ['u18', '金属检测'], ['u19', '定量包装'],
+  ];
+  const prev: Record<string, string[]> = {};
+  const chainIds = steps.map((s) => s[0]).filter((id) => id !== 'uBuy');
+  chainIds.forEach((id, i) => { prev[id] = i === 0 ? [] : [chainIds[i - 1]]; });
+  prev.uBuy = [];
+  prev.u10 = ['u9', 'uBuy']; // purchased tencha merges at 碾茶储存
+
+  const prod = {
+    name: '抹茶', foodSubcategory: '14.06', intendedUse: '即食',
+    ingredients: [{ id: 'm-fresh', name: '茶鲜叶' }, { id: 'm-tencha', name: '碾茶' }],
+    processSteps: steps.map(([id, name], i) => ({ id, name, order: i + 1 })),
+    qualityContext: { routes: steps.map(([id]) => ({ step: id, inputs: id === 'u1' ? ['m-fresh'] : id === 'uBuy' ? ['m-tencha'] : [], previous: prev[id] ?? [], rework: [], line: '', equipment: '' })), evidence: [] },
+  };
+  const c = buildStepContexts(prod).get('u1')!;
+  assert.ok(c.compromisedDownstreamKillNames.includes('蒸汽杀青'), 'pre-merge steaming compromised by unsterilized tencha merge at 碾茶储存');
+  assert.deepEqual(c.reliableDownstreamKillNames, ['气流灭菌']);
+
+  const s = assessHazardSignificance({ type: 'BIOLOGICAL', description: '鲜叶中的沙门氏菌污染', conceptKey: 'BIOLOGICAL|bio.salmonella.receiving' }, c);
+  assert.equal(s.severity, 'HIGH');
+  assert.equal(s.likelihood, 'POSSIBLE');
+  assert.equal(s.significance, 'YES');
+  assert.equal(s.controlLocation, 'DOWNSTREAM');
+  assert.deepEqual(s.downstreamStepNames, ['气流灭菌']);
+  assert.doesNotMatch(s.justification, /罕见|RARE|显著性为 NO/);
 });
 
 test('linear fallback works for new plans without qualityContext routes', () => {

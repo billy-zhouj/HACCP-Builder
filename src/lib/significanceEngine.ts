@@ -6,18 +6,22 @@
 // topology, low-moisture aw, local material inputs). Never references any
 // external sample/reference plan document.
 //
-// Unified Codex 2022 / ISO 22000 alignment (decision tree Q1/Q3 compatible):
-//   significance = YES  <=> this step needs a specific preventive control
-//                           (OPRP or CCP; never silently assigned to plain PRP)
-//   significance = NO   <=> this step needs no OPRP/CCP: either controlled by a
-//                           reliable downstream step on the SAME branch
-//                           (controlLocation='DOWNSTREAM') or by baseline GHP/PRP
-//                           (controlLocation='PRP_BASELINE').
+// Unified Codex 2022 / ISO 22000 alignment (D2: inherent risk vs control placement):
+//   severity, likelihood  = inherent severity and likelihood AT THIS STEP (not
+//                           discounted by downstream kill/drying/CD removal).
+//   significance          = matrixSignificance(severity, likelihood) — pure inherent
+//                           significance at this step.
+//   controlLocation       = WHERE preventive control is placed, decided separately
+//                           by decision-tree logic and route topology (Q1 PRP ->
+//                           PRP_BASELINE; Q3 later reliable kill/interception ->
+//                           DOWNSTREAM; Q4 this step's specific control -> THIS_STEP).
+//   So a hazard can be significant (YES) at receiving yet be controlled downstream
+//   (controlLocation='DOWNSTREAM', requiresPreventiveControl=true).
 
 import { severityLabels, likelihoodLabels } from './planAssessment';
 import { buildStepContexts, type StepContext, type ProductLike } from './significanceContext';
 
-export const MECHANISM_ENGINE_VERSION = 'SIG.M1';
+export const MECHANISM_ENGINE_VERSION = 'SIG.M2';
 
 export type SeverityKey = 'LOW' | 'MODERATE' | 'HIGH' | 'SEVERE';
 export type LikelihoodKey = 'RARE' | 'POSSIBLE' | 'LIKELY' | 'ALMOST_CERTAIN';
@@ -29,10 +33,12 @@ export type SuggestedAssessment = {
   severity: SeverityKey;
   likelihood: LikelihoodKey;
   significance: 'YES' | 'NO';
-  inherentSignificance: 'YES' | 'NO';
+  inherentSignificance: 'YES' | 'NO'; // kept equal to significance under D2 for backward compatibility
   controlLocation: ControlLocation;
-  suggestedControlMode?: 'CCP' | 'OPRP';
+  suggestedControlMode?: 'CCP' | 'OPRP'; // control mode AT THIS STEP (only when controlLocation === 'THIS_STEP')
+  downstreamControlMode?: 'CCP' | 'OPRP'; // suggested mode AT downstream step(s) when controlLocation === 'DOWNSTREAM'
   downstreamStepIds: string[];
+  downstreamStepNames: string[];
   justification: string;
 };
 
@@ -57,14 +63,14 @@ export function matrixSignificance(severity: SeverityKey, likelihood: Likelihood
 }
 
 const PRELIM_NOTE =
-  '注：可能性等级为基于通用机理与当前流程信息的初步定性估计，需结合企业历史检测数据、供应商表现及工艺验证结果确认；若实际水分活度、暴露方式或卫生条件与上述事实不符，应重新评估。';
+  '注：上述可能性为本步骤固有发生可能性的初步定性估计（未扣减下游杀菌或拦截效果），需结合企业历史检测数据、供应商表现确认；下游承接以该承接工序完成控制分类确认、参数经验证且承接后不再发生交叉再污染为前提。若实际水分活度、暴露方式或卫生条件与上述事实不符，应重新评估。';
 
 function names(list: string[]): string {
   return [...new Set(list)].map((n) => `「${n}」`).join('、');
 }
 
 function slTag(severity: SeverityKey, likelihood: LikelihoodKey, sig: 'YES' | 'NO'): string {
-  return `按严重度×可能性矩阵评估（严重性${severityLabels[severity]}、可能性${likelihoodLabels[likelihood]}）→ ${sig === 'YES' ? '显著危害' : '非显著'}`;
+  return `按本步骤固有严重度×固有发生可能性矩阵评估（固有严重性：${severityLabels[severity]}、固有发生可能性：${likelihoodLabels[likelihood]}）→ 本步${sig === 'YES' ? '显著危害' : '非显著危害'}`;
 }
 
 export type HazardLikeInput = {
@@ -76,10 +82,17 @@ export type HazardLikeInput = {
 type RuleDraft = {
   ruleCode: string;
   severity: SeverityKey;
-  likelihood: LikelihoodKey;
-  inherentLikelihood?: LikelihoodKey; // L if no downstream elimination applied
-  preferredMode?: 'CCP' | 'OPRP'; // used when matrix yields YES (default OPRP)
-  downstreamIds?: string[]; // non-empty => controlLocation DOWNSTREAM when NO
+  likelihood: LikelihoodKey; // inherent likelihood at this step (before downstream elimination/interception)
+  preferredMode?: 'CCP' | 'OPRP'; // fallback control mode at this step
+  downstreamIds?: string[]; // downstream step ids carrying the control when placement.location === 'DOWNSTREAM'
+  // Explicit control placement decided by decision-tree direction + topology,
+  // independent of inherent matrix significance.
+  placement?: {
+    location: ControlLocation;
+    mode?: 'CCP' | 'OPRP'; // this-step mode when location === 'THIS_STEP'
+    downstreamMode?: 'CCP' | 'OPRP'; // informational downstream mode when location === 'DOWNSTREAM'
+    why: string; // decision-tree placement rationale (avoid 后续/后道/下道 wording)
+  };
   reasons: string[]; // ordered mechanism sentences (without slTag and prelim note)
 };
 
@@ -260,21 +273,30 @@ function draftFor(family: string, input: HazardLikeInput, ctx: StepContext, peer
       };
 
     case 'KILL_SURVIVAL': {
-      const mode: 'CCP' | 'OPRP' = /灭菌/.test(ctx.stepName) ? 'CCP' : ctx.reliableDownstreamKillNames.length ? 'OPRP' : 'CCP';
       const hasDownstreamReliable = ctx.reliableDownstreamKillNames.length > 0;
       return {
         ruleCode: hasDownstreamReliable ? 'BIO.KILL.SURVIVAL.BACKUP' : 'BIO.KILL.SURVIVAL.FINAL',
         severity: 'HIGH',
-        likelihood: hasDownstreamReliable ? 'RARE' : 'POSSIBLE',
-        inherentLikelihood: 'POSSIBLE',
-        preferredMode: mode,
+        likelihood: 'POSSIBLE', // inherent: if this step's kill fails, survival probability is POSSIBLE
+        preferredMode: 'CCP',
         downstreamIds: ctx.reliableDownstreamKillIds,
+        placement: hasDownstreamReliable
+          ? {
+              location: 'DOWNSTREAM',
+              downstreamMode: 'CCP',
+              why: `按判定树 Q3 方向（下游杀菌承接）：同一支路下游仍有可靠热杀菌工序${names(reliableKills)}可对同一危害的残留微生物起最终消除作用，故本步不单独设 CCP，保留温度时间等一般工艺监控以维持稳定的预处理水平，并将前段初始菌数负荷纳入末端杀菌验证输入。若企业指定本步为主要杀菌屏障或下游杀菌不再用于该危害，应改为本步 CCP。`,
+            }
+          : {
+              location: 'THIS_STEP',
+              mode: 'CCP',
+              why: `按判定树 Q4：本步为支路最后热杀菌防线，本步具备预防消除致病菌的控制能力且下游无其他杀菌工序${ctx.upstreamKillNames.length ? '（上游杀菌发生在本步之前，不能弥补本步的杀灭不足）' : ''}，故本步应设 CCP。`,
+            },
         reasons: [
-          `本工序承担热力杀菌/杀灭微生物职能，若温度、时间、蒸汽穿透或处理覆盖强度不足，目标致病菌与霉菌可存活并进入成品（病原菌食源性疾病后果严重，严重度 HIGH；若涉及低水分食品，微生物热耐受性增强，更依赖已验证的杀菌工艺）。`,
+          `本工序承担热力杀菌/杀灭微生物职能，若温度、时间、蒸汽穿透或处理覆盖强度不足，目标致病菌与霉菌可存活并进入成品（病原菌食源性疾病后果严重，严重度 HIGH；若涉及低水分食品，微生物热耐受性增强，更依赖已验证的杀菌工艺）；不预置本步杀菌参数 100% 达标，固有发生可能性评为 POSSIBLE。`,
           killTopologyNote(),
           hasDownstreamReliable
-            ? `因本步下游（同一支路、未被下游未杀菌支路汇流污染抵消）存在末端热杀菌工序${names(reliableKills)}，在正常卫生分区基础上可对本步残存微生物起再削减作用，故本步不单独设 CCP/OPRP，而将微生物削减目标统一交由下游杀菌工序承担（Codex 判断树 Q3 承接逻辑）；本步保留温度时间等一般工艺监控以维持稳定的预处理水平，且前段高初始菌数波动须作为下游杀菌验证的输入边界。若企业工艺设计指定本步为主要杀菌屏障（或取消下游灭菌），则须将可能性改回 POSSIBLE 并判显著。`
-            : `本步下游已无其他可依赖的杀菌工序承接微生物削减${ctx.upstreamKillNames.length ? '（上游虽有杀菌但发生在本步之前，对本步后引入或本步未杀灭的残留无补充杀灭作用）' : ''}，属于微生物控制的最后热杀菌防线，应设 CCP：以经验证的温度、保持时间、流量/装料厚度或蒸汽压力等参数为关键限值（限值须由热分布/热穿透或杀菌验证确定，证明对目标菌包括低水分耐热菌达到预期 log 减少值），配在线连续监控、偏离即停机隔离评估产品，并定期进行指示菌或商业无菌效果验证。`,
+            ? `本步虽承担重要杀菌职能，但其下游（同一支路、未被未杀菌支路汇流交叉污染抵消）还存在末端热杀菌工序${names(reliableKills)}，可按判定树下游杀菌承接关系（Q3）将主要杀灭屏障统一落在末端杀菌上。末端杀菌关键限值（温度、保持时间、流量/装料厚度或蒸汽压力等）须经热分布/热穿透或杀菌验证确定，证明对目标菌达到预期 log 减少值，并确认前段杀菌后至末端杀菌之间的再污染受控。`
+            : `本步下游已无其他可依赖的杀菌工序承接微生物削减，属于微生物控制的最后热杀菌防线，应设 CCP：以经验证的温度、保持时间、流量/装料厚度或蒸汽压力等参数为关键限值（须证明对目标菌包括低水分耐热菌达到预期 log 减少值），配在线连续监控、偏离即停机隔离评估产品，并定期进行效果验证。`,
         ],
       };
     }
@@ -286,16 +308,26 @@ function draftFor(family: string, input: HazardLikeInput, ctx: StepContext, peer
           return {
             ruleCode: reliable ? 'BIO.PATHOGEN.RAW.WET.DS' : 'BIO.PATHOGEN.RAW.WET.NODS',
             severity: 'HIGH',
-            likelihood: reliable ? 'RARE' : 'POSSIBLE',
-            inherentLikelihood: 'POSSIBLE',
+            likelihood: 'POSSIBLE',
             preferredMode: 'OPRP',
-            downstreamIds: ctx.reliableDownstreamKillIds,
+            downstreamIds: reliable ? ctx.reliableDownstreamKillIds : [],
+            placement: reliable
+              ? {
+                  location: 'DOWNSTREAM',
+                  downstreamMode: 'CCP',
+                  why: '按判定树 Q1~Q3：本步验收无杀灭致病菌的特定工艺（Q1、Q2 不通过），而下游热杀菌可消除该危害（Q3 成立），故交由下游杀菌工序承担主要杀灭控制（其杀菌参数与累积杀菌效果须经确认有效）。',
+                }
+              : {
+                  location: 'THIS_STEP',
+                  mode: 'OPRP',
+                  why: '本步及下游均无可靠消除屏障（判定树 Q4 未能由下游承接），须设源头验收 OPRP 并与工艺缺口联动处置。',
+                },
             reasons: [
-              `本步接收的鲜叶/生鲜类高水分原料在田间种植、灌溉、采收与运输中可能沾染沙门氏菌等致病菌，且高水分状态下病原菌可存活甚至繁殖，食源性疾病后果严重（严重度 HIGH）；感官查验无法识别或去除致病菌。`,
+              '本步接收的鲜叶/生鲜类高水分原料在田间种植、灌溉、采收与运输中客观存在沾染沙门氏菌等致病菌的机会，且高水分状态下病原菌可存活甚至繁殖，食源性疾病后果严重（固有严重度 HIGH、固有发生可能性 POSSIBLE）；感官查验无法识别或去除致病菌。',
               killTopologyNote(),
               reliable
-                ? `生鲜原料初始致病菌风险（固有可能性 POSSIBLE）由上述同一支路下游汇合后的热杀菌工序承接并降至可接受水平，故本验收步不单独设 OPRP/CCP（本步显著性为 NO，非否认危害存在）。本步日常控制为基础收购与储运管理：控制采后至杀青的滞留时间与温度、剔除腐烂原料、防止运输交叉污染（避免初始菌数过度升高超出下游杀菌验证设计边界）。`
-                : '由于本支路下游缺乏可靠且不受汇流再污染抵消的杀菌屏障，致病菌一旦随原料进入并存活至即食成品将造成直接暴露风险，故本步判为显著危害，须设验收 OPRP 并与工艺缺口联动处置（评估增设杀菌工序或改用经杀菌处理的原料；仅靠感官与索证不足以保证微生物安全）。',
+                ? '危害在本步为固有显著危害，但“固有显著”不等于必须在本步另设关键限值——控制归属由判定树决定。本步日常配合基础收购与储运管理：控制采后至杀菌的滞留时间与温度、剔除腐烂原料、防止运输交叉污染，避免初始菌数超出下游杀菌验证的设计边界。'
+                : '由于本支路下游缺乏可靠且不受汇流再污染抵消的杀菌屏障，致病菌一旦随原料进入并存活至即食成品将造成直接暴露风险，本步判为显著危害且控制落在本步，须设验收 OPRP 并与工艺缺口联动处置（评估增设杀菌工序或改用经杀菌处理的原料；仅靠感官与索证不足以保证微生物安全）。',
             ],
           };
         }
@@ -303,32 +335,38 @@ function draftFor(family: string, input: HazardLikeInput, ctx: StepContext, peer
         const hasAnyDsKill = ctx.downstreamKillNames.length > 0;
         const remoteOnlyKill = hasAnyDsKill && ctx.exposedStepsBeforeFirstReliableKillCount > 0;
         const noKillAtAll = ctx.downstreamKillNames.length === 0;
-        const l: LikelihoodKey = noKillAtAll ? 'POSSIBLE' : remoteOnlyKill ? 'POSSIBLE' : 'RARE';
-        const downstreamForThis = noKillAtAll || remoteOnlyKill ? [] : ctx.reliableDownstreamKillIds;
+        const thisStepControl = noKillAtAll || remoteOnlyKill;
+        const downstreamForThis = thisStepControl ? [] : ctx.reliableDownstreamKillIds;
         return {
           ruleCode: noKillAtAll ? 'BIO.PATHOGEN.RAW.DRY.NOKILL' : remoteOnlyKill ? 'BIO.PATHOGEN.RAW.DRY.REMOTEKILL' : 'BIO.PATHOGEN.RAW.DRY.CLOSEKILL',
           severity: 'HIGH',
-          likelihood: l,
-          inherentLikelihood: 'POSSIBLE',
+          likelihood: 'POSSIBLE',
           preferredMode: 'OPRP',
           downstreamIds: downstreamForThis,
+          placement: thisStepControl
+            ? { location: 'THIS_STEP', mode: 'OPRP', why: '本步验收承担源头致病菌负荷控制（结合判定树 Q4 缺口与源头 OPRP 分类），并须与下游杀菌验证能力核对一致。' }
+            : {
+                location: 'DOWNSTREAM',
+                downstreamMode: 'CCP',
+                why: `按判定树 Q3：本步验收本身不能消除致病菌，下游紧邻的热杀菌工序${names(reliableKills)}能将其消除或降至可接受水平，故本步不单独设 CCP/OPRP，由下游杀菌 CCP 统一承接。`,
+              },
           reasons: [
-            '低水分干料中的致病菌（尤以沙门氏菌为代表）在干燥基质内虽不繁殖但长期存活，且低水分状态下的耐热性显著增强，食源性疾病后果严重（严重度 HIGH）；干料验收阶段的感官或水分合格不能排除致病菌污染。',
+            '低水分干料中的致病菌（尤以沙门氏菌为代表）在干燥基质内虽不繁殖但长期存活，且低水分状态下的耐热性显著增强，食源性疾病后果严重（固有严重度 HIGH、固有发生可能性 POSSIBLE）；干料验收阶段的感官或水分合格不能排除致病菌污染，本项固有可能性不因下游存在杀菌而下调。',
             killTopologyNote(),
             noKillAtAll
               ? '本支路下游没有任何热杀菌屏障，原料带入的致病菌将原样留存至成品，因此必须在验收步设微生物 OPRP（供方杀菌/卫生保证与批次微生物合格证明查验、致病菌/指示菌抽检，行动准则参考 GB 29921 及适用产品标准致病菌限量）；并提示工艺缺口：若索证与抽检不足以证明风险降至可接受水平，应增设杀菌工序或采购经验证杀菌的原料。'
               : remoteOnlyKill
-                ? `虽然末端杀菌「${reliableKills[0]}」在本支路下游，但从本验收步到末端杀菌之间还存在 ${ctx.exposedStepsBeforeFirstReliableKillCount} 个碎切/分选/筛分/输送等敞口或机械处理环节：粉尘扩散、局部菌数富集不均与交叉污染可能使实际到达杀菌机的菌数负荷超出杀菌验证范围。因此在未确认“末端杀菌验证已覆盖最大预期初始菌数负荷且中段粉尘受控”之前，本步不预先把可能性降为 RARE，仍按 POSSIBLE 判显著并设源头微生物 OPRP（供方微生物规格、批次合格证明与基于风险的抽检）；若下游补充了上述末端杀菌最大负荷验证与中段的受控证据，可再评估改为由下游杀菌 CCP 承接。`
-                : `本步下游紧邻本支路杀菌工序${names(reliableKills)}，中间机械暴露环节少，热杀菌承接条件明确，原料带菌在固有可能性 POSSIBLE 的基础上因下游专门杀菌工序承接而降至 RARE，故本验收步不单独设 CCP/OPRP，由下游杀菌工序（判断树 Q3 方向）统一控制。`,
+                ? `虽然下游存在热杀菌工序${names(reliableKills)}，但从本验收步到杀菌之间还存在 ${ctx.exposedStepsBeforeFirstReliableKillCount} 个碎切/分选/筛分/输送等敞口或机械处理环节：粉尘扩散、局部菌数富集不均与交叉污染可能使实际到达杀菌机的菌数负荷超出杀菌验证范围。故本步在固有 POSSIBLE 基础上同时设源头微生物 OPRP（供方微生物规格、批次合格证明与基于风险的抽检）控制初始负荷，并与下游杀菌 CCP 协同；若经证实末端杀菌最大负荷验证完全覆盖且中段粉尘受控，可复评改为由下游杀菌单独承接。`
+                : `本步下游紧邻本支路杀菌工序${names(reliableKills)}，中间机械暴露环节少，热杀菌承接条件明确。危害在本步虽为固有显著危害，但按判定树 Q3 交由下游杀菌工序（杀菌 CCP）统一控制；本步做好供方资质审核与运输卫生即可。`,
           ],
         };
       }
       // Pathogen named at non-receiving, non-kill processing step -> fall through to cross-contamination logic
-      return crossContamDraft(input, ctx, 'BIO.PATHOGEN.STEP');
+      return crossContamDraft(input, ctx, 'BIO.PATHOGEN.STEP', killTopologyNote());
     }
 
     case 'CROSS_CONTAM':
-      return crossContamDraft(input, ctx, 'BIO.CROSS_CONTAM');
+      return crossContamDraft(input, ctx, 'BIO.CROSS_CONTAM', killTopologyNote());
 
     case 'DRYING_MOLD_TOXIN': {
       // Drying reduces aw (suppresses further mold growth/toxin production) but does NOT kill all pathogens or destroy preformed toxin.
@@ -339,15 +377,24 @@ function draftFor(family: string, input: HazardLikeInput, ctx: StepContext, peer
       return {
         ruleCode: hasFurtherDrying ? 'BIO.DRYING.MOLD_TOXIN.INTERIM' : 'BIO.DRYING.MOLD_TOXIN.FINAL',
         severity: 'HIGH',
-        likelihood: hasFurtherDrying ? 'RARE' : 'POSSIBLE',
-        inherentLikelihood: 'POSSIBLE',
+        likelihood: 'POSSIBLE',
         preferredMode: 'OPRP',
         downstreamIds: hasFurtherDrying ? downstreamDryIds : [],
+        placement: hasFurtherDrying
+          ? {
+              location: 'DOWNSTREAM',
+              why: `按连续干燥终点承接逻辑：本步为干燥前段，物料随后在本支路进入干燥工序${names(otherDry)}进一步脱水至目标水分，由末端干燥工序统一承担水分终点控制，本步配合干燥段过程参数监控与防滞留 PRP，不单独设重复的水分 OPRP。特别强调：下游干燥只能抑制继续产毒、不能消除已经形成的毒素，因此末端干燥的水分终点必须严格控制。`,
+            }
+          : {
+              location: 'THIS_STEP',
+              mode: 'OPRP',
+              why: '本步为将物料水分降至目标低水分水平的末端干燥工序，其后无进一步干燥可将水分拉回安全线以下，属判定树 Q4 本步关键控制位置，须设水分/aw 控制 OPRP。',
+            },
         reasons: [
-          '干燥不足或干后回潮使物料水分活度回升至霉菌生长产毒区间，既造成霉变腐败，更可能在下游存放中产生产热杀菌无法分解的真菌毒素（对应 GB 2761 要求），故严重度按潜在毒素后果定为 HIGH，而非仅按一般感官霉变看待。',
+          '干燥不足或干后回潮使物料水分活度回升至霉菌生长产毒区间，既造成霉变腐败，更可能在下游存放中产生产热杀菌无法分解的真菌毒素（对应 GB 2761 要求），故固有严重度按潜在毒素后果定为 HIGH；干燥波动客观可能发生，固有发生可能性评为 POSSIBLE。',
           `本步属脱水干燥过程：干燥的核心作用是降低 aw 抑制霉菌活性与产毒，而非彻底杀灭全部微生物；且杀菌只能杀霉菌活菌不能分解已产毒素，因此${reliableKills.length ? names(reliableKills) + '等下游杀菌工序' : '任何下游杀菌工序'}不能消除霉变产毒风险。`,
           hasFurtherDrying
-            ? `本步为连续干燥前段，物料随后在本支路进入下游干燥工序${names(otherDry)}进一步脱水至目标水分；配合干燥段过程参数监控与先进先出/防滞留管理（基础过程 PRP），中间段水分短时波动可在末端干燥中得到收敛并抑制产毒，故本步不单独设 OPRP/CCP（显著性 NO）。特别强调：下游干燥只能抑制“继续产毒”，不能消除已经形成的毒素，因此末端干燥的水分终点必须严格控制。`
+            ? `危害在本步固有可能性为 POSSIBLE（显著），但连续干燥链中水分终点统一由本支路下游干燥工序${names(otherDry)}收敛并控制，本步不单独设重复的水分限值监控点。特别强调：下游杀菌即使能杀霉菌活菌，也不能消除已经形成的毒素，下游干燥亦不能挽回已产毒素，所以末端干燥终点水分必须严格受控。`
             : '本步为支路上将物料水分降至目标低水分水平的末端干燥工序，其后无进一步干燥工步可将水分拉回安全线以下；若干燥温度/风量/时间或排湿不匹配导致终水分或局部水分超标，储存期产毒风险即被触发且不可逆（下游杀菌即使能杀霉菌活菌，也不能消除已经形成的毒素），故判为显著并设 OPRP：行动准则为产品水分或水分活度内控限值（结合产品实测 aw 与防霉验证确定，而非套用固定经验值），监控为每批/定时水分快速检测与烘干曲线核查，偏离处置为延长干燥、复烘或隔离评估受潮产品。',
         ],
       };
@@ -371,21 +418,25 @@ function draftFor(family: string, input: HazardLikeInput, ctx: StepContext, peer
     case 'MICRO_GROWTH': {
       const lowAwBlocks = ctx.lowMoisture;
       const coveredByKill = !lowAwBlocks && isKillDownstream(ctx);
-      const l: LikelihoodKey = lowAwBlocks || coveredByKill ? 'RARE' : 'POSSIBLE';
+      const l: LikelihoodKey = lowAwBlocks ? 'RARE' : 'POSSIBLE';
       return {
         ruleCode: lowAwBlocks ? 'BIO.MICRO_GROWTH.AW_LOW' : coveredByKill ? 'BIO.MICRO_GROWTH.DSKILL' : 'BIO.MICRO_GROWTH.RISK',
         severity: 'HIGH',
         likelihood: l,
-        inherentLikelihood: 'POSSIBLE',
         preferredMode: 'OPRP',
         downstreamIds: coveredByKill ? ctx.reliableDownstreamKillIds : [],
+        placement: lowAwBlocks
+          ? { location: 'PRP_BASELINE', why: '低水分物理条件直接抑制增殖（非下游工序作用），本步按基础 PRP 与干燥/水分终点统一管理，不为同一水分条件重复设点。' }
+          : coveredByKill
+            ? { location: 'DOWNSTREAM', downstreamMode: 'CCP', why: `按判定树 Q3 方向：增殖出的病原营养体可由本支路下游热杀菌工序${names(reliableKills)}削减，本步不单独设 OPRP/CCP，以缩短湿热停留时间、及时转入下游工序作配合。` }
+            : { location: 'THIS_STEP', mode: 'OPRP', why: '本步下游无可靠热杀菌承接，且水分条件不能抑制增殖（判定树 Q4 缺口），须设时间-温度控制 OPRP。' },
         reasons: [
-          '若微生物发生增殖，致病菌数量增长将提高食源性疾病风险（后果严重度 HIGH），但可能性取决于环境水分活度而非单纯温度。',
+          '若微生物发生增殖，致病菌数量增长将提高食源性疾病风险（后果严重度 HIGH），但可能性取决于本环节物料环境水分活度而非单纯温度。',
           lowAwBlocks
-            ? `按${ctx.lowMoistureBasis}评估为低水分食品：多数致病菌生长繁殖需要 aw≥0.85（沙门氏菌通常需 aw≥0.94），低水分产品正常 aw 远低于此下限，物理水分条件直接阻断病原菌代谢增殖；微生物在此状态下“可存活但不生长”（存活风险已由致病菌存活危害项覆盖）。故本项可能性评为 RARE、判非显著，水分控制要求统一归并到干燥/水分终点控制项管理，不为同一水分限值重复设置两个监控点。若出现冷凝水回滴、局部积水、加水润湿或湿清洁后未干即投料等增湿事实，须上调可能性并重新评估。`
+            ? `按${ctx.lowMoistureBasis}评估为低水分食品：多数致病菌生长繁殖需要 aw≥0.85（沙门氏菌通常需 aw≥0.94），低水分产品正常 aw 远低于此下限，物理水分条件直接阻断病原菌代谢增殖；微生物在此状态下“可存活但不生长”（存活风险已由致病菌存活危害项覆盖）。故本项固有发生可能性评为 RARE、判非显著，水分控制要求统一归并到干燥/水分终点控制项管理。若出现冷凝水回滴、局部积水、加水润湿或湿清洁后未干即投料等增湿事实，须上调可能性并重新评估。`
             : coveredByKill
-              ? `当前物料/环境未满足低水分抑制条件（${ctx.lowMoistureBasis}），温度与时间控制不当存在微生物繁殖机会；但本支路下游存在热杀菌工序${names(reliableKills)}可对增殖后的病原营养体细胞起削减作用，故本步可能性评为 RARE、判非显著（由下游杀菌承接），本步以缩短湿热停留时间、及时转入下游工序等过程管理作配合。`
-              : `当前物料/环境未满足低水分抑制条件（${ctx.lowMoistureBasis}），且本支路下游无可靠热杀菌承接工序，温度与时间控制不当存在微生物繁殖并留存至成品的风险，可能性评为 POSSIBLE，须设时间-温度控制 OPRP（行动准则为最大允许停留时间与温度上限；监控为批次计时与温度记录；偏离处置为隔离评估受影响产品）。`,
+              ? `当前物料/环境未满足低水分抑制条件（${ctx.lowMoistureBasis}），温度与时间控制不当时微生物存在繁殖机会，本步固有发生可能性评为 POSSIBLE（本步固有显著）；本支路下游存在热杀菌工序${names(reliableKills)}可对增殖后的病原营养体细胞起削减作用，故控制位置交由下游杀菌承接，本步以缩短湿热停留时间、及时转入下游工序等过程管理作配合。`
+              : `当前物料/环境未满足低水分抑制条件（${ctx.lowMoistureBasis}），且本支路下游无可靠热杀菌承接工序，温度与时间控制不当存在微生物繁殖并留存至成品的风险，固有可能性评为 POSSIBLE，须设时间-温度控制 OPRP（行动准则为最大允许停留时间与温度上限；监控为批次计时与温度记录；偏离处置为隔离评估受影响产品）。`,
         ],
       };
     }
@@ -457,17 +508,19 @@ function draftFor(family: string, input: HazardLikeInput, ctx: StepContext, peer
       return {
         ruleCode: hasCd ? 'PHYS.METAL_WEAR.WITH_CD' : 'PHYS.METAL_WEAR.NO_CD',
         severity: 'HIGH',
-        likelihood: hasCd ? 'RARE' : 'POSSIBLE',
-        inherentLikelihood: 'POSSIBLE',
+        likelihood: 'POSSIBLE',
         preferredMode: 'OPRP',
         downstreamIds: hasCd ? ctx.downstreamSteps.filter((s) => s.role === 'METAL_DETECTION').map((s) => s.id) : [],
+        placement: hasCd
+          ? { location: 'DOWNSTREAM', why: `按判定树 Q3 同类拦截承接：金属碎片与本支路下游金属检测${names(ctx.downstreamMetalDetectNames)}机理匹配，由下游金属检测统一拦截，本步不设 OPRP/CCP，以预防性维护与磨损点检 PRP 作基础保障。` }
+          : { location: 'THIS_STEP', mode: 'OPRP', why: '下游无金属检测拦截（判定树无下游承接），本步须设刀具/磨件完整性控制 OPRP 或增设匹配拦截设备。' },
         reasons: [
-          '刀具崩刃、磨件疲劳断裂或部件磨损脱落的金属碎片具有锐利边缘，可造成切割刺伤等机械性损伤，按碎片致伤后果统一评定严重度 HIGH（区别仅在于源头磨损强度与拦截条件，体现在可能性上）。',
+          '刀具崩刃、磨件疲劳断裂或部件磨损脱落的金属碎片具有锐利边缘，可造成切割刺伤等机械性损伤，固有严重度 HIGH；高速运转磨损源客观存在，不预置下游拦截效果时本步固有发生可能性为 POSSIBLE。',
           hasCd
-            ? `本支路下游存在金属检测工序${names(ctx.downstreamMetalDetectNames)}，金属类危害与其检测机理匹配，可对到达该工序的金属碎片进行拦截；同时基础预防性维护 PRP（刀具/磨件磨损点检、定期更换与紧固记录）降低大块碎片脱落概率，使最终流出金属异物的可能性降至 RARE，本步不设 OPRP/CCP（由下游金属检测 CCP 承接，本步维护检查作基础保障）。`
-            : '本支路下游未识别到金属检测工序承接金属异物，高速运转摩擦与疲劳磨损源持续存在，金属碎片一旦混入将直接流向成品，可能性为 POSSIBLE。',
+            ? `本支路下游存在金属检测工序${names(ctx.downstreamMetalDetectNames)}，金属类危害与其检测机理匹配，可对到达该工序的金属碎片进行拦截；同时本步执行基础预防性维护 PRP（刀具/磨件磨损点检、定期更换与紧固记录）降低大块碎片脱落强度，故控制位置由下游金属检测（CCP）承接。`
+            : '本支路下游未识别到金属检测工序承接金属异物，高速运转摩擦与疲劳磨损源持续存在，金属碎片一旦混入将直接流向成品，固有发生可能性为 POSSIBLE。',
           hasCd
-            ? '边界提示：筛分只能去除大于筛孔的较大断片，对细金属粉末无效；金属检测对低于灵敏度的细磨屑及部分非铁金属检出率下降。若现场发现磨件异常磨损加剧或金检剔除频繁，应将可能性上调至 POSSIBLE 并改设设备磨损控制 OPRP。'
+            ? '边界提示：金属检测对低于灵敏度的细磨屑及部分非铁金属检出率可能下降（筛分也只能去除大于筛孔的较大断片）。若现场发现磨件异常磨损加剧、金检灵敏度不足以覆盖目标碎片或剔除频繁，应将本步控制位置上调改为本步设备磨损控制 OPRP。'
             : '须在本步或其后增设针对性控制（OPRP 方向：刀具/磨件完整性定期检查更换准则与更换记录、磁选或增设金属检测设备）；未落实前属于显著危害未受控缺口。',
         ],
       };
@@ -478,15 +531,17 @@ function draftFor(family: string, input: HazardLikeInput, ctx: StepContext, peer
       return {
         ruleCode: hasCd ? 'PHYS.MESH.WITH_CD' : 'PHYS.MESH.NO_CD',
         severity: 'HIGH',
-        likelihood: hasCd ? 'RARE' : 'POSSIBLE',
-        inherentLikelihood: 'POSSIBLE',
+        likelihood: 'POSSIBLE',
         preferredMode: 'OPRP',
         downstreamIds: hasCd ? ctx.downstreamSteps.filter((s) => s.role === 'METAL_DETECTION').map((s) => s.id) : [],
+        placement: hasCd
+          ? { location: 'DOWNSTREAM', why: `按判定树 Q3 同类拦截承接：筛网断丝属金属材质，与下游金属检测${names(ctx.downstreamMetalDetectNames)}机理匹配，由下游金检统一承接，本步以筛网点检 PRP 配合而不单独设 OPRP/CCP。` }
+          : { location: 'THIS_STEP', mode: 'OPRP', why: '下游无金属检测拦截，本步须设筛网完整性检查 OPRP。' },
         reasons: [
-          '筛网破损脱落的金属丝断片具有硬度和锐边，可造成机械刺伤，严重度 HIGH。',
+          '筛网破损脱落的金属丝断片具有硬度和锐边，可造成机械刺伤，固有严重度 HIGH；筛网长期机械受力存在断丝可能，本步固有发生可能性初评为 POSSIBLE（不预扣下游金检拦截效果）。',
           hasCd
-            ? `筛网断丝属金属材质，与本支路下游金属检测工序${names(ctx.downstreamMetalDetectNames)}的拦截机理匹配；配合筛网张紧度与完好状态开机/班次点检、破损即停机隔离批次的基础维护 PRP，最终筛网金属丝流入成品的可能性为 RARE，本步判非显著（下游金属检测承接，筛网点检作基础 PRP）。`
-            : '本支路下游无金属检测工序对筛网断丝进行拦截，磨损或松脱断丝可直接混入过筛产品，可能性为 POSSIBLE，须设筛网完整性检查 OPRP 并建立断丝“找齐回收”制度。',
+            ? `筛网断丝与本支路下游金属检测工序${names(ctx.downstreamMetalDetectNames)}的拦截机理匹配，配合筛网张紧度与完好状态开机/班次点检、破损即停机隔离批次的基础维护 PRP，控制位置由下游金属检测统一承接。`
+            : '本支路下游无金属检测工序对筛网断丝进行拦截，磨损或松脱断丝可直接混入过筛产品，固有发生可能性为 POSSIBLE，须设筛网完整性检查 OPRP 并建立断丝“找齐回收”制度。',
         ],
       };
     }
@@ -499,15 +554,13 @@ function draftFor(family: string, input: HazardLikeInput, ctx: StepContext, peer
       const hasNonMetal = /砂石|虫体|杂草|石子|泥土|玻璃|木/.test(input.description) || (!isPureMetal && /异物/.test(input.description));
       // Mechanism-matched interception: metal detection only covers metal;
       // sorting/sieving partially cover size/density/color-differing non-metal debris.
-      let l: LikelihoodKey = 'POSSIBLE';
+      // Downstream coverage decides controlLocation ONLY; inherent L stays POSSIBLE.
       let enoughCoverage = false;
       if (isPureMetal && mdIds.length) {
         enoughCoverage = true;
-        l = 'RARE';
       } else if (hasNonMetal) {
-        // Combined non-metal + metal raw debris: require BOTH non-metal separation (sieving/sorting) AND metal control downstream to rate final escape rare.
+        // Combined non-metal + metal raw debris: downstream coverage requires BOTH non-metal separation and metal interception.
         enoughCoverage = sieveSteps.length > 0 && mdIds.length > 0;
-        if (enoughCoverage) l = 'RARE';
       }
       const dsIds = [...sieveSteps, ...sortSteps, ...ctx.downstreamSteps.filter((s) => s.role === 'METAL_DETECTION')].map((s) => s.id);
       const matchDetail = [
@@ -519,16 +572,25 @@ function draftFor(family: string, input: HazardLikeInput, ctx: StepContext, peer
       return {
         ruleCode: enoughCoverage ? 'PHYS.RAW_FOREIGN.COVERED' : 'PHYS.RAW_FOREIGN.UNCOMPLETE',
         severity: 'HIGH',
-        likelihood: l,
-        inherentLikelihood: 'POSSIBLE',
+        likelihood: 'POSSIBLE',
         preferredMode: 'OPRP',
         downstreamIds: enoughCoverage ? dsIds : [],
+        placement: enoughCoverage
+          ? {
+              location: 'DOWNSTREAM',
+              why: `按判定树 Q3 下游拦截承接：沿本支路下游同时具备与异物类型匹配的分选/筛分/金属拦截组合，由下游匹配除杂与金检工序统一承担拦截控制；本步常规杂质抽查用于避免分选设备超负荷（基础保障而非主要安全控制），本步不另设 OPRP/CCP。`,
+            }
+          : {
+              location: 'THIS_STEP',
+              mode: 'OPRP',
+              why: '下游去除组合不能覆盖全部异物形态（或缺乏匹配拦截），无充分下游承接，须在本步设原料外来异物验收 OPRP。',
+            },
         reasons: [
-          '农业原料中夹带的砂石、金属屑、虫体或硬质杂质可造成牙齿崩损、消化道机械损伤或局部不适，以金属屑和尖锐硬物损伤为主导评定严重度 HIGH。',
+          '农业原料中夹带的砂石、金属屑、虫体或硬质杂质可造成牙齿崩损、消化道机械损伤或局部不适，固有严重度 HIGH；原料夹带异物客观可能发生，本步固有发生可能性为 POSSIBLE（不预扣下游除杂拦截效果）。',
           `物理异物不能靠杀菌或干燥消除，其下游承接必须按去除机理逐项匹配，不能笼统认为“有杀菌/有设备就没事”：${matchDetail}。`,
           enoughCoverage
-            ? `沿本支路下游同时具备非金属分选/筛分与金属拦截组合（${names(dsIds.map((id) => ctx.downstreamSteps.find((s) => s.id === id)!.name))}），配合原料验收时的常规杂质抽查用于避免分选设备超负荷（基础保障而非主要安全控制），使两类异物混合残留最终到达成品的综合可能性降至 RARE，本步不设 OPRP/CCP，统一由下游除杂/金检工序承接。`
-            : '由于本支路下游缺乏覆盖全部异物形态的匹配去除组合（例如仅有金属检测而无有效非金属筛分/分选，金属检测对砂石、虫体不构成承接），非金属硬质异物残留风险不能被下游充分消除，可能性维持 POSSIBLE。本步设原料外来异物验收 OPRP（行动准则为原料杂质/异物限量标准；监控为每批感官杂质检查与抽样过筛核查；偏离处置为退货、挑选处理或降级拒收），并与下游分选设备配置核对。',
+            ? `沿本支路下游具备与异物类型匹配的拦截组合（${names(dsIds.map((id) => ctx.downstreamSteps.find((s) => s.id === id)!.name))}），控制位置可交由下游除杂/金检工序承接。`
+            : '由于本支路下游缺乏覆盖全部异物形态的匹配去除组合（例如仅有金属检测而无有效非金属筛分/分选，金属检测对砂石、虫体不构成承接），非金属硬质异物残留风险不能被下游充分消除，控制须落在本步。本步设原料外来异物验收 OPRP（行动准则为原料杂质/异物限量标准；监控为每批感官杂质检查与抽样过筛核查；偏离处置为退货、挑选处理或降级拒收），并与下游分选设备配置核对。',
         ],
       };
     }
@@ -608,7 +670,7 @@ function draftFor(family: string, input: HazardLikeInput, ctx: StepContext, peer
   }
 }
 
-function crossContamDraft(input: HazardLikeInput, ctx: StepContext, code: string): RuleDraft {
+function crossContamDraft(input: HazardLikeInput, ctx: StepContext, code: string, killTopologyNote: string): RuleDraft {
   const reliable = isKillDownstream(ctx);
   const afterUpstreamKill = ctx.upstreamKillNames.length > 0;
   const lowMoisture = ctx.lowMoisture;
@@ -617,14 +679,18 @@ function crossContamDraft(input: HazardLikeInput, ctx: StepContext, code: string
     return {
       ruleCode: code + '.DSKILL',
       severity: 'HIGH',
-      likelihood: 'RARE',
-      inherentLikelihood: 'POSSIBLE',
+      likelihood: 'POSSIBLE',
       preferredMode: 'OPRP',
       downstreamIds: ctx.reliableDownstreamKillIds,
+      placement: {
+        location: 'DOWNSTREAM',
+        downstreamMode: 'CCP',
+        why: `按判定树 Q3 方向：本步敞口作业的交叉再污染可由同一支路下游可靠热杀菌工序${names(ctx.reliableDownstreamKillNames)}杀灭（营养体致病菌对经验证的热杀菌敏感），故本步不单独设 OPRP/CCP，由下游杀菌 CCP 承接，本步执行 GB 14881-2025 清洁消毒、人员卫生与工器具分区等基础卫生 PRP 以降低引入强度、减轻下游杀菌负荷。`,
+      },
       reasons: [
-        `人员、设备接触面或加工环境可在本步对产品造成致病菌交叉再污染，若最终存活进入即食食品其健康后果严重（严重度 HIGH）；本步本身主要属于敞口或接触作业，基础预防依靠 GB 14881-2025 清洁消毒、人员卫生、工器具分区及虫害防控 PRP。`,
-        `本支路下游存在位于末段（未被下游未杀菌支路汇流交叉污染抵消）的热杀菌工序${names(ctx.reliableDownstreamKillNames)}，可在同一支路下游加工中杀灭此处引入的致病菌营养体。`,
-        '在基础卫生 PRP 降低引入强度、且下游专门杀菌工序承接削减的共同作用下，最终致病菌超标的固有可能性降至 RARE，故本步不设 OPRP/CCP（判非显著，由下游杀菌 CCP 与基础卫生 PRP 共同覆盖）。',
+        `人员、设备接触面或加工环境可在本步对产品造成致病菌交叉再污染，若最终存活进入即食食品其健康后果严重（固有严重度 HIGH）；敞口或接触作业在缺乏杀菌的情况下存在再污染机会，本步固有发生可能性评为 POSSIBLE（基础卫生 PRP 用于控制引入强度，但不能将敞口作业固有概率直接写成极低）。`,
+        killTopologyNote,
+        '按判定树逻辑，本步不是主要杀灭点，其引入的致病菌由下游同支路热杀菌工序承担消除控制；本步基础卫生 PRP 与下游杀菌 CCP 共同构成完整防线，但两者角色不同、互不替代。',
       ],
     };
   }
@@ -635,9 +701,10 @@ function crossContamDraft(input: HazardLikeInput, ctx: StepContext, code: string
       likelihood: 'RARE',
       preferredMode: 'OPRP',
       downstreamIds: [],
+      placement: { location: 'PRP_BASELINE', why: '上游已杀菌且本步物料为低水分（抑制繁殖），按判定树 Q1 方向由 GB 14881-2025 基础卫生 PRP 控制，不设 OPRP/CCP。' },
       reasons: [
         `上游产品已经过杀菌工序${names(ctx.upstreamKillNames)}处理，而本支路下游已无杀菌步骤，本步若发生致病菌再污染，细菌将留存至成品（致病菌在食品中存活的健康后果严重度 HIGH）。`,
-        `同时本步物料按低水分食品评估（${ctx.lowMoistureBasis}）：低水分活度可抑制微生物繁殖但不杀死已沾染的致病菌，因此非显著结论不依赖“干燥杀菌”而依赖 GB 14881-2025 基础卫生 PRP（环境清洁消毒、人员手卫生、空气过滤与正压、洁污分区）把致病菌引入概率维持在罕见（RARE）水平。`,
+        `同时本步物料按低水分食品评估（${ctx.lowMoistureBasis}）：低水分活度可抑制微生物繁殖但不杀死已沾染的致病菌，因此本步固有发生可能性评定为罕见（RARE）是基于本环节执行 GB 14881-2025 基础卫生 PRP（环境清洁消毒、人员手卫生、空气过滤与正压、洁污分区）将引入概率维持在低水平，而非依赖“干燥杀菌”。`,
         '按 HIGH×RARE 矩阵本步判非显著（基础卫生 PRP 管理）。升级为显著的客观触发条件包括：杀菌后长时间大敞口暴露或密集人工接触、湿式清洁不当或冷凝水滴落造成局部水分活度升高、无洁净分区与压差梯度等——一旦出现这些事实，可能性应上调至 POSSIBLE 并改判显著、设置包装/冷却环境微生物或暴露时间 OPRP。',
       ],
     };
@@ -648,6 +715,7 @@ function crossContamDraft(input: HazardLikeInput, ctx: StepContext, code: string
     likelihood: 'POSSIBLE',
     preferredMode: 'OPRP',
     downstreamIds: [],
+    placement: { location: 'THIS_STEP', mode: 'OPRP', why: '本步存在交叉污染风险且下游无热杀菌承接，须在本步设卫生暴露控制 OPRP。' },
     reasons: [
       '加工环境、设备接触面或人员卫生失控可引起致病菌交叉污染（健康后果严重度 HIGH），且本步污染后本支路下游既无热杀菌屏障抵消，上游杀菌保护亦不完整。',
       '基础一般清扫在交叉污染源活跃（如生熟交叉、地面污水飞溅或连续运转接触面积垢）条件下不足以保证污染概率极低，初评发生可能性为 POSSIBLE。',
@@ -663,30 +731,48 @@ export function assessHazardSignificance(
 ): SuggestedAssessment {
   const family = classifyFamily(input, ctx);
   const draft = draftFor(family, input, ctx, peers);
+  // D2: significance is strictly inherent severity x inherent likelihood at THIS step.
   const significance = matrixSignificance(draft.severity, draft.likelihood);
-  const inherentLikelihood = draft.inherentLikelihood ?? draft.likelihood;
-  const inherentSignificance = matrixSignificance(draft.severity, inherentLikelihood);
+  const inherentSignificance = significance;
 
+  const downstreamStepIds = draft.downstreamIds ?? [];
+  const downstreamStepNames = ctx.downstreamSteps
+    .filter((s) => downstreamStepIds.includes(s.id))
+    .map((s) => s.name);
+
+  // Placement (WHERE control is placed) is decided independently via explicit
+  // decision-tree placement hints; safe defaults never force YES -> THIS_STEP.
   let controlLocation: ControlLocation;
   let suggestedControlMode: 'CCP' | 'OPRP' | undefined;
-  if (significance === 'YES') {
-    // Invariant from unified D1 rule: significant hazard at this step must map to OPRP/CCP.
+  let downstreamControlMode: 'CCP' | 'OPRP' | undefined;
+  let placementWhy: string;
+
+  if (draft.placement) {
+    controlLocation = draft.placement.location;
+    if (controlLocation === 'THIS_STEP') {
+      suggestedControlMode = draft.placement.mode ?? draft.preferredMode ?? 'OPRP';
+    } else if (controlLocation === 'DOWNSTREAM') {
+      downstreamControlMode = draft.placement.downstreamMode;
+    }
+    placementWhy = draft.placement.why;
+  } else if (significance === 'YES') {
     controlLocation = 'THIS_STEP';
     suggestedControlMode = draft.preferredMode ?? 'OPRP';
+    placementWhy = '按判定树 Q4 方向，本步具备针对该危害的特定控制与拦截/消除能力，故控制落在本步（具体 CCP/OPRP 分类及限值/准则在控制措施分类阶段确认）。';
   } else {
-    suggestedControlMode = undefined;
-    controlLocation = draft.downstreamIds && draft.downstreamIds.length ? 'DOWNSTREAM' : 'PRP_BASELINE';
+    controlLocation = 'PRP_BASELINE';
+    placementWhy = '按判定树 Q1 方向，本步固有显著性为非显著，由基础前提方案（PRP）控制并保留复核触发条件。';
   }
 
   const baseTag = slTag(draft.severity, draft.likelihood, significance);
   const tail =
-    significance === 'NO' && controlLocation === 'DOWNSTREAM'
-      ? `本步不单独设 OPRP 或 CCP，危害固有严重度高但由同一支路可达的下游特定工序（${names(ctx.downstreamSteps.filter((s) => (draft.downstreamIds ?? []).includes(s.id)).map((s) => s.name))}）承接控制（非否认危害存在）。`
-      : significance === 'NO'
-        ? '本步不单独设 OPRP 或 CCP，按基础前提方案（PRP）管理并保留复核触发条件。'
-        : `本步建议按 ${suggestedControlMode} 管理（具体 CCP/OPRP 归属及关键限值/行动准则在控制措施分类阶段按判断树确认）。`;
+    controlLocation === 'DOWNSTREAM'
+      ? `控制位置建议（判定树定落位）：本步不单独设 CCP/OPRP，由同一支路下游工序（${names(downstreamStepNames)}）承接对该危害的主要预防控制${downstreamControlMode ? `（下游建议按 ${downstreamControlMode} 配置关键限值/行动准则）` : ''}。${placementWhy}`
+      : controlLocation === 'THIS_STEP'
+        ? `控制位置建议（判定树定落位）：本步建议设 ${suggestedControlMode}。${placementWhy}`
+        : `控制位置建议（判定树定落位）：本步不设 OPRP 或 CCP，按基础前提方案（PRP）管理。${placementWhy}`;
 
-  const justification = `${draft.reasons.join('')} ${baseTag}，${tail} ${PRELIM_NOTE}`;
+  const justification = `${draft.reasons.join('')} ${baseTag}。${tail} ${PRELIM_NOTE}`;
 
   return {
     engineVersion: MECHANISM_ENGINE_VERSION,
@@ -697,7 +783,9 @@ export function assessHazardSignificance(
     inherentSignificance,
     controlLocation,
     ...(suggestedControlMode ? { suggestedControlMode } : {}),
-    downstreamStepIds: draft.downstreamIds ?? [],
+    ...(downstreamControlMode ? { downstreamControlMode } : {}),
+    downstreamStepIds: controlLocation === 'DOWNSTREAM' ? downstreamStepIds : [],
+    downstreamStepNames: controlLocation === 'DOWNSTREAM' ? downstreamStepNames : [],
     justification,
   };
 }

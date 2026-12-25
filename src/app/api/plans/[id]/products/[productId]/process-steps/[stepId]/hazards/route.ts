@@ -78,6 +78,8 @@ export const POST = apiHandler(async (
         ruleCode: suggestion.ruleCode,
         controlLocation: suggestion.controlLocation,
         ...(suggestion.suggestedControlMode ? { suggestedControlMode: suggestion.suggestedControlMode } : {}),
+        ...(suggestion.downstreamControlMode ? { downstreamControlMode: suggestion.downstreamControlMode } : {}),
+        ...(suggestion.downstreamStepNames.length ? { downstreamStepNames: suggestion.downstreamStepNames } : {}),
         inherentSignificance: suggestion.inherentSignificance,
         source: 'MECHANISM_RULES_NO_REFERENCE_DOC',
       },
