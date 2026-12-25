@@ -17,6 +17,16 @@ export const POST = apiHandler(async (req: Request, { params }: { params: { id: 
   const template = templateKey ? getTemplate(templateKey) : undefined;
   if (!template) return NextResponse.json({ error: "未知模板" }, { status: 400 });
 
+  // Idempotent per plan + templateKey: prevents duplicate docs from double clicks
+  // or batch suite generation ("成套生成剩余") colliding with manual clicks.
+  const existing = await db.sop.findFirst({
+    where: { planId: plan.id, templateKey: template.key },
+    orderBy: { createdAt: "asc" },
+  });
+  if (existing) {
+    return NextResponse.json({ ...existing, alreadyExists: true }, { status: 200 });
+  }
+
   const facility: FacilityProfile = parseFacilityProfile(plan.facilityProfile) ?? EMPTY_FACILITY_PROFILE;
 
   const [products, vendors, recallContacts, mockRecalls, haccpTeam] = await Promise.all([

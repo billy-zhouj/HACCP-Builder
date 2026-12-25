@@ -28,6 +28,7 @@
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
 import { SOP_TEMPLATES, type SopRenderContext } from "@/lib/sopTemplates";
+import { SOP_CATALOG, SOP_GROUPS, getSopMeta, groupTemplates } from "@/lib/sopCatalog";
 import { parseMarkdown, type MdBlock, type ListCounter } from "@/lib/exportDocx";
 
 const CATEGORIES = ["gmp", "food_safety", "recall"] as const;
@@ -187,6 +188,62 @@ describe("模板注册表", () => {
         (CATEGORIES as readonly string[]).includes(t.category),
         `模板 ${t.key} 的 category="${t.category}" 非法，应为 ${CATEGORIES.join("|")} 之一；拼错会让它永远不出现在导出文档里`
       );
+    }
+  });
+});
+
+describe("SOP 目录整理：分组元数据与体系边界", () => {
+  it("每个内置模板都有目录元数据且 key 一一对应，分组 category 与模板一致", () => {
+    const keys = new Set<string>();
+    for (const m of SOP_CATALOG) {
+      assert.ok(!keys.has(m.key), `目录元数据 key 重复：${m.key}`);
+      keys.add(m.key);
+      assert.ok(SOP_GROUPS[m.group], `未知分组 ${m.group}`);
+      assert.ok(m.summary.trim().length > 5, `${m.key} 缺少用途摘要`);
+    }
+    for (const t of SOP_TEMPLATES) {
+      const meta = getSopMeta(t.key);
+      assert.ok(meta, `模板 ${t.key} 未登记目录元数据`);
+      assert.equal(meta!.groupDef.category, t.category, `模板 ${t.key} 分组与导出 category 不一致`);
+    }
+  });
+
+  it("GMP 页 23 个模板完整归入 5 组，SSOP 组按 01..08 正序排列", () => {
+    const gmp = SOP_TEMPLATES.filter((t) => t.category === "gmp");
+    const grouped = groupTemplates(gmp);
+    assert.equal(grouped.length, 5);
+    const flat = grouped.flatMap((g) => g.items.map((i) => i.key));
+    assert.equal(flat.length, 23);
+    assert.deepEqual(new Set(flat), new Set(gmp.map((t) => t.key)));
+    const ssop = grouped.find((g) => g.group.key === "ssop")!;
+    assert.deepEqual(
+      ssop.items.map((t) => t.key),
+      [
+        "ssop_01_water",
+        "sanitation",
+        "ssop_03_cross_contamination",
+        "ssop_04_handwashing",
+        "ssop_05_foreign_material",
+        "ssop_06_chemicals",
+        "ssop_07_employee_health",
+        "ssop_08_pest",
+      ],
+    );
+  });
+
+  it("SOP 页 24 个模板完整归入 4 组，SC 11 项独立成组且正序", () => {
+    const fs = SOP_TEMPLATES.filter((t) => t.category === "food_safety");
+    const grouped = groupTemplates(fs);
+    assert.equal(grouped.length, 4);
+    const flat = grouped.flatMap((g) => g.items.map((i) => i.key));
+    assert.equal(flat.length, 24);
+    assert.deepEqual(new Set(flat), new Set(fs.map((t) => t.key)));
+    const sc = grouped.find((g) => g.group.key === "sc_system")!;
+    assert.equal(sc.items.length, 11);
+    assert.ok(sc.items.every((t) => t.key.startsWith("sc_")));
+    // 非 SC 组不得混入 SC 模板
+    for (const g of grouped.filter((x) => x.group.key !== "sc_system")) {
+      assert.ok(g.items.every((t) => !t.key.startsWith("sc_")));
     }
   });
 });

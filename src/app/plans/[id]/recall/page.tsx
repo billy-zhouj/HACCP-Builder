@@ -7,7 +7,7 @@ import TemplateDocsEditor, { type GeneratedSop } from "@/components/TemplateDocs
 import { SOP_TEMPLATES } from "@/lib/sopTemplates";
 import GuidancePanel from "@/components/GuidancePanel";
 
-const AVAILABLE = SOP_TEMPLATES.filter((t) => t.category === "recall").map((t) => ({ key: t.key, title: t.title }));
+const AVAILABLE = SOP_TEMPLATES.filter((t) => t.category === "recall").map((t) => ({ key: t.key, title: t.title, category: t.category }));
 
 export default function RecallPage({ params }: { params: { id: string } }) {
   const [contacts, setContacts] = useState<RecallContactData[]>([]);

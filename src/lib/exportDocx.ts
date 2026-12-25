@@ -31,6 +31,12 @@ import type {
 } from "@prisma/client";
 import type { FacilityProfile } from "@/types";
 import { getTemplate } from "@/lib/sopTemplates";
+import { SOP_CATALOG } from "@/lib/sopCatalog";
+
+const SOP_EXPORT_ORDER = new Map(SOP_CATALOG.map((m, i) => [m.key, i]));
+function byCatalogOrder<T extends { templateKey: string }>(a: T, b: T): number {
+  return (SOP_EXPORT_ORDER.get(a.templateKey) ?? 9999) - (SOP_EXPORT_ORDER.get(b.templateKey) ?? 9999);
+}
 import { evaluateDecisionTree, controlLabels, toAnswers } from "@/lib/ccpDecisionTree";
 import { parseFacilityProfilePartial } from "@/lib/safeJsonParse";
 
@@ -999,7 +1005,7 @@ export async function buildPlanDocx(plan: PlanWithRelations): Promise<Buffer> {
 
   // --- 5. GMPs & Prerequisite Programs --------------------------------------
   children.push(sectionHeading("5. GMP 与前提方案"));
-  const gmpSops = plan.sops.filter((s) => getTemplate(s.templateKey)?.category === "gmp");
+  const gmpSops = plan.sops.filter((s) => getTemplate(s.templateKey)?.category === "gmp").slice().sort(byCatalogOrder);
   if (gmpSops.length === 0) {
     children.push(new Paragraph({ text: "尚未生成 GMP / 前提方案文档。" }));
   } else {
@@ -1173,7 +1179,7 @@ export async function buildPlanDocx(plan: PlanWithRelations): Promise<Buffer> {
 
   // --- 10. Food Safety SOPs --------------------------------------------------
   children.push(sectionHeading("10. 食品安全 SOP"));
-  const foodSafetySops = plan.sops.filter((s) => getTemplate(s.templateKey)?.category === "food_safety");
+  const foodSafetySops = plan.sops.filter((s) => getTemplate(s.templateKey)?.category === "food_safety").slice().sort(byCatalogOrder);
   if (foodSafetySops.length === 0) {
     children.push(new Paragraph({ text: "尚未生成其他食品安全 SOP。" }));
   } else {
