@@ -15,7 +15,7 @@ const STEPS = [
   { slug: "ccp-determination", label: "9. CCP 判定（原则 2）" },
   { slug: "preventive-controls", label: "10. 预防控制措施（原则 3-7）" },
   { slug: "recall", label: "11. 召回计划" },
-  { slug: "sops", label: "12. SOP" },
+  { slug: "sops", label: "12. 运行 SOP 与 SC 管理制度" },
   { slug: "review-export", label: "13. 审核与导出" },
   { slug: "reanalysis", label: "计划维护 · 变更与再分析" },
 ];

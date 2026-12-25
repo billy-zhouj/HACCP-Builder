@@ -71,7 +71,7 @@ export default function GmpPage({ params }: { params: { id: string } }) {
           </p>
           <p className="mt-1">
             操作步骤与表单类（怎么检验、怎么收货、批号怎么编、CCP 偏离怎么纠）以及中国 SC 生产许可 11 项管理制度，请见
-            <a href={`/plans/${params.id}/sops`} className="ml-1 font-medium text-brand-700 underline">「12. SOP」页 →</a>。
+            <a href={`/plans/${params.id}/sops`} className="ml-1 font-medium text-brand-700 underline">「12. 运行 SOP 与 SC 管理制度」页 →</a>。
           </p>
         </GuidancePanel>
       </div>

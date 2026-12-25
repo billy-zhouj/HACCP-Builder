@@ -58,7 +58,7 @@ export default function SopsPage({ params }: { params: { id: string } }) {
 
   return (
     <div>
-      <h1 className="text-2xl font-bold text-slate-900">SOP（标准操作规程）</h1>
+      <h1 className="text-2xl font-bold text-slate-900">运行 SOP 与 SC 管理制度</h1>
       <p className="mt-1 text-sm text-slate-600">
         危害相关与产品安全操作规程，以及中国 SC 生产许可管理制度。在此生成或编辑的文档，导出 Word 时统一汇入第 10 章「食品安全 SOP」。
       </p>
