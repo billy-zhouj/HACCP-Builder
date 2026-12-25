@@ -66,7 +66,7 @@ interface ProductData {
 }
 
 const HAZARD_TYPES: HazardTypeKey[] = ["BIOLOGICAL", "CHEMICAL", "PHYSICAL", "RADIOLOGICAL"];
-import { severityLabels, likelihoodLabels, significanceLabels } from '@/lib/planAssessment';
+import { severityLabels, likelihoodLabels, significanceLabels, matrixSignificanceOrPending } from '@/lib/planAssessment';
 const SEVERITIES = Object.keys(severityLabels);
 const LIKELIHOODS = Object.keys(likelihoodLabels);
 
@@ -145,6 +145,25 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
     }
   }
 
+  async function recalcMatrix(stepId: string, hazardId: string) {
+    if (!active || adding) return;
+    setAdding(true);
+    setSaveError('');
+    try {
+      const response = await fetch(`/api/plans/${params.id}/products/${active.id}/process-steps/${stepId}/hazards/${hazardId}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ recalcSignificance: true }),
+      });
+      if (!response.ok) throw new Error('recalc failed');
+      await load();
+    } catch {
+      setSaveError('按当前 S/L 重算未成功，请检查连接后重试。');
+    } finally {
+      setAdding(false);
+    }
+  }
+
   async function removeHazard(stepId: string, hazardId: string) {
     if (!active) return;
     await fetch(`/api/plans/${params.id}/products/${active.id}/process-steps/${stepId}/hazards/${hazardId}`, {
@@ -164,7 +183,7 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
 
       {saveError && <p role="alert" className="text-red-700">{saveError}</p>}
       <GuidancePanel title="候选危害与核对提示">
-        显著性按危害在<strong>本步骤的固有严重度×固有发生可能性</strong>评定（不预扣下游杀菌或拦截效果）；由哪一步控制则按判定树方向与本支路拓扑单独给出。点击“加入计划”会写入建议的固有分级、显著性与理由；入库后仍可人工修改或点“按机理重评”。未匹配也不代表没有危害。
+        显著性按危害在<strong>本步骤的固有严重度×固有发生可能性</strong>评定（不预扣下游杀菌或拦截效果）；由哪一步控制则按判定树方向与本支路拓扑单独给出。点击“加入计划”会写入建议的固有分级、显著性与理由；入库后手动修改严重性/可能性会自动按矩阵重算显著性（保留您选的 S/L），也可点“按当前 S/L 重算”同步；只有“按机理重评”会由规则库重新给出并覆盖 S/L。未匹配也不代表没有危害。
         {report && <details className="mt-2"><summary>适用范围与参考依据 · {report.version}</summary>
           <p>{report.applicability.reason}</p>
           {report.profiles.filter(p=>p.relevant).map(p=><p key={p.id}><a href={p.url} target="_blank" rel="noopener noreferrer" className="underline">{p.title}</a>（{p.level}） · {p.checks.join('；')}</p>)}
@@ -212,6 +231,8 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
               {step.hazards.map((h) => {
                 const ms = h.originFacts?.mechanismSuggestion;
                 const oldEngine = ms?.engineVersion && ms.engineVersion !== 'SIG.M2';
+                const matrixPreview = matrixSignificanceOrPending(h.severity, h.likelihood);
+                const slOutOfSync = matrixPreview !== 'PENDING' && h.significance !== matrixPreview;
                 return (
                 <div key={`${h.id}-${h.severity}-${h.likelihood}-${h.significance}-${h.updatedAt ?? ''}`} className="rounded-md border border-slate-100 bg-slate-50 p-3">
                   <p className="mb-2 text-xs text-amber-800">{report?.steps.find(s=>s.stepId===step.id)?.reviews.find(r=>r.id===h.id)?.messages.join('；')}</p>
@@ -263,6 +284,10 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
                       ))}
                     </select>
                   </div>
+                  <p className={`mt-1.5 text-xs ${slOutOfSync ? 'text-amber-700' : 'text-slate-500'}`}>
+                    当前所选 S×L 矩阵结果：{matrixPreview === 'PENDING' ? '待评价（需补齐 S 和 L）' : matrixPreview === 'YES' ? '显著危害' : '非显著危害'}
+                    {slOutOfSync ? `；与当前显著性「${significanceLabels[h.significance] ?? h.significance}」不一致（可能曾手动改显著性或旧记录未同步），点“按当前 S/L 重算”即可按所选 S/L 更新。` : '（改 S 或 L 会自动按矩阵同步显著性，不改您选的 S/L）'}
+                  </p>
                   <textarea
                     defaultValue={h.justification ?? ""}
                     onBlur={(e) => updateHazard(step.id, h.id, { justification: e.target.value })}
@@ -282,11 +307,19 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
                     <div className="flex items-center gap-3">
                       <button
                         disabled={adding}
+                        onClick={() => recalcMatrix(step.id, h.id)}
+                        title="按上方所选严重性和可能性依 S×L 矩阵重算显著性，保留您选的 S 和 L（不改判断树与管理方式）"
+                        className="text-xs font-medium text-emerald-700 hover:underline disabled:text-slate-400"
+                      >
+                        按当前 S/L 重算
+                      </button>
+                      <button
+                        disabled={adding}
                         onClick={() => applyMechanism(step.id, h.id)}
-                        title="依据通用机理与本支路流程重新计算显著性及理由（不改动 CCP 判断树与管理方式）"
+                        title="由机理规则库重新给出并覆盖严重性和可能性（会重置人工修改的 S/L；不改 CCP 判断树与管理方式）"
                         className="text-xs font-medium text-brand-700 hover:underline disabled:text-slate-400"
                       >
-                        按机理重评
+                        按机理重评（重置 S/L）
                       </button>
                       <button
                         onClick={() => removeHazard(step.id, h.id)}

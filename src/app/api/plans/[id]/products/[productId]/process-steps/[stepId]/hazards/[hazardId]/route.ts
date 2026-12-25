@@ -17,7 +17,7 @@ async function getOwnedHazard(
 }
 
 import { controlSchema } from '@/lib/planControls';
-import { assessmentSchema } from '@/lib/planAssessment';
+import { assessmentSchema, manualSlAssessmentPatch } from '@/lib/planAssessment';
 
 const STRING_FIELDS = [
   "type",
@@ -117,7 +117,21 @@ export const PATCH = apiHandler(async (
   const assessment = assessmentSchema.safeParse(body);
   if (!assessment.success || 'requiresPreventiveControl' in body) return NextResponse.json({error:'请使用有效评价状态，旧版页面请刷新。'}, {status:400});
   Object.assign(data, assessment.data);
-  if (assessment.data.significance) data.requiresPreventiveControl = assessment.data.significance === 'YES';
+  const manualSl = manualSlAssessmentPatch(owned, {
+    severity: assessment.data.severity,
+    likelihood: assessment.data.likelihood,
+    recalcSignificance: body?.recalcSignificance === true,
+  });
+  if (manualSl) {
+    data.significance = manualSl.significance;
+    data.requiresPreventiveControl = manualSl.requiresPreventiveControl;
+    data.justification = manualSl.justification;
+    if (typeof body.isLikelyToOccur !== 'boolean' && typeof manualSl.isLikelyToOccur === 'boolean') {
+      data.isLikelyToOccur = manualSl.isLikelyToOccur;
+    }
+  } else if (assessment.data.significance) {
+    data.requiresPreventiveControl = assessment.data.significance === 'YES';
+  }
 
   let touchedAnswers = false;
   for (const f of CCP_ANSWER_FIELDS) {

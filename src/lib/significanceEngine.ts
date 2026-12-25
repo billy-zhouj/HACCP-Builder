@@ -18,13 +18,14 @@
 //   So a hazard can be significant (YES) at receiving yet be controlled downstream
 //   (controlLocation='DOWNSTREAM', requiresPreventiveControl=true).
 
-import { severityLabels, likelihoodLabels } from './planAssessment';
+import { severityLabels, likelihoodLabels, matrixSignificance, type SeverityKey, type LikelihoodKey } from './planAssessment';
 import { buildStepContexts, type StepContext, type ProductLike } from './significanceContext';
+
+export { SIGNIFICANCE_MATRIX, matrixSignificance } from './planAssessment';
+export type { SeverityKey, LikelihoodKey } from './planAssessment';
 
 export const MECHANISM_ENGINE_VERSION = 'SIG.M2';
 
-export type SeverityKey = 'LOW' | 'MODERATE' | 'HIGH' | 'SEVERE';
-export type LikelihoodKey = 'RARE' | 'POSSIBLE' | 'LIKELY' | 'ALMOST_CERTAIN';
 export type ControlLocation = 'THIS_STEP' | 'DOWNSTREAM' | 'PRP_BASELINE';
 
 export type SuggestedAssessment = {
@@ -49,18 +50,6 @@ export const LIKELIHOOD_RANK: Record<LikelihoodKey, number> = {
   LIKELY: 3,
   ALMOST_CERTAIN: 4,
 };
-
-// Fixed 4x4 risk matrix (DB enum values). Rows: severity, columns: likelihood.
-export const SIGNIFICANCE_MATRIX: Record<SeverityKey, Record<LikelihoodKey, boolean>> = {
-  SEVERE: { RARE: true, POSSIBLE: true, LIKELY: true, ALMOST_CERTAIN: true },
-  HIGH: { RARE: false, POSSIBLE: true, LIKELY: true, ALMOST_CERTAIN: true },
-  MODERATE: { RARE: false, POSSIBLE: false, LIKELY: false, ALMOST_CERTAIN: true },
-  LOW: { RARE: false, POSSIBLE: false, LIKELY: false, ALMOST_CERTAIN: false },
-};
-
-export function matrixSignificance(severity: SeverityKey, likelihood: LikelihoodKey): 'YES' | 'NO' {
-  return SIGNIFICANCE_MATRIX[severity][likelihood] ? 'YES' : 'NO';
-}
 
 const PRELIM_NOTE =
   '注：上述可能性为本步骤固有发生可能性的初步定性估计（未扣减下游杀菌或拦截效果），需结合企业历史检测数据、供应商表现确认；下游承接以该承接工序完成控制分类确认、参数经验证且承接后不再发生交叉再污染为前提。若实际水分活度、暴露方式或卫生条件与上述事实不符，应重新评估。';

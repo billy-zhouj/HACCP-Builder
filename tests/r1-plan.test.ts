@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import JSZip from 'jszip';
 import {buildPlanDocx} from '../src/lib/exportDocx';
-import {assessmentLabel,assessmentSchema} from '../src/lib/planAssessment';
+import {assessmentLabel,assessmentSchema,manualSlAssessmentPatch,matrixSignificanceOrPending} from '../src/lib/planAssessment';
 import {controlWarnings,controlSchema,criterionFor,modeFor,legacyMonitoring} from '../src/lib/planControls';
 
 const base={id:'a',type:'PHYSICAL',description:'测试危害',ccpStatus:'NOT_EVALUATED',ccpQ1CanBeControlledByPrp:null,ccpQ2HasSpecificControlMeasures:null,ccpQ3WillLaterStepPreventOrEliminate:null,ccpQ4CanStepPreventOrEliminate:null,requiresPreventiveControl:false};
@@ -54,4 +54,32 @@ test('R1 企业分类与判断树并存，冲突提示不阻断导出',async()=>
 test('R1 其他控制不套用 CCP 限值或 OPRP 准则',()=>{
  for(const managementMode of ['PRP','PRW','OTHER','PENDING'])assert.doesNotMatch(criterionFor({...control,managementMode}),/准则值|非当前限值/);
  assert.equal(modeFor({...base,ccpQ1CanBeControlledByPrp:false,ccpQ2HasSpecificControlMeasures:false}),'PENDING');
+});
+test('人工改 S/L 或点重算只按矩阵重算显著性，不覆盖所选 S/L',()=>{
+ const owned={severity:'HIGH',likelihood:'POSSIBLE',justification:'原有理由\n旧行'};
+ const a=manualSlAssessmentPatch(owned,{likelihood:'RARE'})!;
+ assert.equal(a.significance,'NO');
+ assert.equal(a.requiresPreventiveControl,false);
+ assert.equal(a.isLikelyToOccur,false);
+ assert.equal('severity' in a,false); // 不回写覆盖用户 S
+ assert.equal('likelihood' in a,false);
+ assert.ok(a.justification!.startsWith('原有理由\n旧行'));
+ // 第二次修改替换复核标签行，不重复堆叠
+ const b=manualSlAssessmentPatch({...owned,justification:a.justification},{severity:'SEVERE',likelihood:'RARE'})!;
+ assert.equal(b.significance,'YES');
+ assert.equal(b.requiresPreventiveControl,true);
+ assert.equal(b.justification!.match(/人工 S\/L 矩阵复核/g)!.length,1);
+ // 仅手动改显著性下拉（不带 S/L 或 recalc）不触发矩阵覆盖
+ assert.equal(manualSlAssessmentPatch(owned,{}),null);
+ // 显式 recalcSignificance 从当前已存 S/L 重算（例如修正历史不同步记录）
+ const recalc=manualSlAssessmentPatch({severity:'LOW',likelihood:'RARE'}, {recalcSignificance:true})!;
+ assert.equal(recalc.significance,'NO');
+ // PENDING 视为待评价，矩阵边界核对
+ assert.equal(manualSlAssessmentPatch(owned,{severity:'PENDING'})!.significance,'PENDING');
+ assert.equal(manualSlAssessmentPatch(owned,{severity:'PENDING'})!.requiresPreventiveControl,false);
+ assert.equal(manualSlAssessmentPatch(owned,{severity:'PENDING'})!.isLikelyToOccur,undefined);
+ assert.equal(matrixSignificanceOrPending('MODERATE','ALMOST_CERTAIN'),'YES');
+ assert.equal(matrixSignificanceOrPending('MODERATE','LIKELY'),'NO');
+ assert.equal(matrixSignificanceOrPending('HIGH','RARE'),'NO');
+ assert.equal(matrixSignificanceOrPending('LOW','ALMOST_CERTAIN'),'NO');
 });
