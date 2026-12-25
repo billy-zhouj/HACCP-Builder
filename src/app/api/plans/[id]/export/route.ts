@@ -3,7 +3,9 @@ import { getCurrentUser } from "@/lib/session";
 import { getAccessiblePlan } from "@/lib/access";
 import { db } from "@/lib/db";
 import { buildPlanDocx } from "@/lib/exportDocx";
+import { buildHaccpPlanDocx } from "@/lib/exportHaccpPlanDocx";
 import { apiHandler } from "@/lib/apiHandler";
+import { parseFacilityProfilePartial } from "@/lib/safeJsonParse";
 
 // Size guard for DOCX export. buildPlanDocx holds the entire document tree
 // (one Paragraph/TableCell object per hazard, rendered across three worksheet
@@ -14,7 +16,11 @@ import { apiHandler } from "@/lib/apiHandler";
 // Tunable via env (lower it on small instances).
 const MAX_EXPORT_HAZARDS = Math.max(50, Number(process.env.MAX_EXPORT_HAZARDS ?? 1500));
 
-export const GET = apiHandler(async (_req: Request, { params }: { params: { id: string } }) => {
+function attachmentHeader(utf8Name: string, asciiFallback: string): string {
+  return `attachment; filename="${asciiFallback}"; filename*=UTF-8''${encodeURIComponent(utf8Name)}`;
+}
+
+export const GET = apiHandler(async (req: Request, { params }: { params: { id: string } }) => {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "未授权" }, { status: 401 });
 
@@ -65,13 +71,21 @@ export const GET = apiHandler(async (_req: Request, { params }: { params: { id: 
     );
   }
 
-  const buffer = await buildPlanDocx(plan);
+  const kind = new URL(req.url).searchParams.get("kind");
+  const isLegacy = kind === "legacy";
+  const buffer = isLegacy ? await buildPlanDocx(plan) : await buildHaccpPlanDocx(plan);
   await db.planExport.create({ data: { planId: plan.id, format: "docx" } });
+
+  const facilityName = parseFacilityProfilePartial(plan.facilityProfile).facilityName?.trim() || "";
+  const clean = (s: string) => s.replace(/[\\/:*?"<>|\r\n]/g, "").slice(0, 80);
+  const utf8Name = isLegacy
+    ? `${clean(plan.name)}（旧版全量合订）.docx`
+    : `${clean(facilityName)}危害控制计划.docx`;
 
   return new NextResponse(new Uint8Array(buffer), {
     headers: {
       "Content-Type": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-      "Content-Disposition": `attachment; filename="${plan.name.replace(/[^a-z0-9-_ ]/gi, "").trim() || "haccp-plan"}.docx"`,
+      "Content-Disposition": attachmentHeader(utf8Name, isLegacy ? "haccp-plan-legacy.docx" : "haccp-plan.docx"),
     },
   });
 });

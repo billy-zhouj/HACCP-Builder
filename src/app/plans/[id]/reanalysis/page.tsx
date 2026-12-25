@@ -6,7 +6,7 @@ import {analyzeEvent,compareRecord,changeAreas,causes,fields,triggers,visibleFie
 type Products=Parameters<typeof analyzeEvent>[1];
 type Entry={id:string;createdAt:string;input:ReanalysisInput;report:EventReport};
 const empty:ReanalysisInput={kinds:[],summary:'',date:'',productId:'',stepId:'',hazardId:'',details:{}};
-const pages:Record<string,string>={vendors:'供应商',products:'产品描述',formulations:'配方','process-flow':'工艺流程','hazard-analysis':'危害分析','ccp-determination':'CCP 判定','preventive-controls':'预防控制措施',gmp:'前提方案',sops:'运行 SOP 与 SC 管理制度',recall:'召回计划'};
+const pages:Record<string,string>={vendors:'供应商',products:'产品描述',formulations:'配方','process-flow':'工艺流程','hazard-analysis':'危害分析','ccp-determination':'CCP 判定','preventive-controls':'预防控制措施',gmp:'配套模板库（原前提方案）',sops:'配套模板库（原运行 SOP）',recall:'召回计划'};
 const box='mt-1 block w-full rounded border border-slate-300 bg-white p-2 text-sm';
 function Guidance({report,id}:{report:EventReport;id:string}){
   return <section className="my-4 rounded-lg bg-slate-50 p-4 text-sm leading-6">

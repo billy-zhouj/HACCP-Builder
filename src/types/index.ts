@@ -3,6 +3,7 @@
 // 因为一个计划可能覆盖多个产品。
 export interface FacilityProfile {
   screeningScope?: import('../lib/screenContext').ScreenScope;
+  haccpPlanDoc?: import('../lib/haccpPlanExtras').HaccpPlanDocExtras;
   facilityName: string;
   address: string;
   // 本企业生产内容的概述（例如「即食烘焙食品、常温货架期酱料」）。产品级细节按产品记录。

@@ -231,20 +231,39 @@ describe("SOP 目录整理：分组元数据与体系边界", () => {
     );
   });
 
-  it("SOP 页 24 个模板完整归入 4 组，SC 11 项独立成组且正序", () => {
+  it("food_safety 29 个模板完整归入 5 组，SC 11 项与专项计划 5 项各自独立成组", () => {
     const fs = SOP_TEMPLATES.filter((t) => t.category === "food_safety");
     const grouped = groupTemplates(fs);
-    assert.equal(grouped.length, 4);
+    assert.equal(grouped.length, 5);
     const flat = grouped.flatMap((g) => g.items.map((i) => i.key));
-    assert.equal(flat.length, 24);
+    assert.equal(flat.length, 29);
     assert.deepEqual(new Set(flat), new Set(fs.map((t) => t.key)));
     const sc = grouped.find((g) => g.group.key === "sc_system")!;
     assert.equal(sc.items.length, 11);
     assert.ok(sc.items.every((t) => t.key.startsWith("sc_")));
+    const special = grouped.find((g) => g.group.key === "special_plan")!;
+    assert.deepEqual(special.items.map((t) => t.key), [
+      "special_food_defense",
+      "special_food_fraud",
+      "special_emergency",
+      "special_food_safety_culture",
+      "special_waste_reduction",
+    ]);
     // 非 SC 组不得混入 SC 模板
     for (const g of grouped.filter((x) => x.group.key !== "sc_system")) {
       assert.ok(g.items.every((t) => !t.key.startsWith("sc_")));
     }
+  });
+
+  it("统一模板库一次性放入全部模板时：全部 53 项按全局组序无遗漏无重复呈现", () => {
+    const grouped = groupTemplates(SOP_TEMPLATES);
+    const flat = grouped.flatMap((g) => g.items.map((i) => i.key));
+    assert.equal(flat.length, SOP_TEMPLATES.length);
+    assert.equal(new Set(flat).size, SOP_TEMPLATES.length);
+    assert.deepEqual(new Set(flat), new Set(SOP_TEMPLATES.map((t) => t.key)));
+    const orders = grouped.map((g) => g.group.order);
+    for (let i = 1; i < orders.length; i++) assert.ok(orders[i] > orders[i - 1], "分组 order 必须严格递增");
+    assert.equal(getSopMeta("special_food_defense")!.framework, "SPECIAL");
   });
 });
 

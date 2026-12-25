@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 const STEPS = [
   { slug: "facility", label: "1. 企业概况" },
   { slug: "haccp-team", label: "2. HACCP 团队（预备步骤 1）" },
-  { slug: "gmp", label: "3. GMP 与前提方案" },
+  { slug: "templates", label: "3. 配套模板库（自愿选用）" },
   { slug: "vendors", label: "4. 供应商" },
   { slug: "products", label: "5. 产品（预备步骤 2 和 3）" },
   { slug: "process-flow", label: "6. 工艺流程（预备步骤 4 和 5）" },
@@ -15,8 +15,7 @@ const STEPS = [
   { slug: "ccp-determination", label: "9. CCP 判定（原则 2）" },
   { slug: "preventive-controls", label: "10. 预防控制措施（原则 3-7）" },
   { slug: "recall", label: "11. 召回计划" },
-  { slug: "sops", label: "12. 运行 SOP 与 SC 管理制度" },
-  { slug: "review-export", label: "13. 审核与导出" },
+  { slug: "review-export", label: "12. 审核与导出" },
   { slug: "reanalysis", label: "计划维护 · 变更与再分析" },
 ];
 

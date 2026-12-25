@@ -4,7 +4,8 @@ import { getAccessiblePlan } from "@/lib/access";
 import { db } from "@/lib/db";
 import { apiHandler } from "@/lib/apiHandler";
 import { scopeSchema } from '@/lib/screenContext';
-import { parseFacilityProfile } from "@/lib/safeJsonParse";
+import { parseFacilityProfile, parseFacilityProfilePartial } from "@/lib/safeJsonParse";
+import { mergeHaccpPlanDocExtras, readHaccpPlanDocExtras } from "@/lib/haccpPlanExtras";
 
 export const GET = apiHandler(async (req: Request, { params }: { params: { id: string } }) => {
   const user = await getCurrentUser();
@@ -62,9 +63,19 @@ export const PATCH = apiHandler(async (req: Request, { params }: { params: { id:
   const data: Record<string, unknown> = {};
   if (typeof body.name === "string") data.name = body.name;
   if (typeof body.status === "string") data.status = body.status;
-  if (body.facilityProfile && typeof body.facilityProfile === "object") {
+  if (body.facilityProfile && typeof body.facilityProfile === "object" && !Array.isArray(body.facilityProfile)) {
     if(body.facilityProfile.screeningScope!==undefined&&!scopeSchema.safeParse(body.facilityProfile.screeningScope).success) return NextResponse.json({error:'评价范围输入无效'},{status:400});
-    data.facilityProfile = JSON.stringify(body.facilityProfile);
+    // 合并而非整体覆盖：避免只更新部分字段的页面把 haccpPlanDoc（计划书文控/特性补充）等扩展键清掉。
+    const prevRaw = parseFacilityProfilePartial(owned.facilityProfile) as Record<string, unknown>;
+    const nextRaw = body.facilityProfile as Record<string, unknown>;
+    const merged: Record<string, unknown> = { ...prevRaw, ...nextRaw };
+    if (nextRaw.haccpPlanDoc && typeof nextRaw.haccpPlanDoc === "object" && !Array.isArray(nextRaw.haccpPlanDoc)) {
+      merged.haccpPlanDoc = mergeHaccpPlanDocExtras(
+        readHaccpPlanDocExtras(owned.facilityProfile),
+        nextRaw.haccpPlanDoc as Parameters<typeof mergeHaccpPlanDocExtras>[1],
+      );
+    }
+    data.facilityProfile = JSON.stringify(merged);
   }
 
   const updated = await db.plan.update({ where: { id: owned.id }, data });

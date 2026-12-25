@@ -534,12 +534,12 @@ export type MdBlock =
   | { kind: "hr" }
   | { kind: "blank" };
 
-interface MdNumberingConfig {
+export interface MdNumberingConfig {
   levels: ILevelsOptions[];
   reference: string;
 }
 
-interface MarkdownBlocks {
+export interface MarkdownBlocks {
   blocks: (Paragraph | Table)[];
   numbering: MdNumberingConfig[];
 }
@@ -866,7 +866,7 @@ function mdNumberingConfig(
   return config;
 }
 
-function markdownToBlocks(
+export function markdownToBlocks(
   md: string,
   demote: number,
   counter: ListCounter,

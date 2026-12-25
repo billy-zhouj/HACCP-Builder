@@ -35,6 +35,9 @@ export default function TemplateDocsEditor({
   onSave,
   onDelete,
   linksByKey,
+  singleDownloadHref,
+  prpExcludedKeys,
+  onTogglePrpInclude,
 }: {
   available: TemplateDoc[];
   generated: GeneratedSop[];
@@ -42,6 +45,9 @@ export default function TemplateDocsEditor({
   onSave: (sopId: string, content: string, title?: string) => Promise<void>;
   onDelete: (sopId: string) => Promise<void>;
   linksByKey?: Record<string, Array<{ href: string; label: string }>>;
+  singleDownloadHref?: (sop: GeneratedSop) => string;
+  prpExcludedKeys?: string[];
+  onTogglePrpInclude?: (templateKey: string, include: boolean) => Promise<void>;
 }) {
   const [busyKey, setBusyKey] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, string>>({});
@@ -424,18 +430,47 @@ export default function TemplateDocsEditor({
                     {dirty && (
                       <span className="rounded bg-amber-100 px-1.5 py-0.5 text-[11px] font-medium text-amber-800">未保存修改</span>
                     )}
+                    {onTogglePrpInclude && (prpExcludedKeys ?? []).includes(sop.templateKey) && (
+                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[11px] text-slate-500">未纳入第13章清单</span>
+                    )}
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => toggleSop(sop)}
-                    className="rounded-md border border-slate-200 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-50"
-                  >
-                    {open ? "收起" : "展开编辑"}
-                  </button>
+                  <div className="flex items-center gap-2">
+                    {singleDownloadHref && (
+                      <a
+                        href={singleDownloadHref(sop)}
+                        className="rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 hover:bg-brand-100"
+                      >
+                        单份下载 .docx
+                      </a>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => toggleSop(sop)}
+                      className="rounded-md border border-slate-200 px-2.5 py-1 text-xs text-slate-600 hover:bg-slate-50"
+                    >
+                      {open ? "收起" : "展开编辑"}
+                    </button>
+                  </div>
                 </div>
 
                 {open && (
                   <div className="border-t border-slate-100 p-4">
+                    {onTogglePrpInclude && (
+                      <label className="mb-3 flex flex-wrap items-center gap-2 rounded-md border border-slate-200 bg-slate-50 px-3 py-2 text-xs text-slate-700">
+                        <input
+                          type="checkbox"
+                          checked={!(prpExcludedKeys ?? []).includes(sop.templateKey)}
+                          onChange={async (e) => {
+                            try {
+                              await onTogglePrpInclude(sop.templateKey, e.target.checked);
+                            } catch {
+                              setError("更新第 13 章清单纳入状态失败，请重试。");
+                            }
+                          }}
+                        />
+                        纳入独立 HACCP 计划书第 13 章「PRP 与支撑文件清单」（只列名称，正文仍在本模板库单独导出）
+                      </label>
+                    )}
                     <label className="mb-2 flex flex-wrap items-center gap-2 text-xs text-slate-600">
                       <span className="shrink-0">文档标题：</span>
                       <input

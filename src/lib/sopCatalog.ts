@@ -6,7 +6,7 @@
 // display grouping, ordering, framework badges and overlap guidance, so existing
 // documents, page filtering and exports are 100% unaffected.
 
-export type SopFramework = 'SSOP' | 'GMP' | 'HACCP' | 'SC' | 'RECALL';
+export type SopFramework = 'SSOP' | 'GMP' | 'HACCP' | 'SC' | 'SPECIAL' | 'RECALL';
 
 export type SopGroupKey =
   | 'ssop'
@@ -18,6 +18,7 @@ export type SopGroupKey =
   | 'fs_product'
   | 'fs_verify'
   | 'sc_system'
+  | 'special_plan'
   | 'recall_plan';
 
 export interface SopGroupDef {
@@ -37,18 +38,20 @@ export interface SopMetaEntry {
   overlapNote?: string;
 }
 
+// order 全局唯一且递增：既保证统一模板库按 1..11 组顺序排列，
+// 也保持原 GMP 子集（10..50）和 food_safety 子集（60..100）内部相对顺序不变。
 export const SOP_GROUPS: Record<SopGroupKey, SopGroupDef> = {
   ssop: {
     key: 'ssop',
     label: 'SSOP 卫生标准操作程序（8 项成套）',
-    description: '国际通行的 8 项卫生标准操作程序，适合作为卫生类前提方案的骨架成套建立；与下方 GMP 程序文件可互补。',
+    description: '国际通行的 8 项卫生标准操作程序，适合作为卫生类前提方案的骨架成套建立；与下方 GMP 程序文件可互补，不必重复建同主题文件。',
     order: 10,
     category: 'gmp',
     suiteLabel: 'SSOP（8 项）',
   },
   gmp_facility: {
     key: 'gmp_facility',
-    label: '厂房、仓储、设备与虫害外的基础硬件管理',
+    label: 'GMP 厂房、仓储、设备与现场基础管理',
     description: '对应 GB 14881-2025 及 ISO 22000 前提方案的场地、仓储、设备、计量、班前卫生检查与环境监控（虫害单独见上方 SSOP 08）。',
     order: 20,
     category: 'gmp',
@@ -56,14 +59,14 @@ export const SOP_GROUPS: Record<SopGroupKey, SopGroupDef> = {
   gmp_supply: {
     key: 'gmp_supply',
     label: '供应商准入、包材与运输防护',
-    description: '供应链前提方案：合格供方准入、内包材符合性与储运防护。',
+    description: '供应链前提方案：合格供方准入、内包材食品接触符合性与储运防护。',
     order: 30,
     category: 'gmp',
   },
   gmp_people: {
     key: 'gmp_people',
     label: '组织架构、岗位职责与人员培训',
-    description: '“架构图 → 岗位说明书 → 培训方案”三层人员管理文件（对应 SC 许可制度的部分已在重叠说明中标注）。',
+    description: '“架构图 → 岗位说明书 → 培训方案”三层人员管理文件（与下方 SC 许可制度的重叠部分已在取舍提示中标注）。',
     order: 40,
     category: 'gmp',
   },
@@ -76,38 +79,46 @@ export const SOP_GROUPS: Record<SopGroupKey, SopGroupDef> = {
   },
   fs_incoming: {
     key: 'fs_incoming',
-    label: '检验、接收、发运与温度监控（现场操作 SOP）',
-    description: '现场岗位照着做的操作步骤与表单，回答“具体怎么做、怎么记录”，与下方 SC 制度条款文体不同。',
-    order: 10,
+    label: '运行操作 SOP（检验、接收、发运与温度）',
+    description: '现场岗位照着做的操作步骤与表单，回答“具体怎么做、怎么记录”，与下方 SC 制度条款文体不同，同一事项选定一种口径即可。',
+    order: 60,
     category: 'food_safety',
   },
   fs_product: {
     key: 'fs_product',
-    label: '过敏原、标签、追溯与客诉处理（产品安全）',
+    label: '产品安全（过敏原、标签、追溯与客诉）',
     description: '产品身份与流向安全：按配方生成过敏原控制、标签核对、批号追溯及客诉调查处理。',
-    order: 20,
+    order: 70,
     category: 'food_safety',
   },
   fs_verify: {
     key: 'fs_verify',
-    label: '供应链验证、水质补充与 HACCP 验证/纠偏',
+    label: '验证、纠偏与供应链确认',
     description: 'HACCP 体系确认验证、偏离纠正、供应商 CoA 验证与饮用水年度检测专项文件。',
-    order: 30,
+    order: 80,
     category: 'food_safety',
   },
   sc_system: {
     key: 'sc_system',
     label: '中国 SC 食品生产许可管理制度（11 项）',
     description: '面向国内 SC 生产许可审查与日常监管的制度文本（制度条款文体）。与上方操作 SOP 同主题的条目已逐一标注区别，同一事项建议确定一份主文件，避免时限/频次口径冲突。',
-    order: 40,
+    order: 90,
     category: 'food_safety',
     suiteLabel: 'SC 管理制度（11 项）',
   },
+  special_plan: {
+    key: 'special_plan',
+    label: '专项计划（食品防护、欺诈、应急、文化与减浪费）',
+    description: '对标 FSSC 22000 附加要求与体系评审常见补充项的 5 个专项计划。属于专项策划文件，按需选用；与 SSOP/GMP 日常卫生程序及召回程序边界不同。',
+    order: 100,
+    category: 'food_safety',
+    suiteLabel: '专项计划（5 项）',
+  },
   recall_plan: {
     key: 'recall_plan',
-    label: '召回计划正文',
-    description: '召回计划书面文档（与上方召回团队、模拟召回记录共用本页数据）。',
-    order: 10,
+    label: '产品召回计划正文',
+    description: '召回计划书面正文（自动读取「11. 召回计划」页维护的召回团队与模拟召回记录；团队与演练数据仍在该页维护）。',
+    order: 110,
     category: 'recall',
   },
 };
@@ -118,7 +129,7 @@ export const SOP_CATALOG: SopMetaEntry[] = [
   {
     key: 'ssop_01_water', group: 'ssop', framework: 'SSOP',
     summary: '生产用水/冰的来源与供水系统防护、水质微生物与理化指标检测频次及记录。',
-    overlapNote: '与「SOP」页“水质可饮用性与年度检测 SOP”同主题。若采用 SSOP 体系，本项作为主文件即可；两份都生成时请确保检测频次与项目一致。',
+    overlapNote: '与「运行操作 SOP / SC 制度」分组“水质可饮用性与年度检测 SOP”同主题。若采用 SSOP 体系，本项作为主文件即可；两份都生成时请确保检测频次与项目一致。',
   },
   {
     key: 'sanitation', group: 'ssop', framework: 'SSOP',
@@ -144,7 +155,7 @@ export const SOP_CATALOG: SopMetaEntry[] = [
   {
     key: 'ssop_07_employee_health', group: 'ssop', framework: 'SSOP',
     summary: '员工上岗健康检查、传染病症状报告、个人衣帽与饰物卫生及日常作业行为规范。',
-    overlapNote: '与「SOP」页“SC 05 从业人员健康检查和培训管理制度”在健康部分重叠：SSOP 07 偏现场卫生行为规范，SC 05 偏健康证+培训制度条款。',
+    overlapNote: '与「运行操作 SOP / SC 制度」分组“SC 05 从业人员健康检查和培训管理制度”在健康部分重叠：SSOP 07 偏现场卫生行为规范，SC 05 偏健康证+培训制度条款。',
   },
   {
     key: 'ssop_08_pest', group: 'ssop', framework: 'SSOP',
@@ -171,7 +182,7 @@ export const SOP_CATALOG: SopMetaEntry[] = [
   {
     key: 'pre_operational_inspection', group: 'gmp_facility', framework: 'GMP',
     summary: '每天开班前对设备清洁、残留异味/异物、化学品撤除及员工卫生逐项检查并签字放行的操作表。',
-    overlapNote: '标题虽带“SOP”，但内容是卫生前提方案的班前执行检查，因此放在 GMP 页（导出到第 5 章）。与 SSOP 02 配套使用落地效果最佳。',
+    overlapNote: '标题虽带“SOP”，但内容属于卫生前提方案的班前执行检查，因此归入 GMP 厂房与现场基础管理组。与 SSOP 02 配套使用落地效果最佳。',
   },
   {
     key: 'gmp_05_environmental_monitoring', group: 'gmp_facility', framework: 'GMP',
@@ -181,7 +192,7 @@ export const SOP_CATALOG: SopMetaEntry[] = [
   {
     key: 'vendor_qualification', group: 'gmp_supply', framework: 'GMP',
     summary: '合格供应商准入条件、资质审查与现场评估标准、合格供方名录建立及动态淘汰。',
-    overlapNote: '与「SOP」页“供应链（供应商验证）方案”高度重叠：本项偏国内通用 GMP 合格供方准入；后者偏 FSMA/出口供应链风险验证方案。建议二选一作为主文件。',
+    overlapNote: '与「运行操作 SOP / SC 制度」分组“供应链（供应商验证）方案”高度重叠：本项偏国内通用 GMP 合格供方准入；后者偏 FSMA/出口供应链风险验证方案。建议二选一作为主文件。',
   },
   {
     key: 'gmp_06_packaging', group: 'gmp_supply', framework: 'GMP',
@@ -196,17 +207,17 @@ export const SOP_CATALOG: SopMetaEntry[] = [
   {
     key: 'corporate_structure', group: 'gmp_people', framework: 'GMP',
     summary: '企业组织架构与食品安全管理网络（文本层级结构）、汇报关系与食品安全小组构成。',
-    overlapNote: '与下方“岗位说明书”及「SOP」页“SC 08 岗位管理职责”配套：本项管“谁向谁汇报”，岗位说明管“每个岗位干什么”。导出前建议核对文本架构是否符合贵司实际。',
+    overlapNote: '与下方“岗位说明书”及「运行操作 SOP / SC 制度」分组“SC 08 岗位管理职责”配套：本项管“谁向谁汇报”，岗位说明管“每个岗位干什么”。导出前建议核对文本架构是否符合贵司实际。',
   },
   {
     key: 'job_descriptions', group: 'gmp_people', framework: 'GMP',
     summary: '企业负责人、食品安全总监/安全员、品控与检验等关键岗位的职责、权限与任职条件说明书。',
-    overlapNote: '与「SOP」页“SC 08 岗位管理职责”内容相近：本项是岗位说明书格式（一岗一表），SC 08 是制度条款格式，建议按使用场景二选一。',
+    overlapNote: '与「运行操作 SOP / SC 制度」分组“SC 08 岗位管理职责”内容相近：本项是岗位说明书格式（一岗一表），SC 08 是制度条款格式，建议按使用场景二选一。',
   },
   {
     key: 'personnel_training', group: 'gmp_people', framework: 'GMP',
     summary: '年度 GMP、SSOP、HACCP 及岗位技能培训计划、新员工岗前培训、效果考核与培训档案管理。',
-    overlapNote: '与「SOP」页“SC 05 从业人员健康检查和培训管理制度”的培训章节重叠：本项专注培训细则，SC 05 同时覆盖健康检查制度。',
+    overlapNote: '与「运行操作 SOP / SC 制度」分组“SC 05 从业人员健康检查和培训管理制度”的培训章节重叠：本项专注培训细则，SC 05 同时覆盖健康检查制度。',
   },
   {
     key: 'gmp_04_documentation', group: 'gmp_system', framework: 'GMP',
@@ -215,7 +226,7 @@ export const SOP_CATALOG: SopMetaEntry[] = [
   {
     key: 'gmp_07_internal_audit', group: 'gmp_system', framework: 'GMP',
     summary: '内审方案与频次、内审员独立性、检查表编制、不符合项整改跟踪及内审报告程序。',
-    overlapNote: '与「SOP」页“SC 04 食品安全自查管理制度”定位相近：本项对标 ISO 22000 内部审核；SC 04 对标《食品安全法》第 47 条企业自查。建议合并成一套或二选一。',
+    overlapNote: '与「运行操作 SOP / SC 制度」分组“SC 04 食品安全自查管理制度”定位相近：本项对标 ISO 22000 内部审核；SC 04 对标《食品安全法》第 47 条企业自查。建议合并成一套或二选一。',
   },
   {
     key: 'gmp_08_management_review', group: 'gmp_system', framework: 'GMP',
@@ -265,17 +276,17 @@ export const SOP_CATALOG: SopMetaEntry[] = [
   {
     key: 'supplier_verification', group: 'fs_verify', framework: 'HACCP',
     summary: '按物料风险等级实施供应商现场审核、文件审查、第三方检测或每批 CoA 验证的计划与批准记录。',
-    overlapNote: '与「GMP」页“供应商与供货商资质审定程序”重叠（本项偏 FSMA/供应链风险验证方案，GMP 项偏合格供方准入）；与下方“供应商保证与 CoA SOP”不同，后者只管 CoA 和保证书核对。建议供方准入类只保留一份主文件。',
+    overlapNote: '与「GMP / 前提方案」分组“供应商与供货商资质审定程序”重叠（本项偏 FSMA/供应链风险验证方案，GMP 项偏合格供方准入）；与下方“供应商保证与 CoA SOP”不同，后者只管 CoA 和保证书核对。建议供方准入类只保留一份主文件。',
   },
   {
     key: 'vendor_guarantee_coa', group: 'fs_verify', framework: 'HACCP',
     summary: '供应商书面保证书的签署归档与有效期跟踪、每批 CoA 检测项目与限值核对及定期送第三方验证。',
-    overlapNote: '是供应商管理的“文件凭证核对”细则，不包含现场审核；若已在 GMP 页建立供方准入程序，可将本项作为其附件 SOP。',
+    overlapNote: '是供应商管理的“文件凭证核对”细则，不包含现场审核；若已建立供方准入程序（见 GMP / 供应商组），可将本项作为其附件 SOP。',
   },
   {
     key: 'water_potability', group: 'fs_verify', framework: 'HACCP',
     summary: '饮用水符合 GB 5749-2022 的年度第三方全项检测、日常余氯/微生物自检与管网末梢取样计划。',
-    overlapNote: '与「GMP」页“SSOP 01 — 水（冰）安全”同主题。若已生成 SSOP 01，通常不必再生成此项，或仅保留其“年度检测安排”并入 SSOP 01。',
+    overlapNote: '与「GMP / 前提方案」分组“SSOP 01 — 水（冰）安全”同主题。若已生成 SSOP 01，通常不必再生成此项，或仅保留其“年度检测安排”并入 SSOP 01。',
   },
   {
     key: 'haccp_validation_reassessment', group: 'fs_verify', framework: 'HACCP',
@@ -303,7 +314,7 @@ export const SOP_CATALOG: SopMetaEntry[] = [
   {
     key: 'sc_04_self_inspection', group: 'sc_system', framework: 'SC',
     summary: '依据《食品安全法》第 47 条建立定期食品安全自查、发现问题整改与自查报告存档的管理制度。',
-    overlapNote: '与「GMP」页“内部审核程序”功能相近：SC 04 偏国内法规自查，内审程序偏 ISO 22000 体系审核，建议整合或选定其一。',
+    overlapNote: '与「GMP / 前提方案」分组“内部审核程序”功能相近：SC 04 偏国内法规自查，内审程序偏 ISO 22000 体系审核，建议整合或选定其一。',
   },
   {
     key: 'sc_05_personnel_health_training', group: 'sc_system', framework: 'SC',
@@ -323,7 +334,7 @@ export const SOP_CATALOG: SopMetaEntry[] = [
   {
     key: 'sc_08_job_responsibilities', group: 'sc_system', framework: 'SC',
     summary: '企业负责人、食品安全总监、食品安全员及各生产岗位的食品安全职责分工制度条款。',
-    overlapNote: '与「GMP」页“岗位说明书（食品安全岗位）”相近：本条为制度条款体，后者为一岗一表说明书体。',
+    overlapNote: '与「GMP / 前提方案」分组“岗位说明书（食品安全岗位）”相近：本条为制度条款体，后者为一岗一表说明书体。',
   },
   {
     key: 'sc_09_sales_ledger', group: 'sc_system', framework: 'SC',
@@ -341,7 +352,34 @@ export const SOP_CATALOG: SopMetaEntry[] = [
     overlapNote: '侧重外部监管风险信息收集职责（SC 许可制度第 11 项），无直接同名重复模板。',
   },
 
-  // --- 召回页 ---
+  // --- 专项计划（FSSC 附加要求方向，供自愿选用） ---
+  {
+    key: 'special_food_defense', group: 'special_plan', framework: 'SPECIAL',
+    summary: '针对蓄意污染与人为破坏威胁的评估、门禁与重点区域防护、食品防护演练计划（Food Defense）。',
+    overlapNote: '防蓄意攻击（Food Defense）与防腐败、防普通污染的日常卫生 GMP 不同；与食品欺诈（经济动机掺假）威胁动机也不同，建议按威胁情景区分。',
+  },
+  {
+    key: 'special_food_fraud', group: 'special_plan', framework: 'SPECIAL',
+    summary: '按经济诱惑、供应波动、可检测性、供应链复杂度评估原料掺假脆弱性，并制定真实性验证抽检计划（EMA）。',
+    overlapNote: '自动按配方带出原料名称生成脆弱性评估表骨架；食品欺诈关注“以次充好/经济动机”，与食品防护的“蓄意危害健康”分开评估。',
+  },
+  {
+    key: 'special_emergency', group: 'special_plan', framework: 'SPECIAL',
+    summary: '针对停电、停水、火灾、洪涝、化学泄漏、极端天气等突发事件的响应分级、产品隔离与复产确认方案。',
+    overlapNote: '与「SC 07 食品安全事故处置制度」部分相关：本条偏灾害与运营中断的现场应急及产品隔离，SC 07 偏法定事故报告与处置程序；若两份都生成请统一应急牵头人与报告时限。',
+  },
+  {
+    key: 'special_food_safety_culture', group: 'special_plan', framework: 'SPECIAL',
+    summary: '管理层承诺、无责报告与主动沟通机制、年度文化活动计划及食品安全文化成熟度评估方案。',
+    overlapNote: '属于组织文化与行为改进方案，不替代「人员培训方案」或 SSOP 07 的具体培训考核表。',
+  },
+  {
+    key: 'special_waste_reduction', group: 'special_plan', framework: 'SPECIAL',
+    summary: '识别各工序食品损失与浪费来源、设定损耗基线与降低目标，并明确“减浪费不以牺牲食品安全为代价”的底线。',
+    overlapNote: '减损耗不得与食品安全冲突（如严禁为降低损耗而放宽杀菌或出厂检验标准）；不合格品处置仍以纠正措施与不合格品管理要求为准。',
+  },
+
+  // --- 召回计划正文 ---
   {
     key: 'recall', group: 'recall_plan', framework: 'RECALL',
     summary: '结合本计划已录入的召回团队、联系方式与模拟召回数据生成的召回计划书面正文。',
@@ -350,6 +388,13 @@ export const SOP_CATALOG: SopMetaEntry[] = [
 
 const META_MAP = new Map<string, SopMetaEntry>(SOP_CATALOG.map((m) => [m.key, m]));
 const INDEX_MAP = new Map<string, number>(SOP_CATALOG.map((m, i) => [m.key, i]));
+
+/** 按统一目录正序排列已生成模板（未登记的自定义/历史 key 排在末尾，不丢失）。 */
+export function sortByCatalogOrder<T extends { templateKey: string }>(items: T[]): T[] {
+  return [...items].sort(
+    (a, b) => (INDEX_MAP.get(a.templateKey) ?? 9999) - (INDEX_MAP.get(b.templateKey) ?? 9999),
+  );
+}
 
 export function getSopMeta(key: string): (SopMetaEntry & { groupDef: SopGroupDef }) | null {
   const entry = META_MAP.get(key);
@@ -362,6 +407,7 @@ export const FRAMEWORK_LABEL: Record<SopFramework, string> = {
   GMP: 'GMP/PRP',
   HACCP: 'HACCP',
   SC: 'SC 许可制度',
+  SPECIAL: '专项计划',
   RECALL: '召回',
 };
 
@@ -370,6 +416,7 @@ export const FRAMEWORK_BADGE_CLASS: Record<SopFramework, string> = {
   GMP: 'bg-emerald-50 text-emerald-700 border-emerald-200',
   HACCP: 'bg-indigo-50 text-indigo-700 border-indigo-200',
   SC: 'bg-amber-50 text-amber-800 border-amber-200',
+  SPECIAL: 'bg-purple-50 text-purple-700 border-purple-200',
   RECALL: 'bg-rose-50 text-rose-700 border-rose-200',
 };
 

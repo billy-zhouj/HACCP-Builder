@@ -13,6 +13,7 @@ import {
   GB7718_EXEMPTION_HINTS,
   GB7718_PRECAUTIONARY_PHRASES,
 } from "@/lib/allergenLibrary";
+import { SPECIAL_PLAN_TEMPLATES } from "@/lib/specialPlanTemplates";
 
 export interface SopRenderContext {
   facility: FacilityProfile;
@@ -3463,7 +3464,11 @@ ${haccpTeamTable(haccpTeam, f)}
   },
 ];
 
-export const SOP_TEMPLATES: SopTemplateDef[] = [...GMP_TEMPLATES, ...FOOD_SAFETY_TEMPLATES];
+export const SOP_TEMPLATES: SopTemplateDef[] = [
+  ...GMP_TEMPLATES,
+  ...FOOD_SAFETY_TEMPLATES,
+  ...SPECIAL_PLAN_TEMPLATES,
+];
 
 export function getTemplate(key: string): SopTemplateDef | undefined {
   return SOP_TEMPLATES.find((t) => t.key === key);
