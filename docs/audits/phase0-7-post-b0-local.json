@@ -1,0 +1,94 @@
+{
+  "readOnlyTransactionVerified": true,
+  "serverVersion": "16.15",
+  "coreCounts": {
+    "Plan": 3,
+    "PlanRevision": 3,
+    "Organization": 32,
+    "User": 97,
+    "Membership": 97,
+    "HaccpStudy": null,
+    "StudyRevision": null,
+    "SemanticEvent": null,
+    "StudyFact": null,
+    "StudyFactReview": null,
+    "StudyFactSource": null,
+    "StudyScope": null,
+    "FieldCandidate": 0,
+    "FactVersion": 0,
+    "FactSource": 0,
+    "ReviewRecord": 1,
+    "SourceAnchor": 3772,
+    "ImportBatch": 237,
+    "SourceDocument": 192,
+    "SourceFile": 3,
+    "SourceFileVersion": 221,
+    "PlanEvidence": 2,
+    "EvidenceReview": 0,
+    "PlanAssessment": 0
+  },
+  "importBatchOwnership": {
+    "planOnly": 4,
+    "studyOnly": 233,
+    "both": 0,
+    "neither": 0,
+    "distinctPlans": 2,
+    "distinctStudyRevisions": 58
+  },
+  "legacyFactOwnership": {
+    "FieldCandidate": {
+      "total": 0,
+      "with_plan": 0,
+      "distinct_plans": 0
+    },
+    "FactVersion": {
+      "total": 0,
+      "with_plan": 0,
+      "distinct_plans": 0
+    },
+    "ReviewRecord": {
+      "total": 1,
+      "on_plan_batch": 1,
+      "on_study_batch": 0
+    }
+  },
+  "planDraftHealth": {
+    "total_plans": 3,
+    "org_null_plans": 0,
+    "site_null_plans": 0,
+    "org_or_site_null_plans": 0
+  },
+  "draftRevisionStats": {
+    "plans_with_multiple_drafts": 0,
+    "max_drafts_on_single_plan": 1,
+    "plans_without_draft": 0,
+    "plans_without_any_revision": 0,
+    "extra_draft_rows": 0
+  },
+  "revisionStatusCounts": {
+    "DRAFT": 3
+  },
+  "attribution": {
+    "studyByCreatorEmailDomain": null,
+    "studyOrgSpread": null,
+    "externalDomainStudyOwnerCount": null,
+    "planByOwnerEmailDomain": {
+      "internalTest": 1,
+      "other": 2,
+      "byDomain": {
+        "qq.com": 2,
+        "example.test": 1
+      }
+    }
+  },
+  "cleanupConstraints": {
+    "semanticEventAppendOnlyTriggerPresent": false,
+    "nonCascadeForeignKeysToPlan": []
+  },
+  "meta": {
+    "label": "post-b0-local",
+    "auditedAt": "2026-12-28T08:49:47.370Z",
+    "targetWithoutCredentials": "postgresql://localhost:5432/haccp_builder",
+    "decisionRule": "B0 (archive & retire without migrator) if HaccpStudy=0 OR (HaccpStudy rows all belong to internal test domains/accounts and product owner confirms no retention needed). Otherwise B1 (write scripts/migrate-v3.ts)."
+  }
+}

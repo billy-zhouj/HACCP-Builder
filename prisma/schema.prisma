@@ -31,19 +31,7 @@ datasource db {
 
 // --- Accounts -----------------------------------------------------------
 
-model SemanticEvent {
-  studyRevision StudyRevision @relation(fields:[revision], references:[id], onDelete:Cascade, onUpdate:Cascade)
-  user User @relation(fields:[actor], references:[id], onDelete:Cascade, onUpdate:Cascade)
-  seq BigInt @id @default(autoincrement())
-  revision String
-  actor String
-  body Json
-  at DateTime @default(now()) @db.Timestamptz(6)
-  @@index([revision])
-}
-
 model User {
-  semanticEvents SemanticEvent[]
   id           String   @id @default(cuid())
   email        String   @unique
   passwordHash String
@@ -69,13 +57,8 @@ model User {
   factVersions              FactVersion[]
   memberships               Membership[]
   createdPlanRevisions      PlanRevision[]
-  createdStudies            HaccpStudy[]
-  createdStudyRevisions     StudyRevision[]
   createdSourceDocuments    SourceDocument[]
   createdSourceFileVersions SourceFileVersion[]
-  studyFactReviews          StudyFactReview[]
-  createdStudyFacts         StudyFact[]
-  createdReviewSnapshots    ReviewSnapshot[]
   createdOwnerPlans         Plan[]                @relation("PlanCreatedBy")
   submittedPlanRevisions    PlanRevision[]        @relation("PlanRevisionSubmittedBy")
   frozenPlanRevisions       PlanRevision[]        @relation("PlanRevisionFrozenBy")
@@ -102,7 +85,6 @@ model Organization {
   plans           Plan[]
   productGroups   ProductGroup[]
   productMasters  ProductMaster[]
-  haccpStudies    HaccpStudy[]
   sourceDocuments SourceDocument[]
 }
 
@@ -117,7 +99,6 @@ model Site {
   memberships     Membership[]
   plans           Plan[]
   productionLines ProductionLine[]
-  haccpStudies    HaccpStudy[]
 
   @@index([organizationId])
 }
@@ -168,7 +149,6 @@ model ProductionLine {
   updatedAt   DateTime @updatedAt
 
   productLinks ProductLineLink[]
-  studyScopes  StudyScope[]
 
   @@index([siteId])
 }
@@ -187,7 +167,6 @@ model ProductMaster {
 
   groupMembers ProductGroupMember[]
   lineLinks    ProductLineLink[]
-  studyScopes  StudyScope[]
 
   @@index([organizationId])
 }
@@ -202,7 +181,6 @@ model ProductGroup {
   updatedAt      DateTime     @updatedAt
 
   members     ProductGroupMember[]
-  studyScopes StudyScope[]
 
   @@index([organizationId])
 }
@@ -227,91 +205,6 @@ model ProductLineLink {
 
   @@id([productId, lineId])
   @@index([lineId])
-}
-
-// HaccpStudy is the evaluation/research scope. StudyRevision is its appended
-// version, separate from the legacy builder's PlanRevision. A study is tied
-// to one site; site membership still controls who can reach it.
-model HaccpStudy {
-  id             String       @id @default(cuid())
-  organizationId String
-  organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
-  siteId         String
-  site           Site         @relation(fields: [siteId], references: [id], onDelete: Cascade)
-  name           String
-  description    String?
-  // Allowed values: "DRAFT" | "ACTIVE" | "ARCHIVED"
-  status         String       @default("DRAFT")
-  createdById    String
-  createdBy      User         @relation(fields: [createdById], references: [id], onDelete: Cascade)
-  createdAt      DateTime     @default(now())
-  updatedAt      DateTime     @updatedAt
-
-  revisions StudyRevision[]
-
-  @@index([organizationId, siteId])
-  @@index([createdById])
-}
-
-// Allowed status values: "DRAFT" | "FROZEN" | "SUPERSEDED" | "WITHDRAWN".
-// Frozen revisions are immutable in application code; changes append a new
-// revision. The evaluation period and as-of date belong to the revision so a
-// historical fact set never depends on the wall clock.
-model StudyRevision {
-  semanticEvents SemanticEvent[]
-  id          String          @id @default(cuid())
-  studyId     String
-  study       HaccpStudy      @relation(fields: [studyId], references: [id], onDelete: Cascade)
-  revision    Int
-  parentId    String?
-  parent      StudyRevision?  @relation("StudyRevisionLineage", fields: [parentId], references: [id], onDelete: SetNull)
-  children    StudyRevision[] @relation("StudyRevisionLineage")
-  status      String          @default("DRAFT")
-  purpose     String?
-  asOf        DateTime?
-  periodFrom  DateTime?
-  periodTo    DateTime?
-  note        String?
-  createdById String
-  createdBy   User            @relation(fields: [createdById], references: [id], onDelete: Cascade)
-  createdAt   DateTime        @default(now())
-  frozenAt    DateTime?
-
-  scopes        StudyScope[]
-  files         StudyFile[]
-  importBatches ImportBatch[]
-  facts         StudyFact[]
-  reviews       StudyFactReview[] @relation("StudyRevisionFactReviews")
-  snapshot      ReviewSnapshot?
-  graphEvents   Json @default("[]")
-
-  @@unique([studyId, revision])
-  @@index([studyId])
-  @@index([createdById])
-}
-
-// A scope row may pin a product, a product group, a production line, or a
-// combination. At least one of the three references must be set; application
-// services validate that all referenced objects belong to the same organization
-// and that a line belongs to the study's site.
-model StudyScope {
-  id               String          @id @default(cuid())
-  studyRevisionId  String
-  studyRevision    StudyRevision   @relation(fields: [studyRevisionId], references: [id], onDelete: Cascade)
-  productId        String?
-  product          ProductMaster?  @relation(fields: [productId], references: [id], onDelete: SetNull)
-  productGroupId   String?
-  productGroup     ProductGroup?   @relation(fields: [productGroupId], references: [id], onDelete: SetNull)
-  productionLineId String?
-  productionLine   ProductionLine? @relation(fields: [productionLineId], references: [id], onDelete: SetNull)
-  note             String?
-  createdAt        DateTime        @default(now())
-
-  @@index([studyRevisionId])
-  @@index([productId])
-  @@index([productGroupId])
-  @@index([productionLineId])
-  @@index([productId, productionLineId])
 }
 
 // Immutable organization-level original bytes. The bytes/storage key are
@@ -361,28 +254,11 @@ model SourceFileVersion {
   createdBy     User                @relation(fields: [createdById], references: [id], onDelete: Cascade)
   createdAt     DateTime            @default(now())
 
-  studyFiles    StudyFile[]
   importBatches ImportBatch[]
 
   @@index([documentId])
   @@index([createdById])
   @@index([previousId])
-}
-
-// Attaches an organization file version to a study revision. The same file
-// version may be cited by more than one study/revision.
-model StudyFile {
-  id              String            @id @default(cuid())
-  studyRevisionId String
-  studyRevision   StudyRevision     @relation(fields: [studyRevisionId], references: [id], onDelete: Cascade)
-  fileVersionId   String
-  fileVersion     SourceFileVersion @relation(fields: [fileVersionId], references: [id], onDelete: Cascade)
-  role            String?
-  createdAt       DateTime          @default(now())
-
-  @@unique([studyRevisionId, fileVersionId])
-  @@index([studyRevisionId])
-  @@index([fileVersionId])
 }
 
 // --- HACCP Plan -----------------------------------------------------------
@@ -950,21 +826,18 @@ model SourceFile {
 // duplicates; a different parser or anchor set becomes a new batch.
 model ImportBatch {
   id     String  @id @default(cuid())
-  // Legacy plan-level imports keep planId/sourceFileId. New M1 imports bind a
-  // study revision and an organization file version instead; both paths share
-  // anchors and review records without rewriting old rows.
+  // Plan-level imports keep planId/sourceFileId; Phase 2A adds current DRAFT PlanRevision binding.
   planId String?
   plan   Plan?   @relation(fields: [planId], references: [id], onDelete: Cascade)
 
-  // Phase 2A: current DRAFT PlanRevision for draft-time batches (nullable until 2B cleanup).
   revisionId String?
   revision   PlanRevision? @relation("ImportBatchRevision", fields: [revisionId], references: [id], onDelete: Cascade)
 
   sourceFileId String?
   sourceFile   SourceFile? @relation(fields: [sourceFileId], references: [id], onDelete: Cascade)
 
+  // Phase 2B (B0): legacy StudyRevision FK removed; scalar retained during observation period.
   studyRevisionId String?
-  studyRevision   StudyRevision? @relation(fields: [studyRevisionId], references: [id], onDelete: Cascade)
 
   sourceFileVersionId String?
   sourceFileVersion   SourceFileVersion? @relation(fields: [sourceFileVersionId], references: [id], onDelete: Cascade)
@@ -1035,7 +908,6 @@ model SourceAnchor {
   reviews          ReviewRecord[]
   stepMatches      StepMatch[]
   fieldCandidates  FieldCandidate[]
-  studyFactSources StudyFactSource[]
 
   @@unique([batchId, at])
   @@index([batchId])
@@ -1174,66 +1046,6 @@ model FactSource {
 
   @@id([factId, candidateId])
   @@index([candidateId])
-}
-
-// Research-scoped facts are separate from legacy Plan FactVersion. Facts are
-// confirmed only by an authenticated reviewer; every decision is append-only.
-model StudyFact {
-  id              String            @id @default(cuid())
-  studyRevisionId String
-  studyRevision   StudyRevision     @relation(fields: [studyRevisionId], references: [id], onDelete: Cascade)
-  field           String
-  scope           String
-  context         Json            @default("{}")
-  value           String
-  status          String            @default("PENDING")
-  createdById     String
-  createdBy       User              @relation(fields: [createdById], references: [id], onDelete: Restrict)
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
-  reviews         StudyFactReview[]
-  sources         StudyFactSource[]
-
-  @@index([studyRevisionId, field, scope])
-  @@index([status])
-}
-
-model StudyFactReview {
-  id              String        @id @default(cuid())
-  studyRevisionId String
-  studyRevision   StudyRevision @relation("StudyRevisionFactReviews", fields: [studyRevisionId], references: [id], onDelete: Cascade)
-  factId          String
-  fact            StudyFact     @relation(fields: [factId], references: [id], onDelete: Cascade)
-  decision        String
-  value           String?
-  reason          String
-  reviewerId      String
-  reviewer        User          @relation(fields: [reviewerId], references: [id], onDelete: Restrict)
-  reviewedAt      DateTime      @default(now())
-
-  @@index([factId, reviewedAt])
-  @@index([reviewerId])
-}
-
-model StudyFactSource {
-  factId   String
-  fact     StudyFact    @relation(fields: [factId], references: [id], onDelete: Cascade)
-  anchorId String
-  anchor   SourceAnchor @relation(fields: [anchorId], references: [id], onDelete: Restrict)
-
-  @@id([factId, anchorId])
-  @@index([anchorId])
-}
-
-model ReviewSnapshot {
-  id              String        @id @default(cuid())
-  studyRevisionId String        @unique
-  studyRevision   StudyRevision @relation(fields: [studyRevisionId], references: [id], onDelete: Cascade)
-  payload         Json
-  sha256          String
-  frozenById      String
-  frozenBy        User          @relation(fields: [frozenById], references: [id], onDelete: Restrict)
-  frozenAt        DateTime      @default(now())
 }
 
 // Processed Stripe webhook events, used for idempotent fulfillment.
