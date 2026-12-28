@@ -208,7 +208,7 @@ async function runAudit() {
     // SemanticEvent append-only trigger presence (blocks DELETE/UPDATE even in cleanup)
     const triggerRows = await tx.$queryRawUnsafe(`
       SELECT count(*)::int AS n FROM pg_trigger t JOIN pg_proc p ON p.oid = t.tgfoid
-      WHERE t.tgname = 'deny_m1_audit_change' OR p.proname = 'deny_m1_audit_change'
+      WHERE (t.tgname = 'deny_m1_audit_change' OR t.tgname = 'semantic_history') AND p.proname IN ('deny_m1_audit_change', 'deny_semantic_event_change') AND t.tgenabled <> 'D'
     `);
     const semanticEventAppendOnlyTrigger = Number(triggerRows?.[0]?.n || 0) > 0;
 
