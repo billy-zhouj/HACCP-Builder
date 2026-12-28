@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import dictionary from './dictionary.json';
+import dictionary from '../../src/domain/import/fieldDictionary.json';
 import tasks from './prelabels.json';
 import catalog from './catalog.json';
 const text=z.string().trim().min(1);

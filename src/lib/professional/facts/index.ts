@@ -1,4 +1,4 @@
-import type {Fact, Edge, Snapshot} from '../../../../benchmark/r3/contracts';
+import type {Fact, Edge, Snapshot} from '@/domain/import/r3Contracts';
 import {z} from 'zod';
 import {parsePart,walkParts,type Part} from './composition';
 

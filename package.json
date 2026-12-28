@@ -36,6 +36,7 @@
     "m0:public": "npm run m0:rules -- --require-approved && npm run m0:knowledge -- --public && node benchmark/m0/testGate.cjs public",
     "m0:full": "npm run m0:rules -- --require-approved && npm run m0:knowledge && npm run m0:reliability && node benchmark/m0/testGate.cjs full",
     "typecheck": "tsc --noEmit",
+    "check:deps": "node scripts/check-no-benchmark-deps.mjs",
     "prisma:generate": "prisma generate",
     "prisma:migrate": "prisma migrate dev",
     "prisma:studio": "prisma studio",

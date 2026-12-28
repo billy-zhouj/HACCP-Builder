@@ -1,6 +1,6 @@
 import JSZip from "jszip";
 import { xml2js, type Element } from "xml-js";
-import dictionary from "../../benchmark/m0/dictionary.json";
+import dictionary from "@/domain/import/fieldDictionary.json";
 
 export const fields = Object.entries(dictionary.groups).flatMap(([group, entries]) =>
   entries.map(([key, label]) => ({ key: `${group}.${key}`, label })),

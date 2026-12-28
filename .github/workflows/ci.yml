@@ -38,6 +38,8 @@ jobs:
         run: npm run m1:typecheck
 
       - run: npm run lint
+      - name: Dependency direction (src must not import benchmark or tools)
+        run: npm run check:deps
       - name: Public tests and baseline (restricted sources not verified)
         run: npm run m0:public
       - if: always()

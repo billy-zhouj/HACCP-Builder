@@ -1,5 +1,5 @@
 import {project,type Input} from './index';
-import type {Snapshot} from '../../../../benchmark/r3/contracts';
+import type {Snapshot} from '@/domain/import/r3Contracts';
 
 type Common=Partial<Pick<Input,'packagingType'|'intendedUse'|'shelfLifeAndStorage'>>;
 // Caller supplies an authorized product set. Shared defaults remain proposals, never ingredient or route facts.

@@ -1,5 +1,5 @@
 import type {Projection} from './index';
-import type {Fact,Edge} from '../../../../benchmark/r3/contracts';
+import type {Fact,Edge} from '@/domain/import/r3Contracts';
 export type Mark='accept'|'decline'|'defer';
 export type Marks=Readonly<Record<string,Mark>>;
 // Ephemeral overlay only. Never promote a declined observation to a negative fact.
