@@ -23,8 +23,10 @@
 
 受哈希锁定的 `prpMentions.ts` 引用了 `./planImport`，因此 `src/lib/planImport.ts` 保留原路径以满足 `prpMentions.ts` 字节不变。后续若项目负责人重批知识基线，可将其一并迁入 `src/modules/imports/`。
 
-## 3. Study 遗留链路（13 个，留待第 2B 阶段处置）
+## 3. Study 链路处置（已在第 2B 阶段按 B0 分支完成下线）
 
-`studyComparison`、`studyFacts`、`studyFiles`、`studyFragments`、`studyGraph`、`studyGraphModel`、`studyGraphV3`、`studyParsers`、`studyRoute`、`studyRow`、`studySemantic`、`studySetup`、`enterpriseParse`。
+第 2B 阶段（0.7 核查确认全部 30 个 `HaccpStudy` 均为 `name='e2e'`、`@example.test` 测试残留并经负责人确认）已执行 B0：
 
-这些文件仍被现有 Study API 路由及测试使用（`studyGraph` 由 `/api/studies/[studyId]/revisions/[revisionId]/graph` 引用），在 2B 统一决定下线或迁移，不在 1.4 删除。
+- **已删除**：`/api/studies/**`、`/api/organizations/[orgId]/studies` 路由，`studyFacts.ts`、`studyFiles.ts` 及对应 Study 数据库测试；`HaccpStudy` 等 8 张 Study 表与 `SemanticEvent` 表已离线归档后 drop。`ImportBatch.studyRevisionId` 标量列与值在观察期内保留，仅解除外键。
+- **保留并精简**：`studySetup.ts` 仅保留生产线/产品/产品组主数据 CRUD（组织级主数据路由仍在使用）；`studyComparison.ts`、`studyGraph.ts`、`studySemantic.ts` 保留纯回放/比较/语义函数；`snapshotDigest.ts` 承载纯哈希计算。
+- **原样不动**：`studyParsers.ts`、`enterpriseParse.ts`、`studyRow.ts`、`studyFragments.ts`、`studyGraphModel.ts`、`studyGraphV3.ts`、`studyRoute.ts`（Plan 导入与专业事实模块仍在复用）。

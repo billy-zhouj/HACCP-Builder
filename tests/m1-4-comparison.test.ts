@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { compareFacts, replayComparison } from "../src/lib/studyComparison";
-import { snapshotDigest } from "../src/lib/studyFacts";
+import { snapshotDigest } from "../src/lib/snapshotDigest";
 
 const a = {id:"a", field:"规格", scope:"甲", status:"CONFIRMED" as const, value:"1kg", sources:[{anchorId:"x",batchId:"b",at:"A1",raw:"1kg",fileVersionId:"v",fileName:"a",sha256:"digest"}]};
 const b = {...a,id:"b",sources:[{...a.sources[0],anchorId:"y",fileVersionId:"w",fileName:"b"}]};

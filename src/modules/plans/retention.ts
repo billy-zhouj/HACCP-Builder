@@ -24,9 +24,8 @@ const DAY_MS = 86_400_000;
  * child tables, PlanRevision (and its FieldFact/StepRevision/FlowEdge and batches),
  * ImportBatch -> SourceAnchor -> ReviewRecord/StepMatch, PlanEvidence/EvidenceReview,
  * PlanAssessment, etc. Afterwards, SourceDocument rows that belonged only to these
- * plans (no remaining ImportBatch referencing them directly or via SourceFileVersion,
- * and not still attached to a StudyFile) are reclaimed. All of this commits or rolls
- * back atomically — there is no orphan window.
+ * plans (no remaining ImportBatch referencing them directly or via SourceFileVersion)
+ * are reclaimed. All of this commits or rolls back atomically — no orphan window.
  */
 export async function deletePlansInTransaction(
   tx: Prisma.TransactionClient,
@@ -57,43 +56,12 @@ export async function deletePlansInTransaction(
            LEFT JOIN "SourceFileVersion" sfv ON sfv.id = b."sourceFileVersionId"
            WHERE b."parsedDocumentId" = d.id OR sfv."documentId" = d.id
          )
-         AND NOT EXISTS (
-           SELECT 1 FROM "SourceFileVersion" v
-           JOIN "StudyFile" sf ON sf."fileVersionId" = v.id
-           WHERE v."documentId" = d.id
-         )
        RETURNING d.id`,
       candidateDocIds,
     );
     reclaimed = rows.length;
   }
   return { purged: deleted.count, reclaimedSourceDocuments: reclaimed };
-}
-
-/**
- * Temporary semantic-event maintenance cleanup (until SemanticEvent is dropped in 2B).
- * The DB trigger deny_semantic_event_change() blocks normal DELETEs ('append only')
- * and only permits DELETE inside a transaction that explicitly sets
- * `app.semantic_event_maintenance = 'on'` AFTER rows have been handed to archiveSink.
- * account / study-revision cleanup MUST go through this function, never raw deletes.
- */
-export async function deleteSemanticEventsWithArchive(
-  tx: Prisma.TransactionClient,
-  where: { actor?: string; revision?: string | { in: string[] } },
-  archiveSink: (events: Array<Record<string, unknown> & { seq: string }>) => void | Promise<void>,
-): Promise<number> {
-  if (!where.actor && !where.revision) {
-    throw new Error("Refusing unscoped SemanticEvent purge (specify actor or revision)");
-  }
-  const rows = await tx.semanticEvent.findMany({ where });
-  const serialized = rows.map((r) => ({ ...r, seq: r.seq.toString() })) as Array<
-    Record<string, unknown> & { seq: string }
-  >;
-  await archiveSink(serialized); // archive first — if this throws, transaction aborts and nothing is deleted
-  if (serialized.length === 0) return 0;
-  await tx.$queryRawUnsafe(`SELECT set_config('app.semantic_event_maintenance', 'on', true)`);
-  const deleted = await tx.semanticEvent.deleteMany({ where });
-  return deleted.count;
 }
 
 /**

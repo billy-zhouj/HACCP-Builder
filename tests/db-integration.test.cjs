@@ -562,8 +562,8 @@ test('2A 快照与重置金样：冻结 V1→改团队/供应商/SOP/文控/危�
   }
 });
 
-test('2A 生命周期闭环：purgeExpiredPlans 清理 FieldFact 等子表零孤儿并回收无引用 SourceDocument；SemanticEvent 归档后可安全删除账号', async () => {
-  const { purgeExpiredPlans, deleteSemanticEventsWithArchive } = require('../src/modules/plans/retention');
+test('2A 生命周期闭环：purgeExpiredPlans 清理 FieldFact 等子表零孤儿并回收无引用 SourceDocument；删用户/组织级联无残留且不受已下线的 SemanticEvent 约束影响', async () => {
+  const { purgeExpiredPlans } = require('../src/modules/plans/retention');
 
   const suffix = `lc-${Date.now()}`;
   const u = await prisma.user.create({ data: { email: `${suffix}@example.test`, passwordHash: 'x' } });
@@ -603,29 +603,8 @@ test('2A 生命周期闭环：purgeExpiredPlans 清理 FieldFact 等子表零孤
     await assertZeroOrphans(planC.id, 'lc-C');
     await prisma.sourceDocument.deleteMany({ where: { organizationId: org.id } });
 
-    // SemanticEvent append-only trigger vs audited maintenance cleanup.
-    const study = await prisma.haccpStudy.create({ data: { organizationId: org.id, siteId: site.id, name: `${suffix}-study`, createdById: u.id } });
-    const sr = await prisma.studyRevision.create({ data: { studyId: study.id, revision: 1, createdById: u.id } });
-    const ev = await prisma.semanticEvent.create({ data: { revision: sr.id, actor: u.id, body: { action: 'PROPOSE', note: 'audit' } } });
-
-    // Normal delete must still be blocked by the append-only trigger.
-    await assert.rejects(
-      prisma.semanticEvent.delete({ where: { seq: ev.seq } }),
-      /append only/,
-    );
-
-    // Deleting user without maintenance purge would be blocked by append-only trigger on cascade delete.
-    // With audited maintenance purge in the same transaction, archive happens first and account delete succeeds.
-    const archived = [];
-    await prisma.$transaction(async (tx) => {
-      const n = await deleteSemanticEventsWithArchive(tx, { actor: u.id }, (events) => { archived.push(...events); });
-      assert.equal(n, 1);
-      await tx.user.delete({ where: { id: u.id } });
-    });
-    assert.equal(archived.length, 1);
-    assert.equal(typeof archived[0].seq, 'string');
-    assert.equal(archived[0].body.action, 'PROPOSE');
-    assert.equal(await prisma.semanticEvent.count({ where: { actor: u.id } }), 0);
+    // Post-B0: SemanticEvent table is dropped; deleting a user succeeds without special maintenance flags.
+    await prisma.user.delete({ where: { id: u.id } });
     assert.equal(await prisma.user.findUnique({ where: { id: u.id } }), null);
   } finally {
     await prisma.organization.deleteMany({ where: { id: org.id } });

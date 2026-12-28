@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { projectGraph, suggest, request } from "../src/lib/studyGraphModel";
 import { graphDiff, replayGraph } from "../src/lib/studyGraph";
-import { snapshotDigest } from "../src/lib/studyFacts";
+import { snapshotDigest } from "../src/lib/snapshotDigest";
 const facts=["过敏原","标签复核"].map((value,i)=>({id:String(i),value,field:String(i),scope:"产品A",status:"CONFIRMED",sources:[{anchorId:String(i),fileVersionId:String(i),at:"1",raw:value}]}));
 const event=(command:unknown,actor="author")=>({command,actor,reason:"核对原件",at:new Date(0).toISOString()});
 const objects=["HAZARD","CONTROL"].map((kind,i)=>event({action:"OBJECT",key:String(i),kind,label:facts[i].value,factIds:[String(i)]}));

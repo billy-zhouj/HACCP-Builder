@@ -1,6 +1,5 @@
 import {z} from 'zod';
 import {cell, type Source} from '@/lib/studyRow';
-import type {Prisma} from '@prisma/client';
 const id=z.string().trim().min(1).max(200);
 const scope=z.object({product:id,route:id,condition:id,period:id}).strict();
 const ref=z.object({key:id,version:z.number().int().positive()}).strict();
@@ -72,16 +71,4 @@ export function semanticView(events:{actor:string,body:unknown}[],sources:Map<st
  }
  if(final)for(const x of items.values())requireThat(['FROZEN','REJECTED'].includes(x.status),'pending semantic review');
  return Object.fromEntries(items);
-}
-export async function loadSemantic(tx:Prisma.TransactionClient,revision:string,final=false){
- const rows=await tx.semanticEvent.findMany({where:{revision},orderBy:{seq:'asc'}});
- const events=rows.map(({actor,body,at})=>({actor,body,at:at.toISOString()}));
- const ids=new Set<string>();
- for(const e of events){const c=semanticCommand.parse(e.body);if(c.action!=='PROPOSE')continue;
-  const v=c.value;if(v.kind==='PART')ids.add(v.anchor);
-  if(v.kind==='CHAIN'){ids.add(v.routeProof);if(v.necessityProof)ids.add(v.necessityProof);if(v.effectiveness)ids.add(v.effectiveness.evidence);}
- }
- const anchors=ids.size?await tx.sourceAnchor.findMany({where:{id:{in:[...ids]},batch:{studyRevisionId:revision}},include:{batch:{select:{sourceFileVersionId:true}}},orderBy:{id:'asc'}}):[];
- const sources=anchors.map(({batch,...a})=>({...a,anchorId:a.id,fileVersionId:batch.sourceFileVersionId}));
- return {events,sources,items:semanticView(events,new Map(sources.map(s=>[s.anchorId,s])),final)};
 }

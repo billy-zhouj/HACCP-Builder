@@ -4,7 +4,7 @@ import { projectGraph as project,suggest,request,reading,proposition } from "../
 import { cell,columnRole,matchPair } from "../src/lib/studyRow";
 import { projectGraph as v3 } from "../src/lib/studyGraphV3";
 import { graphDiff,replayGraph } from "../src/lib/studyGraph";
-import { snapshotDigest,snapshotIntegrity } from "../src/lib/studyFacts";
+import { snapshotDigest,snapshotIntegrity } from "../src/lib/snapshotDigest";
 const fact=(id:string,value=id,scope="A",field=id)=>({id,value,scope,field,status:"CONFIRMED",sources:[{anchorId:"ref",fileVersionId:"doc",at:"1",raw:"excerpt"}]});
 const e=(command:unknown,actor="author")=>({command,actor,reason:"verified",at:new Date(0).toISOString()});
 const node=(key:string,kind="STEP",id=key)=>({key,label:key,kind,factIds:[id]});
