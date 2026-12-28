@@ -43,7 +43,8 @@
     "model:semantic": "node scripts/ensure-semantic-model.mjs",
     "model:archetypes": "node scripts/build-archetype-embeddings.mjs",
     "test:controlled": "tsx --test tests/controlled/m0b.test.ts tests/controlled/hazardKnowledge.test.ts tests/controlled/prp.test.ts tests/controlled/controlReview.test.ts",
-    "test:db": "tsx --test tests/db-integration.test.cjs"
+    "test:db": "tsx --test tests/db-integration.test.cjs",
+    "audit:phase0-7": "node scripts/audit-phase0-7.mjs"
   },
   "dependencies": {
     "@huggingface/transformers": "^4.3.2",
