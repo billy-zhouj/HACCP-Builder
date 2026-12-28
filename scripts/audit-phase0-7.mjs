@@ -16,7 +16,12 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 import path from 'node:path';
 
-const require = createRequire(import.meta.url);
+// Resolve @prisma/client from cwd first so this file also works when copied to /tmp in Render Shell.
+const require = createRequire(
+  (fs.existsSync(path.join(process.cwd(), 'node_modules', '@prisma', 'client'))
+    ? path.join(process.cwd(), 'package.json')
+    : import.meta.url),
+);
 const { PrismaClient } = require('@prisma/client');
 
 const args = Object.fromEntries(
