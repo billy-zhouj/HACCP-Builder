@@ -11,7 +11,6 @@ import { TEMPLATE_DISCLAIMER } from "@/lib/haccpPlanExtras";
 interface PlanSummary {
   id: string;
   name: string;
-  isPaid: boolean;
   products: { id: string; name: string; processSteps: { name: string; hazards: (ControlFields & { id: string; description: string })[] }[] }[];
   sops: { id: string; title: string }[];
   recallContacts: { id: string }[];

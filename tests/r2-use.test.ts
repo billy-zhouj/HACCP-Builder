@@ -25,7 +25,7 @@ test('CCP、OPRP 提醒仅检查当前判据，明确频率不误报',()=>{
  const op={...bad,managementMode:'OPRP',actionCriterion:'合格',monitoringTasks:[{...bad.monitoringTasks[0],frequency:'开机时及每次换产后'}]};
  assert.match(controlWarnings(op).join('|'),/行动准则：判据/);
  assert.doesNotMatch(controlWarnings(op).join('|'),/频率不可复现|关键限值：判据/);
- assert.equal(canExportPlan({isPaid:false}),true);
+ assert.equal(canExportPlan(),true);
 });
 test('错误计划导出再导入，三处模糊内容须定位到原文',async()=>{
  const plan={name:'车间计划',products:[product],vendors:[],sops:[],haccpTeamMembers:[],recallContacts:[],mockRecallRecords:[]};

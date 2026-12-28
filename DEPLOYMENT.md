@@ -99,32 +99,18 @@ Variables** and add:
 | `NODE_VERSION` | `20` — matches CI; Render's Node runtime version picker reads this |
 | `DEFAULT_RETENTION_DAYS` | `90` |
 | `MAX_EXPORT_HAZARDS` | `1500` — per-plan hazard cap for the Word export; beyond it the export is refused with 413 (raise cautiously, lower on small instances) |
-| `ALLOW_FREE_UNLOCK` | `true` while testing pre-launch; **remove entirely once Stripe is live** |
 | `CRON_SECRET` | A long random string — protects the scheduled retention-purge endpoint (see §"Retention purge" below). Leave blank to disable the endpoint (it returns 501) |
 | `RETENTION_PURGE_BATCH` | `500` — max plans purged per cron run |
 
-**Stripe (billing):** leave blank to run in dev-mode-unlock; set all four
-when going live (see §7).
+**Stripe (billing):** optional recurring cloud storage subscription only
+(Word export is always free). Leave blank to disable billing; set all three
+when enabling storage subscriptions (see §7).
 
 | Key | Value |
 |---|---|
 | `STRIPE_SECRET_KEY` | Real or test-mode Stripe secret key |
 | `STRIPE_WEBHOOK_SECRET` | Signing secret of the webhook endpoint (see §7) |
-| `STRIPE_PRICE_ID_ONE_TIME` | Price ID of the one-time plan-unlock price |
 | `STRIPE_PRICE_ID_STORAGE_SUBSCRIPTION` | Price ID of the recurring storage-subscription price |
-
-**国内支付订单（支付宝 / 微信扫码，人工订单流程）:** 以下变量用于支付宝 /
-微信人工扫码订单流程，取值来自你的收款账户（权威说明见 `.env.example`
-中对应注释）。
-
-| Key | Value |
-|---|---|
-| `PLAN_UNLOCK_PRICE_CNY` | `99` — 解锁单个计划的价格（元） |
-| `ALIPAY_ACCOUNT_NAME` | 支付宝收款账户显示名称 |
-| `ALIPAY_ACCOUNT` | 支付宝收款账号 |
-| `ALIPAY_QR_CODE_URL` | 支付宝收款码图片 URL（留空则支付宝订单走人工收款流程） |
-| `WECHAT_MERCHANT_ID` | 微信商户号（未接入时留空） |
-| `WECHAT_QR_CODE_URL` | 微信收款码图片 URL（留空则微信订单走人工收款流程） |
 
 Click **Create Web Service**. Render will pull the repo, run the build
 command, and start it — watch the **Logs** tab for progress.
@@ -165,23 +151,21 @@ free database on [Neon](https://neon.tech) or
 
 ## 7. Going live with billing (when ready)
 
-1. Create a [Stripe](https://stripe.com) account and create the two Prices:
-   one one-time (the plan unlock fee) and one recurring (the storage
-   subscription).
-2. In Render's environment variables, set `STRIPE_SECRET_KEY`,
-   `STRIPE_PRICE_ID_ONE_TIME`, and `STRIPE_PRICE_ID_STORAGE_SUBSCRIPTION`.
+1. Create a [Stripe](https://stripe.com) account and create one recurring Price
+   (the storage subscription). Word export is free and needs no Price.
+2. In Render's environment variables, set `STRIPE_SECRET_KEY` and
+   `STRIPE_PRICE_ID_STORAGE_SUBSCRIPTION`.
 3. In the Stripe dashboard, add a webhook endpoint pointing at
    `https://<your-render-url>/api/billing/webhook`, and **subscribe it to
    `checkout.session.completed` only** — that is the single event the app
-   currently processes (both the one-time unlock and the initial
-   subscription purchase arrive as this event type). Copy the resulting
+   currently processes (the initial storage-subscription purchase arrives
+   as this event type). Copy the resulting
    signing secret into `STRIPE_WEBHOOK_SECRET` on Render. Test it end-to-end
    in **test mode** (`sk_test_…`) first, e.g. with
    `stripe listen --forward-to https://<your-render-url>/api/billing/webhook`,
    before switching to live keys.
 4. Render redeploys automatically when you save environment variable
-   changes. The dev-mode "Simulate unlock" button disappears automatically
-   once `STRIPE_SECRET_KEY` is set, and real Stripe Checkout takes over.
+   changes.
 
 ### ⚠️ Before enabling the recurring subscription price (known gap)
 

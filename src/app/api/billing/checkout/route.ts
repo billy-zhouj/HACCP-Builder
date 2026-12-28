@@ -1,16 +1,14 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser, getOwnedPlan } from "@/lib/session";
-import { stripe, STRIPE_ENABLED, PRICE_ONE_TIME, PRICE_STORAGE_SUBSCRIPTION } from "@/lib/stripe";
+import { getCurrentUser } from "@/lib/session";
+import { stripe, STRIPE_ENABLED, PRICE_STORAGE_SUBSCRIPTION } from "@/lib/stripe";
 import { apiHandler } from "@/lib/apiHandler";
 
 /**
- * Creates a Stripe Checkout session for either:
- *  - `type: "plan_unlock"` — one-time fee to unlock export for a specific plan
+ * Creates a Stripe Checkout session for extended cloud storage subscription:
  *  - `type: "storage_subscription"` — recurring fee for extended cloud storage
  *
- * If Stripe isn't configured (no STRIPE_SECRET_KEY), this route returns a
- * 501 pointing at the dev-mode unlock endpoint instead, so the wizard is
- * still testable end-to-end without live billing credentials.
+ * Word export is free for all authorized plan users; billing only governs
+ * data retention, never export unlock.
  */
 export const POST = apiHandler(async (req: Request) => {
   const user = await getCurrentUser();
@@ -28,21 +26,6 @@ export const POST = apiHandler(async (req: Request) => {
 
   const body = await req.json().catch(() => ({}));
   const origin = req.headers.get("origin") ?? process.env.NEXTAUTH_URL ?? "http://localhost:3000";
-
-  if (body.type === "plan_unlock") {
-    const plan = await getOwnedPlan(body.planId, user.id);
-    if (!plan) return NextResponse.json({ error: "未找到计划" }, { status: 404 });
-
-    const session = await stripe.checkout.sessions.create({
-      mode: "payment",
-      customer_email: user.email,
-      line_items: [{ price: PRICE_ONE_TIME, quantity: 1 }],
-      success_url: `${origin}/plans/${plan.id}/review-export?unlocked=1`,
-      cancel_url: `${origin}/plans/${plan.id}/review-export`,
-      metadata: { userId: user.id, planId: plan.id, kind: "plan_unlock" },
-    });
-    return NextResponse.json({ url: session.url });
-  }
 
   if (body.type === "storage_subscription") {
     const session = await stripe.checkout.sessions.create({

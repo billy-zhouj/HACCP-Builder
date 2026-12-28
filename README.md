@@ -176,7 +176,7 @@ docker run -d --name haccp-postgres -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=hacc
   不存在接受裸 plan/product/step/hazard/ingredient id 而不校验所有权的接口。
 - **凭据登录而非 OAuth**。邮箱 + 密码（bcrypt 12 轮哈希），会话为签名的 JWT（`NEXTAUTH_SECRET`）。
 - **保留模型**。标准套餐的计划在创建时设置 `retentionExpiresAt`
-  （`DEFAULT_RETENTION_DAYS`，默认 90 天），解锁/订阅事件时刷新；有效的存储订阅会移除该期限。
+  （`DEFAULT_RETENTION_DAYS`，默认 90 天），订阅事件时刷新；有效的存储订阅会移除该期限。
   > 清理任务由部署方通过 `POST /api/cron/retention-purge` 定时调用（见
   > DEPLOYMENT.md），需设置 `CRON_SECRET`；未配置时该端点拒绝执行。
 - **用户主动删除**。`DELETE /api/plans/[id]` 通过级联删除删除计划及其全部关联数据。
@@ -184,15 +184,15 @@ docker run -d --name haccp-postgres -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=hacc
 
 ## 计费模型
 
-一次性费用解锁单个计划（`Plan.isPaid`）以启用 Word 导出；可选的周期存储订阅
-（`User.storageSubscriptionEnd`）可移除默认保留期限。使用 Stripe Checkout
-（`/api/billing/checkout`），由 webhook（`/api/billing/webhook`）完成履约。
-未设置 `STRIPE_SECRET_KEY` 时，两个路由安全地空操作，UI 回退到开发模式解锁按钮
-（`/api/billing/checkout-dev-unlock`，部署后由 `ALLOW_FREE_UNLOCK` 控制）。
+Word 导出对所有有权限的计划用户免费（不检查付费字段）。可选的周期存储订阅
+（`User.storageSubscriptionEnd`）用于移除默认数据保留期限。使用 Stripe Checkout
+（`/api/billing/checkout`，仅 `type: "storage_subscription"`），由 webhook
+（`/api/billing/webhook`）完成履约。未设置 `STRIPE_SECRET_KEY` 时，两个路由返回
+501，不影响任何导出或向导功能。
 
-正式启用：创建两个 Stripe 价格，设置 `STRIPE_SECRET_KEY`、`STRIPE_WEBHOOK_SECRET`、
-`STRIPE_PRICE_ID_ONE_TIME`、`STRIPE_PRICE_ID_STORAGE_SUBSCRIPTION`，并在 Stripe
-后台注册 webhook 端点。
+正式启用存储订阅：在 Stripe 创建一个周期价格，设置 `STRIPE_SECRET_KEY`、
+`STRIPE_WEBHOOK_SECRET`、`STRIPE_PRICE_ID_STORAGE_SUBSCRIPTION`，并在 Stripe
+后台注册 webhook 端点（监听 `checkout.session.completed`）。
 
 ## 待办事项 / 后续计划
 

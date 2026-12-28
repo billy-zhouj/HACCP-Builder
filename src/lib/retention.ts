@@ -41,7 +41,7 @@ const DAY_MS = 86_400_000;
  * future expiry, so they always survive the same run's step 2.
  *
  * All Plan child rows (products, process steps, hazards, ingredients, vendors,
- * sops, recall contacts, mock recalls, team members, orders, exports) cascade
+ * sops, recall contacts, mock recalls, team members, exports) cascade
  * on delete in the schema, so deleteMany leaves no orphans.
  */
 export async function purgeExpiredPlans(): Promise<PurgeResult> {

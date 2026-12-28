@@ -30,8 +30,8 @@ export function computeRetentionExpiry(params: {
   return expiry;
 }
 
-export function canExportPlan(plan: { isPaid: boolean }): boolean {
-  // Plan access is enforced by the export route. Billing governs storage only.
-  void plan;
+export function canExportPlan(): boolean {
+  // Plan access is enforced by the export route. Billing governs storage only,
+  // never export: Word export is free for all authorized users.
   return true;
 }

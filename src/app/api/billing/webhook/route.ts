@@ -2,7 +2,6 @@ import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
 import { stripe, STRIPE_ENABLED } from "@/lib/stripe";
-import { computeRetentionExpiry } from "@/lib/entitlements";
 
 // Stripe webhook: fulfills purchases. Must read the raw body for signature
 // verification, so this route intentionally does not use req.json() and is
@@ -16,9 +15,8 @@ import { computeRetentionExpiry } from "@/lib/entitlements";
 //    $transaction: either the whole effect applies atomically or nothing
 //    does. On failure the claim stays "processing" and becomes stale, so a
 //    later Stripe retry can take it over and reprocess (crash recovery).
-//  - The one-time unlock only fires when the plan is not yet paid
-//    (conditional updateMany), so even a genuinely new duplicate payment
-//    event cannot re-set paidAt / retentionExpiresAt.
+//  - Only the recurring storage subscription is fulfilled here (updating
+//    User.storageSubscriptionEnd); Word export itself is free.
 
 // A claim older than this is assumed to belong to a crashed attempt and can
 // be taken over by a retry.
@@ -84,23 +82,6 @@ export async function POST(req: Request) {
       if (event.type === "checkout.session.completed") {
         const session = event.data.object as { metadata?: Record<string, string> };
         const meta = session.metadata ?? {};
-
-        if (meta.kind === "plan_unlock" && meta.planId) {
-          const plan = await tx.plan.findUnique({ where: { id: meta.planId } });
-          const user = plan ? await tx.user.findUnique({ where: { id: plan.userId } }) : null;
-          // Conditional update: only the first payment unlocks the plan, so a
-          // duplicate payment event can never re-set paidAt / retention.
-          await tx.plan.updateMany({
-            where: { id: meta.planId, isPaid: false },
-            data: {
-              isPaid: true,
-              paidAt: new Date(),
-              retentionExpiresAt: user
-                ? computeRetentionExpiry({ from: new Date(), user })
-                : null,
-            },
-          });
-        }
 
         if (meta.kind === "storage_subscription" && meta.userId) {
           const user = await tx.user.findUnique({ where: { id: meta.userId } });
