@@ -41,36 +41,9 @@ model SemanticEvent {
   at DateTime @default(now()) @db.Timestamptz(6)
   @@index([revision])
 }
-model BlindSigner {
-  location Site @relation(fields:[site], references:[id], onDelete:NoAction, onUpdate:NoAction)
-  user User @relation(fields:[actor], references:[id], onDelete:NoAction, onUpdate:NoAction)
-  site String
-  actor String
-  role String
-  pem String
-  enabled Boolean @default(true)
-  @@id([site,actor])
-}
-model BlindEvent {
-  seal String
-  phase String
-  location Site @relation(fields:[site], references:[id], onDelete:NoAction, onUpdate:NoAction)
-  user User @relation(fields:[actor], references:[id], onDelete:NoAction, onUpdate:NoAction)
-  site String
-  actor String
-  body String
-  at DateTime @default(now()) @db.Timestamptz(6)
-  @@id([seal,phase])
-}
-model BlindExposure {
-  hash String @id
-  seal String
-}
 
 model User {
   semanticEvents SemanticEvent[]
-  blindEvents BlindEvent[]
-  blindSigners BlindSigner[]
   id           String   @id @default(cuid())
   email        String   @unique
   passwordHash String
@@ -89,7 +62,6 @@ model User {
 
   plans                     Plan[]
   orders                    Order[]
-  sessions                  SessionToken[]
   sourceFiles               SourceFile[]
   importBatches             ImportBatch[]
   reviewRecords             ReviewRecord[]
@@ -128,8 +100,6 @@ model Organization {
 }
 
 model Site {
-  blindEvents BlindEvent[]
-  blindSigners BlindSigner[]
   id             String       @id @default(cuid())
   organizationId String
   organization   Organization @relation(fields: [organizationId], references: [id], onDelete: Cascade)
@@ -406,16 +376,6 @@ model StudyFile {
   @@unique([studyRevisionId, fileVersionId])
   @@index([studyRevisionId])
   @@index([fileVersionId])
-}
-
-// Lightweight session/login audit record, kept separate from NextAuth's own
-// JWT session so there's an auditable login record without extra adapters.
-model SessionToken {
-  id        String   @id @default(cuid())
-  userId    String
-  createdAt DateTime @default(now())
-  userAgent String?
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 // --- HACCP Plan -----------------------------------------------------------

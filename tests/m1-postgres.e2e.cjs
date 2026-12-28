@@ -105,7 +105,6 @@ const p = new PrismaClient();
  assert.deepEqual(replay.groups,before.groups);
  console.log('PASS comparison, membership isolation and replay');
  assert.equal(z.payload.semantic.items.record.status,'FROZEN');
- await require('./m1-registry.e2e.cjs')(p,o.id,s.id,t);
  const rr = await p.studyRevision.findUnique({where:{id:r.id}});
  const ss = await p.reviewSnapshot.findUnique({where:{studyRevisionId:r.id}});
  const confirmed=ss.payload.facts.find(x=>x.id===f.id);
