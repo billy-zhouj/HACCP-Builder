@@ -31,7 +31,12 @@ jobs:
       - name: Type check
         run: npm run typecheck
 
-      - run: npm run m0:typecheck
+      - name: M0 type check
+        run: npm run m0:typecheck
+
+      - name: M1 type check
+        run: npm run m1:typecheck
+
       - run: npm run lint
       - name: Public tests and baseline (restricted sources not verified)
         run: npm run m0:public
