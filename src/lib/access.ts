@@ -147,3 +147,49 @@ export async function listAccessiblePlanIds(db: AccessDb, userId: string) {
     )
     .map((plan) => plan.id);
 }
+
+/**
+ * Write permission for wizard/import/document-mutation endpoints ("plan:write").
+ * Same rule as prefill/evidence/product writes: legacy plan owner, or an active
+ * in-scope membership with role ORG_ADMIN or AUTHOR (never read-only roles such as
+ * EVALUATOR / RESPONSIBLE / REVIEWER / APPROVER).
+ */
+export function membershipAllowsPlanWrite(
+  membership: Pick<ActiveMembership, "organizationId" | "siteId" | "role">,
+  plan: PlanAccessFields,
+) {
+  return PLAN_CREATE_ROLES.has(membership.role) && membershipAllowsPlan(membership, plan);
+}
+
+export async function canWritePlan(
+  db: AccessDb,
+  plan: PlanAccessFields,
+  userId: string,
+  memberships?: readonly ActiveMembership[],
+) {
+  if (plan.userId === userId) return true;
+  if (!plan.organizationId) return false;
+  const rows =
+    memberships?.filter((membership) => membership.organizationId === plan.organizationId) ??
+    (await listActiveMemberships(db, userId, plan.organizationId));
+  return rows.some((membership) => membershipAllowsPlanWrite(membership, plan));
+}
+
+/**
+ * Distinguishes 404 (plan missing or no read access) from 403 (read-only member
+ * attempting a write) without returning the plan to unauthorized callers.
+ */
+export async function getPlanWriteAccess(db: AccessDb, planId: string, userId: string) {
+  if (!planId.trim() || !userId.trim()) return null;
+  const plan = await db.plan.findUnique({ where: { id: planId } });
+  if (!plan) return null;
+  const memberships = plan.organizationId
+    ? await listActiveMemberships(db, userId, plan.organizationId)
+    : [];
+  const canRead =
+    plan.userId === userId || memberships.some((m) => membershipAllowsPlan(m, plan));
+  if (!canRead) return null;
+  const canWrite =
+    plan.userId === userId || memberships.some((m) => membershipAllowsPlanWrite(m, plan));
+  return { plan, canRead, canWrite };
+}

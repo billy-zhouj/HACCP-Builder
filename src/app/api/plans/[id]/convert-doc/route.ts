@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getAccessiblePlan } from "@/lib/access";
+import { getPlanWriteAccess } from "@/lib/access";
 import { db } from "@/lib/db";
 import { importApiHandler } from "@/lib/importRoute";
 import { convertDocToDocx } from "@/lib/legacyDocConverter";
@@ -14,8 +14,11 @@ export const POST = importApiHandler(
   async (req: Request, { params }: { params: { id: string } }) => {
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ error: "未授权" }, { status: 401 });
-    const plan = await getAccessiblePlan(db, params.id, user.id);
-    if (!plan) return NextResponse.json({ error: "未找到该计划" }, { status: 404 });
+    const access = await getPlanWriteAccess(db, params.id, user.id);
+    if (!access) return NextResponse.json({ error: "未找到该计划" }, { status: 404 });
+    if (!access.canWrite) {
+      return NextResponse.json({ error: "当前账号仅可查看，无权执行文档转换" }, { status: 403 });
+    }
 
     let form: FormData;
     try {

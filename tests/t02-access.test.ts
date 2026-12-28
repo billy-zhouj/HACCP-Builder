@@ -5,6 +5,9 @@ import {
   isMembershipActive,
   listAccessiblePlanIds,
   membershipAllowsPlan,
+  membershipAllowsPlanWrite,
+  canWritePlan,
+  getPlanWriteAccess,
   listActiveMemberships,
   type AccessDb,
 } from "../src/lib/access";
@@ -357,4 +360,51 @@ test("A03 旧库盘点按可查看计划只读统计，保留 false 值且不改
   assert.deepEqual(inventoryQuery("member", ["legacy-1", "legacy-2"]).where, {
     id: { in: ["legacy-1", "legacy-2"] },
   });
+});
+
+test("0.4 plan:write gate blocks read-only members from import parsing and doc conversion", async () => {
+  const db = makeDb();
+
+  // Plan owner and in-scope AUTHOR can write.
+  assert.equal((await getPlanWriteAccess(db, "planA1", "ownerA"))?.canWrite, true);
+  assert.equal((await getPlanWriteAccess(db, "planA1", "siteMember"))?.canWrite, true);
+  assert.equal(await canWritePlan(db, plans[0]!, "ownerA"), true);
+
+  // Read-only roles (REVIEWER org-wide or site-scoped) can read but never write.
+  for (const uid of ["orgWide", "reviewerOnly"]) {
+    const access = await getPlanWriteAccess(db, "planA1", uid);
+    assert.ok(access, `${uid} should have read access`);
+    assert.equal(access.canRead, true);
+    assert.equal(access.canWrite, false, `${uid} must not have write access`);
+  }
+  assert.equal(await canWritePlan(db, plans[0]!, "orgWide"), false);
+
+  // Cross-site AUTHOR, other-org member, RULE_MAINTAINER, expired/future memberships denied.
+  assert.equal(await getPlanWriteAccess(db, "planA2", "siteMember"), null);
+  assert.equal(await getPlanWriteAccess(db, "planA1", "memberB"), null);
+  assert.equal(await getPlanWriteAccess(db, "planA1", "ruleMaintainer"), null);
+  assert.equal(await getPlanWriteAccess(db, "planA1", "expired"), null);
+  assert.equal(await getPlanWriteAccess(db, "planA1", "future"), null);
+
+  // Legacy personal plan (organizationId null): owner writes, everyone else denied.
+  assert.equal((await getPlanWriteAccess(db, "legacyA", "ownerA"))?.canWrite, true);
+  assert.equal(await getPlanWriteAccess(db, "legacyA", "siteMember"), null);
+  assert.equal(await getPlanWriteAccess(db, "missing-plan", "ownerA"), null);
+  assert.equal(await getPlanWriteAccess(db, "planA1", ""), null);
+
+  // Every read-only organization role maps to non-write in the permission matrix.
+  for (const role of ["EVALUATOR", "RESPONSIBLE", "REVIEWER", "APPROVER", "RULE_MAINTAINER"]) {
+    assert.equal(
+      membershipAllowsPlanWrite({ organizationId: "orgA", siteId: null, role }, plans[0]!),
+      false,
+      `${role} must not be allowed plan write`,
+    );
+  }
+  for (const role of ["ORG_ADMIN", "AUTHOR"]) {
+    assert.equal(
+      membershipAllowsPlanWrite({ organizationId: "orgA", siteId: null, role }, plans[0]!),
+      true,
+      `${role} should be allowed plan write`,
+    );
+  }
 });

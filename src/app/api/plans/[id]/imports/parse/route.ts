@@ -1,5 +1,5 @@
 import {NextResponse} from 'next/server';
-import {getAccessiblePlan} from '@/lib/access';
+import {getPlanWriteAccess} from '@/lib/access';
 import {db} from '@/lib/db';
 import {getCurrentUser} from '@/lib/session';
 import {importApiHandler} from '@/lib/importRoute';
@@ -9,7 +9,9 @@ import {parseEnterpriseFile} from '@/lib/enterpriseParse';
 export const POST=importApiHandler(async(req:Request,{params}:{params:{id:string}})=>{
   const user=await getCurrentUser();
   if(!user)return NextResponse.json({error:'未授权'},{status:401});
-  if(!await getAccessiblePlan(db,params.id,user.id))return NextResponse.json({error:'未找到计划'},{status:404});
+  const access=await getPlanWriteAccess(db,params.id,user.id);
+  if(!access)return NextResponse.json({error:'未找到计划'},{status:404});
+  if(!access.canWrite)return NextResponse.json({error:'当前账号仅可查看。'},{status:403});
   if(Number(req.headers.get('content-length'))>limit+65536)return NextResponse.json({error:'文件过大'},{status:413});
   const form=await req.formData().catch(()=>null);
   const file=form?.get('file');

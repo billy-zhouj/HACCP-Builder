@@ -20,7 +20,7 @@ export const POST = apiHandler(async (req: Request) => {
     return NextResponse.json(
       {
         error:
-          "此环境中未配置计费功能。请在 .env 中设置 STRIPE_SECRET_KEY（及价格 ID）以启用真实结账，或在开发环境中使用 /api/billing/checkout-dev-unlock。",
+          "此环境中未配置 Stripe 存储订阅计费。请在 .env 中设置 STRIPE_SECRET_KEY（及存储订阅价格 ID）以启用。",
       },
       { status: 501 }
     );
