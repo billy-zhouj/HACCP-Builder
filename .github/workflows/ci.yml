@@ -39,6 +39,10 @@ jobs:
       - run: npm run lint
       - name: Dependency direction (src must not import benchmark or tools)
         run: npm run check:deps
+      - name: Download local semantic model for embedding tests
+        run: npm run model:semantic
+        env:
+          HF_ENDPOINT: https://huggingface.co
       - name: Public tests and baseline (restricted sources not verified)
         run: npm run m0:public
       - if: always()
