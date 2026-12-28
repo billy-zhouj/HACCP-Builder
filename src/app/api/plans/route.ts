@@ -6,6 +6,7 @@ import { organizationApiHandler } from "@/modules/auth/organizationRoute";
 import { getAccessiblePlan, listAccessiblePlanIds } from "@/modules/auth/access";
 import {taskInput} from '@/domain/plan/planIntent';
 import { resolvePlanCreateScope } from "@/modules/auth/organizations";
+import { ensurePersonalWorkspace } from "@/modules/organizations/personalSpace";
 
 export const GET = organizationApiHandler(async () => {
   const user = await getCurrentUser();
@@ -36,16 +37,22 @@ export const POST = organizationApiHandler(async (req: Request) => {
   const baseline=task.base?await getAccessiblePlan(db,task.base,user.id):null;
   if(task.base && (!baseline || baseline.organizationId!==scope.organizationId || baseline.siteId!==scope.siteId || (baseline.taskMode && baseline.taskMode!=='CREATE')))
     return NextResponse.json({error:'请选择同一归属和场所下可访问的原计划'},{status:422});
+  // Phase 2A: every new Plan belongs to an Organization + Site (personal workspace when no org given),
+  // dual-writes userId and createdById, and gets its single DRAFT revision atomically.
+  const personal = scope.organizationId ? null : await ensurePersonalWorkspace(db, user.id, user.name || "个人空间");
+  const organizationId = scope.organizationId ?? personal!.organizationId;
+  const siteId = scope.siteId ?? personal?.siteId ?? null;
   const plan = await db.plan.create({
     data: {
       taskMode:task.mode,baselineId:baseline?.id,baselineAt:baseline?.updatedAt,
       userId: user.id,
+      createdById: user.id,
       name,
-      organizationId: scope.organizationId,
-      siteId: scope.siteId,
+      organizationId,
+      siteId,
       retentionExpiresAt: computeRetentionExpiry({ from: new Date(), user }),
       revisions: {
-        create: { revision: 1, createdById: user.id, note: "初始版本" },
+        create: { revision: 1, createdById: user.id, note: "初始版本", purpose: "INITIAL" },
       },
     },
   });

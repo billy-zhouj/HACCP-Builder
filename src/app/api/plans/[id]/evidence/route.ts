@@ -4,7 +4,7 @@ import {Prisma} from '@prisma/client';
 import {db} from '@/infra/db';
 import {getCurrentUser} from '@/infra/session';
 import {apiHandler} from '@/infra/apiHandler';
-import {getAccessiblePlan,listActiveMemberships,membershipAllowsPlan,PLAN_CREATE_ROLES} from '@/modules/auth/access';
+import {getAccessiblePlan,canWritePlan} from '@/modules/auth/access';
 import {parseEvidence} from '@/modules/professional/facts/documents';
 import {projectWithEvidence,resolveK0} from '@/modules/professional/facts/k0';
 import {taskProjection} from '@/modules/professional/facts/initialDraft';
@@ -19,7 +19,7 @@ async function access(id:string){
   if(!user)return fail('请登录',401);
   const plan=await getAccessiblePlan(db,id,user.id);
   if(!plan)return fail('未找到计划',404);
-  const writable=plan.userId===user.id||!!plan.organizationId&&(await listActiveMemberships(db,user.id,plan.organizationId)).some(m=>PLAN_CREATE_ROLES.has(m.role)&&membershipAllowsPlan(m,plan));
+  const writable=await canWritePlan(db,plan,user.id);
   const mode=plan.taskMode??'CREATE';
   const ref=plan.baselineId?await getAccessiblePlan(db,plan.baselineId,user.id):null;
   const baseline=!plan.baselineId?null:ref&&ref.siteId===plan.siteId&&ref.organizationId===plan.organizationId?

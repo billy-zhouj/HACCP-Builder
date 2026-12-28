@@ -4,7 +4,7 @@ import type {Prisma} from '@prisma/client';
 import {db} from '@/infra/db';
 import {getCurrentUser} from '@/infra/session';
 import {apiHandler} from '@/infra/apiHandler';
-import {getAccessiblePlan,listActiveMemberships,membershipAllowsPlan,PLAN_CREATE_ROLES} from '@/modules/auth/access';
+import {getAccessiblePlan,canWritePlan} from '@/modules/auth/access';
 import {parseEvidence} from '@/modules/professional/facts/documents';
 import {separateInformation} from '@/modules/professional/facts/infoIdentity';
 
@@ -17,7 +17,7 @@ async function access(id:string){
   if(!user)return fail('请登录',401);
   const plan=await getAccessiblePlan(db,id,user.id);
   if(!plan)return fail('未找到计划',404);
-  const writable=plan.userId===user.id||!!plan.organizationId&&(await listActiveMemberships(db,user.id,plan.organizationId)).some(m=>PLAN_CREATE_ROLES.has(m.role)&&membershipAllowsPlan(m,plan));
+  const writable=await canWritePlan(db,plan,user.id);
   const mode=plan.taskMode??'CREATE';
   const scope={tenant:plan.organizationId||plan.userId,enterprise:plan.organizationId||id,plan:id};
   return {mode,scope,writable,actor:user.id};

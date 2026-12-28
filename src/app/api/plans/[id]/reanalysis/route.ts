@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/infra/session';
-import { getAccessiblePlan, listActiveMemberships, membershipAllowsPlan, PLAN_CREATE_ROLES } from '@/modules/auth/access';
+import { getAccessiblePlan, canWritePlan } from '@/modules/auth/access';
 import { apiHandler } from '@/infra/apiHandler';
 import { db } from '@/infra/db';
 import { analyzeEvent,eventSchema } from '@/modules/reanalysis/reanalysis';
@@ -11,7 +11,7 @@ async function access(id:string){
   if(!user) return NextResponse.json({error:'请登录'},{status:401});
   const plan=await getAccessiblePlan(db,id,user.id);
   if(!plan) return NextResponse.json({error:'未找到计划'},{status:404});
-  const writable=plan.userId===user.id || (!!plan.organizationId && (await listActiveMemberships(db,user.id,plan.organizationId)).some(m=>PLAN_CREATE_ROLES.has(m.role)&&membershipAllowsPlan(m,plan)));
+  const writable=await canWritePlan(db,plan,user.id);
   return {planId:id,writable};
 }
 export const GET=apiHandler(async (_:Request,{params}:Params)=>{

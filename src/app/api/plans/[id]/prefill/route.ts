@@ -3,9 +3,7 @@ import { z } from 'zod';
 import { db } from '@/infra/db';
 import { getCurrentUser } from '@/infra/session';
 import { apiHandler } from '@/infra/apiHandler';
-import {
-  getAccessiblePlan, listActiveMemberships, membershipAllowsPlan, PLAN_CREATE_ROLES,
-} from '@/modules/auth/access';
+import { getAccessiblePlan, canWritePlan } from '@/modules/auth/access';
 import { buildPrefill, type Candidate, type FacilityKey, type ProductKey } from '@/modules/professional/facts/prefill';
 
 type Params = { params: { id: string } };
@@ -18,8 +16,7 @@ async function context(req: Request, id: string) {
   if (!plan) return NextResponse.json({ error: '未找到计划' }, { status: 404 });
   const mode = plan.taskMode ?? 'CREATE';
   if (mode !== 'CREATE') return NextResponse.json({ error: '仅新建计划支持提取信息预填' }, { status: 403 });
-  const writable = plan.userId === user.id || !!plan.organizationId &&
-    (await listActiveMemberships(db, user.id, plan.organizationId)).some((m) => PLAN_CREATE_ROLES.has(m.role) && membershipAllowsPlan(m, plan));
+  const writable = await canWritePlan(db, plan, user.id);
   if (!writable) return NextResponse.json({ error: '仅可查看' }, { status: 403 });
   const scope = { tenant: plan.organizationId || plan.userId, enterprise: plan.organizationId || id, plan: id };
   const rows = await db.planEvidence.findMany({ where: { planId: id }, orderBy: { revision: 'desc' }, include: { decisions: true } });
