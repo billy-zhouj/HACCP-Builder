@@ -48,6 +48,8 @@ async function assertZeroOrphans(planId, tag) {
     reanalyses,
     evidence,
     assessments,
+    fieldFacts,
+    fieldFactDecisions,
   ] = await Promise.all([
     prisma.product.count({ where: { planId } }),
     prisma.ingredient.count({ where: { product: { planId } } }),
@@ -70,11 +72,14 @@ async function assertZeroOrphans(planId, tag) {
     prisma.planReanalysis.count({ where: { planId } }),
     prisma.planEvidence.count({ where: { planId } }),
     prisma.planAssessment.count({ where: { planId } }),
+    prisma.fieldFact.count({ where: { revision: { planId } } }),
+    prisma.fieldFactDecision.count({ where: { fact: { revision: { planId } } } }),
   ]);
   const counts = {
     products, ingredients, steps, hazards, vendors, sops, exports_, recallContacts,
     mockRecalls, team, sourceFiles, batches, anchors, reviews, stepMatches,
     candidates, facts, revisions, reanalyses, evidence, assessments,
+    fieldFacts, fieldFactDecisions,
   };
   for (const [k, v] of Object.entries(counts)) {
     assert.equal(v, 0, `[${tag}] expected 0 orphan ${k}, found ${v}`);
@@ -207,8 +212,8 @@ test('过期计划经 purgeExpiredPlans 清理后所有子表零孤儿，保留�
     assert.equal(await prisma.plan.findUnique({ where: { id: expired.plan.id } }), null);
     await assertZeroOrphans(expired.plan.id, 'expired-plan');
 
-    // SourceDocument belongs to Organization (shared reference), not Plan; parsedDocumentId on deleted batches is gone via batch cascade.
-    assert.ok(await prisma.sourceDocument.findUnique({ where: { id: expired.doc.id } }), '组织级原件不随单一计划删除');
+    // SourceDocument with zero remaining ImportBatch references is reclaimed in the same transaction (V2 lifecycle closure).
+    assert.equal(await prisma.sourceDocument.findUnique({ where: { id: expired.doc.id } }), null, '无其他 ImportBatch 引用的孤儿原件应被同事务回收');
 
     // Non-expired plan still intact with its full child tree
     assert.ok(await prisma.plan.findUnique({ where: { id: active.plan.id } }));
@@ -231,6 +236,522 @@ test('过期计划经 purgeExpiredPlans 清理后所有子表零孤儿，保留�
       prisma.membership.count({ where: { organizationId: org.id } }),
     ]);
     assert.deepEqual([u, o, s, m], [0, 0, 0, 0], '测试结束后不得残留测试组织/站点/成员/用户');
+  }
+});
+
+async function expectStatus(promise, status, code) {
+  await assert.rejects(promise, (e) => {
+    assert.equal(e?.status, status, `expected status ${status}, got ${e?.status} (${e?.message})`);
+    if (code) assert.equal(e.code, code, `expected code ${code}, got ${e.code}`);
+    return true;
+  });
+}
+
+async function createUserWithMembership(orgId, siteId, role, prefix, extra = {}) {
+  const u = await prisma.user.create({
+    data: { email: `${prefix}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}@example.test`, passwordHash: 'x', name: prefix },
+  });
+  const m = await prisma.membership.create({
+    data: { organizationId: orgId, userId: u.id, role, siteId, ...extra },
+  });
+  return { u, m };
+}
+
+test('2A 权限矩阵 + FieldFact propose/confirm/撞键不覆盖 + 决策版本并发唯一递增', async () => {
+  const { assertCan } = require('../src/modules/organizations/permissions');
+  const { proposeFieldFact, decideFieldFact, listFieldFacts } = require('../src/modules/facts/fact.service');
+
+  const suffix = `fact-${Date.now()}`;
+  const org = await prisma.organization.create({ data: { name: suffix, isPersonal: false, sodEnabled: true } });
+  const site = await prisma.site.create({ data: { organizationId: org.id, name: '一车间' } });
+  const otherSite = await prisma.site.create({ data: { organizationId: org.id, name: '二车间' } });
+  try {
+    const admin = await createUserWithMembership(org.id, null, 'ORG_ADMIN', 'admin');
+    const author = await createUserWithMembership(org.id, null, 'AUTHOR', 'author');
+    const evaluator = await createUserWithMembership(org.id, null, 'EVALUATOR', 'eval');
+    const reviewer = await createUserWithMembership(org.id, null, 'REVIEWER', 'rev');
+    const ruleMaintainer = await createUserWithMembership(org.id, null, 'RULE_MAINTAINER', 'rm');
+    const expiredAuthor = await createUserWithMembership(org.id, null, 'AUTHOR', 'exp', { activeTo: new Date(Date.now() - 1000) });
+    const siteOnly = await createUserWithMembership(org.id, otherSite.id, 'AUTHOR', 'siteB');
+
+    const plan = await prisma.plan.create({
+      data: { userId: author.u.id, createdById: author.u.id, organizationId: org.id, siteId: site.id, name: '权限计划', taskMode: 'CREATE', revisions: { create: { revision: 1, createdById: author.u.id, status: 'DRAFT' } } },
+      include: { revisions: true },
+    });
+    const revId = plan.revisions[0].id;
+
+    // Matrix checks against real DB.
+    await assertCan(prisma, admin.u.id, { planId: plan.id }, 'plan:freeze');
+    await assertCan(prisma, author.u.id, { planId: plan.id }, 'plan:write');
+    await expectStatus(assertCan(prisma, evaluator.u.id, { planId: plan.id }, 'plan:write'), 403, 'PERMISSION_DENIED');
+    await expectStatus(assertCan(prisma, ruleMaintainer.u.id, { planId: plan.id }, 'plan:read'), 403, 'PERMISSION_DENIED');
+    await expectStatus(assertCan(prisma, expiredAuthor.u.id, { planId: plan.id }, 'plan:read'), 404);
+    await expectStatus(assertCan(prisma, siteOnly.u.id, { planId: plan.id }, 'plan:write'), 404); // cross-site hidden like t02-access
+    await expectStatus(assertCan(prisma, author.u.id, { planId: plan.id }, 'fact:confirm'), 403, 'PERMISSION_DENIED');
+    await assertCan(prisma, evaluator.u.id, { planId: plan.id }, 'fact:confirm');
+
+    // Propose -> confirm -> colliding proposal never overwrites confirmed value.
+    // Also pass a non-existent anchorId to prove anchorId is a plain indexed column (no FK).
+    const p1 = await proposeFieldFact(prisma, author.u, {
+      planId: plan.id, revisionId: revId, field: 'criticalLimit', scope: 'CCP1', value: '85℃',
+      anchorId: 'non-existent-anchor-id-1', raw: '关键限值：中心温度≥85℃',
+    });
+    assert.equal(p1.fact.status, 'PENDING');
+    assert.equal(p1.decision.version, 1);
+
+    const c1 = await decideFieldFact(prisma, reviewer.u, {
+      planId: plan.id, revisionId: revId, factId: p1.fact.id, decision: 'CONFIRM', reason: '原文核对一致',
+    });
+    assert.equal(c1.fact.status, 'CONFIRMED');
+    assert.equal(c1.decision.version, 2);
+
+    const collide = await proposeFieldFact(prisma, author.u, {
+      planId: plan.id, revisionId: revId, field: 'criticalLimit', scope: 'CCP1', value: '80℃', reason: '另一份导入提议',
+    });
+    assert.equal(collide.collision, true);
+    assert.equal(collide.fact.status, 'CONFLICTED');
+    assert.equal(collide.fact.value, '85℃', '撞键提议不得覆盖已确认事实值');
+    assert.equal(collide.decision.version, 3);
+
+    // Concurrent non-proposer decisions on same fact must produce unique monotonic versions (row lock).
+    const results = await Promise.all([
+      decideFieldFact(prisma, evaluator.u, { planId: plan.id, revisionId: revId, factId: p1.fact.id, decision: 'RESOLVE_CONFLICT', value: '85℃', reason: '裁决为85℃' }),
+      decideFieldFact(prisma, admin.u, { planId: plan.id, revisionId: revId, factId: p1.fact.id, decision: 'CONFIRM', reason: '管理员复核确认' }),
+    ]);
+    const versions = results.map((r) => r.decision.version).sort((a, b) => a - b);
+    assert.deepEqual(versions, [4, 5], '并发裁决的决策流水版本必须单调无冲突');
+    assert.equal(results[results.length - 1].fact.status, 'CONFIRMED');
+
+    const listed = await listFieldFacts(prisma, admin.u.id, { planId: plan.id, revisionId: revId, status: 'CONFIRMED' });
+    assert.equal(listed.length, 1);
+    assert.equal(listed[0].decisions.length, 5);
+
+    // Cleanup for this test.
+    await prisma.plan.delete({ where: { id: plan.id } });
+    await assertZeroOrphans(plan.id, 'fact-test');
+  } finally {
+    await prisma.organization.delete({ where: { id: org.id } });
+  }
+});
+
+test('2A 强制断言①：个人空间 ORG_ADMIN 建计划→导入→核对→提交→冻结全流程成功且 selfApproved=true', async () => {
+  const { ensurePersonalWorkspace } = require('../src/modules/organizations/personalSpace');
+  const { proposeFieldFact, decideFieldFact } = require('../src/modules/facts/fact.service');
+  const { submitRevisionForReview, freezePlanRevision } = require('../src/modules/plans/freeze.service');
+  const { submitImport } = require('../src/modules/imports/importPersistence');
+
+  const u = await prisma.user.create({
+    data: { email: `solo-${Date.now()}@example.test`, passwordHash: 'x', name: '单人企业负责人' },
+  });
+  try {
+    const ws = await ensurePersonalWorkspace(prisma, u.id, '个人抹茶工作室');
+    // Idempotency of personal workspace.
+    const ws2 = await ensurePersonalWorkspace(prisma, u.id, '另一个名字');
+    assert.equal(ws2.organizationId, ws.organizationId);
+    assert.equal(ws2.siteId, ws.siteId);
+
+    const plan = await prisma.plan.create({
+      data: {
+        userId: u.id, createdById: u.id, organizationId: ws.organizationId, siteId: ws.siteId,
+        name: '个人空间抹茶计划', taskMode: 'CREATE', facilityProfile: JSON.stringify({ facilityName: '个人抹茶厂' }),
+        revisions: { create: { revision: 1, createdById: u.id, status: 'DRAFT' } },
+      },
+      include: { revisions: true },
+    });
+    const draft = plan.revisions[0];
+
+    // Import batch attached to current DRAFT revision automatically by submitImport.
+    const imp = await submitImport(prisma, { id: u.id, email: u.email, name: u.name }, plan.id, {
+      file: { name: 'cc.txt', sha256: 'c'.repeat(64), parser: 'fixture' },
+      anchors: [{ at: 'p1', raw: '产品名称：抹茶粉' }],
+    });
+    assert.equal(imp.batch.revisionId, draft.id, '导入批次应挂到当前唯一 DRAFT 修订');
+
+    const proposed = await proposeFieldFact(prisma, u, {
+      planId: plan.id, revisionId: draft.id, field: 'productName', scope: 'global', value: '抹茶粉',
+    });
+    // Personal space: same ORG_ADMIN proposed and confirms own fact — SoD exempts.
+    await decideFieldFact(prisma, u, {
+      planId: plan.id, revisionId: draft.id, factId: proposed.fact.id, decision: 'CONFIRM', reason: '个人核对确认',
+    });
+
+    const submitted = await submitRevisionForReview(prisma, u, { planId: plan.id, revisionId: draft.id });
+    assert.equal(submitted.status, 'IN_REVIEW');
+    assert.equal(submitted.submittedById, u.id);
+
+    const frozen = await freezePlanRevision(prisma, u, { planId: plan.id, revisionId: draft.id });
+    assert.equal(frozen.selfApproved, true);
+    assert.equal(frozen.frozenRevision.status, 'FROZEN');
+    assert.equal(frozen.frozenRevision.legacyStatus, 'APPROVED');
+    assert.equal(frozen.nextDraftRevision.revision, 2);
+    assert.equal(frozen.nextDraftRevision.status, 'DRAFT');
+    assert.equal(frozen.nextDraftRevision.parentId, draft.id);
+
+    const fetchedFrozen = await prisma.planRevision.findUniqueOrThrow({ where: { id: draft.id } });
+    const { sha256OfCanonical } = require('../src/modules/plans/freeze.service');
+    assert.equal(sha256OfCanonical(fetchedFrozen.snapshot), fetchedFrozen.snapshotSha256, 'JSONB 往返后规范化哈希必须可复算一致');
+    assert.equal(fetchedFrozen.snapshot.confirmedFieldFacts.length, 1);
+
+    // Carried baseline fact into new DRAFT is already CONFIRMED and editable state consistent.
+    const carried = await prisma.fieldFact.findMany({ where: { revisionId: frozen.nextDraftRevision.id } });
+    assert.equal(carried.length, 1);
+    assert.equal(carried[0].status, 'CONFIRMED');
+
+    await prisma.organization.delete({ where: { id: ws.organizationId } });
+    await assertZeroOrphans(plan.id, 'personal-space-cascade-delete');
+  } finally {
+    await prisma.user.delete({ where: { id: u.id } });
+  }
+});
+
+test('2A 强制断言②：企业空间开 SoD 时提交人 freeze 403、换 APPROVER 成功，ORG_ADMIN override 理由受控', async () => {
+  const { submitRevisionForReview, freezePlanRevision } = require('../src/modules/plans/freeze.service');
+  const org = await prisma.organization.create({ data: { name: `sod-org-${Date.now()}`, isPersonal: false, sodEnabled: true } });
+  const site = await prisma.site.create({ data: { organizationId: org.id, name: '主车间' } });
+  try {
+    const admin1 = await createUserWithMembership(org.id, null, 'ORG_ADMIN', 'admin1');
+    const author = await createUserWithMembership(org.id, null, 'AUTHOR', 'author');
+    const approver = await createUserWithMembership(org.id, null, 'APPROVER', 'approver');
+
+    const plan = await prisma.plan.create({
+      data: {
+        userId: admin1.u.id, createdById: admin1.u.id, organizationId: org.id, siteId: site.id,
+        name: '企业SoD计划', taskMode: 'CREATE',
+        revisions: { create: { revision: 1, createdById: admin1.u.id, status: 'DRAFT' } },
+      },
+      include: { revisions: true },
+    });
+    const revId = plan.revisions[0].id;
+
+    // Author submits -> Author freeze denied (403 matrix), APPROVER freeze succeeds with selfApproved=false.
+    await submitRevisionForReview(prisma, author.u, { planId: plan.id, revisionId: revId });
+    await expectStatus(freezePlanRevision(prisma, author.u, { planId: plan.id, revisionId: revId }), 403, 'PERMISSION_DENIED');
+    const ok1 = await freezePlanRevision(prisma, approver.u, { planId: plan.id, revisionId: revId });
+    assert.equal(ok1.selfApproved, false);
+    assert.equal(ok1.frozenRevision.selfApproved, false);
+
+    // ORG_ADMIN1 submits next DRAFT -> self-freeze without override reason gets specific SOD 403;
+    // with explicit ORG_ADMIN override reason succeeds and audits sodAudit; alternative admin2 freezes cleanly.
+    const draft2Id = ok1.nextDraftRevision.id;
+    await submitRevisionForReview(prisma, admin1.u, { planId: plan.id, revisionId: draft2Id });
+    await expectStatus(freezePlanRevision(prisma, admin1.u, { planId: plan.id, revisionId: draft2Id }), 403, 'SOD_SELF_APPROVAL_FORBIDDEN');
+
+    const ok2 = await freezePlanRevision(prisma, admin1.u, {
+      planId: plan.id, revisionId: draft2Id, sodOverrideReason: '夜间紧急换版，质量负责人电话会签留痕',
+    });
+    assert.equal(ok2.selfApproved, true);
+    assert.equal(ok2.frozenRevision.snapshot.sodAudit.overrideApplied, true);
+    assert.equal(ok2.frozenRevision.snapshot.sodAudit.overrideReason, '夜间紧急换版，质量负责人电话会签留痕');
+
+    await prisma.organization.delete({ where: { id: org.id } });
+    await assertZeroOrphans(plan.id, 'sod-plan-cascade');
+  } finally {
+    await prisma.organization.deleteMany({ where: { id: org.id } });
+  }
+});
+
+test('2A 快照与重置金样：冻结 V1→改团队/供应商/SOP/文控/危害/FieldFact/证据→重置回 V1 完全一致', async () => {
+  const { freezePlanRevision, resetDraftFromRevision } = require('../src/modules/plans/freeze.service');
+  const { proposeFieldFact, decideFieldFact } = require('../src/modules/facts/fact.service');
+  const { ensurePersonalWorkspace } = require('../src/modules/organizations/personalSpace');
+
+  const u = await prisma.user.create({ data: { email: `snap-${Date.now()}@example.test`, passwordHash: 'x' } });
+  let orgId = null;
+  try {
+    const ws = await ensurePersonalWorkspace(prisma, u.id, '快照测试组织');
+    orgId = ws.organizationId;
+    const profileStr = JSON.stringify({
+      facilityName: '金样重置食品有限公司',
+      address: '昆明市金源路 88 号',
+      haccpPlanDoc: {
+        docNo: 'HACCP-V1-001', version: 'A/0', author: '张三',
+        clBasis: { ccp1: '热分布验证报告 HD-2026-01' }, excludedPrpKeys: ['special_food_defense'],
+      },
+    });
+    const plan = await prisma.plan.create({
+      data: { userId: u.id, createdById: u.id, organizationId: orgId, siteId: ws.siteId, name: '重置金样计划', facilityProfile: profileStr },
+    });
+    const draft = await prisma.planRevision.create({ data: { planId: plan.id, revision: 1, createdById: u.id, status: 'DRAFT' } });
+
+    const vendor = await prisma.vendor.create({ data: { planId: plan.id, name: '云南茶鲜叶基地', status: 'APPROVED' } });
+    const product = await prisma.product.create({ data: { planId: plan.id, name: '抹茶粉A', order: 1, intendedUse: '饮料' } });
+    await prisma.ingredient.create({ data: { productId: product.id, supplierVendorId: vendor.id, name: '茶鲜叶', order: 1 } });
+    const step = await prisma.processStep.create({ data: { productId: product.id, name: '蒸汽灭菌', order: 1 } });
+    await prisma.hazard.create({
+      data: { processStepId: step.id, type: 'BIOLOGICAL', description: '沙门氏菌', managementMode: 'CCP', ccpStatus: 'CCP', criticalLimit: '121℃/15min' },
+    });
+    await prisma.haccpTeamMember.create({ data: { planId: plan.id, name: '王组长', role: '组长', order: 1 } });
+    await prisma.haccpTeamMember.create({ data: { planId: plan.id, name: '李工艺', role: '工艺工程师', order: 2 } });
+    await prisma.sop.create({ data: { planId: plan.id, templateKey: 'allergen_control', title: '过敏原控制程序', content: '# 过敏原\n\n分区存放。' } });
+    await prisma.recallContact.create({ data: { planId: plan.id, role: '召回协调员', name: '钱协调', phone: '13800000000' } });
+    await prisma.mockRecallRecord.create({ data: { planId: plan.id, performedAt: new Date('2026-02-01T00:00:00Z'), performedBy: '钱协调', percentTraced: '100%', resultsSummary: '追溯成功' } });
+    const pe = await prisma.planEvidence.create({ data: { planId: plan.id, series: '工艺说明', revision: 1, payload: { v: 1 }, actor: u.id } });
+    await prisma.evidenceReview.create({ data: { sourceId: pe.id, position: 0, decision: 'confirm', actor: u.id } });
+    await prisma.planAssessment.create({ data: { planId: plan.id, identity: 'SYSTEM_ASSESSMENT', engine: 'e1', inputDigest: 'abc', subject: '核对', conclusion: '一致', report: { n: 1 }, actor: u.id } });
+
+    const f1 = await proposeFieldFact(prisma, u, { planId: plan.id, revisionId: draft.id, field: 'productName', scope: product.id, value: '抹茶粉A' });
+    await decideFieldFact(prisma, u, { planId: plan.id, revisionId: draft.id, factId: f1.fact.id, decision: 'CONFIRM', reason: '确认' });
+    await freezePlanRevision(prisma, u, { planId: plan.id, revisionId: draft.id });
+
+    // Mutate EVERYTHING after freeze on the new DRAFT working copy.
+    const draft2 = await prisma.planRevision.findFirstOrThrow({ where: { planId: plan.id, status: 'DRAFT' } });
+    await prisma.haccpTeamMember.deleteMany({ where: { planId: plan.id } });
+    await prisma.haccpTeamMember.create({ data: { planId: plan.id, name: '完全不同的人', role: '代理组长' } });
+    await prisma.vendor.update({ where: { id: vendor.id }, data: { name: '错误供应商', status: 'SUSPENDED' } });
+    await prisma.sop.updateMany({ where: { planId: plan.id }, data: { content: '# 被篡改的 SOP', title: '篡改标题' } });
+    await prisma.sop.create({ data: { planId: plan.id, templateKey: 'ssop_01_water', title: '额外SOP', content: '额外正文' } });
+    await prisma.product.updateMany({ where: { planId: plan.id }, data: { name: '被改名的产品' } });
+    await prisma.hazard.updateMany({ where: { processStepId: step.id }, data: { criticalLimit: '99℃', managementMode: 'PRP' } });
+    await prisma.recallContact.updateMany({ where: { planId: plan.id }, data: { name: '错误联系人' } });
+    await prisma.mockRecallRecord.updateMany({ where: { planId: plan.id }, data: { percentTraced: '10%' } });
+    await prisma.plan.update({ where: { id: plan.id }, data: { facilityProfile: JSON.stringify({ facilityName: '篡改名', haccpPlanDoc: { docNo: 'WRONG' } }) } });
+    const draftFacts = await prisma.fieldFact.findMany({ where: { revisionId: draft2.id } });
+    await decideFieldFact(prisma, u, { planId: plan.id, revisionId: draft2.id, factId: draftFacts[0].id, decision: 'MODIFY', value: '错误产品名', reason: '误改' });
+    await prisma.planEvidence.deleteMany({ where: { planId: plan.id } });
+    await prisma.planAssessment.deleteMany({ where: { planId: plan.id } });
+
+    const reset = await resetDraftFromRevision(prisma, u, { planId: plan.id, sourceRevisionId: draft.id });
+
+    // Compare restored snapshot to frozen snapshot (only draftRevisionId differs by design).
+    const frozenRev = await prisma.planRevision.findUniqueOrThrow({ where: { id: draft.id } });
+    const expectedSnap = { ...frozenRev.snapshot, draftRevisionId: reset.targetDraftRevisionId };
+    // Restored FieldFacts/decisions intentionally get fresh ids/timestamps so they never collide with
+    // the frozen revision's own preserved rows; compare their business payload instead.
+    const stripVolatile = (s) => {
+      const c = JSON.parse(JSON.stringify(s));
+      delete c.confirmedFieldFacts;
+      delete c.sodAudit;
+      if (Array.isArray(c.fieldFacts)) {
+        c.fieldFacts = c.fieldFacts
+          .map((f) => {
+            const { id, revisionId, createdAt, updatedAt, ...rest } = f;
+            return rest;
+          })
+          .sort((a, b) => `${a.field}|${a.scope}`.localeCompare(`${b.field}|${b.scope}`));
+      }
+      if (Array.isArray(c.fieldFactDecisions)) {
+        c.fieldFactDecisions = c.fieldFactDecisions
+          .map((d) => {
+            const { id, factId, createdAt, ...rest } = d;
+            return rest;
+          })
+          .sort((a, b) => a.version - b.version);
+      }
+      return c;
+    };
+    assert.deepEqual(stripVolatile(reset.restored), stripVolatile(expectedSnap), '重置后全部草稿子树/证据/FieldFact 业务值/图谱必须与 V1 快照逐项一致');
+    const restoredFactRows = await prisma.fieldFact.findMany({ where: { revisionId: reset.targetDraftRevisionId } });
+    assert.equal(restoredFactRows.length, expectedSnap.fieldFacts.length);
+    const frozenFactRows = await prisma.fieldFact.findMany({ where: { revisionId: draft.id } });
+    assert.equal(frozenFactRows.length, expectedSnap.fieldFacts.length, '原冻结修订的 FieldFact 行不得被重置改动');
+    assert.ok(restoredFactRows.every((r) => !frozenFactRows.some((f) => f.id === r.id)), '恢复的 FieldFact 必须使用独立主键');
+    assert.equal((await prisma.plan.findUniqueOrThrow({ where: { id: plan.id } })).facilityProfile, profileStr, 'facilityProfile 必须按原字节恢复（含 haccpPlanDoc）');
+    assert.equal(reset.restored.haccpTeamMembers.length, 2);
+    assert.equal(reset.restored.sops.length, 1);
+    assert.equal(reset.restored.confirmedFieldFacts[0].value, '抹茶粉A');
+
+    // Frozen snapshot itself remains untouched.
+    const frozenAfter = await prisma.planRevision.findUniqueOrThrow({ where: { id: draft.id } });
+    assert.deepEqual(frozenAfter.snapshot, frozenRev.snapshot);
+
+    await prisma.organization.delete({ where: { id: orgId } });
+    await assertZeroOrphans(plan.id, 'reset-golden-cleanup');
+  } finally {
+    if (orgId) await prisma.organization.deleteMany({ where: { id: orgId } });
+    await prisma.user.deleteMany({ where: { id: u.id } });
+  }
+});
+
+test('2A 生命周期闭环：purgeExpiredPlans 清理 FieldFact 等子表零孤儿并回收无引用 SourceDocument；SemanticEvent 归档后可安全删除账号', async () => {
+  const { purgeExpiredPlans, deleteSemanticEventsWithArchive } = require('../src/modules/plans/retention');
+
+  const suffix = `lc-${Date.now()}`;
+  const u = await prisma.user.create({ data: { email: `${suffix}@example.test`, passwordHash: 'x' } });
+  const org = await prisma.organization.create({ data: { name: suffix } });
+  const site = await prisma.site.create({ data: { organizationId: org.id, name: '车间' } });
+  try {
+    const mkWithDoc = async (name, expiry) => {
+      const plan = await prisma.plan.create({ data: { userId: u.id, createdById: u.id, organizationId: org.id, siteId: site.id, name, retentionExpiresAt: expiry, revisions: { create: { revision: 1, createdById: u.id, status: 'DRAFT' } } }, include: { revisions: true } });
+      const draftId = plan.revisions[0].id;
+      const doc = await prisma.sourceDocument.create({ data: { organizationId: org.id, sha256: `${name}-sha`, createdById: u.id } });
+      const sfv = await prisma.sourceFileVersion.create({ data: { documentId: doc.id, name: `${name}.xlsx`, createdById: u.id } });
+      const batch = await prisma.importBatch.create({ data: { planId: plan.id, revisionId: draftId, sourceFileVersionId: sfv.id, parsedDocumentId: doc.id, createdById: u.id, parser: 't', fingerprint: name } });
+      const anchor = await prisma.sourceAnchor.create({ data: { batchId: batch.id, at: 'p1', raw: '文本' } });
+      await prisma.reviewRecord.create({ data: { batchId: batch.id, anchorId: anchor.id, at: 'p1', field: 'x', reason: 'r', status: '核对一致', reviewerId: u.id, reviewerName: 'u', raw: '文本', sha256: doc.sha256, parser: 't' } });
+      const f = await prisma.fieldFact.create({ data: { revisionId: draftId, field: 'x', scope: 'global', value: 'v' } });
+      await prisma.fieldFactDecision.create({ data: { factId: f.id, version: 1, decision: 'PROPOSE', value: 'v', reason: 'r', reviewerId: u.id, reviewerName: 'u' } });
+      return { plan, doc };
+    };
+    const past = new Date(Date.now() - 3600_000);
+    const future = new Date(Date.now() + 30 * 86_400_000);
+    const a = await mkWithDoc(`${suffix}-A`, past);
+    const b = await mkWithDoc(`${suffix}-B`, past); // B also expired, but referenced via a separate batch of a future plan?
+    // Make B share document with a third non-expired plan C so A purge must NOT reclaim shared doc.
+    const planC = await prisma.plan.create({ data: { userId: u.id, createdById: u.id, organizationId: org.id, siteId: site.id, name: `${suffix}-C`, retentionExpiresAt: future } });
+    await prisma.importBatch.create({ data: { planId: planC.id, createdById: u.id, parsedDocumentId: a.doc.id, parser: 't', fingerprint: 'fpC-shared' } });
+    // Also remove B's reference to a.doc? Keep B's own doc separate:
+    const docB = b.doc;
+
+    const r1 = await purgeExpiredPlans({ client: prisma });
+    assert.ok(r1.purgedPlans.some((p) => p.id === a.plan.id) && r1.purgedPlans.some((p) => p.id === b.plan.id));
+    await assertZeroOrphans(a.plan.id, 'lc-A');
+    await assertZeroOrphans(b.plan.id, 'lc-B');
+    assert.ok(await prisma.sourceDocument.findUnique({ where: { id: a.doc.id } }), '仍被 C 引用的共享 SourceDocument 不得被回收');
+    assert.equal(await prisma.sourceDocument.findUnique({ where: { id: docB.id } }), null, '无引用的孤儿 SourceDocument 应被同事务回收');
+
+    await prisma.plan.delete({ where: { id: planC.id } });
+    await assertZeroOrphans(planC.id, 'lc-C');
+    await prisma.sourceDocument.deleteMany({ where: { organizationId: org.id } });
+
+    // SemanticEvent append-only trigger vs audited maintenance cleanup.
+    const study = await prisma.haccpStudy.create({ data: { organizationId: org.id, siteId: site.id, name: `${suffix}-study`, createdById: u.id } });
+    const sr = await prisma.studyRevision.create({ data: { studyId: study.id, revision: 1, createdById: u.id } });
+    const ev = await prisma.semanticEvent.create({ data: { revision: sr.id, actor: u.id, body: { action: 'PROPOSE', note: 'audit' } } });
+
+    // Normal delete must still be blocked by the append-only trigger.
+    await assert.rejects(
+      prisma.semanticEvent.delete({ where: { seq: ev.seq } }),
+      /append only/,
+    );
+
+    // Deleting user without maintenance purge would be blocked by append-only trigger on cascade delete.
+    // With audited maintenance purge in the same transaction, archive happens first and account delete succeeds.
+    const archived = [];
+    await prisma.$transaction(async (tx) => {
+      const n = await deleteSemanticEventsWithArchive(tx, { actor: u.id }, (events) => { archived.push(...events); });
+      assert.equal(n, 1);
+      await tx.user.delete({ where: { id: u.id } });
+    });
+    assert.equal(archived.length, 1);
+    assert.equal(typeof archived[0].seq, 'string');
+    assert.equal(archived[0].body.action, 'PROPOSE');
+    assert.equal(await prisma.semanticEvent.count({ where: { actor: u.id } }), 0);
+    assert.equal(await prisma.user.findUnique({ where: { id: u.id } }), null);
+  } finally {
+    await prisma.organization.deleteMany({ where: { id: org.id } });
+    await prisma.user.deleteMany({ where: { id: u.id } });
+  }
+});
+
+// NOTE: must run LAST in this file — it applies NOT NULL constraints to Plan.
+test('2A 回填脚本 + 回填后约束脚本：分批执行、强制备份文件、幂等、双 DRAFT 与 NOT NULL 数据库兜底', async () => {
+  const { spawnSync } = require('node:child_process');
+  const fs = require('node:fs');
+  const os = require('node:os');
+  const path = require('node:path');
+  const { canWritePlan, getAccessiblePlan } = require('../src/modules/auth/access');
+
+  const suffix = `bf-${Date.now()}`;
+  const u1 = await prisma.user.create({ data: { email: `${suffix}-1@example.test`, passwordHash: 'x' } });
+  const u2 = await prisma.user.create({ data: { email: `${suffix}-2@example.test`, passwordHash: 'x' } });
+  const orgB = await prisma.organization.create({ data: { name: `${suffix}-orgB`, isPersonal: false } });
+  const siteB = await prisma.site.create({ data: { organizationId: orgB.id, name: 'B厂默认场所' } });
+
+  const legacy1 = await prisma.plan.create({ data: { userId: u1.id, name: `${suffix}-legacy1` } });
+  const legacy2 = await prisma.plan.create({ data: { userId: u1.id, name: `${suffix}-legacy2` } });
+  await prisma.planRevision.create({ data: { planId: legacy2.id, revision: 1, createdById: u1.id, status: 'DRAFT' } });
+
+  // Plan with org but null siteId, 3 DRAFTs (1,2,3) and 1 FROZEN (4).
+  const orgPlan = await prisma.plan.create({
+    data: { userId: u2.id, createdById: u2.id, organizationId: orgB.id, siteId: null, name: `${suffix}-orgPlan` },
+  });
+  for (const r of [1, 2, 3]) {
+    await prisma.planRevision.create({ data: { planId: orgPlan.id, revision: r, createdById: u2.id, status: 'DRAFT' } });
+  }
+  await prisma.planRevision.create({ data: { planId: orgPlan.id, revision: 4, createdById: u2.id, status: 'FROZEN', frozenAt: new Date(), approvedAt: new Date() } });
+  await prisma.importBatch.create({ data: { planId: orgPlan.id, createdById: u2.id, parser: 't', fingerprint: `${suffix}-fp` } });
+
+  const backupPath = path.join(os.tmpdir(), `pg-backup-stub-${suffix}.dump`);
+  fs.writeFileSync(backupPath, 'pg_dump custom format stub for backfill gate verification\n', 'utf8');
+
+  const runNode = (script, extraArgs) =>
+    spawnSync(process.execPath, [script, ...extraArgs], {
+      env: { ...process.env, DATABASE_URL: process.env.DATABASE_URL },
+      encoding: 'utf8',
+      timeout: 120000,
+    });
+
+  try {
+    // 1. Refuses without backup file.
+    const noBackup = runNode('scripts/backfill-phase2a.mjs', []);
+    assert.notEqual(noBackup.status, 0, '缺少备份文件参数必须拒绝回填');
+    assert.match(noBackup.stderr, /confirm-backup-file/);
+
+    // 2. Dry run with batch-size=1 rolls back all changes.
+    const dry = runNode('scripts/backfill-phase2a.mjs', [`--confirm-backup-file=${backupPath}`, '--dry-run', '--batch-size=1']);
+    assert.equal(dry.status, 0, `dry-run failed: ${dry.stderr}`);
+    assert.equal(JSON.parse(dry.stdout).dryRun, true);
+    assert.equal((await prisma.plan.findUniqueOrThrow({ where: { id: legacy1.id } })).organizationId, null, 'dry-run 不得真实落库');
+    assert.equal(await prisma.planRevision.count({ where: { planId: orgPlan.id, status: 'DRAFT' } }), 3, 'dry-run 不得改动 DRAFT 数量');
+
+    // 3. Real run with tiny batch size (1 plan per batch -> multiple batches).
+    const real = runNode('scripts/backfill-phase2a.mjs', [`--confirm-backup-file=${backupPath}`, '--batch-size=1']);
+    assert.equal(real.status, 0, `backfill failed: ${real.stderr}\n${real.stdout}`);
+    const summary = JSON.parse(real.stdout);
+    assert.ok(summary.batchesCommitted >= 3 && summary.plansProcessed >= 3, `应按小批次多批处理: ${JSON.stringify(summary)}`);
+
+    // 4. Idempotency second run: zero new personal spaces / drafts created.
+    const second = runNode('scripts/backfill-phase2a.mjs', [`--confirm-backup-file=${backupPath}`]);
+    assert.equal(second.status, 0);
+    const s2 = JSON.parse(second.stdout);
+    assert.equal(s2.personalSpacesCreated, 0);
+    assert.equal(s2.draftsCreated, 0);
+    assert.equal(s2.draftsSuperseded, 0);
+
+    // Verify data outcomes.
+    const l1 = await prisma.plan.findUniqueOrThrow({ where: { id: legacy1.id } });
+    assert.ok(l1.organizationId && l1.siteId && l1.createdById === u1.id);
+    const personalOrg = await prisma.organization.findUniqueOrThrow({ where: { id: l1.organizationId } });
+    assert.equal(personalOrg.isPersonal, true);
+    assert.equal(personalOrg.personalOwnerId, u1.id);
+    const l2 = await prisma.plan.findUniqueOrThrow({ where: { id: legacy2.id } });
+    assert.equal(l2.organizationId, l1.organizationId, '同一用户多个游离计划归入同一个人空间');
+
+    const orgDrafts = await prisma.planRevision.findMany({ where: { planId: orgPlan.id, status: 'DRAFT' } });
+    assert.equal(orgDrafts.length, 1);
+    assert.equal(orgDrafts[0].revision, 3, '多条 DRAFT 只保留最新 revision=3');
+    const frozen4 = await prisma.planRevision.findFirstOrThrow({ where: { planId: orgPlan.id, revision: 4 } });
+    assert.equal(frozen4.status, 'FROZEN', '已有 FROZEN 历史修订不动');
+    assert.equal((await prisma.plan.findUniqueOrThrow({ where: { id: orgPlan.id } })).siteId, siteB.id);
+    assert.ok((await prisma.importBatch.findFirstOrThrow({ where: { planId: orgPlan.id } })).revisionId === orgDrafts[0].id);
+
+    // Original owners retain membership-based read/write (independent of legacy fallback).
+    const orgPlanFresh = await prisma.plan.findUniqueOrThrow({ where: { id: orgPlan.id } });
+    assert.equal(await canWritePlan(prisma, l1, u1.id, undefined, { legacyOwnerFallback: false }), true);
+    assert.equal(await canWritePlan(prisma, orgPlanFresh, u2.id, undefined, { legacyOwnerFallback: false }), true);
+    assert.ok(await getAccessiblePlan(prisma, orgPlanFresh.id, u2.id));
+
+    // 5. Constraints script refuses without confirmation flag; applies with it.
+    const noFlag = runNode('scripts/apply-phase2a-constraints.mjs', []);
+    assert.notEqual(noFlag.status, 0);
+    const apply = runNode('scripts/apply-phase2a-constraints.mjs', ['--confirm-backfill-done']);
+    assert.equal(apply.status, 0, `apply constraints failed: ${apply.stderr}`);
+
+    // 6. Partial unique index + NOT NULL enforced by real Postgres now.
+    const partialIdx = await prisma.$queryRaw`SELECT indexname FROM pg_indexes WHERE tablename = 'PlanRevision' AND indexname = 'one_draft_revision_per_plan'`;
+    assert.equal(partialIdx.length, 1, '部分唯一索引 one_draft_revision_per_plan 必须存在');
+    await assert.rejects(
+      prisma.planRevision.create({ data: { planId: orgPlan.id, revision: 99, createdById: u2.id, status: 'DRAFT' } }),
+      (err) => err.code === 'P2002',
+    );
+    await assert.rejects(prisma.plan.create({ data: { userId: u1.id, name: 'null-org-should-fail' } }));
+
+    // 7. Deleting Organization cascades cleanly to Plans even with NOT NULL siteId/organizationId.
+    await prisma.organization.delete({ where: { id: personalOrg.id } });
+    assert.equal(await prisma.plan.findUnique({ where: { id: legacy1.id } }), null);
+    await assertZeroOrphans(legacy1.id, 'org-cascade-after-not-null');
+
+    // Cleanup our test plans (all already gone for legacy1; clean orgPlan via orgB delete).
+    await prisma.organization.delete({ where: { id: orgB.id } });
+    await assertZeroOrphans(orgPlan.id, 'orgB-cascade-after-not-null');
+    await prisma.user.deleteMany({ where: { id: { in: [u1.id, u2.id] } } });
+  } finally {
+    fs.rmSync(backupPath, { force: true });
+    await prisma.organization.deleteMany({ where: { id: { in: [orgB.id] } } });
+    await prisma.user.deleteMany({ where: { id: { in: [u1.id, u2.id] } } });
+    // Clean any personal orgs created for u1/u2 (cascades any remaining plans).
+    await prisma.organization.deleteMany({ where: { personalOwnerId: { in: [u1.id, u2.id] } } });
+    await prisma.user.deleteMany({ where: { id: { in: [u1.id, u2.id] } } });
   }
 });
 
