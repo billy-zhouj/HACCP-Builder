@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/infra/session';
 import { getAccessiblePlan } from '@/modules/auth/access';
 import { db } from '@/infra/db';
-import { buildSupportTemplatesDocx } from '@/lib/exportSupportTemplatesDocx';
+import { buildSupportTemplatesDocx } from '@/modules/export/supportDocx';
 import { parseFacilityProfilePartial } from '@/shared/safeJsonParse';
 import { apiHandler } from '@/infra/apiHandler';
 

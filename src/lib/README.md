@@ -3,7 +3,7 @@
 第一阶段目录归位（PR 1.4）后，业务、领域与基础设施代码已迁入：
 
 - `src/domain/`：无外部框架/IO 依赖的纯函数与领域模型（`ccp/`、`hazard/`、`plan/`、`screening/`、`sop/`、`import/`、`imports/`）。
-- `src/modules/`：带数据库、Next 运行时、文件解析或本地模型编排的领域服务（`auth/`、`plans/`、`imports/`、`professional/`、`embedding/`、`screening/`、`reanalysis/`，导出器在 PR 1.5 迁入 `export/`）。
+- `src/modules/`：带数据库、Next 运行时、文件解析或本地模型编排的领域服务与导出器（`auth/`、`plans/`、`imports/`、`professional/`、`embedding/`、`screening/`、`reanalysis/`、`export/`）。
 - `src/infra/`：数据库连接、认证会话与 API 包装（`db.ts`、`auth.ts`、`session.ts`、`apiHandler.ts`、`stripe.ts`）。
 - `src/shared/`：与领域无关的通用工具（`safeJsonParse.ts`、`authRedirect.ts`、`seo.ts`）。
 

@@ -18,7 +18,7 @@ import {
 } from 'docx';
 import { TEMPLATE_DISCLAIMER } from '@/domain/plan/haccpPlanExtras';
 import { sortByCatalogOrder } from '@/domain/sop/sopCatalog';
-import { markdownToBlocks, type ListCounter, type MdNumberingConfig } from '@/lib/exportDocx';
+import { markdownToBlocks, type ListCounter, type MdNumberingConfig } from './shared';
 
 export interface SupportSopItem {
   id: string;

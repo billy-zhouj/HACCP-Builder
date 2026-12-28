@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/infra/session";
 import { getAccessiblePlan } from "@/modules/auth/access";
 import { db } from "@/infra/db";
-import { buildPlanDocx } from "@/lib/exportDocx";
-import { buildHaccpPlanDocx } from "@/lib/exportHaccpPlanDocx";
+import { buildPlanDocx } from "@/modules/export/legacyDocx";
+import { buildHaccpPlanDocx } from "@/modules/export/planDocx";
 import { apiHandler } from "@/infra/apiHandler";
 import { parseFacilityProfilePartial } from "@/shared/safeJsonParse";
 

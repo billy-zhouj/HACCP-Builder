@@ -2,7 +2,7 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
 const {screenPlan}=require('../../src/modules/professional/professionalEngine.ts');
 const {qualitySchema,validLinks}=require('../../src/modules/screening/qualityContext.ts');
-const {buildPlanDocx}=require('../../src/lib/exportDocx.ts');
+const {buildPlanDocx}=require('../../src/modules/export/legacyDocx.ts');
 const {parseEnterpriseFile}=require('../../src/lib/enterpriseParse.ts');
 const {controlWarnings,controlSchema}=require('../../src/domain/screening/planControls.ts');
 const {assessmentSchema}=require('../../src/domain/screening/planAssessment.ts');

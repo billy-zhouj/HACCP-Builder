@@ -1,7 +1,7 @@
 // Run with tsx --test benchmark/r2v/v6.test.cjs. Simulations, not a release approval.
 const {test}=require('node:test'),assert=require('node:assert/strict');
 const {screenPlan}=require('../../src/modules/professional/professionalEngine.ts');
-const {buildPlanDocx}=require('../../src/lib/exportDocx.ts');
+const {buildPlanDocx}=require('../../src/modules/export/legacyDocx.ts');
 const {parseEnterpriseFile}=require('../../src/lib/enterpriseParse.ts');
 const {importAdvice}=require('../../src/modules/imports/importAdvice.ts');
 const {analyzeEvent,compareRecord,eventSchema}=require('../../src/modules/reanalysis/reanalysis.ts');

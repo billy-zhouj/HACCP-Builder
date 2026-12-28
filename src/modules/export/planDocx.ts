@@ -27,7 +27,7 @@ import {
   CORRECTIVE_ACTION_PROCEDURE_MD,
   CCP_VERIFICATION_PROCEDURE_MD,
 } from '@/domain/plan/haccpPlanProcedures';
-import { markdownToBlocks, type ListCounter, type MdNumberingConfig } from '@/lib/exportDocx';
+import { markdownToBlocks, type ListCounter, type MdNumberingConfig } from './shared';
 
 const PORTRAIT_W = 9638;  // A4 纵向 11906 - 2×1134
 const LANDSCAPE_W = 15138; // A4 横向 16838 - 2×850

@@ -166,7 +166,7 @@ docker run -d --name haccp-postgres -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=hacc
 - `src/domain/sop/sopTemplates.ts` — GMP/前提方案、召回计划及剩余食品安全 SOP 的起始模板，
   法规依据标注为 CAC/RCP 1-1969 与 GB 14881；`allergen_control` 模板为**按产品**生成，
   直接取自每个产品的 `Ingredient` 记录
-- `src/lib/exportDocx.ts` — 通过 `docx` 包将整个计划组装为单个 Word 文档
+- `src/modules/export/legacyDocx.ts` — 通过 `docx` 包将整个计划组装为单个 Word 文档
 - `src/modules/plans/entitlements.ts` — 用户/计划权限的统一来源（导出门控、保留窗口、订阅状态）
 
 ## 隐私与数据安全

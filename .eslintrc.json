@@ -1,1 +1,41 @@
-{"extends":"next/core-web-vitals"}
+{
+  "extends": "next/core-web-vitals",
+  "overrides": [
+    {
+      "files": ["src/**/*.{ts,tsx}"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["*benchmark*", "*tools/*"],
+                "message": "禁止 src/ 反向依赖 benchmark/ 或 tools/（相对路径由 npm run check:deps 精确兜底）。"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["src/domain/**/*.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["*benchmark*", "*tools/*"],
+                "message": "禁止 src/domain/ 反向依赖 benchmark/ 或 tools/。"
+              },
+              {
+                "group": ["@prisma/client", "next", "next/*", "fs", "node:fs", "fs/promises", "node:fs/promises", "child_process", "node:child_process"],
+                "message": "src/domain/ 只允许纯函数与领域模型，禁止直接依赖 Prisma、Next 或 Node 文件/子进程模块。"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

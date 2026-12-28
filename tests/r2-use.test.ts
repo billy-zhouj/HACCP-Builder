@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readdirSync,readFileSync} from 'node:fs';
 import {screenPlan} from '../src/modules/professional/professionalEngine';
 import {controlWarnings} from '../src/domain/screening/planControls';
-import {buildPlanDocx} from '../src/lib/exportDocx';
+import {buildPlanDocx} from '../src/modules/export/legacyDocx';
 import {parsePlan,fields} from '../src/lib/planImport';
 import {parseEnterpriseFile} from '../src/lib/enterpriseParse';
 import {importAdvice} from '../src/modules/imports/importAdvice';
