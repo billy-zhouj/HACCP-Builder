@@ -1,12 +1,13 @@
 # 静态门禁（无需数据库）：类型检查 + lint + 依赖方向 + 公开基准测试。
 # 真实 Postgres 集成门禁见下方 postgres-integration job（Postgres 16 + migrate deploy + test:db）。
 #
-# 生产构建（npm run build）由 Render 的部署流水线负责，这里不重复。
+# 本项目不由 Render 部署流水线托管（Render 站点属于上游作者演示环境），
+# 生产构建在发布前由本地/受控环境执行 npm run build 验证，CI 专注静态门禁与 Postgres 集成测试。
 name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feature/**']
   pull_request:
 
 jobs:
