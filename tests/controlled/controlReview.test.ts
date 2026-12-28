@@ -2,15 +2,15 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {join} from 'node:path';
-import {archive} from '../src/lib/m0bSources';
-import {demo} from '../benchmark/m0/controls';
-import {evaluateControls,targetKey} from '../src/lib/controlReview';
-import {atomicCatalog} from '../benchmark/m0/prp';
-import {reviewPlan} from '../src/lib/prpReview';
-import {controlTerms,resolveControl} from '../src/lib/controlTerms';
-import {matchControl,matrix} from '../src/lib/controlMatrix';
-import {terms} from '../src/lib/hazardTerms';
-import {pathways} from '../src/lib/hazardPathways';
+import {archive} from '../../src/lib/m0bSources';
+import {demo} from '../../benchmark/m0/controls';
+import {evaluateControls,targetKey} from '../../src/lib/controlReview';
+import {atomicCatalog} from '../../benchmark/m0/prp';
+import {reviewPlan} from '../../src/lib/prpReview';
+import {controlTerms,resolveControl} from '../../src/lib/controlTerms';
+import {matchControl,matrix} from '../../src/lib/controlMatrix';
+import {terms} from '../../src/lib/hazardTerms';
+import {pathways} from '../../src/lib/hazardPathways';
 test('dictionary, matrix and boundary integrity',()=>{
  assert.equal(resolveControl('清洗').status,'AMBIGUOUS');assert.equal(resolveControl('标签核对').status,'AMBIGUOUS');
  assert.equal(resolveControl('不明措施').status,'UNKNOWN');
@@ -24,13 +24,13 @@ test('no implied transfer, detection needs disposition',()=>{
  assert.equal(matchControl('phys.metal','foreign.machine','METAL',['REJECT']).status,'CANDIDATE');
  assert.equal(matchControl('phys.foreign','foreign.machine','METAL').status,'UNMAPPED');
 });
-import {screenSamples,simulations} from '../benchmark/m0/controlSamples';
-import {basisCards} from '../src/lib/controlBasis';
+import {screenSamples,simulations} from '../../benchmark/m0/controlSamples';
+import {basisCards} from '../../src/lib/controlBasis';
 test('19 public references stay separate from synthetic evidence',()=>{
  const rows=screenSamples();assert.equal(rows.length,19);assert.ok(rows.every(s=>s.rows.length&&s.rows.every(r=>!r.verified)));
  assert.equal(basisCards.length,28);assert.ok(basisCards.every(c=>c.locator&&c.verification&&c.validation));
 });
-import {sources as profiles} from '../src/lib/m0b';
+import {sources as profiles} from '../../src/lib/m0b';
 // Public synthetic fixture uses a versioned XML source. It is not an enterprise case.
 function publicCase(){
  const x=demo();x.context.profile='FDA';x.context.asOf='2026-12-16';x.context.edition=`${profiles.FDA.title} @ ${x.context.asOf}`;

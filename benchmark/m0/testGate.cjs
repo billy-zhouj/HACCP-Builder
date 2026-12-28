@@ -5,7 +5,7 @@ const controlled=require('./controlled-tests.json');
 const mode=process.argv[2];
 if(!['public','full'].includes(mode)||new Set(controlled).size!==53||controlled.length!==53)throw Error('Invalid test profile');
 const root=resolve(__dirname,'../..');
-const files=readdirSync(resolve(root,'tests')).filter(f=>f.endsWith('.test.ts')).map(f=>'tests/'+f);
+const files=[...readdirSync(resolve(root,'tests')).filter(f=>f.endsWith('.test.ts')).map(f=>'tests/'+f),...readdirSync(resolve(root,'tests/controlled')).filter(f=>f.endsWith('.test.ts')).map(f=>'tests/controlled/'+f)];
 const args=['--import','tsx','--test','--test-reporter=tap'];
 if(mode==='public'){
  const names=controlled.map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'));

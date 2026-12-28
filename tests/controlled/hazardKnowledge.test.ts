@@ -5,7 +5,7 @@ test('两部分分开核验，通用要求不补作专项限值',()=>{
  assert.equal(jointReview('chemical.cleaner',false,true).status,'NEED_SOURCE');
  assert.equal(jointReview('chemical.migration',true,true).status,'NO_JOINT_MAPPING');
 });
-import {isoPathway,jointReview} from '../src/lib/isoPathways';
+import {isoPathway,jointReview} from '../../src/lib/isoPathways';
 test('ISO预防依据按范围分级，缺件不可用',()=>{
  const mapped=pathways.filter(p=>!catalog().some(e=>e.pathwayId===p.id)).map(p=>isoPathway(p.id,true));
  assert.deepEqual(['DIRECT','LIMITED','PARTIAL',undefined].map(l=>mapped.filter(r=>(r.status==='REVIEW'?r.level:undefined)===l).length),[9,1,5,6]);
@@ -15,7 +15,7 @@ test('ISO预防依据按范围分级，缺件不可用',()=>{
  assert.equal(isoPathway('foreign.pack',false).status,'NEED_SOURCE');
  assert.equal(isoPathway('chemical.migration',true).status,'NO_MAPPING');
 });
-import {pathways,pathwayGroups,resolvePathway,bindPathway} from '../src/lib/hazardPathways';
+import {pathways,pathwayGroups,resolvePathway,bindPathway} from '../../src/lib/hazardPathways';
 test('途径字典逐条回查，拒绝否定句及笼统推断',()=>{
  assert.equal(pathways.length,26);
  assert.deepEqual(new Set(pathways.map(p=>p.group)),new Set(Object.keys(pathwayGroups)));
@@ -31,7 +31,7 @@ test('候选保留原文，核查条件不升级为异物事件',()=>{
  assert.equal(row(base,'PHY-1').pathwayAxis,'核查条件');
  assert.notEqual(row(base,'LM-1').pathwayId,row(base,'LM-2').pathwayId);
 });
-import {fsisHazards,seafoodHazards} from '../src/lib/guideHazards';
+import {fsisHazards,seafoodHazards} from '../../src/lib/guideHazards';
 test('水产矩阵保留章节，正文术语不反推物种',()=>{
  const s=seafoodHazards();assert.equal(s.marks.length,1403);assert.equal(s.text.length,20);
  assert.deepEqual(new Set(s.marks.filter(m=>m.hazardId==='bio.saToxin').map(m=>m.section.id)),new Set(['C14','C15']));
@@ -41,8 +41,8 @@ test('FSIS危害栏按原文定位，不把未列常见危害变成肯定记录'
  const {rows}=fsisHazards();assert.equal(rows.length,145);assert.equal(rows.filter(r=>r.status==='NO_COMMON').length,62);
  for(const r of rows){assert.equal(!r.hits.length,r.row.noCommon);for(const h of r.hits)assert.equal(r.row.hazard.slice(h.offset,h.offset+h.original.length),h.original);}
 });
-import {bindHazard,resolveHazard,terms} from '../src/lib/hazardTerms';
-import {appendixRows} from '../src/lib/fdaMaterials';
+import {bindHazard,resolveHazard,terms} from '../../src/lib/hazardTerms';
+import {appendixRows} from '../../src/lib/fdaMaterials';
 test('术语可逆且不按上下位、合并列或否定句推断',()=>{
  for(const t of terms)for(const label of [t.name,t.en,...t.aliases])assert.equal(bindHazard(label,t.category).hazardId,t.id);
  for(const text of ['未检出沙门氏菌','E. coli','未检出致病菌'])assert.equal(resolveHazard(text).status,'UNKNOWN');
@@ -58,11 +58,11 @@ test('FDA标记保留原列及同表脚注，不扩展为下位危害',()=>{
  assert.ok(!marks.some(m=>['bio.stec','chem.inorganicAs','chem.afb1'].includes(m.hazardId)));
 });
 import assert from 'node:assert/strict';
-import {catalog,codexIntact,codex75,guideIntact,fdaIntact,fdaFull,references,suggest,reviewedExpected,type Case} from '../src/lib/hazardKnowledge';
-import {assessCoverage} from '../src/lib/hazardCoverage';
-import {sources,type Context} from '../src/lib/m0b';
-import {guideIndex,reviewGroup} from '../src/lib/guideReview';
-import {seafoodReview,seafoodSections,seafoodIndex,seafoodLookup} from '../src/lib/seafoodGuide';
+import {catalog,codexIntact,codex75,guideIntact,fdaIntact,fdaFull,references,suggest,reviewedExpected,type Case} from '../../src/lib/hazardKnowledge';
+import {assessCoverage} from '../../src/lib/hazardCoverage';
+import {sources,type Context} from '../../src/lib/m0b';
+import {guideIndex,reviewGroup} from '../../src/lib/guideReview';
+import {seafoodReview,seafoodSections,seafoodIndex,seafoodLookup} from '../../src/lib/seafoodGuide';
 test('Seafood: matrix glyphs, references and page coordinates',()=>{
  const d=seafoodIndex();assert.equal(new Set(d.matrix.map(r=>r.id)).size,1033);
  const marks=d.matrix.flatMap(r=>r.marks);assert.equal(marks.length,1403);assert.equal(marks.filter(m=>m.glyph).length,1296);

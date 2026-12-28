@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { cards, packet, reviewStatus, designHash, type Review, reviewedRules, reviewBatch, authorizedRules, authorization } from '../benchmark/m0/ruleCards';
+import { cards, packet, reviewStatus, designHash, type Review, reviewedRules, reviewBatch, authorizedRules, authorization } from '../../benchmark/m0/ruleCards';
 
 test('正式批准仅覆盖原批次，张工程师仅复核双审项',()=>{
  const rows=authorizedRules();
@@ -28,9 +28,9 @@ test('M0-B 20261221 individual review is scoped, version-bound and not approval'
   assert.equal(reviewStatus(id,vote.scope+'变更',[vote]),'INVALID');
  }
 });
-import { checks, preview, sources, type Context } from '../src/lib/m0b';
+import { checks, preview, sources, type Context } from '../../src/lib/m0b';
 
-import { snapshots, intact, provenance, snapshotAt, gbEffects } from '../src/lib/m0bSources';
+import { snapshots, intact, provenance, snapshotAt, gbEffects } from '../../src/lib/m0bSources';
 
 test('Regulatory lock: exact bytes and sections; no implicit date ranges', () => {
   assert.equal(snapshots.length,8);
@@ -69,11 +69,11 @@ test('FSIS 416.15: potential failure determination suffices without confirmed co
   assert.equal(preview('FS-05',x).state,'UNKNOWN');
 });
 
-import { assessCoverage, prompts, type Expected, type Finding } from '../src/lib/hazardCoverage';
+import { assessCoverage, prompts, type Expected, type Finding } from '../../src/lib/hazardCoverage';
 
-import {checkEvidenceContract} from '../benchmark/m0/ruleCards';
-import {secondRows} from '../benchmark/m0/baseline';
-import {verifyBaseline} from '../benchmark/m0/knowledgeApproval';
+import {checkEvidenceContract} from '../../benchmark/m0/ruleCards';
+import {secondRows} from '../../benchmark/m0/baseline';
+import {verifyBaseline} from '../../benchmark/m0/knowledgeApproval';
 test('R1: changed second review, approver or decision invalidates the batch',()=>{
  assert.throws(()=>secondRows(authorization,'changed'));
  for(const change of [{second:'其他人'},{decision:'reject'},{approver:'其他人'}])assert.throws(()=>secondRows({...authorization,...change}));

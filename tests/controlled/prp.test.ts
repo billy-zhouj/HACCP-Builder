@@ -1,7 +1,7 @@
 import test from 'node:test';
-import {terms} from '../src/lib/hazardTerms';
-import {assessPrp,checkReliance,reviewPlan,reviewVersion,Proof} from '../src/lib/prpReview';
-import {sampleReviews} from '../benchmark/m0/prpSamples';
+import {terms} from '../../src/lib/hazardTerms';
+import {assessPrp,checkReliance,reviewPlan,reviewVersion,Proof} from '../../src/lib/prpReview';
+import {sampleReviews} from '../../benchmark/m0/prpSamples';
 test('sample probes remain unverified and separate shared cells from claims',()=>{
  const rows=sampleReviews();assert.equal(new Set(rows.map(r=>r.id)).size,19);
  assert.ok(rows.every(r=>!r.verified&&r.previewOnly&&r.hash.length===64));
@@ -31,10 +31,10 @@ test('PRP alternatives require all routes disproved before failure',()=>{
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
 import {join} from 'node:path';
-import {archive} from '../src/lib/m0bSources';
-import {prpProfiles} from '../src/lib/prpDictionary';
-import {atomicCatalog,prpCatalog} from '../benchmark/m0/prp';
-import {approvedKnowledge} from '../benchmark/m0/knowledgeApproval';
+import {archive} from '../../src/lib/m0bSources';
+import {prpProfiles} from '../../src/lib/prpDictionary';
+import {atomicCatalog,prpCatalog} from '../../benchmark/m0/prp';
+import {approvedKnowledge} from '../../benchmark/m0/knowledgeApproval';
 test('知识批准绑定当前版本，不替代验证或补证',{skip:!existsSync(join(archive,'extract-ISO','100.md'))},()=>{
  const x=approvedKnowledge();
  assert.equal(x.prp.length,523);assert.equal(x.controls.length,112);
