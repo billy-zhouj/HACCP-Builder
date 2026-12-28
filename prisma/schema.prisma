@@ -32,8 +32,8 @@ datasource db {
 // --- Accounts -----------------------------------------------------------
 
 model SemanticEvent {
-  studyRevision StudyRevision @relation(fields:[revision], references:[id], onDelete:NoAction, onUpdate:NoAction)
-  user User @relation(fields:[actor], references:[id], onDelete:NoAction, onUpdate:NoAction)
+  studyRevision StudyRevision @relation(fields:[revision], references:[id], onDelete:Cascade, onUpdate:Cascade)
+  user User @relation(fields:[actor], references:[id], onDelete:Cascade, onUpdate:Cascade)
   seq BigInt @id @default(autoincrement())
   revision String
   actor String
@@ -76,6 +76,9 @@ model User {
   studyFactReviews          StudyFactReview[]
   createdStudyFacts         StudyFact[]
   createdReviewSnapshots    ReviewSnapshot[]
+  createdOwnerPlans         Plan[]                @relation("PlanCreatedBy")
+  submittedPlanRevisions    PlanRevision[]        @relation("PlanRevisionSubmittedBy")
+  frozenPlanRevisions       PlanRevision[]        @relation("PlanRevisionFrozenBy")
 }
 
 // --- Organizations, sites and memberships --------------------------------
@@ -86,6 +89,11 @@ model User {
 model Organization {
   id        String   @id @default(cuid())
   name      String
+  // Phase 2A: personal implicit space (SoD-exempt) and retention/SoD policies.
+  isPersonal           Boolean   @default(false)
+  personalOwnerId      String?   @unique
+  retentionExemptUntil DateTime?
+  sodEnabled           Boolean   @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -388,9 +396,16 @@ model Plan {
   // Existing rows keep null and remain accessible only to their legacy owner
   // through the userId fallback (A03 read-only split).
   organizationId String?
-  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: SetNull)
+  organization   Organization? @relation(fields: [organizationId], references: [id], onDelete: Cascade)
   siteId         String?
-  site           Site?         @relation(fields: [siteId], references: [id], onDelete: SetNull)
+  site           Site?         @relation(fields: [siteId], references: [id], onDelete: Cascade)
+
+  // Phase 2A Expand: audit creator + personal plan migration lineage.
+  // userId is kept and dual-written until the 2A observation window closes.
+  createdById   String?
+  createdBy     User?   @relation("PlanCreatedBy", fields: [createdById], references: [id], onDelete: SetNull)
+  legacyStudyId String? @unique
+  archivedAt    DateTime?
 
   name   String @default("Untitled HACCP Plan")
   taskMode String? // null keeps legacy workspaces intact
@@ -760,9 +775,26 @@ model PlanRevision {
   parent   PlanRevision?  @relation("PlanRevisionLineage", fields: [parentId], references: [id], onDelete: SetNull)
   children PlanRevision[] @relation("PlanRevisionLineage")
 
-  // Allowed values: "DRAFT" | "APPROVED" | "SUPERSEDED" | "WITHDRAWN"
+  // Allowed values: "DRAFT" | "IN_REVIEW" | "FROZEN" | "APPROVED"(legacy) | "SUPERSEDED" | "WITHDRAWN"
   status String  @default("DRAFT")
   note   String?
+
+  // Phase 2A: partial unique index `one_draft_revision_per_plan` (WHERE status='DRAFT')
+  // is applied by scripts/apply-phase2a-constraints.mjs AFTER backfill, never in migrate deploy.
+  purpose       String?
+  asOf          DateTime?
+  periodFrom    DateTime?
+  periodTo      DateTime?
+  scope         Json      @default("{}")
+  submittedById String?
+  submittedBy   User?     @relation("PlanRevisionSubmittedBy", fields: [submittedById], references: [id], onDelete: SetNull)
+  submittedAt   DateTime?
+  snapshot      Json?
+  snapshotSha256 String?
+  frozenById    String?
+  frozenBy      User?     @relation("PlanRevisionFrozenBy", fields: [frozenById], references: [id], onDelete: SetNull)
+  frozenAt      DateTime?
+  selfApproved  Boolean   @default(false)
 
   createdById String
   createdBy   User      @relation(fields: [createdById], references: [id], onDelete: Cascade)
@@ -771,10 +803,58 @@ model PlanRevision {
 
   stepRevisions StepRevision[]
   flowEdges     FlowEdge[]
+  facts         FieldFact[]
+  importBatches ImportBatch[] @relation("ImportBatchRevision")
 
   @@unique([planId, revision])
   @@index([planId])
+  @@index([planId, status])
   @@index([createdById])
+}
+
+enum FieldFactStatus {
+  PENDING
+  CONFIRMED
+  CONFLICTED
+  REJECTED
+}
+
+model FieldFact {
+  id              String          @id @default(cuid())
+  revisionId      String
+  revision        PlanRevision    @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  field           String
+  scope           String
+  value           String
+  status          FieldFactStatus @default(PENDING)
+  context         Json            @default("{}")
+  sourceAnchorIds String[]        @default([])
+  updatedById     String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt @default(now())
+  decisions       FieldFactDecision[]
+
+  @@unique([revisionId, field, scope])
+  @@index([revisionId, status])
+}
+
+model FieldFactDecision {
+  id           String    @id @default(cuid())
+  factId       String
+  fact         FieldFact @relation(fields: [factId], references: [id], onDelete: Cascade)
+  version      Int
+  decision     String // PROPOSE | CONFIRM | MODIFY | REJECT | RESOLVE_CONFLICT
+  value        String?
+  reason       String
+  raw          String?
+  anchorId     String?   // plain indexed column, no FK, so anchor cleanup never blocks
+  reviewerId   String?   // plain column, no FK, preserved with reviewerName for audit
+  reviewerName String
+  createdAt    DateTime  @default(now())
+
+  @@unique([factId, version])
+  @@index([factId, createdAt])
+  @@index([anchorId])
 }
 
 // One step snapshot inside a plan revision. stepKey is the stable business
@@ -876,6 +956,10 @@ model ImportBatch {
   planId String?
   plan   Plan?   @relation(fields: [planId], references: [id], onDelete: Cascade)
 
+  // Phase 2A: current DRAFT PlanRevision for draft-time batches (nullable until 2B cleanup).
+  revisionId String?
+  revision   PlanRevision? @relation("ImportBatchRevision", fields: [revisionId], references: [id], onDelete: Cascade)
+
   sourceFileId String?
   sourceFile   SourceFile? @relation(fields: [sourceFileId], references: [id], onDelete: Cascade)
 
@@ -910,6 +994,7 @@ model ImportBatch {
   @@unique([sourceFileId, fingerprint])
   @@unique([studyRevisionId, sourceFileVersionId, fingerprint])
   @@index([planId])
+  @@index([revisionId])
   @@index([sourceFileId])
   @@index([studyRevisionId])
   @@index([sourceFileVersionId])
