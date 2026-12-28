@@ -277,9 +277,20 @@ export async function submitImport(
   });
   if (existing) return { reused: true, batch: existing };
 
+  // Attach draft-time batch to the plan's current working DRAFT revision when available (V2 ADR-002).
+  let draftRevisionId: string | null = null;
+  if ((db as any).planRevision?.findFirst) {
+    const draft = await (db as any).planRevision.findFirst({
+      where: { planId, status: "DRAFT" },
+      orderBy: { revision: "desc" },
+    });
+    draftRevisionId = draft?.id ?? null;
+  }
+
   const batch = await db.importBatch.create({
     data: {
       planId,
+      ...(draftRevisionId ? { revisionId: draftRevisionId } : {}),
       sourceFileId: sourceFile.id,
       createdById: actor.id,
       status: importStatus(parsed),

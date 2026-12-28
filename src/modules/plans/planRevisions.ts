@@ -14,6 +14,11 @@ export async function listPlanRevisions(db: PrismaClient, planId: string) {
       note: true,
       createdAt: true,
       approvedAt: true,
+      snapshotSha256: true,
+      frozenAt: true,
+      selfApproved: true,
+      submittedById: true,
+      submittedAt: true,
       parentId: true,
       createdBy: { select: { id: true, name: true } },
       _count: { select: { stepRevisions: true, flowEdges: true } },
@@ -67,11 +72,15 @@ export async function createPlanRevisionSnapshot(
       },
     });
 
+    // Phase 2A: PlanRevision is a historical checkpoint record here (StepRevision/FlowEdge snapshot).
+    // The working DRAFT is unique per plan (one_draft_revision_per_plan); this legacy checkpoint is
+    // recorded with status SUPERSEDED so it never collides with the single working DRAFT revision.
     const revision = await tx.planRevision.create({
       data: {
         planId,
         revision: (latest?.revision ?? 0) + 1,
         parentId: latest?.id ?? null,
+        status: "SUPERSEDED",
         createdById: userId,
         note,
       },
