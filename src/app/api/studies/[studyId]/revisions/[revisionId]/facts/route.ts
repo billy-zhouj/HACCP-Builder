@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { getCurrentUser } from "@/lib/session";
+import { db } from "@/infra/db";
+import { getCurrentUser } from "@/infra/session";
 import { studyApiHandler } from "@/lib/studyRoute";
 import { recordSemantic, createStudyFact, freezeStudyRevision, getStudyRevisionReview } from "@/lib/studyFacts";
 

@@ -1,13 +1,13 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { ARCHETYPES } from '../src/lib/semanticArchetypes';
+import { ARCHETYPES } from '../src/domain/hazard/semanticArchetypes';
 import {
   checkSemanticGuard, decideStepFromScores, scoreEmbedding, isLocalSemanticModelAvailable, decideEmbeddingStep,
-} from '../src/lib/stepEmbeddingEngine';
-import { buildStepOverrides } from '../src/lib/stepSemanticResolver';
-import { screenPlan } from '../src/lib/professionalEngine';
-import { stepClass } from '../src/lib/qKnowledge';
+} from '../src/modules/embedding/stepEmbeddingEngine';
+import { buildStepOverrides } from '../src/modules/embedding/stepSemanticResolver';
+import { screenPlan } from '../src/modules/professional/professionalEngine';
+import { stepClass } from '../src/modules/screening/qKnowledge';
 
 function makeProduct(names: string[], ingredients = ['小麦粉']) {
   return {
@@ -27,7 +27,7 @@ test('机理原型库完整且无茶/抹茶等特定产品专用词', () => {
     if (a.questionsOnly) assert.equal(a.name, undefined, `${a.id} questionsOnly must not map a template name`);
     else assert.ok(a.name, `${a.id} candidate archetype needs canonical name`);
   }
-  const src = fs.readFileSync('src/lib/semanticArchetypes.ts', 'utf8');
+  const src = fs.readFileSync('src/domain/hazard/semanticArchetypes.ts', 'utf8');
   assert.doesNotMatch(src, /抹茶|碾茶|茶鲜叶|绿茶|红茶/);
 });
 

@@ -1,8 +1,8 @@
 import WizardNav from "@/components/WizardNav";
 
-import {getCurrentUser} from '@/lib/session';
-import {getAccessiblePlan} from '@/lib/access';
-import {db} from '@/lib/db';
+import {getCurrentUser} from '@/infra/session';
+import {getAccessiblePlan} from '@/modules/auth/access';
+import {db} from '@/infra/db';
 export default async function PlanWizardLayout({
   children,
   params,

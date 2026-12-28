@@ -1,13 +1,13 @@
 // Offline precomputation of archetype prototype embeddings (CLS pooling, L2-normalized).
 // Stored as base64-encoded Int16Array quantized by 10000 to keep repo JSON compact.
-// Run after changing src/lib/semanticArchetypes.ts: npm run model:archetypes
+// Run after changing src/domain/hazard/semanticArchetypes.ts: npm run model:archetypes
 import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 require('tsx/cjs');
-const { ARCHETYPES, ARCHETYPE_MODEL, ARCHETYPE_POOLING, ARCHETYPE_DIM } = require('../src/lib/semanticArchetypes.ts');
+const { ARCHETYPES, ARCHETYPE_MODEL, ARCHETYPE_POOLING, ARCHETYPE_DIM } = require('../src/domain/hazard/semanticArchetypes.ts');
 const transformers = await import('@huggingface/transformers');
 
 transformers.env.allowLocalModels = true;
@@ -35,7 +35,7 @@ for (const a of ARCHETYPES) {
 }
 if (offset !== allPrototypes.length) throw new Error('Offset mismatch');
 
-const outPath = path.resolve('src/lib/data/stepArchetypeEmbeddings.json');
+const outPath = path.resolve('src/modules/embedding/data/stepArchetypeEmbeddings.json');
 const payload = {
   model: ARCHETYPE_MODEL,
   pooling: ARCHETYPE_POOLING,

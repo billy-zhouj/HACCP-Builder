@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readdirSync,readFileSync} from 'node:fs';
-import {screenPlan} from '../src/lib/professionalEngine';
-import {controlWarnings} from '../src/lib/planControls';
+import {screenPlan} from '../src/modules/professional/professionalEngine';
+import {controlWarnings} from '../src/domain/screening/planControls';
 import {buildPlanDocx} from '../src/lib/exportDocx';
 import {parsePlan,fields} from '../src/lib/planImport';
 import {parseEnterpriseFile} from '../src/lib/enterpriseParse';
-import {importAdvice} from '../src/lib/importAdvice';
-import {analyzeEvent,eventSchema} from '../src/lib/reanalysis';
-import {canExportPlan} from '../src/lib/entitlements';
+import {importAdvice} from '../src/modules/imports/importAdvice';
+import {analyzeEvent,eventSchema} from '../src/modules/reanalysis/reanalysis';
+import {canExportPlan} from '../src/modules/plans/entitlements';
 
 const bad={id:'h',type:'PHYSICAL',description:'金属碎片',ccpStatus:'NOT_EVALUATED',ccpQ1CanBeControlledByPrp:null,ccpQ2HasSpecificControlMeasures:null,ccpQ3WillLaterStepPreventOrEliminate:null,ccpQ4CanStepPreventOrEliminate:null,significance:'YES',managementMode:'CCP',controlMethod:'金属检测与剔除',criticalLimit:'正常即可',monitoringTasks:[{target:'剔除装置',method:'看一下',frequency:'偶尔',owner:'操作员',record:'金检表'}]};
 const product={id:'p',name:'花生饼干',foodCategory:null,foodSubcategory:null,intendedUse:'开袋即食',ingredients:['花生仁','小麦粉','鸡蛋','奶粉'].map((name,i)=>({name,id:String(i),isAllergen:false})),processSteps:['花生仁验收','配料称量','调粉','隧道炉烘烤','自然冷却','金检','内包装','标签核对'].map((name,i)=>({name,id:String(i),order:i+1,hazards:i===5?[bad]:[]}))};

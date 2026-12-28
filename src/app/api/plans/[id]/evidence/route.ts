@@ -1,15 +1,15 @@
 import {NextResponse} from 'next/server';
 import {z} from 'zod';
 import {Prisma} from '@prisma/client';
-import {db} from '@/lib/db';
-import {getCurrentUser} from '@/lib/session';
-import {apiHandler} from '@/lib/apiHandler';
-import {getAccessiblePlan,listActiveMemberships,membershipAllowsPlan,PLAN_CREATE_ROLES} from '@/lib/access';
-import {parseEvidence} from '@/lib/professional/facts/documents';
-import {projectWithEvidence,resolveK0} from '@/lib/professional/facts/k0';
-import {taskProjection} from '@/lib/professional/facts/initialDraft';
-import {buildObjects} from '@/lib/professional/facts/objects';
-import {separateInformation} from '@/lib/professional/facts/infoIdentity';
+import {db} from '@/infra/db';
+import {getCurrentUser} from '@/infra/session';
+import {apiHandler} from '@/infra/apiHandler';
+import {getAccessiblePlan,listActiveMemberships,membershipAllowsPlan,PLAN_CREATE_ROLES} from '@/modules/auth/access';
+import {parseEvidence} from '@/modules/professional/facts/documents';
+import {projectWithEvidence,resolveK0} from '@/modules/professional/facts/k0';
+import {taskProjection} from '@/modules/professional/facts/initialDraft';
+import {buildObjects} from '@/modules/professional/facts/objects';
+import {separateInformation} from '@/modules/professional/facts/infoIdentity';
 
 type Payload=Awaited<ReturnType<typeof parseEvidence>>;
 type Params={params:{id:string}};

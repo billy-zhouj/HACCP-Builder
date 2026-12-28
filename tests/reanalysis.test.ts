@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {eventSchema,analyzeEvent,visibleFields,type ReanalysisInput} from '../src/lib/reanalysis';
+import {eventSchema,analyzeEvent,visibleFields,type ReanalysisInput} from '../src/modules/reanalysis/reanalysis';
 const e:ReanalysisInput={kinds:['change'],summary:'设备变更',date:'',productId:'',stepId:'',hazardId:'',details:{}};
 const h={id:'h',description:'异物',ccpStatus:'NOT_EVALUATED',managementMode:'OPRP',actionCriterion:'原判据',ccpQ1CanBeControlledByPrp:null,ccpQ2HasSpecificControlMeasures:null,ccpQ3WillLaterStepPreventOrEliminate:null,ccpQ4CanStepPreventOrEliminate:null};
 const products=[{id:'p',name:'产品甲',processSteps:[{id:'s',name:'包装',hazards:[h]}]}];

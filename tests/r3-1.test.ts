@@ -1,9 +1,9 @@
 import test from 'node:test';
-import {projectFamily} from '../src/lib/professional/facts/family';
-import {parsePart} from '../src/lib/professional/facts/composition';
+import {projectFamily} from '../src/modules/professional/facts/family';
+import {parsePart} from '../src/modules/professional/facts/composition';
 import assert from 'node:assert/strict';
-import {project, type Input} from '../src/lib/professional/facts';
-import {previewReview} from '../src/lib/professional/facts/review';
+import {project, type Input} from '../src/modules/professional/facts';
+import {previewReview} from '../src/modules/professional/facts/review';
 test('临时确认保留依据，拒绝不反推否定，不改变输入',()=>{
  const r=run({packagingType:'瓶装'}),before=structuredClone(r),id=r.edges[0].id;
  const f=r.facts.find(x=>x.predicate==='包装')!;

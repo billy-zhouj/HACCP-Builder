@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { Prisma } from "@prisma/client";
-import { db } from "@/lib/db";
-import { stripe, STRIPE_ENABLED } from "@/lib/stripe";
+import { db } from "@/infra/db";
+import { stripe, STRIPE_ENABLED } from "@/infra/stripe";
 
 // Stripe webhook: fulfills purchases. Must read the raw body for signature
 // verification, so this route intentionally does not use req.json() and is

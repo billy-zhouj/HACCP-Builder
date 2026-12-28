@@ -6,7 +6,7 @@ import {
   FRAMEWORK_LABEL,
   getSopMeta,
   groupTemplates,
-} from "@/lib/sopCatalog";
+} from "@/domain/sop/sopCatalog";
 
 export interface TemplateDoc {
   key: string;

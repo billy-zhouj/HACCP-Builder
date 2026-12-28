@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/session";
-import { db } from "@/lib/db";
-import { computeRetentionExpiry } from "@/lib/entitlements";
-import { organizationApiHandler } from "@/lib/organizationRoute";
-import { getAccessiblePlan, listAccessiblePlanIds } from "@/lib/access";
-import {taskInput} from '@/lib/planIntent';
-import { resolvePlanCreateScope } from "@/lib/organizations";
+import { getCurrentUser } from "@/infra/session";
+import { db } from "@/infra/db";
+import { computeRetentionExpiry } from "@/modules/plans/entitlements";
+import { organizationApiHandler } from "@/modules/auth/organizationRoute";
+import { getAccessiblePlan, listAccessiblePlanIds } from "@/modules/auth/access";
+import {taskInput} from '@/domain/plan/planIntent';
+import { resolvePlanCreateScope } from "@/modules/auth/organizations";
 
 export const GET = organizationApiHandler(async () => {
   const user = await getCurrentUser();

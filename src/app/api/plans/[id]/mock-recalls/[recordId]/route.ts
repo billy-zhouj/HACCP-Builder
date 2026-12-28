@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser, getOwnedPlan } from "@/lib/session";
-import { db } from "@/lib/db";
-import { apiHandler } from "@/lib/apiHandler";
+import { getCurrentUser, getOwnedPlan } from "@/infra/session";
+import { db } from "@/infra/db";
+import { apiHandler } from "@/infra/apiHandler";
 
 export const DELETE = apiHandler(async (_req: Request, { params }: { params: { id: string; recordId: string } }) => {
   const user = await getCurrentUser();

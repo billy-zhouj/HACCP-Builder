@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser, getOwnedProcessStep } from "@/lib/session";
-import { db } from "@/lib/db";
-import { apiHandler } from "@/lib/apiHandler";
-import { resolveCandidateAccept } from "@/lib/candidateAccept";
+import { getCurrentUser, getOwnedProcessStep } from "@/infra/session";
+import { db } from "@/infra/db";
+import { apiHandler } from "@/infra/apiHandler";
+import { resolveCandidateAccept } from "@/modules/screening/candidateAccept";
 
 export const POST = apiHandler(async (
   req: Request,
@@ -28,7 +28,7 @@ export const POST = apiHandler(async (
   let originFacts;
   let createType: string = body.type as string;
   let createDescription: string = body.description as string;
-  let suggestion: import('@/lib/significanceEngine').SuggestedAssessment | undefined;
+  let suggestion: import('@/modules/screening/significanceEngine').SuggestedAssessment | undefined;
 
   if (body.candidate === true) {
     const product = await db.product.findUniqueOrThrow({
@@ -40,7 +40,7 @@ export const POST = apiHandler(async (
       select: { facilityProfile: true },
     });
     // Same screening service & context as GET ?include=screening.
-    const report = (await (await import('@/lib/screeningService')).screenProductsWithPlanContext(
+    const report = (await (await import('@/modules/screening/screeningService')).screenProductsWithPlanContext(
       [product],
       params.id,
       planRow.facilityProfile,
@@ -57,7 +57,7 @@ export const POST = apiHandler(async (
       return NextResponse.json({ ...decision.hazard, alreadyExists: true }, { status: 200 });
     }
 
-    const engine = await import('@/lib/professionalEngine');
+    const engine = await import('@/modules/professional/professionalEngine');
     const match = decision.candidate;
     originFacts = {
       ...engine.identifyCandidate(match.description),

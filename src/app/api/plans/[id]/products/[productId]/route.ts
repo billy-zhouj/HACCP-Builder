@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser, getOwnedProduct } from "@/lib/session";
-import { db } from "@/lib/db";
-import { apiHandler } from "@/lib/apiHandler";
+import { getCurrentUser, getOwnedProduct } from "@/infra/session";
+import { db } from "@/infra/db";
+import { apiHandler } from "@/infra/apiHandler";
 
 const STRING_FIELDS = [
   "name",
@@ -23,10 +23,10 @@ export const PATCH = apiHandler(async (req: Request, { params }: { params: { id:
   const body = await req.json().catch(() => ({}));
   const data: Record<string, unknown> = {};
   if('qualityContext' in body){
-    const {listActiveMemberships,membershipAllowsPlan,PLAN_CREATE_ROLES}=await import('@/lib/access');
+    const {listActiveMemberships,membershipAllowsPlan,PLAN_CREATE_ROLES}=await import('@/modules/auth/access');
     const plan=await db.plan.findUniqueOrThrow({where:{id:owned.planId}});
     if(plan.userId!==user.id&&(!plan.organizationId||!(await listActiveMemberships(db,user.id,plan.organizationId)).some(m=>PLAN_CREATE_ROLES.has(m.role)&&membershipAllowsPlan(m,plan))))return NextResponse.json({error:'当前账号仅可查看。'},{status:403});
-    const {qualitySchema,validLinks}=await import('@/lib/qualityContext');
+    const {qualitySchema,validLinks}=await import('@/modules/screening/qualityContext');
     const q=qualitySchema.safeParse(body.qualityContext);
     const p=await db.product.findUniqueOrThrow({where:{id:owned.id},include:{ingredients:true,processSteps:{include:{hazards:true}}}});
     if(!q.success||!validLinks(q.data,p))return NextResponse.json({error:'核对产品范围、工序连接、返工和证据字段。'},{status:400});

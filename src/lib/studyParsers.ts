@@ -6,12 +6,12 @@
 // existing DOCX/DOTX extractor and adds structured locators; XLSX and PDF use
 // workbook/text-layer extraction and leave image/scanned/legacy formats for
 // manual positioning.
-import {recognizeBoxes} from './professional/facts/localRecognition';
-import {vectorFlow,rasterFlow,toRgb} from './professional/facts/pdfFlow';
+import {recognizeBoxes} from '@/modules/professional/facts/localRecognition';
+import {vectorFlow,rasterFlow,toRgb} from '@/modules/professional/facts/pdfFlow';
 import ExcelJS from "exceljs";
 import JSZip from "jszip";
 import { xml2js, type Element } from "xml-js";
-import { guard, parsePlan } from "./planImport";
+import { guard, parsePlan } from "@/lib/planImport";
 
 export type StudyParsedAnchor = {
   at: string;
@@ -27,7 +27,7 @@ export type StudyParsedAnchor = {
 };
 
 export type StudyParseResult = {
-  drawing?:import('./professional/facts/drawing').DrawingEvidence;
+  drawing?:import('@/modules/professional/facts/drawing').DrawingEvidence;
   flowPages?: {page:number;images:number;paths:number;vector?:ReturnType<typeof vectorFlow>;raster?:ReturnType<typeof rasterFlow>;ocr?:Awaited<ReturnType<typeof recognizeBoxes>>;derived?:{sha256:string;heading:string;refs:{label:string;locator:string}[];image?:boolean}}[];
   parser: string;
   status: "PARSED" | "PARTIAL" | "FAILED";
@@ -579,8 +579,8 @@ export async function parsePdf(bytes: Uint8Array,recognize=false): Promise<Study
   }
 }
 
-import {cell} from './studyRow';
-import {fragments} from './studyFragments';
+import {cell} from '@/lib/studyRow';
+import {fragments} from '@/lib/studyFragments';
 
 export async function parseStudyFile(name: string, bytes: Uint8Array,recognize=false): Promise<StudyParseResult> {
   const result=await (recognize&&/\.pdf$/i.test(name)?parsePdf(bytes,true):parseSource(name,bytes));

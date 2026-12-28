@@ -1,9 +1,9 @@
 'use client';
 import {useState} from 'react';
-import {refer} from '../../../lib/controlReferral';
-import {matchControl,matrix} from '../../../lib/controlMatrix';
-import {controlTerms} from '../../../lib/controlTerms';
-import {terms} from '../../../lib/hazardTerms';
+import {refer} from '@/lib/controlReferral';
+import {matchControl,matrix} from '@/lib/controlMatrix';
+import {controlTerms} from '@/lib/controlTerms';
+import {terms} from '@/lib/hazardTerms';
 
 type Cell={at:string;raw:string;heading:string;hold:string|null};
 const labels=['危害','显著性或发生可能性','理由','措施','控制点标识'];

@@ -19,14 +19,14 @@ const ROOT = process.cwd();
 /** 会被客户读到的文件——这些里面的表述视为"对外宣称"。 */
 const CLAIM_FILES = [
   "src/app/page.tsx",
-  "src/lib/seo.ts",
+  "src/shared/seo.ts",
   "src/components/SiteFooter.tsx",
   "src/app/pricing/page.tsx",
   "README.md",
 ];
 
 /** 实现代码范围（用于统计"是否真做了"）。 */
-const IMPL_DIRS = ["src/lib", "src/app"];
+const IMPL_DIRS = ["src/lib", "src/app", "src/domain", "src/modules", "src/infra", "src/shared"];
 
 function readAll(files: string[]): string {
   return files.map((f) => readFileSync(join(ROOT, f), "utf8")).join("\n");

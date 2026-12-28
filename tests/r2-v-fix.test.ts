@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import ExcelJS from 'exceljs';
-import {importAdvice} from '../src/lib/importAdvice';
+import {importAdvice} from '../src/modules/imports/importAdvice';
 import {parseEnterpriseFile} from '../src/lib/enterpriseParse';
 const check=(anchors:{at:string;raw:string;heading:string}[],issues:string[]=[])=>importAdvice({anchors,issues,sourceFile:{template:false}});
 for(const [heading,bad,good] of [

@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { importApiHandler } from "@/lib/importRoute";
-import { getCurrentUser } from "@/lib/session";
-import { listSourceFiles } from "@/lib/importPersistence";
+import { db } from "@/infra/db";
+import { importApiHandler } from "@/modules/imports/importRoute";
+import { getCurrentUser } from "@/infra/session";
+import { listSourceFiles } from "@/modules/imports/importPersistence";
 
 // Source-file versions are created only through POST /api/plans/[id]/imports,
 // which registers the file and its parse batch together.

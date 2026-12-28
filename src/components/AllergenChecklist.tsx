@@ -1,6 +1,6 @@
 "use client";
 
-import { ALLERGEN_CHECKLIST, type AllergenListItem } from "@/lib/allergenLibrary";
+import { ALLERGEN_CHECKLIST, type AllergenListItem } from "@/domain/hazard/allergenLibrary";
 
 /**
  * 致敏物质勾选清单。

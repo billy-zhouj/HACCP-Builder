@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync,readdirSync} from 'node:fs';
 import JSZip from 'jszip';
 import {parseEnterpriseFile} from '../src/lib/enterpriseParse';
-import {importAdvice} from '../src/lib/importAdvice';
+import {importAdvice} from '../src/modules/imports/importAdvice';
 async function sample(id:string){
  const dir=`benchmark/samples/${id}/`,name=readdirSync(dir).find(n=>/\.(docx|pdf)$/i.test(n))!;
  return parseEnterpriseFile(name,readFileSync(dir+name));

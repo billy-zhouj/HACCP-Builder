@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { evaluateDecisionTree, toAnswers, controlLabels } from "../src/lib/ccpDecisionTree";
+import { evaluateDecisionTree, toAnswers, controlLabels } from "../src/domain/ccp/ccpDecisionTree";
 
 const values = [true, false, null] as const;
 test("四问的 81 种组合：短路、重置和旧记录均按有效路径区分控制状态", () => {

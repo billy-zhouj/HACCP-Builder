@@ -1,12 +1,12 @@
 import {NextResponse} from 'next/server';
 import {z} from 'zod';
 import type {Prisma} from '@prisma/client';
-import {db} from '@/lib/db';
-import {getCurrentUser} from '@/lib/session';
-import {apiHandler} from '@/lib/apiHandler';
-import {getAccessiblePlan,listActiveMemberships,membershipAllowsPlan,PLAN_CREATE_ROLES} from '@/lib/access';
-import {parseEvidence} from '@/lib/professional/facts/documents';
-import {separateInformation} from '@/lib/professional/facts/infoIdentity';
+import {db} from '@/infra/db';
+import {getCurrentUser} from '@/infra/session';
+import {apiHandler} from '@/infra/apiHandler';
+import {getAccessiblePlan,listActiveMemberships,membershipAllowsPlan,PLAN_CREATE_ROLES} from '@/modules/auth/access';
+import {parseEvidence} from '@/modules/professional/facts/documents';
+import {separateInformation} from '@/modules/professional/facts/infoIdentity';
 
 type Payload=Awaited<ReturnType<typeof parseEvidence>>;
 type Params={params:{id:string}};

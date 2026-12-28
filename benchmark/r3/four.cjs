@@ -2,7 +2,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 process.chdir(require('node:path').resolve(__dirname,'../..'));
 process.env.TSX_TSCONFIG_PATH=process.cwd()+'/tsconfig.json';require('tsx/cjs');
-const {project}=require('../../src/lib/professional/facts/index.ts'),{screenPlan}=require('../../src/lib/professionalEngine.ts');
+const {project}=require('../../src/modules/professional/facts/index.ts'),{screenPlan}=require('../../src/modules/professional/professionalEngine.ts');
 const root=__dirname+'/private/four-v1/',read=n=>fs.readFileSync(root+n,'utf8'),write=(n,x)=>fs.writeFileSync(root+n,JSON.stringify(x),{flag:'wx'});
 const hash=n=>crypto.createHash('sha256').update(read(n)).digest('hex');
 const init=process.argv[2]==='--freeze', input=JSON.parse(read('input.json')),result={};

@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { getPlanWriteAccess } from "@/lib/access";
-import { db } from "@/lib/db";
-import { importApiHandler } from "@/lib/importRoute";
-import { convertDocToDocx } from "@/lib/legacyDocConverter";
-import { getCurrentUser } from "@/lib/session";
+import { getPlanWriteAccess } from "@/modules/auth/access";
+import { db } from "@/infra/db";
+import { importApiHandler } from "@/modules/imports/importRoute";
+import { convertDocToDocx } from "@/modules/imports/legacyDocConverter";
+import { getCurrentUser } from "@/infra/session";
 
 const MAX_DOC_BYTES = 25 * 1024 * 1024;
 

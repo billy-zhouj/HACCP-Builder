@@ -1,7 +1,7 @@
 'use client';
 import {useState} from 'react';
-import {conditions,quality,subject,validLinks,type Quality,type Proof,type Route} from '@/lib/qualityContext';
-import {scopeOptions,type ScreenScope} from '@/lib/screenContext';
+import {conditions,quality,subject,validLinks,type Quality,type Proof,type Route} from '@/modules/screening/qualityContext';
+import {scopeOptions,type ScreenScope} from '@/domain/screening/screenContext';
 import {pathways} from '@/lib/hazardPathways';
 
 type Item={id:string;name:string};

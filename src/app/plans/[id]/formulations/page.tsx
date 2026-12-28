@@ -19,7 +19,7 @@ interface IngredientData {
 }
 
 import FactPreview from '@/components/FactPreview';
-import type {Input} from '@/lib/professional/facts';
+import type {Input} from '@/modules/professional/facts';
 
 interface ProductData extends Input {
   id: string;

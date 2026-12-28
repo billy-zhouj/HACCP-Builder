@@ -2,8 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import TemplateDocsEditor, { type GeneratedSop } from "@/components/TemplateDocsEditor";
-import { SOP_TEMPLATES } from "@/lib/sopTemplates";
-import { readHaccpPlanDocExtras } from "@/lib/haccpPlanExtras";
+import { SOP_TEMPLATES } from "@/domain/sop/sopTemplates";
+import { readHaccpPlanDocExtras } from "@/domain/plan/haccpPlanExtras";
 
 const AVAILABLE = SOP_TEMPLATES.map((t) => ({
   key: t.key,

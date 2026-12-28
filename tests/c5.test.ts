@@ -1,8 +1,8 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import ExcelJS from 'exceljs';
-import {initialDraft,taskProjection} from '../src/lib/professional/facts/initialDraft';
-import {taskInput} from '../src/lib/planIntent';
+import {initialDraft,taskProjection} from '../src/modules/professional/facts/initialDraft';
+import {taskInput} from '../src/domain/plan/planIntent';
 test('B2：仅更新允许选择基准，未知入口拒绝，旧客户端不改写历史模式',()=>{
  assert.equal(taskInput('REVIEW','id'),null);assert.equal(taskInput('CREATE','id'),null);
  assert.equal(taskInput('UPDATE','id')?.base,'id');assert.equal(taskInput('record',undefined),null);
@@ -24,10 +24,10 @@ test('B2：同一份误标记录按任务投影，不能跨模式继承或覆盖
  }
  assert.equal(JSON.stringify(payload),original);
 });
-import {drawingEvidence} from '../src/lib/professional/facts/drawing';
-import {compareDirections,reviewFlow} from '../src/lib/professional/facts/flowReview';
-import {vectorFlow,rasterFlow} from '../src/lib/professional/facts/pdfFlow';
-import {alignImage,checkSheets,relatedSteps} from '../src/lib/professional/facts/flowAlignment';
+import {drawingEvidence} from '../src/modules/professional/facts/drawing';
+import {compareDirections,reviewFlow} from '../src/modules/professional/facts/flowReview';
+import {vectorFlow,rasterFlow} from '../src/modules/professional/facts/pdfFlow';
+import {alignImage,checkSheets,relatedSteps} from '../src/modules/professional/facts/flowAlignment';
 test('名称仅提示完整拆分、唯一简称，不强并歧义和否定',()=>{
  assert.deepEqual(relatedSteps('打料、搅拌',['打料','搅拌']),['打料','搅拌']);
  assert.deepEqual(relatedSteps('生产领料',['生产领用拆包']),['生产领用拆包']);
@@ -111,7 +111,7 @@ test('空白计划：同名不同规格不串参，显式分流、投入和汇�
  const multi=initialDraft([file('m',['产品名称：甲产品','产品名称：乙产品','规格：10g','工艺流程：投料→加热','加热：70℃'])],scope);
  assert.equal(multi.products.length,2);assert.equal(multi.products.flatMap(p=>p.parameters).length,0);
 });
-import {parseEvidence,extractEvidence} from '../src/lib/professional/facts/documents';
+import {parseEvidence,extractEvidence} from '../src/modules/professional/facts/documents';
 import type {StudyParsedAnchor} from '../src/lib/studyParsers';
 function fixture(rows:[string,string,string?,number?][]){
  const anchors:StudyParsedAnchor[]=rows.map(([at,raw,hold,page],position)=>({at,raw,position,heading:'',hold:hold||null,field:null,contentRole:null,valueState:null,locatorKind:page?'PDF_LINE':at.startsWith('T')?'TABLE_CELL':'PARAGRAPH',locator:{page}}));
@@ -174,8 +174,8 @@ test('C5 相邻字段仅在同表同一行关联，公式值保留为参考',asy
  const r=await parseEvidence(new Uint8Array(await w.xlsx.writeBuffer()),{...ctx,document:'d',title:'sample.xlsx',version:'1'});
  assert.equal(r.batch.claims.length,2);assert.match(r.origins[0].labelAt,/A2/);assert.deepEqual(resolveK0(ctx,[r.batch]).facts.map(f=>f.predicate),['packagingType']);
 });
-import {resolveK0} from '../src/lib/professional/facts/k0';
-import {buildObjects} from '../src/lib/professional/facts/objects';
+import {resolveK0} from '../src/modules/professional/facts/k0';
+import {buildObjects} from '../src/modules/professional/facts/objects';
 const ctx={tenant:'t',enterprise:'e',plan:'plan',product:'product'};
 test('2A-C 组织、设备及复合成分分项，精确引用且不代填',()=>{
  const r=fixture([['p','管理手册'],['a','部门范围：行政部、生产部'],['b','外部过程：运输、检测'],['c','设备名称：筛粉机'],['d','品控部负责验证记录。'],['T1R1C1','2 成分'],['T1R1C2','1.甲：面粉、复配料（糖、盐）；\n2.乙：牛奶、糖。']]);

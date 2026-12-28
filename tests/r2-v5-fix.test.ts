@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {analyzeEvent,eventSchema} from '../src/lib/reanalysis';
+import {analyzeEvent,eventSchema} from '../src/modules/reanalysis/reanalysis';
 const plan=(names:string[],desc:string[]=[])=>({id:'z',name:'测试产品',processSteps:names.map((name,i)=>({name,id:String(i),hazards:[{id:'h'+i,description:desc[i]||'待评估',ccpStatus:'NOT_EVALUATED',ccpQ1CanBeControlledByPrp:null,ccpQ2HasSpecificControlMeasures:null,ccpQ3WillLaterStepPreventOrEliminate:null,ccpQ4CanStepPreventOrEliminate:null}]}))});
 function run(p:ReturnType<typeof plan>,details:Record<string,string>,term?:string,area?:string){
  const input=eventSchema.parse({productId:'z',stepId:'',hazardId:'',summary:'独立核查',date:'',term,area,kinds:[area?'change':term?'information':'failure'],details});

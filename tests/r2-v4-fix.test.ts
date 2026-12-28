@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {screenPlan} from '../src/lib/professionalEngine';
-import {stepClass} from '../src/lib/qKnowledge';
+import {screenPlan} from '../src/modules/professional/professionalEngine';
+import {stepClass} from '../src/modules/screening/qKnowledge';
 function run(names:string[],raw:string[],use='即食',category='其他',routes:unknown[]=[]){
  const p={id:'p',foodCategory:category,foodSubcategory:null,intendedUse:use,qualityContext:{use,routes,evidence:[]},ingredients:raw.map((name,i)=>({name,id:String(i),isAllergen:false})),processSteps:names.map((name,i)=>({name,id:String(i),hazards:[]}))};
  const before=structuredClone(p); const out=screenPlan([p])[0].steps;assert.deepEqual(p,before);return out;

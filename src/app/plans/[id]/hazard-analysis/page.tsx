@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 import ProductSelector from "@/components/ProductSelector";
 import GuidancePanel from "@/components/GuidancePanel";
-import type { HazardTypeKey } from '@/lib/hazardLibrary';
-import type { Screening } from '@/lib/professionalEngine';
+import type { HazardTypeKey } from '@/domain/hazard/hazardLibrary';
+import type { Screening } from '@/modules/professional/professionalEngine';
 
 interface MechanismSuggestionMeta {
   engineVersion?: string;
@@ -66,7 +66,7 @@ interface ProductData {
 }
 
 const HAZARD_TYPES: HazardTypeKey[] = ["BIOLOGICAL", "CHEMICAL", "PHYSICAL", "RADIOLOGICAL"];
-import { severityLabels, likelihoodLabels, significanceLabels, matrixSignificanceOrPending } from '@/lib/planAssessment';
+import { severityLabels, likelihoodLabels, significanceLabels, matrixSignificanceOrPending } from '@/domain/screening/planAssessment';
 const SEVERITIES = Object.keys(severityLabels);
 const LIKELIHOODS = Object.keys(likelihoodLabels);
 

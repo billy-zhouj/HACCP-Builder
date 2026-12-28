@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import {useEffect,useState} from 'react';
-import {analyzeEvent,compareRecord,changeAreas,causes,fields,triggers,visibleFields,type ReanalysisInput,type EventReport} from '@/lib/reanalysis';
+import {analyzeEvent,compareRecord,changeAreas,causes,fields,triggers,visibleFields,type ReanalysisInput,type EventReport} from '@/modules/reanalysis/reanalysis';
 
 type Products=Parameters<typeof analyzeEvent>[1];
 type Entry={id:string;createdAt:string;input:ReanalysisInput;report:EventReport};

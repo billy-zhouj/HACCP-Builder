@@ -1,6 +1,6 @@
 // node -r tsx/cjs benchmark/r2v/v4-review.cjs
 const fs=require('node:fs'),assert=require('node:assert/strict'),path=require('node:path');
-const {screenPlan}=require('../../src/lib/professionalEngine.ts');
+const {screenPlan}=require('../../src/modules/professional/professionalEngine.ts');
 const runs=require('./v4-output/results.json');
 const summary=runs.map(r=>{
  const copy=structuredClone(r.blank);copy.processSteps[0].name='收货（原料接收）';

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { createPlanRevisionSnapshot } from "../src/lib/planRevisions";
+import { createPlanRevisionSnapshot } from "../src/modules/plans/planRevisions";
 
 test("T02 计划修订以追加快照保存当前流程，不改写旧修订和原计划记录", async () => {
   let sequence = 0;

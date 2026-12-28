@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser, getOwnedProduct } from "@/lib/session";
-import { db } from "@/lib/db";
-import { apiHandler } from "@/lib/apiHandler";
+import { getCurrentUser, getOwnedProduct } from "@/infra/session";
+import { db } from "@/infra/db";
+import { apiHandler } from "@/infra/apiHandler";
 
 // Preliminary Step 5: on-site confirmation that the flow diagram (this
 // product's ProcessStep list) matches actual practice. Folded onto Product

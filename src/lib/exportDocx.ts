@@ -30,15 +30,15 @@ import type {
   HaccpTeamMember,
 } from "@prisma/client";
 import type { FacilityProfile } from "@/types";
-import { getTemplate } from "@/lib/sopTemplates";
-import { SOP_CATALOG } from "@/lib/sopCatalog";
+import { getTemplate } from "@/domain/sop/sopTemplates";
+import { SOP_CATALOG } from "@/domain/sop/sopCatalog";
 
 const SOP_EXPORT_ORDER = new Map(SOP_CATALOG.map((m, i) => [m.key, i]));
 function byCatalogOrder<T extends { templateKey: string }>(a: T, b: T): number {
   return (SOP_EXPORT_ORDER.get(a.templateKey) ?? 9999) - (SOP_EXPORT_ORDER.get(b.templateKey) ?? 9999);
 }
-import { evaluateDecisionTree, controlLabels, toAnswers } from "@/lib/ccpDecisionTree";
-import { parseFacilityProfilePartial } from "@/lib/safeJsonParse";
+import { evaluateDecisionTree, controlLabels, toAnswers } from "@/domain/ccp/ccpDecisionTree";
+import { parseFacilityProfilePartial } from "@/shared/safeJsonParse";
 
 type PlanWithRelations = Plan & {
   products: (Product & {
@@ -291,9 +291,9 @@ const PRODUCT_INGREDIENTS_NOTES = `**填写说明**
 - 本表与后续危害识别表（Form 5/6/7）和危害分析衔接：此处标注的每一种危害，都必须在危害识别表中逐一分析。
 - 过敏原按 **C**（化学危害）标注；本导出已根据配方中的过敏原标记自动标注为「C（过敏原：…）」，其余物料请在危害分析后补全。`;
 
-import { assessmentLabel } from './planAssessment';
+import { assessmentLabel } from '@/domain/screening/planAssessment';
 
-import { controlWarnings, criterionFor, includeControl, legacyMonitoring, modeFor, modeNames, tasksFor } from './planControls';
+import { controlWarnings, criterionFor, includeControl, legacyMonitoring, modeFor, modeNames, tasksFor } from '@/domain/screening/planControls';
 function controlMeasureText(h: Hazard): string {
   return h.controlMethod?.trim() || (h.significance === 'NO' ? '未填写' : '措施待补充');
 }

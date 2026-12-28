@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser, getOwnedProduct } from "@/lib/session";
-import { db } from "@/lib/db";
-import { apiHandler } from "@/lib/apiHandler";
+import { getCurrentUser, getOwnedProduct } from "@/infra/session";
+import { db } from "@/infra/db";
+import { apiHandler } from "@/infra/apiHandler";
 
 async function getOwnedIngredient(planId: string, productId: string, ingredientId: string, userId: string) {
   const product = await getOwnedProduct(planId, productId, userId);

@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
-import { safeCallbackUrl } from "@/lib/authRedirect";
+import { safeCallbackUrl } from "@/shared/authRedirect";
 
 // Session-gating for the wizard/dashboard, plus a lightweight rate limit on
 // the auth-related endpoints (login attempts and account creation).

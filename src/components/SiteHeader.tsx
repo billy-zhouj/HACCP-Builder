@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { authOptions } from "@/infra/auth";
 import SignOutButton from "@/components/SignOutButton";
 
 export default async function SiteHeader() {

@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import type { RecallContactData, MockRecallRecordData } from "@/types";
 import { SUGGESTED_RECALL_ROLES } from "@/types";
 import TemplateDocsEditor, { type GeneratedSop } from "@/components/TemplateDocsEditor";
-import { SOP_TEMPLATES } from "@/lib/sopTemplates";
+import { SOP_TEMPLATES } from "@/domain/sop/sopTemplates";
 import GuidancePanel from "@/components/GuidancePanel";
 
 const AVAILABLE = SOP_TEMPLATES.filter((t) => t.category === "recall").map((t) => ({ key: t.key, title: t.title, category: t.category }));

@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import manifest from "../benchmark/samples/manifest.json";
 import JSZip from "jszip";
 import { fields, guard, limit, parsePlan, record, register, transcribe } from "../src/lib/planImport";
-import { inventory, inventoryQuery } from "../src/lib/legacyInventory";
+import { inventory, inventoryQuery } from "../src/modules/imports/legacyInventory";
 
 const base = __dirname + "/../benchmark/samples/";
 const file = (id: string) => {

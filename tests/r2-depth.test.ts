@@ -1,9 +1,9 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {screenPlan} from '../src/lib/professionalEngine';
-import {scopeSchema} from '../src/lib/screenContext';
-import {analyzeEvent,compareRecord,eventSchema,type ReanalysisInput} from '../src/lib/reanalysis';
+import {screenPlan} from '../src/modules/professional/professionalEngine';
+import {scopeSchema} from '../src/domain/screening/screenContext';
+import {analyzeEvent,compareRecord,eventSchema,type ReanalysisInput} from '../src/modules/reanalysis/reanalysis';
 const product={id:'p',name:'产品甲',foodCategory:null,foodSubcategory:null,intendedUse:'即食',ingredients:[{id:'i',name:'核桃',isAllergen:false}],processSteps:['原料验收','加热/热处理','混合/调配','包装'].map((name,i)=>({id:String(i),name,hazards:[]}))};
 const view=screenPlan([product],{market:'中国境内',regime:'FSIS',asOf:'2099-01-01'},[{templateKey:'sanitation',title:'清洁程序',isCustom:false}])[0];
 test('境内筛查不套用美国范围，越界日期不认定版本',()=>{

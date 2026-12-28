@@ -4,9 +4,9 @@ import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import type { PrismaClient } from "@prisma/client";
 import { z } from "zod";
-import { convertDocToDocx, type LegacyDocConversion } from "./legacyDocConverter";
-import { guard } from "./planImport";
-import { getStudyRevision, getWritableStudyRevision, lockDraft, StudySetupError } from "./studySetup";
+import { convertDocToDocx, type LegacyDocConversion } from "@/modules/imports/legacyDocConverter";
+import { guard } from "@/lib/planImport";
+import { getStudyRevision, getWritableStudyRevision, lockDraft, StudySetupError } from "@/lib/studySetup";
 import {
   fileExtension,
   isSupportedStudyUpload,
@@ -14,7 +14,7 @@ import {
   parseStudyFile,
   parserForFile,
   type StudyParseResult,
-} from "./studyParsers";
+} from "@/lib/studyParsers";
 
 export type StudyUploadFile = {
   name: string;

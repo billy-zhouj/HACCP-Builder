@@ -1,10 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyPackagingScreening } from '../src/lib/packagingHazards';
-import { candidateConceptKey, conceptCode } from '../src/lib/hazardConcept';
-import { resolveCandidateAccept } from '../src/lib/candidateAccept';
-import { screenPlan } from '../src/lib/professionalEngine';
-import type { HazardTypeKey } from '../src/lib/hazardLibrary';
+import { applyPackagingScreening } from '../src/modules/screening/packagingHazards';
+import { candidateConceptKey, conceptCode } from '../src/modules/screening/hazardConcept';
+import { resolveCandidateAccept } from '../src/modules/screening/candidateAccept';
+import { screenPlan } from '../src/modules/professional/professionalEngine';
+import type { HazardTypeKey } from '../src/domain/hazard/hazardLibrary';
 
 type HazardSeed = { type: HazardTypeKey; description: string; originFacts?: unknown };
 function makeProduct(steps: string[], packagingType = '食品级复合膜袋/卷膜；食品级金属罐（马口铁罐）', seeds: Record<string, HazardSeed[]> = {}) {

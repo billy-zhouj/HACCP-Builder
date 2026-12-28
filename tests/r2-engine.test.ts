@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {screenProduct,reviewEvidence} from '../src/lib/professionalEngine';
+import {screenProduct,reviewEvidence} from '../src/modules/professional/professionalEngine';
 import type {Context} from '../src/lib/m0b';
 const product={id:'p',foodCategory:null,foodSubcategory:null,ingredients:[{id:'i',name:'花生',isAllergen:true}],processSteps:[{id:'s',name:'原料验收',hazards:[]}]};
 const report=screenProduct(product);

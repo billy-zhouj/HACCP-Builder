@@ -3,9 +3,9 @@
 import { useEffect, useState } from "react";
 import ProductSelector from "@/components/ProductSelector";
 import DecisionTreeGuide from "@/components/DecisionTreeGuide";
-import { evaluateDecisionTree, controlLabels, toAnswers, describeAnswerPath, type DecisionTreeAnswers } from "@/lib/ccpDecisionTree";
+import { evaluateDecisionTree, controlLabels, toAnswers, describeAnswerPath, type DecisionTreeAnswers } from "@/domain/ccp/ccpDecisionTree";
 
-import { modeFor, modeNames } from '@/lib/planControls';
+import { modeFor, modeNames } from '@/domain/screening/planControls';
 interface Hazard {
   managementMode: string;
   id: string;

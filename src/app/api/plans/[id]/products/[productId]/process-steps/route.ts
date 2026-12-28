@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser, getOwnedProduct } from "@/lib/session";
-import { db } from "@/lib/db";
-import { suggestHazardsForStep, suggestHazardsForReceiving, suggestAllergenHazardsForStep, isReceivingStepName } from "@/lib/hazardLibrary";
-import { apiHandler } from "@/lib/apiHandler";
-import { computeInsertFlow, type InsertFlowOptions } from "@/lib/flowStructure";
-import { saveFlowInTx } from "@/lib/flowStructureService";
+import { getCurrentUser, getOwnedProduct } from "@/infra/session";
+import { db } from "@/infra/db";
+import { suggestHazardsForStep, suggestHazardsForReceiving, suggestAllergenHazardsForStep, isReceivingStepName } from "@/domain/hazard/hazardLibrary";
+import { apiHandler } from "@/infra/apiHandler";
+import { computeInsertFlow, type InsertFlowOptions } from "@/modules/plans/flowStructure";
+import { saveFlowInTx } from "@/modules/plans/flowStructureService";
 
 function badRequest(msg: string) {
   return NextResponse.json({ error: msg }, { status: 400 });

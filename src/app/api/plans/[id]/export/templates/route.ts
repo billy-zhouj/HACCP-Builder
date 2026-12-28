@@ -1,10 +1,10 @@
 import { NextResponse } from 'next/server';
-import { getCurrentUser } from '@/lib/session';
-import { getAccessiblePlan } from '@/lib/access';
-import { db } from '@/lib/db';
+import { getCurrentUser } from '@/infra/session';
+import { getAccessiblePlan } from '@/modules/auth/access';
+import { db } from '@/infra/db';
 import { buildSupportTemplatesDocx } from '@/lib/exportSupportTemplatesDocx';
-import { parseFacilityProfilePartial } from '@/lib/safeJsonParse';
-import { apiHandler } from '@/lib/apiHandler';
+import { parseFacilityProfilePartial } from '@/shared/safeJsonParse';
+import { apiHandler } from '@/infra/apiHandler';
 
 const MAX_TOTAL_CONTENT_CHARS = 3_000_000;
 

@@ -1,9 +1,9 @@
 import Link from 'next/link';
-import {getCurrentUser} from '@/lib/session';
+import {getCurrentUser} from '@/infra/session';
 import {redirect} from 'next/navigation';
-import {db} from '@/lib/db';
-import {listAccessiblePlanIds} from '@/lib/access';
-import {intents,isIntent} from '@/lib/planIntent';
+import {db} from '@/infra/db';
+import {listAccessiblePlanIds} from '@/modules/auth/access';
+import {intents,isIntent} from '@/domain/plan/planIntent';
 import PlanActions from '@/components/PlanActions';
 
 export const metadata={title:'工作台'};

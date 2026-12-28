@@ -7,8 +7,8 @@ import {
   computeMoveFlow,
   computeRelink,
   normalizeFlow,
-} from '../src/lib/flowStructure';
-import { qualitySchema, validLinks } from '../src/lib/qualityContext';
+} from '../src/modules/plans/flowStructure';
+import { qualitySchema, validLinks } from '../src/modules/screening/qualityContext';
 
 const ingIds = ['ing-fresh', 'ing-tencha'];
 

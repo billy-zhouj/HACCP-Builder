@@ -1,11 +1,11 @@
 // Repository root: node -r tsx/cjs benchmark/r2v/v4-run.cjs
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {screenPlan}=require('../../src/lib/professionalEngine.ts');
-const {qualitySchema,validLinks}=require('../../src/lib/qualityContext.ts');
+const {screenPlan}=require('../../src/modules/professional/professionalEngine.ts');
+const {qualitySchema,validLinks}=require('../../src/modules/screening/qualityContext.ts');
 const {buildPlanDocx}=require('../../src/lib/exportDocx.ts');
 const {parseEnterpriseFile}=require('../../src/lib/enterpriseParse.ts');
-const {controlWarnings,controlSchema}=require('../../src/lib/planControls.ts');
-const {assessmentSchema}=require('../../src/lib/planAssessment.ts');
+const {controlWarnings,controlSchema}=require('../../src/domain/screening/planControls.ts');
+const {assessmentSchema}=require('../../src/domain/screening/planAssessment.ts');
 const dir=path.join(__dirname,process.argv.includes('--fix')?'v4-fix-output':'v4-output');fs.mkdirSync(dir,{recursive:true});
 const screen=p=>screenPlan([p])[0].steps;
 const labels=s=>s.candidates.map(c=>c.description);

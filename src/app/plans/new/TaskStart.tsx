@@ -12,7 +12,7 @@ type OrganizationOption = {
   memberships: { id: string; role: string; siteId: string | null }[];
 };
 
-import {intents,type Intent} from '@/lib/planIntent';
+import {intents,type Intent} from '@/domain/plan/planIntent';
 type Base={id:string;name:string;organizationId:string|null;siteId:string|null;taskMode:string|null};
 export function TaskStart({mode}:{mode:Intent}) {
   const task=intents[mode];

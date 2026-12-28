@@ -16,9 +16,9 @@ import {
   PageOrientation,
   SectionType,
 } from 'docx';
-import { TEMPLATE_DISCLAIMER } from './haccpPlanExtras';
-import { sortByCatalogOrder } from './sopCatalog';
-import { markdownToBlocks, type ListCounter, type MdNumberingConfig } from './exportDocx';
+import { TEMPLATE_DISCLAIMER } from '@/domain/plan/haccpPlanExtras';
+import { sortByCatalogOrder } from '@/domain/sop/sopCatalog';
+import { markdownToBlocks, type ListCounter, type MdNumberingConfig } from '@/lib/exportDocx';
 
 export interface SupportSopItem {
   id: string;

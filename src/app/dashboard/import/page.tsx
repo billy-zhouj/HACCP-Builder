@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import {importAdvice} from '@/lib/importAdvice';
+import {importAdvice} from '@/modules/imports/importAdvice';
 import Link from "next/link";
-import ControlPanel from './ControlPanel';
-import { fields, limit, parsePlan, type Source } from "../../../lib/planImport";
+import ControlPanel from '@/app/dashboard/import/ControlPanel';
+import { fields, limit, parsePlan, type Source } from "@/lib/planImport";
 
 const input = "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm";
 const action = "rounded-md bg-brand-700 px-4 py-2 text-sm text-white disabled:opacity-40";

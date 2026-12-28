@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { apiHandler } from "./apiHandler";
-import { StudySetupError } from "./studySetup";
+import { apiHandler } from "@/infra/apiHandler";
+import { StudySetupError } from "@/lib/studySetup";
 
 export function studyApiHandler<TArgs extends unknown[]>(
   fn: (...args: TArgs) => Promise<NextResponse | Response>,

@@ -27,9 +27,9 @@
  */
 import { describe, it } from "node:test";
 import assert from "node:assert/strict";
-import { SOP_TEMPLATES, type SopRenderContext } from "@/lib/sopTemplates";
-import { SOP_CATALOG, SOP_GROUPS, getSopMeta, groupTemplates } from "@/lib/sopCatalog";
-import { parseMarkdown, type MdBlock, type ListCounter } from "@/lib/exportDocx";
+import { SOP_TEMPLATES, type SopRenderContext } from "@/domain/sop/sopTemplates";
+import { SOP_CATALOG, SOP_GROUPS, getSopMeta, groupTemplates } from "@/domain/sop/sopCatalog";
+import { parseMarkdown, type MdBlock, type ListCounter } from "../src/lib/exportDocx";
 
 const CATEGORIES = ["gmp", "food_safety", "recall"] as const;
 

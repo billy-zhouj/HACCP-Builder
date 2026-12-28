@@ -7,8 +7,8 @@ import {
   matrixSignificance,
   type SeverityKey,
   type LikelihoodKey,
-} from '../src/lib/significanceEngine';
-import { buildStepContexts, classifyStepRole } from '../src/lib/significanceContext';
+} from '../src/modules/screening/significanceEngine';
+import { buildStepContexts, classifyStepRole } from '../src/modules/screening/significanceContext';
 import { refer } from '../src/lib/controlReferral';
 
 const SEV: SeverityKey[] = ['LOW', 'MODERATE', 'HIGH', 'SEVERE'];

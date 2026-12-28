@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser, getOwnedPlan } from "@/lib/session";
-import { getAccessiblePlan } from "@/lib/access";
-import { db } from "@/lib/db";
-import { apiHandler } from "@/lib/apiHandler";
-import { scopeSchema } from '@/lib/screenContext';
-import { parseFacilityProfile, parseFacilityProfilePartial } from "@/lib/safeJsonParse";
-import { mergeHaccpPlanDocExtras, readHaccpPlanDocExtras } from "@/lib/haccpPlanExtras";
+import { getCurrentUser, getOwnedPlan } from "@/infra/session";
+import { getAccessiblePlan } from "@/modules/auth/access";
+import { db } from "@/infra/db";
+import { apiHandler } from "@/infra/apiHandler";
+import { scopeSchema } from '@/domain/screening/screenContext';
+import { parseFacilityProfile, parseFacilityProfilePartial } from "@/shared/safeJsonParse";
+import { mergeHaccpPlanDocExtras, readHaccpPlanDocExtras } from "@/domain/plan/haccpPlanExtras";
 
 export const GET = apiHandler(async (req: Request, { params }: { params: { id: string } }) => {
   const user = await getCurrentUser();
@@ -45,7 +45,7 @@ export const GET = apiHandler(async (req: Request, { params }: { params: { id: s
   if (!plan) return NextResponse.json({ error: "未找到" }, { status: 404 });
 
   const facilityProfile=parseFacilityProfile(plan.facilityProfile);
-  const reports=screening ? await (await import('@/lib/screeningService')).screenProductsWithPlanContext(plan.products, plan.id, plan.facilityProfile) : undefined;
+  const reports=screening ? await (await import('@/modules/screening/screeningService')).screenProductsWithPlanContext(plan.products, plan.id, plan.facilityProfile) : undefined;
   return NextResponse.json({
     ...plan, screening:reports,
     facilityProfile,

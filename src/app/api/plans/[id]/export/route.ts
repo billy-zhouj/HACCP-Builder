@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/session";
-import { getAccessiblePlan } from "@/lib/access";
-import { db } from "@/lib/db";
+import { getCurrentUser } from "@/infra/session";
+import { getAccessiblePlan } from "@/modules/auth/access";
+import { db } from "@/infra/db";
 import { buildPlanDocx } from "@/lib/exportDocx";
 import { buildHaccpPlanDocx } from "@/lib/exportHaccpPlanDocx";
-import { apiHandler } from "@/lib/apiHandler";
-import { parseFacilityProfilePartial } from "@/lib/safeJsonParse";
+import { apiHandler } from "@/infra/apiHandler";
+import { parseFacilityProfilePartial } from "@/shared/safeJsonParse";
 
 // Size guard for DOCX export. buildPlanDocx holds the entire document tree
 // (one Paragraph/TableCell object per hazard, rendered across three worksheet

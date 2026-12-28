@@ -4,8 +4,8 @@ import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
-import { intents } from "@/lib/planIntent";
-import { safeCallbackUrl, withCallback } from "@/lib/authRedirect";
+import { intents } from "@/domain/plan/planIntent";
+import { safeCallbackUrl, withCallback } from "@/shared/authRedirect";
 
 export default function AuthPanel({ initialTab }: { initialTab: "login" | "register" }) {
   const router = useRouter();

@@ -2,12 +2,12 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {parseEvidence,extractEvidence} from '../src/lib/professional/facts/documents';
-import {initialDraft,taskProjection} from '../src/lib/professional/facts/initialDraft';
-import {separateInformation,inputDigestOf} from '../src/lib/professional/facts/infoIdentity';
+import {parseEvidence,extractEvidence} from '../src/modules/professional/facts/documents';
+import {initialDraft,taskProjection} from '../src/modules/professional/facts/initialDraft';
+import {separateInformation,inputDigestOf} from '../src/modules/professional/facts/infoIdentity';
 import type {StudyParsedAnchor} from '../src/lib/studyParsers';
-import {safeCallbackUrl,withCallback} from '../src/lib/authRedirect';
-import {buildPrefill} from '../src/lib/professional/facts/prefill';
+import {safeCallbackUrl,withCallback} from '../src/shared/authRedirect';
+import {buildPrefill} from '../src/modules/professional/facts/prefill';
 
 const scope={tenant:'local',enterprise:'local',plan:'b2-plan'};
 function anchor(at:string,raw:string,hold:string|null=null):StudyParsedAnchor{

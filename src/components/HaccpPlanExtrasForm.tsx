@@ -9,8 +9,8 @@ import {
   type MaterialSpecFields,
   type ProductSpecFields,
   type MemberMetaFields,
-} from "@/lib/haccpPlanExtras";
-import { modeFor, type ControlFields } from "@/lib/planControls";
+} from "@/domain/plan/haccpPlanExtras";
+import { modeFor, type ControlFields } from "@/domain/screening/planControls";
 
 interface FormHazard {
   id: string;

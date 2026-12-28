@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { purgeExpiredPlans } from "@/lib/retention";
+import { purgeExpiredPlans } from "@/modules/plans/retention";
 
 // Scheduled retention-purge endpoint. Not session-authenticated (no human user
 // invokes it) — protected by a shared secret so only the configured scheduler

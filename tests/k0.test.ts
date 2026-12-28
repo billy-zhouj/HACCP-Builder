@@ -1,8 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
-import {bindSource,projectWithEvidence,resolveK0,type EvidenceBatch} from '../src/lib/professional/facts/k0';
-import {project} from '../src/lib/professional/facts';
+import {bindSource,projectWithEvidence,resolveK0,type EvidenceBatch} from '../src/modules/professional/facts/k0';
+import {project} from '../src/modules/professional/facts';
 const ctx={tenant:'t',enterprise:'e',plan:'plan',scenario:'base',product:'p'};
 const p={name:'样品',id:'p',ingredients:[],processSteps:[]};
 function fixture(document='a',value='袋装'):EvidenceBatch{

@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser } from "@/lib/session";
-import { stripe, STRIPE_ENABLED, PRICE_STORAGE_SUBSCRIPTION } from "@/lib/stripe";
-import { apiHandler } from "@/lib/apiHandler";
+import { getCurrentUser } from "@/infra/session";
+import { stripe, STRIPE_ENABLED, PRICE_STORAGE_SUBSCRIPTION } from "@/infra/stripe";
+import { apiHandler } from "@/infra/apiHandler";
 
 /**
  * Creates a Stripe Checkout session for extended cloud storage subscription:

@@ -12,7 +12,7 @@ import {
   PLAN_CREATE_ROLES,
   listActiveMemberships,
   type ActiveMembership,
-} from "./access";
+} from "@/modules/auth/access";
 
 export class StudySetupError extends Error {
   constructor(

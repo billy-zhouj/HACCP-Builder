@@ -18,16 +18,16 @@ import {
   SectionType,
   HeightRule,
 } from 'docx';
-import type { HaccpPlanSource } from './haccpPlanModel';
-import { buildHaccpPlanModel, type KeyValueTableModel } from './haccpPlanModel';
+import type { HaccpPlanSource } from '@/domain/plan/haccpPlanModel';
+import { buildHaccpPlanModel, type KeyValueTableModel } from '@/domain/plan/haccpPlanModel';
 import {
   TEMPLATE_DISCLAIMER,
-} from './haccpPlanExtras';
+} from '@/domain/plan/haccpPlanExtras';
 import {
   CORRECTIVE_ACTION_PROCEDURE_MD,
   CCP_VERIFICATION_PROCEDURE_MD,
-} from './haccpPlanProcedures';
-import { markdownToBlocks, type ListCounter, type MdNumberingConfig } from './exportDocx';
+} from '@/domain/plan/haccpPlanProcedures';
+import { markdownToBlocks, type ListCounter, type MdNumberingConfig } from '@/lib/exportDocx';
 
 const PORTRAIT_W = 9638;  // A4 纵向 11906 - 2×1134
 const LANDSCAPE_W = 15138; // A4 横向 16838 - 2×850

@@ -1,7 +1,7 @@
 // tsx --env-file=.env benchmark/r2v/v7-postgres.cjs
 const {PrismaClient}=require('@prisma/client'),assert=require('node:assert/strict');
 const {randomUUID}=require('node:crypto');
-const {eventSchema,analyzeEvent,compareRecord}=require('../../src/lib/reanalysis.ts');
+const {eventSchema,analyzeEvent,compareRecord}=require('../../src/modules/reanalysis/reanalysis.ts');
 const url=new URL(process.env.DATABASE_URL);
 assert.equal(url.hostname,'localhost');assert.equal(url.pathname,'/haccp_builder');
 const db=new PrismaClient(),rollback=new Error('rollback-v7'),email=randomUUID()+'@example.test';

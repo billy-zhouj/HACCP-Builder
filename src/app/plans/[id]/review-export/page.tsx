@@ -3,10 +3,10 @@
 import { useEffect, useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 
-import { evaluateDecisionTree, toAnswers } from "@/lib/ccpDecisionTree";
-import { controlWarnings, modeFor, modeNames, type ControlFields } from "@/lib/planControls";
+import { evaluateDecisionTree, toAnswers } from "@/domain/ccp/ccpDecisionTree";
+import { controlWarnings, modeFor, modeNames, type ControlFields } from "@/domain/screening/planControls";
 import HaccpPlanExtrasForm from "@/components/HaccpPlanExtrasForm";
-import { TEMPLATE_DISCLAIMER } from "@/lib/haccpPlanExtras";
+import { TEMPLATE_DISCLAIMER } from "@/domain/plan/haccpPlanExtras";
 
 interface PlanSummary {
   id: string;

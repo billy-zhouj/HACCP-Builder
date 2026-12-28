@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser, getOwnedProcessStep } from "@/lib/session";
-import { db } from "@/lib/db";
-import { apiHandler } from "@/lib/apiHandler";
-import { computeDeleteFlow, computeMoveFlow, computeRelink, type MoveSpec } from "@/lib/flowStructure";
-import { saveFlowInTx } from "@/lib/flowStructureService";
+import { getCurrentUser, getOwnedProcessStep } from "@/infra/session";
+import { db } from "@/infra/db";
+import { apiHandler } from "@/infra/apiHandler";
+import { computeDeleteFlow, computeMoveFlow, computeRelink, type MoveSpec } from "@/modules/plans/flowStructure";
+import { saveFlowInTx } from "@/modules/plans/flowStructureService";
 
 function badRequest(msg: string) {
   return NextResponse.json({ error: msg }, { status: 400 });

@@ -1,10 +1,10 @@
 // Run with tsx --test benchmark/r2v/v6.test.cjs. Simulations, not a release approval.
 const {test}=require('node:test'),assert=require('node:assert/strict');
-const {screenPlan}=require('../../src/lib/professionalEngine.ts');
+const {screenPlan}=require('../../src/modules/professional/professionalEngine.ts');
 const {buildPlanDocx}=require('../../src/lib/exportDocx.ts');
 const {parseEnterpriseFile}=require('../../src/lib/enterpriseParse.ts');
-const {importAdvice}=require('../../src/lib/importAdvice.ts');
-const {analyzeEvent,compareRecord,eventSchema}=require('../../src/lib/reanalysis.ts');
+const {importAdvice}=require('../../src/modules/imports/importAdvice.ts');
+const {analyzeEvent,compareRecord,eventSchema}=require('../../src/modules/reanalysis/reanalysis.ts');
 const base=require('./v4-fix-output/results.json'),events=require('./v5-results.json').rows;
 // One-based step positions with relevant existing rows. Other targets require step-only review.
 const relevant={A1:[2],A2:[1,2,7],A3:[1],A4:[5],B1:[5,6],B2:[1],B3:[5,6],B4:[4],C1:[3,4,5],C2:[1],C3:[1],C4:[4],D1:[3,4],D2:[1],D3:[2],D4:[7],E1:[5,6],E2:[1],E3:[1],E4:[2],F1:[5,6],F2:[1],F3:[1],F4:[6]};

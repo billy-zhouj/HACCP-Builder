@@ -1,7 +1,7 @@
 // node --require tsx/cjs benchmark/r3/c5-replay.cjs <pdf> <converted F03 docx> <converted F04 docx>
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');
-const {parseEvidence}=require('../../src/lib/professional/facts/documents');
-const {resolveK0}=require('../../src/lib/professional/facts/k0');
+const {parseEvidence}=require('../../src/modules/professional/facts/documents');
+const {resolveK0}=require('../../src/modules/professional/facts/k0');
 const frozen=require('./private/four-v1/input.json');
 const [, ,pdf,doc3,doc4]=process.argv;
 assert.ok(pdf&&doc3&&doc4,'需指定 PDF、F03 和 F04 转换副本');
@@ -12,7 +12,7 @@ function diff(actual,expected){
   return {matched:expected.length-pending.length,expected:expected.length,extra:extra.length};
 }
 (async()=>{
- const {initialDraft}=require('../../src/lib/professional/facts/initialDraft');
+ const {initialDraft}=require('../../src/modules/professional/facts/initialDraft');
  const scope={tenant:'local',enterprise:'demo',plan:'trial'},inputs={};
  for(const [id,file] of Object.entries({F02:pdf,F03:doc3,F04:doc4,F05:path.join(__dirname,'private/c-v1/F05.docx'),F06:path.join(__dirname,'private/c-v1/F06.docx')})){
   const ctx={tenant:'local',enterprise:'demo',plan:'trial',product:'demo'};

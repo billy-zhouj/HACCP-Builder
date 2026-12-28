@@ -1,2 +1,2 @@
-import {TaskStart} from '../new/TaskStart';
+import {TaskStart} from '@/app/plans/new/TaskStart';
 export default function ReviewPage(){return <TaskStart mode="REVIEW"/>;}

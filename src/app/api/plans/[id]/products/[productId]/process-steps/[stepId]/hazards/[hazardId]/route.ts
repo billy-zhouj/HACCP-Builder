@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser, getOwnedProcessStep } from "@/lib/session";
-import { db } from "@/lib/db";
-import { evaluateDecisionTree, type DecisionTreeAnswers } from "@/lib/ccpDecisionTree";
-import { apiHandler } from "@/lib/apiHandler";
+import { getCurrentUser, getOwnedProcessStep } from "@/infra/session";
+import { db } from "@/infra/db";
+import { evaluateDecisionTree, type DecisionTreeAnswers } from "@/domain/ccp/ccpDecisionTree";
+import { apiHandler } from "@/infra/apiHandler";
 
 async function getOwnedHazard(
   planId: string,
@@ -16,8 +16,8 @@ async function getOwnedHazard(
   return db.hazard.findFirst({ where: { id: hazardId, processStepId: step.id } });
 }
 
-import { controlSchema } from '@/lib/planControls';
-import { assessmentSchema, manualSlAssessmentPatch } from '@/lib/planAssessment';
+import { controlSchema } from '@/domain/screening/planControls';
+import { assessmentSchema, manualSlAssessmentPatch } from '@/domain/screening/planAssessment';
 
 const STRING_FIELDS = [
   "type",
@@ -55,8 +55,8 @@ export const PATCH = apiHandler(async (
 
   // Mechanism-based suggestion (pure rules + this product's route graph; no reference document).
   if (body && typeof body === 'object' && body.applyMechanismSuggestion === true) {
-    const { buildStepContexts } = await import('@/lib/significanceContext');
-    const { assessHazardSignificance } = await import('@/lib/significanceEngine');
+    const { buildStepContexts } = await import('@/modules/screening/significanceContext');
+    const { assessHazardSignificance } = await import('@/modules/screening/significanceEngine');
     const product = await db.product.findUniqueOrThrow({
       where: { id: params.productId },
       include: {

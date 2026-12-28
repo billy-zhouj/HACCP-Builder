@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { EMPTY_FACILITY_PROFILE, type FacilityProfile } from "@/types";
-import {scopeOptions,scopeSchema} from '@/lib/screenContext';
+import {scopeOptions,scopeSchema} from '@/domain/screening/screenContext';
 import GuidancePanel from "@/components/GuidancePanel";
 import PrefillBar from "@/components/PrefillBar";
 

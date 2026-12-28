@@ -1,9 +1,9 @@
 import type { PrismaClient } from "@prisma/client";
 import { z } from "zod";
-import { getStudyRevision, StudySetupError } from "./studySetup";
-import { snapshotIntegrity } from "./studyFacts";
+import { getStudyRevision, StudySetupError } from "@/lib/studySetup";
+import { snapshotIntegrity } from "@/lib/studyFacts";
 
-import { factContext, proposition, reading } from "./studyGraphModel";
+import { factContext, proposition, reading } from "@/lib/studyGraphModel";
 const source = z.object({
   anchorId: z.string(), at: z.string(), raw: z.string(), batchId: z.string(),
   fileVersionId: z.string().nullable(), fileName: z.string().nullable(), sha256: z.string().nullable(),

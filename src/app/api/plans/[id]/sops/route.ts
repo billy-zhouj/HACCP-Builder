@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
-import { getCurrentUser, getOwnedPlan } from "@/lib/session";
-import { db } from "@/lib/db";
-import { getTemplate } from "@/lib/sopTemplates";
+import { getCurrentUser, getOwnedPlan } from "@/infra/session";
+import { db } from "@/infra/db";
+import { getTemplate } from "@/domain/sop/sopTemplates";
 import { EMPTY_FACILITY_PROFILE, type FacilityProfile } from "@/types";
-import { apiHandler } from "@/lib/apiHandler";
-import { parseFacilityProfile } from "@/lib/safeJsonParse";
+import { apiHandler } from "@/infra/apiHandler";
+import { parseFacilityProfile } from "@/shared/safeJsonParse";
 
 export const POST = apiHandler(async (req: Request, { params }: { params: { id: string } }) => {
   const user = await getCurrentUser();

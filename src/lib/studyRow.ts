@@ -1,4 +1,4 @@
-import {fragments} from './studyFragments';
+import {fragments} from '@/lib/studyFragments';
 // Header paths come from the parser, not from submitted graph commands.
 export type Source = { anchorId:string; fileVersionId:string|null; at:string; raw:string; heading?:string|null; locator?:unknown; batchId?:string; hold?:string|null; contentRole?:string|null };
 export type RowFact = {value:string; context?:{condition?:string;period?:string}; sources:Source[]};

@@ -3,10 +3,10 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const root=path.resolve(__dirname,'../..');process.chdir(root);
 const b=require('./basis.json'),hash=x=>crypto.createHash('sha256').update(x).digest('hex'),basis=hash(fs.readFileSync(path.join(__dirname,'basis.json')));
 const revision=cp.execSync('git rev-parse HEAD').toString().trim();
-const files=['pdfMonitor','planImport','practicalReview','importAdvice','reviewRelations','enterpriseParse','studyParsers'];
-const fingerprint=hash(files.map(f=>hash(fs.readFileSync('src/lib/'+f+'.ts'))).join(':'));
+const files=['src/modules/imports/pdfMonitor.ts','src/lib/planImport.ts','src/domain/screening/practicalReview.ts','src/modules/imports/importAdvice.ts','src/domain/screening/reviewRelations.ts','src/lib/enterpriseParse.ts','src/lib/studyParsers.ts'];
+const fingerprint=hash(files.map(f=>hash(fs.readFileSync(f))).join(':'));
 if(basis!=='29fda6898deeb10c623a0c26d5790cbf657cc8cbf3f0b3e836cd81054e804566')throw Error('baseline changed');
-const {parseEnterpriseFile}=require('../../src/lib/enterpriseParse.ts'),{importAdvice}=require('../../src/lib/importAdvice.ts');
+const {parseEnterpriseFile}=require('../../src/lib/enterpriseParse.ts'),{importAdvice}=require('../../src/modules/imports/importAdvice.ts');
 const save=(name,data)=>fs.writeFileSync(path.join(__dirname,(process.argv.includes('--v7')?'v7-':'q-')+name+'.json'),JSON.stringify({basis,revision,fingerprint,data},(_,v)=>v instanceof Map?Object.fromEntries(v):v,2));
 async function audit(name,bytes){let s=await parseEnterpriseFile(name,bytes);let r=importAdvice({...s,sourceFile:s});return {sha:s.sha256,count:s.anchors.length,issues:s.issues,...r,anchors:s.anchors}}
 async function main(){let out=[];

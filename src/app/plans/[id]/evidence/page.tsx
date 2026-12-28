@@ -1,15 +1,15 @@
 'use client';
 import {useState,useEffect} from 'react';
 
-import type {ContextLine} from '@/lib/professional/facts/structure';
+import type {ContextLine} from '@/modules/professional/facts/structure';
 type Block={locator:string;text:string;context?:ContextLine};
 function describe(c?:ContextLine){return c?[c.role,c.section,c.table,c.row&&`行：${c.row}`,c.column&&`列：${c.column}`,c.headerAt,c.hold].filter(Boolean).join(' · '):'';}
 type Claim={context?:ContextLine;origin?:{method:string;labelAt:string};predicate:string;value:string;quote:string;locator:string;decision?:string;reference:boolean};
-import type {Passage} from '@/lib/professional/facts/passages';
+import type {Passage} from '@/modules/professional/facts/passages';
 type Item={excerpts?:number;stats?:{prompts:number;sections:number;toc:number;tables:number;headers:number;linked:number};id:string;series:string;revision:number;product:string|null;current:boolean;eligible:boolean;count:number;claims:Claim[];source:{title:string;kind:string;sha256:string};status:string;issues:string[]};
-import type {buildObjects} from '@/lib/professional/facts/objects';
-import type {initialDraft} from '@/lib/professional/facts/initialDraft';
-import type {InfoBundle,InfoItem,AssessmentItem} from '@/lib/professional/facts/infoIdentity';
+import type {buildObjects} from '@/modules/professional/facts/objects';
+import type {initialDraft} from '@/modules/professional/facts/initialDraft';
+import type {InfoBundle,InfoItem,AssessmentItem} from '@/modules/professional/facts/infoIdentity';
 type Draft=ReturnType<typeof initialDraft>;
 type SavedRow={id:string;subject:string;conclusion:string;inputDigest:string;createdAt:string;stale:boolean;engine:string};
 function InfoPanel({info,mode,writable,planId,run}:{info:InfoBundle;mode:Intent;writable:boolean;planId:string;run:(fn:()=>Promise<void>)=>Promise<void>}){
@@ -113,7 +113,7 @@ function DraftPanel({draft}:{draft:Draft}){
   </details>)}
  </section>;
 }
-import {intents,type Intent} from '@/lib/planIntent';
+import {intents,type Intent} from '@/domain/plan/planIntent';
 type Data={sources:{source:string;role:string;groups:string[];series:string;revision:number}[];mode:Intent;baseline:null|{name?:string;at?:string;changed?:boolean;products?:number;unavailable?:boolean};draft:Draft|null;info?:InfoBundle;files:Item[];objects:ReturnType<typeof buildObjects>;writable:boolean;checks:{id:string;name:string;questions:string[];suggestions:{field:string;value:string}[]}[]};
 const labels:Record<string,string>={formula:'产品名称及成分',packDescription:'包装描述',labeling:'标签说明',site:'生产地址',departments:'部门范围',productScope:'产品范围',externalProcess:'外部过程',duty:'岗位职责',compound:'复合配料',equipment:'设备设施',flow:'工艺流程',step:'工序',packMaterial:'包装材料',material:'原料名称',link_entry:'运行记录值',link_column:'表单字段',link_requirement:'必填要求',link_procedure:'程序名称',company:'企业名称',documentCode:'文件编号',effectiveDate:'生效日期',controlled:'受控状态',edition:'版本号',address:'企业地址',productName:'产品名称',description:'产品描述',shelfLife:'保质期',storage:'贮存条件',standard:'执行标准',scope:'适用范围',ingredients:'配料描述',manual:'管理手册',template:'参考模板',record:'记录',declaration:'声明候选',plan:'计划',foodCategory:'食品类别',packagingType:'包装方式',intendedConsumer:'消费人群',intendedUse:'预期用途',shelfLifeAndStorage:'保质期及贮存条件',process:'特殊过程',outsourcing:'外包过程',confirm:'已核对原文',dismiss:'已排除',pending:'待核实'};
 function translate(s:string){return s.replace(/foodCategory|packagingType|intendedConsumer|intendedUse|shelfLifeAndStorage/g,k=>labels[k]);}

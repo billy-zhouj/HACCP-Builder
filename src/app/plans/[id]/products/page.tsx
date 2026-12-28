@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { FOOD_CATEGORIES } from "@/lib/foodCategories";
+import { FOOD_CATEGORIES } from "@/domain/hazard/foodCategories";
 
 import FactPreview,{FamilyPreview} from '@/components/FactPreview';
 import PrefillBar from '@/components/PrefillBar';
-import type {Input} from '@/lib/professional/facts';
+import type {Input} from '@/modules/professional/facts';
 
 interface ProductData extends Input {
   id: string;

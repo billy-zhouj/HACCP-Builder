@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto';
-import {monitorHints} from './pdfMonitor';
-import {parseStudyFile} from './studyParsers';
-import {guard, type Source} from './planImport';
+import {monitorHints} from '@/modules/imports/pdfMonitor';
+import {parseStudyFile} from '@/lib/studyParsers';
+import {guard, type Source} from '@/lib/planImport';
 
 export async function parseEnterpriseFile(name:string,bytes:Uint8Array):Promise<Source>{
   const sha256=createHash('sha256').update(bytes).digest('hex');

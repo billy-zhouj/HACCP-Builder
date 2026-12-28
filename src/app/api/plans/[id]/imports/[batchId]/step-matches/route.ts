@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { importApiHandler } from "@/lib/importRoute";
-import { getCurrentUser } from "@/lib/session";
-import { proposeStepMatches } from "@/lib/importPairing";
+import { db } from "@/infra/db";
+import { importApiHandler } from "@/modules/imports/importRoute";
+import { getCurrentUser } from "@/infra/session";
+import { proposeStepMatches } from "@/modules/imports/importPairing";
 
 // (Re)generates PENDING same-name step candidates for this batch. Existing
 // review statuses are preserved and no CONFIRMED link is created here.

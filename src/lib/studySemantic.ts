@@ -1,5 +1,5 @@
 import {z} from 'zod';
-import {cell, type Source} from './studyRow';
+import {cell, type Source} from '@/lib/studyRow';
 import type {Prisma} from '@prisma/client';
 const id=z.string().trim().min(1).max(200);
 const scope=z.object({product:id,route:id,condition:id,period:id}).strict();
@@ -11,7 +11,7 @@ const value=z.discriminatedUnion('kind',[part,binding,chain]);
 const base={key:id,version:z.number().int().positive(),reason:id};
 export const semanticCommand=z.discriminatedUnion('action',[z.object({...base,action:z.literal('PROPOSE'),value}).strict(),z.object({...base,action:z.literal('REVIEW'),approve:z.boolean()}).strict(),z.object({...base,action:z.literal('FREEZE')}).strict()]);
 type Item={version:number,value:z.infer<typeof value>,author:string,reviewer?:string,status:'PENDING'|'APPROVED'|'REJECTED'|'FROZEN'};
-import {StudySetupError} from './studySetup';
+import {StudySetupError} from '@/lib/studySetup';
 function requireThat(ok:unknown,msg:string):asserts ok {if(!ok)throw new StudySetupError(409,'SEMANTIC_CONFLICT',msg);}
 export function semanticView(events:{actor:string,body:unknown}[],sources:Map<string,Source>,final=false){
  const items=new Map<string,Item>();

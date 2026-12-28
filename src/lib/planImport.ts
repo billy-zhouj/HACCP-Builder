@@ -14,7 +14,7 @@ export type Anchor = {
   hold?: string;
   transcription?: { by: string; time: string };
 };
-import {drawingEvidence,type DrawingEvidence} from './professional/facts/drawing';
+import {drawingEvidence,type DrawingEvidence} from '@/modules/professional/facts/drawing';
 export type Source = {
   drawing?:DrawingEvidence;
   name: string;

@@ -1,9 +1,9 @@
 import { NextResponse } from 'next/server';
-import { getCurrentUser } from '@/lib/session';
-import { getAccessiblePlan, listActiveMemberships, membershipAllowsPlan, PLAN_CREATE_ROLES } from '@/lib/access';
-import { apiHandler } from '@/lib/apiHandler';
-import { db } from '@/lib/db';
-import { analyzeEvent,eventSchema } from '@/lib/reanalysis';
+import { getCurrentUser } from '@/infra/session';
+import { getAccessiblePlan, listActiveMemberships, membershipAllowsPlan, PLAN_CREATE_ROLES } from '@/modules/auth/access';
+import { apiHandler } from '@/infra/apiHandler';
+import { db } from '@/infra/db';
+import { analyzeEvent,eventSchema } from '@/modules/reanalysis/reanalysis';
 
 type Params={params:{id:string}};
 async function access(id:string){

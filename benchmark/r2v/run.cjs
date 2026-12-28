@@ -3,7 +3,7 @@ const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypt
 const root=path.resolve(__dirname,'../..');process.chdir(root);
 const b=require('./basis.json'),hash=x=>crypto.createHash('sha256').update(x).digest('hex'),basis=hash(fs.readFileSync(path.join(__dirname,'basis.json')));
 if(cp.execSync('git rev-parse HEAD').toString().trim()!==b.version||cp.execSync('git status --porcelain -- src').length||basis!=='29fda6898deeb10c623a0c26d5790cbf657cc8cbf3f0b3e836cd81054e804566')throw Error('baseline changed');
-const {parseEnterpriseFile}=require('../../src/lib/enterpriseParse.ts'),{importAdvice}=require('../../src/lib/importAdvice.ts');
+const {parseEnterpriseFile}=require('../../src/lib/enterpriseParse.ts'),{importAdvice}=require('../../src/modules/imports/importAdvice.ts');
 const save=(name,data)=>fs.writeFileSync(path.join(__dirname,name+'.json'),JSON.stringify({basis,version:b.version,data},null,2));
 async function audit(name,bytes){let s=await parseEnterpriseFile(name,bytes);let r=importAdvice({...s,sourceFile:s});return {sha:s.sha256,count:s.anchors.length,issues:s.issues,...r,anchors:s.anchors}}
 async function main(){let out=[];

@@ -10,10 +10,10 @@ import {
   getPlanWriteAccess,
   listActiveMemberships,
   type AccessDb,
-} from "../src/lib/access";
-import { OrganizationError, resolvePlanCreateScope } from "../src/lib/organizations";
-import { ImportError, requireOwnedPlan, type ImportDb } from "../src/lib/importPersistence";
-import { inventory, inventoryQuery } from "../src/lib/legacyInventory";
+} from "../src/modules/auth/access";
+import { OrganizationError, resolvePlanCreateScope } from "../src/modules/auth/organizations";
+import { ImportError, requireOwnedPlan, type ImportDb } from "../src/modules/imports/importPersistence";
+import { inventory, inventoryQuery } from "../src/modules/imports/legacyInventory";
 
 type PlanRow = {
   id: string;

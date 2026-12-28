@@ -1,8 +1,8 @@
 import {NextResponse} from 'next/server';
-import {getPlanWriteAccess} from '@/lib/access';
-import {db} from '@/lib/db';
-import {getCurrentUser} from '@/lib/session';
-import {importApiHandler} from '@/lib/importRoute';
+import {getPlanWriteAccess} from '@/modules/auth/access';
+import {db} from '@/infra/db';
+import {getCurrentUser} from '@/infra/session';
+import {importApiHandler} from '@/modules/imports/importRoute';
 import {limit} from '@/lib/planImport';
 import {parseEnterpriseFile} from '@/lib/enterpriseParse';
 

@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { db } from "@/lib/db";
-import { getCurrentUser } from "@/lib/session";
-import { listAccessiblePlanIds } from "@/lib/access";
-import { inventory, inventoryQuery } from "@/lib/legacyInventory";
+import { db } from "@/infra/db";
+import { getCurrentUser } from "@/infra/session";
+import { listAccessiblePlanIds } from "@/modules/auth/access";
+import { inventory, inventoryQuery } from "@/modules/imports/legacyInventory";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "已有计划 · 判定树只读盘点" };

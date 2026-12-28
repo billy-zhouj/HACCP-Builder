@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { PrefillBundle } from "@/lib/professional/facts/prefill";
+import type { PrefillBundle } from "@/modules/professional/facts/prefill";
 
 type Payload = PrefillBundle & {
   existing: { products: number; steps: number; ingredients: number; facility: string | null };

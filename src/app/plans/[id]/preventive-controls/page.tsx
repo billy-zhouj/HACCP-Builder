@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from 'react';
 import ProductSelector from '@/components/ProductSelector';
-import { controlWarnings, legacyMonitoring, modeFor, modeNames, modes, taskNames, tasksFor, type ControlFields, type MonitoringTask } from '@/lib/planControls';
-import { controlLabels, evaluateDecisionTree, toAnswers } from '@/lib/ccpDecisionTree';
+import { controlWarnings, legacyMonitoring, modeFor, modeNames, modes, taskNames, tasksFor, type ControlFields, type MonitoringTask } from '@/domain/screening/planControls';
+import { controlLabels, evaluateDecisionTree, toAnswers } from '@/domain/ccp/ccpDecisionTree';
 
 type Hazard = ControlFields & { id:string; description:string; correctionAction:string|null; verificationProcedure:string|null };
 type Product = {id:string;name:string;processSteps:{id:string;order:number;name:string;hazards:Hazard[]}[]};

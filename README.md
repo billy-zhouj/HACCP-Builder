@@ -55,7 +55,7 @@
 - **中国**：《食品安全国家标准 食品生产通用卫生规范》（GB 14881-**2025**，2026-09-02 实施，
   替代 GB 14881-2013）；食品添加剂限量引用《食品安全国家标准 食品添加剂使用标准》
   （GB 2760-**2024**，2025-02-08 实施，替代 GB 2760-2014）
-- **过敏原**：按法域分开维护（`src/lib/allergenLibrary.ts`）——
+- **过敏原**：按法域分开维护（`src/domain/hazard/allergenLibrary.ts`）——
   **GB 7718-2025**（2027-03-16 实施）八类强制标示；**Codex** 八类 + 芝麻 + 亚硫酸盐；
   **美国 Big 9** 含芝麻。芝麻与亚硫酸盐**不属**国标八类，中国境内为自愿标示。
   GB 14881-2025 第 8.4 条首次在国标层面提出致敏物质管理要求
@@ -158,20 +158,20 @@ docker run -d --name haccp-postgres -e POSTGRES_PASSWORD=dev -e POSTGRES_DB=hacc
 
 ## 核心逻辑
 
-- `src/lib/ccpDecisionTree.ts` — Codex 四问 CCP 判定树的纯函数实现；危害 API 路由在每次
+- `src/domain/ccp/ccpDecisionTree.ts` — Codex 四问 CCP 判定树的纯函数实现；危害 API 路由在每次
   作答更新后于服务端重跑，`ccpStatus` 绝不信任客户端传入
-- `src/lib/hazardLibrary.ts` — 按工艺步骤名称的预填危害建议，以及按过敏原原料
+- `src/domain/hazard/hazardLibrary.ts` — 按工艺步骤名称的预填危害建议，以及按过敏原原料
   在接收/混合/包装/换产等步骤生成交叉接触危害建议
-- `src/lib/allergenLibrary.ts` — 对齐 Codex 过敏原清单与 GB 7718 的主要过敏原清单
-- `src/lib/sopTemplates.ts` — GMP/前提方案、召回计划及剩余食品安全 SOP 的起始模板，
+- `src/domain/hazard/allergenLibrary.ts` — 对齐 Codex 过敏原清单与 GB 7718 的主要过敏原清单
+- `src/domain/sop/sopTemplates.ts` — GMP/前提方案、召回计划及剩余食品安全 SOP 的起始模板，
   法规依据标注为 CAC/RCP 1-1969 与 GB 14881；`allergen_control` 模板为**按产品**生成，
   直接取自每个产品的 `Ingredient` 记录
 - `src/lib/exportDocx.ts` — 通过 `docx` 包将整个计划组装为单个 Word 文档
-- `src/lib/entitlements.ts` — 用户/计划权限的统一来源（导出门控、保留窗口、订阅状态）
+- `src/modules/plans/entitlements.ts` — 用户/计划权限的统一来源（导出门控、保留窗口、订阅状态）
 
 ## 隐私与数据安全
 
-- **按构建隔离**。每个 API 路由从已签名会话解析当前用户（`src/lib/session.ts`），
+- **按构建隔离**。每个 API 路由从已签名会话解析当前用户（`src/infra/session.ts`），
   并以 `userId`（直接或通过所属 `Plan`/`Product`/`ProcessStep` 传递）限定每个 Prisma 查询。
   不存在接受裸 plan/product/step/hazard/ingredient id 而不校验所有权的接口。
 - **凭据登录而非 OAuth**。邮箱 + 密码（bcrypt 12 轮哈希），会话为签名的 JWT（`NEXTAUTH_SECRET`）。

@@ -1,8 +1,8 @@
-import { evidence, projectGraph, factContext } from "./studyGraphModel";
+import { evidence, projectGraph, factContext } from "@/lib/studyGraphModel";
 import { createHash } from "node:crypto";
 import type { PrismaClient } from "@prisma/client";
 import { z } from "zod";
-import { StudySetupError, getStudyRevision, lockDraft } from "./studySetup";
+import { StudySetupError, getStudyRevision, lockDraft } from "@/lib/studySetup";
 
 // Normalize dates and optional properties exactly as JSON before sorting keys.
 export function snapshotDigest(payload: unknown) {
@@ -20,7 +20,7 @@ export function snapshotIntegrity(snapshot: { payload: unknown; sha256: string }
   if (version !== 2 && version !== 3 && version !== 4 && version !== 5) return "UNSUPPORTED";
   return snapshotDigest(snapshot.payload) === snapshot.sha256 ? "VERIFIED" : "MISMATCH";
 }
-import { listActiveMemberships, PLAN_ACCESS_ROLES } from "./access";
+import { listActiveMemberships, PLAN_ACCESS_ROLES } from "@/modules/auth/access";
 
 type FactDb = PrismaClient;
 type FactTx = import("@prisma/client").Prisma.TransactionClient;
@@ -66,7 +66,7 @@ export async function reviewStudyFact(db: FactDb, userId: string, studyId: strin
   });
 }
 
-import {semanticCommand,loadSemantic} from './studySemantic';
+import {semanticCommand,loadSemantic} from '@/lib/studySemantic';
 export async function recordSemantic(db:FactDb,user:string,study:string,revision:string,input:unknown){
   const parsed=semanticCommand.safeParse(input);
   if(!parsed.success)throw new StudySetupError(422,'INVALID_SEMANTIC_COMMAND','片段或关联字段不完整');

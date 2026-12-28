@@ -3,8 +3,8 @@
 import { useEffect, useMemo, useState } from "react";
 import ProductSelector from "@/components/ProductSelector";
 import GuidancePanel from "@/components/GuidancePanel";
-import { COMMON_STEP_NAMES } from "@/lib/hazardLibrary";
-import { quality } from "@/lib/qualityContext";
+import { COMMON_STEP_NAMES } from "@/domain/hazard/hazardLibrary";
+import { quality } from "@/modules/screening/qualityContext";
 
 interface Step {
   id: string;

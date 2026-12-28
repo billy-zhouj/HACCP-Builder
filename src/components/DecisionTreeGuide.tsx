@@ -5,7 +5,7 @@ import {
   QUESTION_TEXT,
   DECISION_TREE_PRINCIPLES,
   type DecisionTreeAnswers,
-} from "@/lib/ccpDecisionTree";
+} from "@/domain/ccp/ccpDecisionTree";
 
 export default function DecisionTreeGuide({ nextQuestion }: { nextQuestion: keyof DecisionTreeAnswers | null }) {
   const [showPrinciples, setShowPrinciples] = useState(false);

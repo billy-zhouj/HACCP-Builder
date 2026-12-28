@@ -1,10 +1,10 @@
 import type { Prisma, PrismaClient } from "@prisma/client";
 import { z } from "zod";
-import { listActiveMemberships } from "./access";
-import { getStudyRevision, StudySetupError } from "./studySetup";
-import { snapshotDigest, snapshotIntegrity, writableRevision } from "./studyFacts";
-import { projectGraph as legacyGraph } from "./studyGraphV3";
-import { evidence, replayV4, replayUnverified, projectGraph, request, suggest, proposition, reading } from "./studyGraphModel";
+import { listActiveMemberships } from "@/modules/auth/access";
+import { getStudyRevision, StudySetupError } from "@/lib/studySetup";
+import { snapshotDigest, snapshotIntegrity, writableRevision } from "@/lib/studyFacts";
+import { projectGraph as legacyGraph } from "@/lib/studyGraphV3";
+import { evidence, replayV4, replayUnverified, projectGraph, request, suggest, proposition, reading } from "@/lib/studyGraphModel";
 
 async function loadFacts(tx:Prisma.TransactionClient, revisionId:string) {
   const rows=await tx.studyFact.findMany({where:{studyRevisionId:revisionId,status:"CONFIRMED"},orderBy:{id:"asc"},

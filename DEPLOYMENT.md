@@ -183,7 +183,7 @@ price is unaffected.
 
 What's already wired up in the code:
 
-- **Metadata** (`src/lib/seo.ts`, used from `src/app/layout.tsx`): page
+- **Metadata** (`src/shared/seo.ts`, used from `src/app/layout.tsx`): page
   titles, meta description, keywords, canonical URLs, and Open Graph/
   Twitter card tags — all driven off `NEXT_PUBLIC_SITE_URL`.
 - **`/robots.txt`** (`src/app/robots.ts`) — allows crawling of the public
@@ -241,5 +241,5 @@ Schedule it to run **daily** (e.g. 03:00 UTC). Options:
   step against the endpoint.
 
 If you'd rather not run the purge as HTTP, the core logic is in
-`src/lib/retention.ts` (`purgeExpiredPlans`) and can be called from a
+`src/modules/plans/retention.ts` (`purgeExpiredPlans`) and can be called from a
 standalone `tsx` script run by any scheduler.

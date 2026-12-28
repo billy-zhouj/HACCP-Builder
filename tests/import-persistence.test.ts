@@ -16,7 +16,7 @@ import {
   submitImport,
   type ImportActor,
   type ImportDb,
-} from "../src/lib/importPersistence";
+} from "../src/modules/imports/importPersistence";
 
 const owner: ImportActor = { id: "owner", email: "owner@example.com", name: "Owner" };
 const other: ImportActor = { id: "other", email: "other@example.com" };

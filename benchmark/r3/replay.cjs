@@ -9,7 +9,7 @@ const ids=p.processSteps.flatMap(s=>s.hazards.map(h=>h.id));
 assert.equal(p.ingredients.length,2);assert.equal(p.processSteps.length,12);assert.equal(ids.length,28);
 assert.deepEqual(Object.keys(o.steps),p.processSteps.map(s=>s.id));assert.deepEqual(Object.keys(o.hazards),ids);
 assert.equal(new Set(ids).size,28);assert.ok(Object.values(o.hazards).every(x=>x.trim()));
-const {screenPlan}=require('../../src/lib/professionalEngine.ts');
+const {screenPlan}=require('../../src/modules/professional/professionalEngine.ts');
 function run(empty){const q=structuredClone(p);if(empty)q.processSteps.forEach(s=>s.hazards=[]);
  const [r]=screenPlan([q],undefined,structuredClone(sops));
  return r.steps.map(({stepId,candidates,questions})=>({stepId,candidates,questions}));}

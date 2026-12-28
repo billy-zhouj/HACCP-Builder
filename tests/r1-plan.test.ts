@@ -4,14 +4,14 @@ import JSZip from 'jszip';
 import {buildPlanDocx} from '../src/lib/exportDocx';
 import {buildHaccpPlanDocx} from '../src/lib/exportHaccpPlanDocx';
 import {buildSupportTemplatesDocx} from '../src/lib/exportSupportTemplatesDocx';
-import {riskLevelGrade,readHaccpPlanDocExtras,mergeHaccpPlanDocExtras} from '../src/lib/haccpPlanExtras';
-import {assessmentLabel,assessmentSchema,manualSlAssessmentPatch,matrixSignificanceOrPending} from '../src/lib/planAssessment';
-import {controlWarnings,controlSchema,criterionFor,modeFor,legacyMonitoring} from '../src/lib/planControls';
+import {riskLevelGrade,readHaccpPlanDocExtras,mergeHaccpPlanDocExtras} from '../src/domain/plan/haccpPlanExtras';
+import {assessmentLabel,assessmentSchema,manualSlAssessmentPatch,matrixSignificanceOrPending} from '../src/domain/screening/planAssessment';
+import {controlWarnings,controlSchema,criterionFor,modeFor,legacyMonitoring} from '../src/domain/screening/planControls';
 
 const base={id:'a',type:'PHYSICAL',description:'测试危害',ccpStatus:'NOT_EVALUATED',ccpQ1CanBeControlledByPrp:null,ccpQ2HasSpecificControlMeasures:null,ccpQ3WillLaterStepPreventOrEliminate:null,ccpQ4CanStepPreventOrEliminate:null,requiresPreventiveControl:false};
 const tasks=['甲','乙'].map(s=>({target:s+'对象',method:s+'方法',frequency:s+'频率',owner:s+'岗位',record:s+'表单'}));
 const control={...base,managementMode:'OPRP',significance:'YES',controlMethod:'独立措施',actionCriterion:'准则值',criticalLimit:'非当前限值',monitoringTasks:tasks};
-async function rows(...hazards: (import('../src/lib/planControls').ControlFields & Record<string,unknown>)[]){
+async function rows(...hazards: (import('../src/domain/screening/planControls').ControlFields & Record<string,unknown>)[]){
   const plan={name:'测试',products:[{name:'产品',ingredients:[],processSteps:[{name:'分选',order:1,hazards}]}],vendors:[],sops:[],haccpTeamMembers:[],recallContacts:[],mockRecallRecords:[]};
   const zip=await JSZip.loadAsync(await buildPlanDocx(plan as unknown as Parameters<typeof buildPlanDocx>[0]));
   const xml=await zip.file('word/document.xml')!.async('string');

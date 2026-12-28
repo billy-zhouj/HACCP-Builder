@@ -1,12 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { applyTeaRouteScreening } from '../src/lib/teaRouteHazards';
-import { applyPackagingScreening } from '../src/lib/packagingHazards';
-import { candidateConceptKey, hazardConceptKey } from '../src/lib/hazardConcept';
-import { resolveCandidateAccept } from '../src/lib/candidateAccept';
-import { quality, validLinks } from '../src/lib/qualityContext';
-import { screenPlan } from '../src/lib/professionalEngine';
-import type { HazardTypeKey } from '../src/lib/hazardLibrary';
+import { applyTeaRouteScreening } from '../src/modules/screening/teaRouteHazards';
+import { applyPackagingScreening } from '../src/modules/screening/packagingHazards';
+import { candidateConceptKey, hazardConceptKey } from '../src/modules/screening/hazardConcept';
+import { resolveCandidateAccept } from '../src/modules/screening/candidateAccept';
+import { quality, validLinks } from '../src/modules/screening/qualityContext';
+import { screenPlan } from '../src/modules/professional/professionalEngine';
+import type { HazardTypeKey } from '../src/domain/hazard/hazardLibrary';
 
 type HazardSeed = { type: string; description: string; originFacts?: unknown };
 

@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { screenProduct } from '../src/lib/professionalEngine';
-import { candidateConceptKey, hazardConceptKey } from '../src/lib/hazardConcept';
-import { resolveCandidateAccept } from '../src/lib/candidateAccept';
-import type { SemanticStep } from '../src/lib/stepSemantics';
+import { screenProduct } from '../src/modules/professional/professionalEngine';
+import { candidateConceptKey, hazardConceptKey } from '../src/modules/screening/hazardConcept';
+import { resolveCandidateAccept } from '../src/modules/screening/candidateAccept';
+import type { SemanticStep } from '../src/domain/hazard/stepSemantics';
 
 function makeProduct(stepNames: string[], ingredientNames: string[], stepHazards: Record<number, Array<{ type: string; description: string; originFacts?: unknown }>> = {}) {
   return {
@@ -72,7 +72,7 @@ test('候选去重与已列入：跨措辞命中已存危害，不产生重复�
 });
 
 test('向量包装原型复用规范条目：与已存两条包装危害完全对应且无多余过敏原候选', async () => {
-  const { ARCHETYPES: SEMANTIC_ARCHETYPES } = await import('../src/lib/semanticArchetypes');
+  const { ARCHETYPES: SEMANTIC_ARCHETYPES } = await import('../src/domain/hazard/semanticArchetypes');
   const pack = SEMANTIC_ARCHETYPES.find((a) => a.id === 'packaging')!;
   const p = makeProduct(['定量充填封口'], ['茶叶'], {
     0: [

@@ -6,13 +6,13 @@ import {
   listFieldCandidates,
   listFieldConflicts,
   resolveFieldConflict,
-} from "../src/lib/importConflicts";
+} from "../src/modules/imports/importConflicts";
 import {
   listStepMatches,
   proposeStepMatches,
   reviewStepMatch,
-} from "../src/lib/importPairing";
-import { ImportError, type ImportActor, type ImportDb } from "../src/lib/importPersistence";
+} from "../src/modules/imports/importPairing";
+import { ImportError, type ImportActor, type ImportDb } from "../src/modules/imports/importPersistence";
 import { matchStepCandidates } from "../src/domain/imports/stepPairing";
 import { summarizeFieldCandidates } from "../src/domain/imports/fieldConflicts";
 

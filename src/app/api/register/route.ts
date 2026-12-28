@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { db } from "@/lib/db";
-import { apiHandler } from "@/lib/apiHandler";
+import { db } from "@/infra/db";
+import { apiHandler } from "@/infra/apiHandler";
 
 const registerSchema = z.object({
   email: z.string().email(),

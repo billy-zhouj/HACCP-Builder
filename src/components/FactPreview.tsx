@@ -1,7 +1,7 @@
 'use client';
 import {useState} from 'react';
-import {projectFamily} from '@/lib/professional/facts/family';
-import type {Part} from '@/lib/professional/facts/composition';
+import {projectFamily} from '@/modules/professional/facts/family';
+import type {Part} from '@/modules/professional/facts/composition';
 
 function Children({part}:{part:Part}){
  if(!part.children.length)return null;
@@ -30,8 +30,8 @@ function FamilyTable({products,plan,tenant}:{products:Input[];plan:string;tenant
   <details><summary className="cursor-pointer">合并核对清单 · {queue.length} 组（逐产品 {rows.reduce((n,r)=>n+r.questions,0)} 项）</summary>{queue.map(q=><div className="border-t py-2" key={q.text}>{q.text}<div className="text-xs text-slate-600">{q.ids.length===rows.length?'全部所选产品':rows.filter(r=>q.ids.includes(r.id)).map(r=>r.name).join('、')}</div></div>)}</details>
  </div>;
 }
-import {project,type Input,type Projection} from '@/lib/professional/facts';
-import {previewReview,type Mark,type Marks} from '@/lib/professional/facts/review';
+import {project,type Input,type Projection} from '@/modules/professional/facts';
+import {previewReview,type Mark,type Marks} from '@/modules/professional/facts/review';
 
 type Props={product:Input;tenant:string;plan:string};
 export default function FactPreview(props:Props){

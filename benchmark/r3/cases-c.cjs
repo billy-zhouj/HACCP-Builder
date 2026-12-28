@@ -2,7 +2,7 @@
 const fs=require('node:fs'),assert=require('node:assert/strict'),crypto=require('node:crypto');
 process.chdir(require('node:path').resolve(__dirname,'../..'));
 process.env.TSX_TSCONFIG_PATH=process.cwd()+'/tsconfig.json';require('tsx/cjs');
-const {screenPlan}=require('../../src/lib/professionalEngine.ts');
+const {screenPlan}=require('../../src/modules/professional/professionalEngine.ts');
 const dir=__dirname+'/private/c-v1/', parent=__dirname+'/private/four-v1/';
 const read=p=>JSON.parse(fs.readFileSync(p,'utf8'));
 const sha=p=>crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
@@ -31,7 +31,7 @@ assert.deepEqual(counts,[0,0,3,7,0,9]);assert.deepEqual(F05.map(x=>x[1].length),
 if(init){write('before.json',{F05,F06});write('manifest.json',{revision:require('node:child_process').execFileSync('git',['rev-parse','HEAD'],{encoding:'utf8'}).trim(),parent:sha(parent+'input.json'),...Object.fromEntries(files.map(n=>[n,sha(dir+n)]))});}
 else assert.deepEqual({F05,F06},read(dir+'before.json'));
 if(process.argv.includes('--k0')){
- const {bindSource,resolveK0}=require('../../src/lib/professional/facts/k0.ts');
+ const {bindSource,resolveK0}=require('../../src/modules/professional/facts/k0.ts');
  for(const [document,data] of [['F05',a],['F06',b]]){
   const owner={tenant:'local',enterprise:data.parent||'template-only'};
   const blocks=Object.entries(data.anchors).map(([locator,text])=>({locator,text}));

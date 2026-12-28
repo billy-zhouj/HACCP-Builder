@@ -18,7 +18,7 @@ import {
   allergensFor,
   isMandatoryIn,
   type AllergenJurisdiction,
-} from "@/lib/allergenLibrary";
+} from "@/domain/hazard/allergenLibrary";
 
 const GB_EIGHT = [
   "gluten",

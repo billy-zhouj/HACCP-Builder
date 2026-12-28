@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { getCurrentUser } from "@/lib/session";
-import { organizationApiHandler } from "@/lib/organizationRoute";
-import { createSite, listOrganizationSites } from "@/lib/organizations";
+import { db } from "@/infra/db";
+import { getCurrentUser } from "@/infra/session";
+import { organizationApiHandler } from "@/modules/auth/organizationRoute";
+import { createSite, listOrganizationSites } from "@/modules/auth/organizations";
 
 export const GET = organizationApiHandler(
   async (_req: Request, { params }: { params: { orgId: string } }) => {

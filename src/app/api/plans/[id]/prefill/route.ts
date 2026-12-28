@@ -1,12 +1,12 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { db } from '@/lib/db';
-import { getCurrentUser } from '@/lib/session';
-import { apiHandler } from '@/lib/apiHandler';
+import { db } from '@/infra/db';
+import { getCurrentUser } from '@/infra/session';
+import { apiHandler } from '@/infra/apiHandler';
 import {
   getAccessiblePlan, listActiveMemberships, membershipAllowsPlan, PLAN_CREATE_ROLES,
-} from '@/lib/access';
-import { buildPrefill, type Candidate, type FacilityKey, type ProductKey } from '@/lib/professional/facts/prefill';
+} from '@/modules/auth/access';
+import { buildPrefill, type Candidate, type FacilityKey, type ProductKey } from '@/modules/professional/facts/prefill';
 
 type Params = { params: { id: string } };
 const applySchema = z.object({ apply: z.literal(true), includeSteps: z.boolean().optional(), includeIngredients: z.boolean().optional() });

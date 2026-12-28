@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-import { SITE_NAME } from "@/lib/seo";
+import { SITE_NAME } from "@/shared/seo";
 
 // Next 14's Node OG renderer joins file: URLs as filesystem paths on Windows.
 export const runtime = "edge";

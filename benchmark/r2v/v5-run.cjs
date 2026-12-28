@@ -1,8 +1,8 @@
 // node -r tsx/cjs benchmark/r2v/v5-run.cjs
 const fs=require('fs'),path=require('path'),assert=require('assert/strict'),crypto=require('crypto');
-const {eventSchema,analyzeEvent}=require('../../src/lib/reanalysis.ts'),cases=require('./v5-cases.cjs'),base=require('./v4-fix-output/results.json');
+const {eventSchema,analyzeEvent}=require('../../src/modules/reanalysis/reanalysis.ts'),cases=require('./v5-cases.cjs'),base=require('./v4-fix-output/results.json');
 const hash=f=>crypto.createHash('sha256').update(fs.readFileSync(path.resolve(__dirname,f))).digest('hex');
-const fingerprints=Object.fromEntries(['v4-fix-output/results.json','v5-cases.cjs','v5-run.cjs','../../src/lib/reanalysis.ts','../../src/lib/qKnowledge.ts','../../src/lib/qualityContext.ts','../../src/lib/planControls.ts'].map(f=>[f,hash(f)]));
+const fingerprints=Object.fromEntries(['v4-fix-output/results.json','v5-cases.cjs','v5-run.cjs','../../src/modules/reanalysis/reanalysis.ts','../../src/modules/screening/qKnowledge.ts','../../src/modules/screening/qualityContext.ts','../../src/domain/screening/planControls.ts'].map(f=>[f,hash(f)]));
 const rows=[];
 for(const {id,plan} of base){const p=plan.products[0],steps=p.processSteps;assert.equal(steps.length,7);
  cases[id].forEach(([type,a,b,expected,negative,goal],i)=>{

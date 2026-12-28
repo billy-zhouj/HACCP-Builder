@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
-import { db } from "@/lib/db";
-import { getAccessiblePlan } from "@/lib/access";
-import { getCurrentUser } from "@/lib/session";
-import { apiHandler } from "@/lib/apiHandler";
-import { getPlanRevision } from "@/lib/planRevisions";
+import { db } from "@/infra/db";
+import { getAccessiblePlan } from "@/modules/auth/access";
+import { getCurrentUser } from "@/infra/session";
+import { apiHandler } from "@/infra/apiHandler";
+import { getPlanRevision } from "@/modules/plans/planRevisions";
 
 export const GET = apiHandler(
   async (_req: Request, { params }: { params: { id: string; revisionId: string } }) => {

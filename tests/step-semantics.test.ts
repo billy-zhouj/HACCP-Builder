@@ -1,9 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import { screenPlan, screenProduct } from '../src/lib/professionalEngine';
-import { semanticStep } from '../src/lib/stepSemantics';
-import { stepClass } from '../src/lib/qKnowledge';
+import { screenPlan, screenProduct } from '../src/modules/professional/professionalEngine';
+import { semanticStep } from '../src/domain/hazard/stepSemantics';
+import { stepClass } from '../src/modules/screening/qKnowledge';
 
 type EngineProduct = Parameters<typeof screenPlan>[0][number];
 function make(names: string[], ingredients: string[] = ['小麦粉'], use = '即食'): EngineProduct {
@@ -17,7 +17,7 @@ function make(names: string[], ingredients: string[] = ['小麦粉'], use = '即
 const candidates = (p: ReturnType<typeof make>) => screenPlan([p])[0].steps.map(s => s.candidates);
 
 test('通用操作语义模块不含任何特定产品或茶类专用词', () => {
-  const src = fs.readFileSync('src/lib/stepSemantics.ts', 'utf8');
+  const src = fs.readFileSync('src/domain/hazard/stepSemantics.ts', 'utf8');
   assert.doesNotMatch(src, /抹茶|碾茶|茶鲜叶|绿茶|红茶/);
 });
 

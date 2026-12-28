@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { StudySetupError } from "./studySetup";
+import { StudySetupError } from "@/lib/studySetup";
 
 const key = z.string().trim().min(1).max(120);
 const ids = z.array(key).min(1).refine(xs => new Set(xs).size === xs.length);

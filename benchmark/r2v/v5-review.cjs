@@ -1,4 +1,4 @@
-const {rows}=require('./v5-results.json'),base=require('./v4-fix-output/results.json'),{eventSchema,analyzeEvent}=require('../../src/lib/reanalysis.ts'),assert=require('assert/strict');
+const {rows}=require('./v5-results.json'),base=require('./v4-fix-output/results.json'),{eventSchema,analyzeEvent}=require('../../src/modules/reanalysis/reanalysis.ts'),assert=require('assert/strict');
 const diagnostic=[],metrics=[];
 for(let i=1;i<=4;i++){
  const d=rows.filter(r=>r.key.endsWith(i));assert.equal(d.length,6);
