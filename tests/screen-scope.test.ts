@@ -19,7 +19,7 @@ test('监管体系字段不再限定为美国，且保留全部旧值向后兼�
   for (const legacy of ['FDA', 'FSIS', '分别核查 FDA 和 FSIS']) {
     assert.equal(scopeSchema.safeParse({ regime: legacy }).success, true, legacy);
   }
-  for (const added of ['GB', 'CXC', 'ALL']) {
+  for (const added of ['GB', 'CXC', 'FDA123', 'FDA120', 'FSIS417', 'ALL']) {
     assert.equal(scopeSchema.safeParse({ regime: added }).success, true, added);
   }
   assert.equal(scopeSchema.safeParse({ regime: '未知体系' }).success, false);

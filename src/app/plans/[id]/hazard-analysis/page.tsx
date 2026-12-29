@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import ProductSelector from "@/components/ProductSelector";
 import GuidancePanel from "@/components/GuidancePanel";
+import CfrKnowledgeBrowser from "@/components/CfrKnowledgeBrowser";
 import type { HazardTypeKey } from '@/domain/hazard/hazardLibrary';
 import type { Screening } from '@/modules/professional/professionalEngine';
 
@@ -186,10 +187,17 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
         显著性按危害在<strong>本步骤的固有严重度×固有发生可能性</strong>评定（不预扣下游杀菌或拦截效果）；由哪一步控制则按判定树方向与本支路拓扑单独给出。点击“加入计划”会写入建议的固有分级、显著性与理由；入库后手动修改严重性/可能性会自动按矩阵重算显著性（保留您选的 S/L），也可点“按当前 S/L 重算”同步；只有“按机理重评”会由规则库重新给出并覆盖 S/L。未匹配也不代表没有危害。
         {report && <details className="mt-2"><summary>适用范围与参考依据 · {report.version}</summary>
           <p>{report.applicability.reason}</p>
-          {report.profiles.filter(p=>p.relevant).map(p=><p key={p.id}><a href={p.url} target="_blank" rel="noopener noreferrer" className="underline">{p.title}</a>（{p.level}） · {p.checks.join('；')}</p>)}
+          {report.profiles.filter(p=>p.relevant).map(p=>(
+            <div key={p.id} className="mt-2">
+              <p><a href={p.url} target="_blank" rel="noopener noreferrer" className="underline">{p.title}</a>（{p.level}）</p>
+              <ul className="mt-1 list-disc space-y-0.5 pl-5 text-xs text-slate-600">{p.checks.map((c,i)=><li key={i}>{c}</li>)}</ul>
+            </div>
+          ))}
         </details>}
         {!!report?.missing.length && <p>建议补充：{report.missing.join('、')}</p>}
       </GuidancePanel>
+
+      <CfrKnowledgeBrowser />
 
       <ProductSelector products={products} activeProductId={activeId} onSelect={setActiveId} />
 

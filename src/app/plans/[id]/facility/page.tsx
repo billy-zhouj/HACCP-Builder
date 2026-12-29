@@ -120,7 +120,7 @@ export default function FacilityProfilePage({ params }: { params: { id: string }
             <select className="mt-1 block w-full rounded border p-2" value={scope[k]??''} onChange={ev=>set('screeningScope',{...scope,[k]:ev.target.value})}>
               <option value="">待确定</option>{scopeOptions[k].slice(1).map(v=><option key={v} value={v}>{scopeOptionLabel(k,v)}</option>)}
             </select></label>)}
-          <p className="text-xs text-slate-500 sm:col-span-2">当前内置条款核对覆盖：中国国标 GB 14881-2025、国际 Codex CXC 1-1969 方法对标、美国 FDA 21 CFR Part 117、美国 FSIS 9 CFR 416/417。销售市场决定法规适用方向（中国境内默认不套用美国法规）；“拟核对的法规标准体系”用于指定核对重点，其他国家/地区要求可在下方填写依据并人工核对。</p>
+          <p className="text-xs text-slate-500 sm:col-span-2">当前内置条款核对覆盖：中国国标 GB 14881-2025、国际 Codex CXC 1-1969 方法对标、美国 FDA 21 CFR Part 117，以及专项法规库：水产品 21 CFR Part 123、果汁 21 CFR Part 120、FSIS 9 CFR 416/417（含独立 417 规则组）。销售市场决定法规适用方向（中国境内默认不套用美国法规）；“拟核对的法规标准体系”用于指定核对重点，其他国家/地区要求可在下方填写依据并人工核对。</p>
           <label>评价日期<input className="block w-full rounded border p-2" type="date" value={scope.asOf??''} onChange={ev=>set('screeningScope',{...scope,asOf:ev.target.value})}/></label>
           <label>范围、版本和豁免依据<textarea className="block w-full rounded border p-2" maxLength={1000} value={scope.basis??''} onChange={ev=>set('screeningScope',{...scope,basis:ev.target.value})}/></label>
         </fieldset>

@@ -3,7 +3,7 @@ import {z} from 'zod';
 export const scopeOptions={
   market:['销售市场','中国境内','美国市场','中国境内及美国市场','其他市场'],
   activity:['实际活动','生产加工','包装','仓储','多种活动'],
-  regime:['拟核对的法规标准体系','GB','CXC','FDA','FSIS','分别核查 FDA 和 FSIS','ALL'],
+  regime:['拟核对的法规标准体系','GB','CXC','FDA','FSIS','分别核查 FDA 和 FSIS','FDA123','FDA120','FSIS417','ALL'],
   exemption:['豁免或特殊规定','拟适用','未发现','待核实']
 } as const;
 
@@ -14,7 +14,10 @@ const regimeLabels:Record<string,string>={
   FDA:'美国 FDA 预防性控制（21 CFR Part 117）',
   FSIS:'美国 FSIS 监管（9 CFR Part 416/417）',
   '分别核查 FDA 和 FSIS':'美国 FDA 与 FSIS 分别核查（按产品与活动区分）',
-  ALL:'全部内置体系并行核对（GB + Codex + FDA + FSIS）',
+  FDA123:'美国水产品 HACCP（21 CFR Part 123）',
+  FDA120:'美国果汁 HACCP（21 CFR Part 120）',
+  FSIS417:'美国 FSIS 肉禽 HACCP（9 CFR Part 417）',
+  ALL:'全部内置体系并行核对（GB + Codex + FDA + FSIS 及 123/120/417 专项）',
 };
 export function scopeOptionLabel(key:keyof typeof scopeOptions,value:string){
   return key==='regime'?(regimeLabels[value]??value):value;
@@ -23,7 +26,7 @@ export function scopeOptionLabel(key:keyof typeof scopeOptions,value:string){
 export const scopeSchema=z.object({
   market:z.enum(['','中国境内','美国市场','中国境内及美国市场','其他市场']),
   activity:z.enum(['','生产加工','包装','仓储','多种活动']),
-  regime:z.enum(['','GB','CXC','FDA','FSIS','分别核查 FDA 和 FSIS','ALL']),
+  regime:z.enum(['','GB','CXC','FDA','FSIS','分别核查 FDA 和 FSIS','FDA123','FDA120','FSIS417','ALL']),
   exemption:z.enum(['','拟适用','未发现','待核实']),
   asOf:z.union([z.literal(''),z.string().date()]),basis:z.string().max(1000)
 }).partial().strict();
@@ -49,6 +52,9 @@ export function scopeHints(raw:unknown){
   else if(s.regime==='ALL'){
     for(const code of ['GB','FDA','FSIS']) if(!ids.includes(code)) ids.push(code);
     reasons.push('已选全部内置体系并行核对：各法规按各自适用范围分别核对，条款不能相互替代');
+  }else if(s.regime==='FDA123'||s.regime==='FDA120'||s.regime==='FSIS417'){
+    reasons.push(`已指定专项法规核对（${s.regime==='FDA123'?'21 CFR Part 123 水产品 HACCP':s.regime==='FDA120'?'21 CFR Part 120 果汁 HACCP':'9 CFR Part 417 肉禽 HACCP'}），专项条款核对清单在危害分析页法规核对结果中单独列出`);
+    if(!us) reasons.push('当前销售市场不含美国，所选专项美国法规仅作显式对标/专项核对，法定适用性须另行确认');
   }else if(!us&&(s.regime==='FDA'||s.regime==='FSIS'||s.regime==='分别核查 FDA 和 FSIS')){
     reasons.push('当前销售市场不含美国，所选美国监管体系仅作线索不套用为境内/当地法规；如需按 FDA/FSIS 核对请将销售市场设含美国或选全部内置体系');
   }
