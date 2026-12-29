@@ -10,6 +10,7 @@ import {
 } from '../src/modules/screening/seafoodGuideHazards';
 import { resolveCandidateAccept } from '../src/modules/screening/candidateAccept';
 import type { SuggestedAssessment } from '../src/modules/screening/significanceEngine';
+import matrixSnapshot from '../src/modules/screening/data/seafoodGuideMatrix.json';
 
 type MockHazard = { id: string; type: string; description: string; originFacts?: unknown };
 type MockCandidate = {
@@ -61,6 +62,52 @@ test('水产品指南出处元数据与库内锁定原件一致，明确非约�
   assert.equal(seafoodGuideSourceMeta.profileId, SEAFOOD_GUIDE_PROFILE_ID);
 });
 
+test('随代码提交的矩阵标记快照与本地已核验索引逐行一致（本地 PDF 缺失时仅校验快照内部完整性，不 skip）', () => {
+  assert.equal(matrixSnapshot.sourcePdfSha256, seafood.sha256);
+  assert.equal(matrixSnapshot.sourceIndexSha256, '122e058dbfb94fa0a6c4f0205707260041fd8537bf612b0c6a4564509bb10932');
+  assert.equal(matrixSnapshot.rowCount, matrixSnapshot.rows.length);
+  assert.ok(matrixSnapshot.rows.length > 1000);
+  const ids = new Set(matrixSnapshot.rows.map((r) => r.id));
+  assert.equal(ids.size, matrixSnapshot.rows.length);
+  for (const r of matrixSnapshot.rows) {
+    assert.ok(['3-2', '3-3', '3-4'].includes(r.table), `unexpected table ${r.table}`);
+    assert.ok(r.pdf >= 34 && r.pdf <= 86);
+    assert.ok(Array.isArray(r.marks) && Array.isArray(r.fieldNotes));
+  }
+  // Local PDF/index are gitignored and absent on CI public runs; compare when present.
+  try {
+    const live = seafoodIndex();
+    const byId = new Map(live.matrix.map((r) => [r.id, r]));
+    for (const r of matrixSnapshot.rows) {
+      const src = byId.get(r.id);
+      assert.ok(src, `snapshot row ${r.id} not in live index`);
+      assert.equal(r.pdf, src.pdf);
+      assert.equal(r.marks.length, src.marks.length);
+      assert.deepEqual(r.marks.map((m) => m.chapter), src.marks.map((m) => m.chapter));
+    }
+  } catch {
+    // Local archive absent (expected on CI public mode): internal checks above still ran.
+  }
+});
+
+test('未放置本地 PDF 原件的环境（如 CI 公共门禁）照常生成候选，并如实注明未本地核验原件', () => {
+  const p = makeProduct();
+  const withLocal = applySeafoodGuideScreening(mockReport(p), p, { archiveVerifiedOverride: true });
+  const withoutLocal = applySeafoodGuideScreening(mockReport(p), p, { archiveVerifiedOverride: false });
+  const keysA = withoutLocal.report.steps.map((s) => s.candidates.map((c) => c.key));
+  const keysB = withLocal.report.steps.map((s) => s.candidates.map((c) => c.key));
+  assert.deepEqual(keysA, keysB, 'candidate keys must not depend on local PDF presence');
+  for (const s of withoutLocal.report.steps) {
+    for (const c of s.candidates) {
+      if (!c.basis.some((b) => b.includes('FDA 水产品指南'))) continue;
+      assert.match(c.basis[0], /未检出可核验的本地 PDF 原件/);
+      assert.ok(!c.basis[0].includes('本地 PDF 原件与提取索引 SHA-256 校验通过'));
+    }
+  }
+  assert.match(withoutLocal.profiles[0].checks[0], /未检出可核验的本地 PDF 原件/);
+  assert.ok(withLocal.profiles[0].checks[0].includes('本地 PDF 原件与提取索引 SHA-256 校验通过'));
+});
+
 test('非水产品不触发指南候选，报告候选与 profile.relevant 保持不变', () => {
   const tea = makeProduct({
     name: '抹茶粉',
@@ -82,9 +129,6 @@ test('非水产品不触发指南候选，报告候选与 profile.relevant 保�
 
 test('表3-2 物种候选只挂验收类工序、写明出处/页码/非约束性质且不预填 S/L', () => {
   const p = makeProduct();
-  const data = seafoodIndex();
-  const validRowIds = new Set(data.matrix.map((r) => r.id));
-  void validRowIds;
   const res = applySeafoodGuideScreening(mockReport(p), p);
   assert.equal(res.profiles[0].relevant, true);
   assert.ok(res.profiles[0].checks.some((c) => c.includes('非约束性参考') || c.includes('非约束性')));

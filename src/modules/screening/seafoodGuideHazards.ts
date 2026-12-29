@@ -4,6 +4,7 @@ import { seafood, seafoodIndex, seafoodSections } from '@/lib/seafoodGuide';
 import { candidateConceptKey, hazardConceptKey } from '@/modules/screening/hazardConcept';
 import { stepClass, receiptForRecipe } from '@/modules/screening/qKnowledge';
 import { formatFoodCategory } from '@/domain/hazard/foodCategories';
+import matrixSnapshot from './data/seafoodGuideMatrix.json';
 
 /**
  * FDA 2022 年 6 月版《Fish and Fishery Products Hazards and Controls Guidance》
@@ -41,8 +42,15 @@ export const seafoodGuideSourceMeta = {
 // Types
 // ---------------------------------------------------------------------------
 
-type GuideData = ReturnType<typeof seafoodIndex>;
-type MatrixRow = GuideData['matrix'][number];
+type MatrixMark = { chapter: string; notes: string[]; token?: string };
+type MatrixRow = {
+  id: string;
+  table: string;
+  pdf: number;
+  fields: [string, string];
+  fieldNotes: string[];
+  marks: MatrixMark[];
+};
 
 type CandidateIn = {
   key?: string;
@@ -200,13 +208,6 @@ const FOOTNOTES_ZH: Record<string, Record<string, string>> = {
   },
 };
 
-// Table 3-2 / 3-3 market-name footnote trailing numbers embedded in fields[0].
-function fieldFootnoteKeys(marketRaw: string): string[] {
-  const m = /\.\s*(\d[\d,\s]*)$/.exec(marketRaw.trim());
-  if (!m) return [];
-  return m[1].split(',').map((s) => s.trim()).filter(Boolean);
-}
-
 function cleanMarketName(raw: string): string {
   return raw.replace(/\.\s*\d[\d,\s]*/g, '').replace(/\s+/g, ' ').trim();
 }
@@ -277,30 +278,55 @@ const SPECIES_ALIASES: SpeciesAlias[] = [
 ];
 
 // ---------------------------------------------------------------------------
-// Verified archive index loading (memoized once per server process).
+// Matrix-mark snapshot loading (bundled JSON; works even where the local-only
+// PDF / full page index is not present, e.g. CI public mode or external deploy).
+// Optional local archive verification is checked separately and reported
+// truthfully in candidate basis — never required to compute candidates.
 // ---------------------------------------------------------------------------
 
-let cachedData: GuideData | null | undefined;
+let cachedRows: MatrixRow[] | null | undefined;
+let cachedArchiveVerified: boolean | undefined;
 
-function loadGuideData(): GuideData | null {
-  if (cachedData !== undefined) return cachedData;
-  const cwdDir = join(process.cwd(), 'benchmark', 'm0', 'sources');
-  try {
-    cachedData = seafoodIndex(existsSync(join(cwdDir, 'extract-Seafood', 'index.json')) ? cwdDir : undefined);
-  } catch (e1) {
-    try {
-      cachedData = seafoodIndex();
-    } catch {
-      cachedData = null;
-      void e1;
-    }
+function getMatrixRows(): MatrixRow[] | null {
+  if (cachedRows !== undefined) return cachedRows;
+  if (matrixSnapshot.sourcePdfSha256 !== seafood.sha256 || matrixSnapshot.rowCount !== matrixSnapshot.rows.length) {
+    cachedRows = null;
+    return cachedRows;
   }
-  return cachedData;
+  cachedRows = matrixSnapshot.rows.map((r) => ({
+    id: r.id,
+    table: r.table,
+    pdf: r.pdf,
+    fields: [r.market, r.latin],
+    fieldNotes: [...r.fieldNotes],
+    marks: r.marks.map((m) => ({ chapter: m.chapter, notes: [...m.notes], ...(m.token ? { token: m.token } : {}) })),
+  }));
+  return cachedRows;
+}
+
+function isLocalArchiveVerified(): boolean {
+  if (cachedArchiveVerified !== undefined) return cachedArchiveVerified;
+  try {
+    const cwdDir = join(process.cwd(), 'benchmark', 'm0', 'sources');
+    const d = existsSync(join(cwdDir, 'extract-Seafood', 'index.json')) ? seafoodIndex(cwdDir) : seafoodIndex();
+    // Also confirm the matrix source hash matches the live verified archive.
+    cachedArchiveVerified = d.source === matrixSnapshot.sourcePdfSha256 && d.source === seafood.sha256;
+  } catch {
+    cachedArchiveVerified = false;
+  }
+  return cachedArchiveVerified;
+}
+
+function archiveStatusText(archiveVerified: boolean): string {
+  return archiveVerified
+    ? '本地 PDF 原件与提取索引 SHA-256 校验通过'
+    : '候选取自随代码锁定的原表标记快照；当前环境未检出可核验的本地 PDF 原件（PDF 属本地参考件未随库分发），请对照 FDA 官方原文复核';
 }
 
 // Test hook: clear in-memory cache (does not touch any archive file).
 export function resetSeafoodGuideCacheForTests(): void {
-  cachedData = undefined;
+  cachedRows = undefined;
+  cachedArchiveVerified = undefined;
 }
 
 // ---------------------------------------------------------------------------
@@ -346,7 +372,7 @@ function buildCategoryText(foodCategory?: string | null, foodSubcategory?: strin
 }
 
 export function matchSeafoodGuide(product: SeafoodGuideProductInput): SeafoodGuideMatchResult {
-  const data = loadGuideData();
+  const matrixRows = getMatrixRows();
   const ingredients = product.ingredients ?? [];
   const ingNames = ingredients.map((i) => i.name);
   const catText = buildCategoryText(product.foodCategory, product.foodSubcategory);
@@ -359,19 +385,19 @@ export function matchSeafoodGuide(product: SeafoodGuideProductInput): SeafoodGui
   ].join(' ');
 
   const empty = {
-    available: !!data,
+    available: !!matrixRows,
     aquaticContext: false,
     speciesGroups: [] as SeafoodSpeciesGroupMatch[],
     processRows: [] as MatrixRow[],
     reducedOxygen: false,
     packageModeInferred: true,
   };
-  if (!data) {
-    return { ...empty, available: false, unavailableReason: '水产品指南原件或索引未找到/未通过 SHA-256 完整性校验' };
+  if (!matrixRows) {
+    return { ...empty, available: false, unavailableReason: '随代码锁定的水产品指南矩阵快照缺失或来源哈希不符' };
   }
 
   // 1. Species-related matching (Tables 3-2 and 3-3 only).
-  const speciesRowsAll = data.matrix.filter((r) => r.table === '3-2' || r.table === '3-3');
+  const speciesRowsAll = matrixRows.filter((r) => r.table === '3-2' || r.table === '3-3');
   const speciesGroups: SeafoodSpeciesGroupMatch[] = [];
   for (const cfg of SPECIES_ALIASES) {
     const hitBy = textMatchesSpecies(cfg, nameAndIngText) ?? textMatchesSpecies(cfg, catText);
@@ -396,7 +422,7 @@ export function matchSeafoodGuide(product: SeafoodGuideProductInput): SeafoodGui
     /水产|海鲜|鱼片|鱼柳|鱼肉|虾|蟹|牡蛎|扇贝|鱿鱼/.test(fullText);
 
   // 2. Table 3-4 process + package matching (only for aquatic-context products).
-  const t34All = data.matrix.filter((r) => r.table === '3-4');
+  const t34All = matrixRows.filter((r) => r.table === '3-4');
   // Package oxygen mode priority: explicit product.packagingType first; only
   // fall back to packaging step names / description when packagingType is blank.
   const packText = product.packagingType?.trim()
@@ -496,7 +522,7 @@ function collectFieldAndMarkNotes(row: MatrixRow, chapter: string): string[] {
   if (row.table === '3-2' && chapter === 'C5') keys.add('3');
   if (row.table === '3-2' && chapter === 'C6') keys.add('13');
   // Field-level trailing footnote numbers on the market name.
-  for (const k of fieldFootnoteKeys(row.fields[0])) {
+  for (const k of row.fieldNotes) {
     // Only attach hazard-relevant field footnotes (skip pure taxonomic rename 7/8 and label-only notes).
     if (['1', '2', '3', '4', '5', '6', '9', '10', '11', '12', '14', '16', '17'].includes(k)) keys.add(k);
   }
@@ -551,7 +577,7 @@ function buildSpeciesAgg(
   return [...map.values()];
 }
 
-function speciesBasisLines(match: SeafoodSpeciesGroupMatch, item: SpeciesAggItem, fallbackStep: boolean): string[] {
+function speciesBasisLines(match: SeafoodSpeciesGroupMatch, item: SpeciesAggItem, fallbackStep: boolean, archiveVerified: boolean): string[] {
   const tableLabel = match.tableIds.includes('3-3') && match.tableIds.length === 1
     ? '表3-3 无脊椎动物物种相关潜在危害'
     : match.tableIds.includes('3-2') && match.tableIds.length === 1
@@ -569,7 +595,7 @@ function speciesBasisLines(match: SeafoodSpeciesGroupMatch, item: SpeciesAggItem
   const noteSet = [...new Set([...specificNotes, ...fieldNotes])].slice(0, 5);
 
   return [
-    `【${seafoodGuideSourceMeta.citationTag}·非约束性参考】出处：${seafood.title}（原件 ${seafood.originalName}，SHA-256 ${seafood.sha256.slice(0, 16)}…）。${seafoodGuideSourceMeta.disclaimer}`,
+    `【${seafoodGuideSourceMeta.citationTag}·非约束性参考】出处：${seafood.title}（原件 ${seafood.originalName}，SHA-256 ${seafood.sha256.slice(0, 16)}…；${archiveStatusText(archiveVerified)}）。${seafoodGuideSourceMeta.disclaimer}`,
     `匹配依据：${tableLabel}，按${match.matchedBy}匹配物种组「${match.labelZh}」，共匹配 ${match.rows.length} 个物种行，其中 ${item.markedRows.length} 行在 ${item.chapter} 危害列有标记（${pdfPageSummary(item.markedRows.map((r) => r.pdf))}；示例行：${sampleRows}）。`,
     `位置说明：本项为物种/原料固有潜在危害参考，挂接到原料验收类工序供核对${fallbackStep ? '（未识别到独立原料验收工序，暂挂本步，请确认后移至实际验收或控制步骤）' : ''}；对应指南章节：${sectionCitation(item.chapter)}。${tokenDesc}`,
     ...(noteSet.length ? [`适用脚注提示：${noteSet.join(' ')}`] : []),
@@ -577,7 +603,7 @@ function speciesBasisLines(match: SeafoodSpeciesGroupMatch, item: SpeciesAggItem
   ];
 }
 
-function processBasisLines(rows: MatrixRow[], chapter: string): string[] {
+function processBasisLines(rows: MatrixRow[], chapter: string, archiveVerified: boolean): string[] {
   const spec = TABLE34_SPECS[chapter];
   const foodNames = [...new Set(rows.map((r) => r.fields[0].replace(/\s+/g, ' ').trim()))].slice(0, 3);
   const noteKeys = [...new Set(rows.flatMap((r) => {
@@ -589,7 +615,7 @@ function processBasisLines(rows: MatrixRow[], chapter: string): string[] {
   const notes = noteKeys.map((n) => FOOTNOTES_ZH['3-4'][n]).filter((v): v is string => !!v).slice(0, 3);
 
   return [
-    `【${seafoodGuideSourceMeta.citationTag}·非约束性参考】出处：${seafood.title}（表3-4 加工过程相关危害，原件 ${seafood.originalName}，SHA-256 ${seafood.sha256.slice(0, 16)}…）。${seafoodGuideSourceMeta.disclaimer}`,
+    `【${seafoodGuideSourceMeta.citationTag}·非约束性参考】出处：${seafood.title}（表3-4 加工过程相关危害，原件 ${seafood.originalName}，SHA-256 ${seafood.sha256.slice(0, 16)}…；${archiveStatusText(archiveVerified)}）。${seafoodGuideSourceMeta.disclaimer}`,
     `匹配依据：表3-4 成品类别「${foodNames.join('；')}」匹配包装方式行（${rows.map((r) => r.fields[1]).slice(0, 2).join(' / ')}，${pdfPageSummary(rows.map((r) => r.pdf))}，行号示例 ${rows.slice(0, 2).map((r) => r.id).join('、')}），对应列 ${chapter} 有标记（${spec?.description ?? ''}）。`,
     `位置说明：挂接到本工序是系统按工序名称语义给出的建议位置（非指南指定 CCP 或步骤位置）；对应指南章节：${sectionCitation(chapter)}。`,
     ...(notes.length ? [`适用脚注提示：${notes.join(' ')}`] : []),
@@ -622,8 +648,10 @@ function groupsRelevantToStepText(
 export function applySeafoodGuideScreening<T extends { steps: StepReportIn[] }>(
   report: T,
   product: SeafoodGuideProductInput,
+  opts?: { archiveVerifiedOverride?: boolean },
 ): { report: T; profiles: SeafoodGuideProfile[] } {
   const match = matchSeafoodGuide(product);
+  const archiveVerified = opts?.archiveVerifiedOverride ?? isLocalArchiveVerified();
   const baseProfile = {
     id: SEAFOOD_GUIDE_PROFILE_ID,
     title: seafood.title,
@@ -679,7 +707,7 @@ export function applySeafoodGuideScreening<T extends { steps: StepReportIn[] }>(
   if (speciesAggs.length > 8) matchedSpeciesChecks.push(`另有 ${speciesAggs.length - 8} 个匹配物种组已在对应验收工序候选中列出。`);
 
   const profileChecks = [
-    `出处与参考性质：${seafood.title}（中文参考译名：${seafoodGuideSourceMeta.titleZh}），原件 ${seafood.originalName}，索引经 SHA-256 完整性校验。本指南为 FDA 非约束性参考文件，不是 21 CFR 123 法规正文，不替代 21 CFR 123 强制要求。`,
+    `出处与参考性质：${seafood.title}（中文参考译名：${seafoodGuideSourceMeta.titleZh}），原件 ${seafood.originalName}，${archiveStatusText(archiveVerified)}。本指南为 FDA 非约束性参考文件，不是 21 CFR 123 法规正文，不替代 21 CFR 123 强制要求。`,
     ...matchedSpeciesChecks,
     match.processRows.length
       ? `表3-4 加工过程参考：按包装方式（${match.reducedOxygen ? '低氧包装（真空/气调/浸油等）' : '非低氧包装'}${match.packageModeInferred ? '，由缺省推断' : ''}）匹配 ${match.processRows.length} 个成品+包装行（${[...new Set(match.processRows.map((r) => r.fields[0].split(',')[0]))].slice(0, 5).join('、')}），标记危害已按工序语义挂接到相关步骤候选。`
@@ -742,7 +770,7 @@ export function applySeafoodGuideScreening<T extends { steps: StepReportIn[] }>(
       for (const { group, items } of speciesAggs) {
         if (!groupSet.has(group.key)) continue;
         for (const item of items) {
-          mergeItem(item.type, item.name, speciesBasisLines(group, item, speciesFallback), stepMaterialIds);
+          mergeItem(item.type, item.name, speciesBasisLines(group, item, speciesFallback, archiveVerified), stepMaterialIds);
           // Specific footnote-driven follow-up questions.
           if (item.chapter === 'C5') {
             extraQuestions.push('表3-2 寄生虫列头注3 / 表3-3 注1：寄生虫危害适用与否取决于预期消费方式（是否生食、半生食或未经足以杀灭寄生虫的处理即食，或作此标示/宣传）；请在预期用途与企业控制策略中明确。');
@@ -771,7 +799,7 @@ export function applySeafoodGuideScreening<T extends { steps: StepReportIn[] }>(
     for (const [ch, rows] of t34ByChapter.entries()) {
       const spec = TABLE34_SPECS[ch];
       if (spec.stepRe.test(ps.name)) {
-        mergeItem(spec.type, spec.description, processBasisLines(rows, ch), []);
+        mergeItem(spec.type, spec.description, processBasisLines(rows, ch, archiveVerified), []);
         if (ch === 'C13' && rows.some((r) => r.fields[0].startsWith('Fermented') || r.fields[1].startsWith('Reduced oxygen'))) {
           extraQuestions.push('表3-4 低氧包装/发酵盐渍行与肉毒毒素（CHP 13）：低氧包装（真空、气调、贴体等）易利于肉毒梭菌产毒，请核实时间温度、盐度/水分活度/酸度及货架期依据；罐头/酸化食品另核 21 CFR 113/114。');
         }

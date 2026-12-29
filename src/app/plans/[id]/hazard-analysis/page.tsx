@@ -212,7 +212,7 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
           <p className="mt-2 text-xs leading-relaxed">
             <strong>指南出处：</strong>
             <a href={guideProfile.url} target="_blank" rel="noopener noreferrer" className="underline">{guideProfile.title}</a>
-            （中文参考译名：FDA 鱼类与渔业产品危害与控制指南，2022 年 6 月版），原件 SeafoodHazardsGuide-CompleteDocument-June2022.pdf（库内原件与索引均经 SHA-256 完整性校验）。
+            （中文参考译名：FDA 鱼类与渔业产品危害与控制指南，2022 年 6 月版），原件 SeafoodHazardsGuide-CompleteDocument-June2022.pdf（候选页码对应此官方 PDF；当前运行环境是否已核验本地原件见下方匹配明细首项）。
           </p>
           <p className="mt-1.5 rounded bg-white/80 p-2 text-xs leading-relaxed text-slate-700">
             <strong>参考性质：</strong>本指南为 FDA 非约束性行业指导文件，不是 21 CFR 123 法规正文，也不替代法定强制要求。表 3-2/3-3 物种相关标记只挂到原料验收类工序（无独立验收工序时暂挂首步并注明），表 3-4 加工/包装相关标记按成品类别、包装方式与工序语义挂接。标记仅代表潜在危害线索：有标记不等于已存在或显著，空白格也不排除危害；指南不提供本企业特定步骤的 S/L 分值，新增候选不预填严重度/可能性，是否点击“加入计划”及如何定级完全由企业决定。
