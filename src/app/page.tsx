@@ -19,31 +19,31 @@ const entries = [
   {
     no: "02",
     badge: "核对现有计划",
-    title: "审查计划",
+    title: "审核计划",
     href: "/plans/review",
-    scenario: "已有完整 HACCP 计划书，想弄清它写了什么、前后是否一致。",
+    scenario: "已有 HACCP 计划，想检查遗漏、矛盾、证据不足及依据是否充分。",
     capabilities: [
-      "默认上传完整计划书（Word / PDF），还原原文结构与上下文。",
-      "完整还原企业原有判断：危害分析、CCP/OPRP 判定、关键限值、监控、纠偏、验证及关键限值制定依据。",
-      "开展交叉核对：工艺流程图、工艺描述、危害分析表、控制计划表之间的工序与参数文本一致性对照。",
+      "上传完整计划书（Word / PDF），还原原文结构、原有判断及原文位置。",
+      "对照工艺、危害、控制措施与依据，提示可能遗漏的危害、显著性理由不足或控制覆盖缺口。",
+      "系统只提出审核发现和建议，企业逐项决定是否采纳、修改后采纳、不采纳或暂缓，并记录理由。",
     ],
-    boundary: "边界：只读核对与对照，不修改原计划；交叉核对不等于关键限值科学有效性证明。",
-    cta: "进入审查计划",
+    boundary: "边界：不直接覆盖原计划；审核发现与控制建议是专业辅助，不代表系统替企业判定合规。",
+    cta: "进入审核计划",
     primary: false,
   },
   {
     no: "03",
     badge: "基于现行版本修订",
-    title: "计划更新",
+    title: "修订计划",
     href: "/plans/update",
-    scenario: "产品、配方、工艺或设备发生变化，需要在现行计划基础上修订。",
+    scenario: "原料、配方、工艺、设备或法规发生变化，需要在现行计划基础上评估和修订。",
     capabilities: [
-      "默认上传完整现行计划，也可选择系统中已有的计划作为基准版本。",
-      "保留基准原文与原判断作为对照参照，不因上传新文件而丢失原版本依据。",
-      "对变化涉及的原 CCP/OPRP 与关键限值标识重评需求，并与新建、审查任务分开保存。",
+      "上传完整现行计划或选择已有计划作为基线，保留基线原文与原判断作为对照。",
+      "登记变化事项，提示可能受影响的产品、工序、危害与控制措施，不静默改写未受影响结论。",
+      "系统生成复评建议，企业决定是否采纳、调整复评范围或保留原判断，并记录处理理由。",
     ],
-    boundary: "边界：不直接覆盖原版计划，基准版本始终保留可查。",
-    cta: "进入计划更新",
+    boundary: "边界：不直接覆盖基线版本；复评建议是否采纳由企业自行决定。",
+    cta: "进入修订计划",
     primary: false,
   },
 ];
@@ -74,7 +74,7 @@ export default function HomePage() {
         <div className="mx-auto max-w-6xl px-6 pb-12 pt-14 sm:pt-20">
           <p className="text-sm font-semibold text-brand-700">HACCP-Builder</p>
           <h1 className="mt-3 text-3xl font-bold leading-tight tracking-tight text-slate-900 sm:text-4xl">
-            HACCP 计划的建立、审查与更新
+            HACCP 计划的新建、审核与修订
           </h1>
           <p className="mt-4 max-w-3xl text-base leading-relaxed text-slate-600">
             这是一个辅助企业整理和核对 HACCP 计划的工具：从现有资料中把事实和原有判断提取清楚、附上原文位置，再做交叉对照。最终判断和决策始终由企业作出。

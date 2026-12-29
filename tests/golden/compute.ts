@@ -139,15 +139,18 @@ export async function computeGolden(id: GoldenCaseId) {
   const fixture = getGoldenFixture(id);
   const plan: any = fixture.plan;
   const planDocx = await buildHaccpPlanDocx(plan);
+  const goldenExportDate = new Date('2026-12-28T12:00:00.000Z');
   const supportAll = await buildSupportTemplatesDocx({
     companyName: JSON.parse(plan.facilityProfile || '{}').facilityName || plan.name,
     planName: plan.name,
     sops: plan.sops.map((s: any) => ({ id: s.id, templateKey: s.templateKey, title: s.title, content: s.content })),
+    exportDate: goldenExportDate,
   });
   const supportSelected = await buildSupportTemplatesDocx({
     companyName: JSON.parse(plan.facilityProfile || '{}').facilityName || plan.name,
     planName: plan.name,
     sops: plan.sops.slice(0, 1).map((s: any) => ({ id: s.id, templateKey: s.templateKey, title: s.title, content: s.content })),
+    exportDate: goldenExportDate,
   });
   const legacySource = {
     ...plan,

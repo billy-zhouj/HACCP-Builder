@@ -31,6 +31,8 @@ export interface SupportExportSource {
   companyName: string;
   planName: string;
   sops: SupportSopItem[];
+  /** Defaults to current date in production; golden tests inject a fixed date for determinism. */
+  exportDate?: Date;
 }
 
 const W = 9638;
@@ -119,7 +121,7 @@ export async function buildSupportTemplatesDocx(source: SupportExportSource): Pr
       children: [new TextRun({ text: TEMPLATE_DISCLAIMER, bold: true, size: 22, color: '8A4B00' })],
     }),
     new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 200 }, children: [new TextRun({ text: `关联 HACCP 计划：${source.planName}`, size: 20 })] }),
-    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `导出日期：${new Date().toLocaleDateString('zh-CN')}　共收录 ${sops.length} 份文件`, size: 20 })] }),
+    new Paragraph({ alignment: AlignmentType.CENTER, children: [new TextRun({ text: `导出日期：${(source.exportDate ?? new Date()).toLocaleDateString('zh-CN')}　共收录 ${sops.length} 份文件`, size: 20 })] }),
   );
 
   // 文件清单页
