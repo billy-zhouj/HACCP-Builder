@@ -3,13 +3,27 @@ import {z} from 'zod';
 export const scopeOptions={
   market:['销售市场','中国境内','美国市场','中国境内及美国市场','其他市场'],
   activity:['实际活动','生产加工','包装','仓储','多种活动'],
-  regime:['拟核对的美国监管范围','FDA','FSIS','分别核查 FDA 和 FSIS'],
+  regime:['拟核对的法规标准体系','GB','CXC','FDA','FSIS','分别核查 FDA 和 FSIS','ALL'],
   exemption:['豁免或特殊规定','拟适用','未发现','待核实']
 } as const;
+
+// Friendly display labels while keeping stored enum values compact and backward-compatible.
+const regimeLabels:Record<string,string>={
+  GB:'中国国标体系（GB 14881-2025 等，含 Codex 方法对标）',
+  CXC:'国际食品法典 Codex（CXC 1-1969 方法对标）',
+  FDA:'美国 FDA 预防性控制（21 CFR Part 117）',
+  FSIS:'美国 FSIS 监管（9 CFR Part 416/417）',
+  '分别核查 FDA 和 FSIS':'美国 FDA 与 FSIS 分别核查（按产品与活动区分）',
+  ALL:'全部内置体系并行核对（GB + Codex + FDA + FSIS）',
+};
+export function scopeOptionLabel(key:keyof typeof scopeOptions,value:string){
+  return key==='regime'?(regimeLabels[value]??value):value;
+}
+
 export const scopeSchema=z.object({
   market:z.enum(['','中国境内','美国市场','中国境内及美国市场','其他市场']),
   activity:z.enum(['','生产加工','包装','仓储','多种活动']),
-  regime:z.enum(['','FDA','FSIS','分别核查 FDA 和 FSIS']),
+  regime:z.enum(['','GB','CXC','FDA','FSIS','分别核查 FDA 和 FSIS','ALL']),
   exemption:z.enum(['','拟适用','未发现','待核实']),
   asOf:z.union([z.literal(''),z.string().date()]),basis:z.string().max(1000)
 }).partial().strict();
@@ -27,6 +41,16 @@ export function scopeHints(raw:unknown){
     if(!s.regime) reasons.push('待区分 FDA 与 FSIS 适用活动');
     if(s.regime==='FDA'||s.regime==='分别核查 FDA 和 FSIS') ids.push('FDA');
     if(s.regime==='FSIS'||s.regime==='分别核查 FDA 和 FSIS') ids.push('FSIS');
+  }
+  // Explicit regulatory-system focus: supports non-US GB / Codex scope and cross-system checks.
+  // US-only regimes still never apply to a China-only market (legal applicability boundary).
+  if(s.regime==='CXC'){ if(ids.includes('GB')) reasons.push('已指定仅按 Codex 方法对标筛选，中国国标 GB 不纳入本轮筛选，需另行核对'); ids.splice(0,ids.length,'CXC'); }
+  else if(s.regime==='GB'){ if(!ids.includes('GB')) ids.push('GB'); if(us) reasons.push('已选中国国标体系作为核对重点，仅作对标参考，不替代美国法规要求'); }
+  else if(s.regime==='ALL'){
+    for(const code of ['GB','FDA','FSIS']) if(!ids.includes(code)) ids.push(code);
+    reasons.push('已选全部内置体系并行核对：各法规按各自适用范围分别核对，条款不能相互替代');
+  }else if(!us&&(s.regime==='FDA'||s.regime==='FSIS'||s.regime==='分别核查 FDA 和 FSIS')){
+    reasons.push('当前销售市场不含美国，所选美国监管体系仅作线索不套用为境内/当地法规；如需按 FDA/FSIS 核对请将销售市场设含美国或选全部内置体系');
   }
   if(!s.activity) reasons.push('实际活动待补充');
   if(s.activity==='生产加工')reasons.push('逐项核实本产品加工环节、外包及特殊品类适用条件');

@@ -1,7 +1,7 @@
 'use client';
 import {useState} from 'react';
 import {conditions,quality,subject,validLinks,type Quality,type Proof,type Route} from '@/modules/screening/qualityContext';
-import {scopeOptions,type ScreenScope} from '@/domain/screening/screenContext';
+import {scopeOptions,scopeOptionLabel,type ScreenScope} from '@/domain/screening/screenContext';
 import {pathways} from '@/lib/hazardPathways';
 
 type Item={id:string;name:string};
@@ -28,7 +28,7 @@ export default function QualityPanel({product:p,url,reload}:{product:Product;url
  <fieldset disabled={busy} className="mt-3 space-y-3"><p>按产品保存下列所有工序，请在切换产品或修改原计划前保存。证据填写文件编号、批次或记录位置，不代表核验通过。</p>
  <label>实际用途<select className={field} value={q.use??''} onChange={e=>set({...q,use:e.target.value as Quality['use']})}><option value="">参考产品描述</option><option>即食</option><option>非即食</option></select></label>
  <label><input type="checkbox" checked={!!q.scope} onChange={e=>set({...q,scope:e.target.checked?{}:undefined})}/> 单独设置本产品监管范围（不继承企业默认值）</label>
- {q.scope&&<div className="grid gap-2 sm:grid-cols-2">{Object.entries(scopeOptions).map(([k,[name,...opts]])=><label key={k}>{name}<select className={field} value={q.scope?.[k as keyof ScreenScope]??''} onChange={e=>set({...q,scope:{...q.scope,[k]:e.target.value}})}><option value="">待核实</option>{opts.map(v=><option key={v}>{v}</option>)}</select></label>)}
+ {q.scope&&<div className="grid gap-2 sm:grid-cols-2">{Object.entries(scopeOptions).map(([k,[name,...opts]])=><label key={k}>{name}<select className={field} value={q.scope?.[k as keyof ScreenScope]??''} onChange={e=>set({...q,scope:{...q.scope,[k]:e.target.value}})}><option value="">待核实</option>{opts.map(v=><option key={v} value={v}>{scopeOptionLabel(k as keyof typeof scopeOptions,v)}</option>)}</select></label>)}
  <label>评价日期<input className={field} type="date" value={q.scope.asOf??''} onChange={e=>set({...q,scope:{...q.scope,asOf:e.target.value}})}/></label>
  <label>适用依据及版本<input className={field} maxLength={1000} value={q.scope.basis??''} onChange={e=>set({...q,scope:{...q.scope,basis:e.target.value}})}/></label></div>}
  <label>当前工序<select className={field} value={step} onChange={e=>select(e.target.value)}>{p.processSteps.map((x,i)=><option key={x.id} value={x.id}>{i+1}. {x.name}</option>)}</select></label>
