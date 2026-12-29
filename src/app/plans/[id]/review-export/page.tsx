@@ -128,7 +128,7 @@ function ReviewExportInner({ params }: { params: { id: string } }) {
           </div>
           <div className="flex flex-wrap gap-3 text-xs">
             <a href={`/plans/${params.id}/templates`} className="rounded-md border border-brand-200 px-3 py-1.5 font-semibold text-brand-700 hover:bg-brand-50">
-              前往「3. 配套模板库」→
+              前往「11. 配套模板库」→
             </a>
             {plan.sops.length > 0 && (
               <a href={`/api/plans/${params.id}/export/templates`} className="rounded-md border border-slate-200 px-3 py-1.5 text-slate-700 hover:bg-slate-50">
@@ -143,7 +143,7 @@ function ReviewExportInner({ params }: { params: { id: string } }) {
         </div>
 
         {plan.sops.length === 0 ? (
-          <p className="mt-4 text-xs text-slate-500">尚未生成配套模板文件，可前往「3. 配套模板库（自愿选用）」按需生成（不必全部生成）。</p>
+          <p className="mt-4 text-xs text-slate-500">尚未生成配套模板文件，可前往「11. 配套模板库（自愿选用）」按需生成（不必全部生成）。</p>
         ) : (
           <div className="mt-4">
             <div className="mb-2 flex items-center gap-4 text-xs">

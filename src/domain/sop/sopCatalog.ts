@@ -117,7 +117,7 @@ export const SOP_GROUPS: Record<SopGroupKey, SopGroupDef> = {
   recall_plan: {
     key: 'recall_plan',
     label: '产品召回计划正文',
-    description: '召回计划书面正文（自动读取「11. 召回计划」页维护的召回团队与模拟召回记录；团队与演练数据仍在该页维护）。',
+    description: '召回计划书面正文（自动读取「10. 召回计划」页维护的召回团队与模拟召回记录；团队与演练数据仍在该页维护）。',
     order: 110,
     category: 'recall',
   },

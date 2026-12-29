@@ -86,7 +86,7 @@ export default function PrefillBar({ planId, variant }: { planId: string; varian
       </div>
       {variant === "facility" && facilityCount === 0 && (
         <p className="mt-2 text-xs text-slate-600">
-          资料中未识别到企业名称或地址，本页请手动填写；已识别的产品、原料与工序可在「5. 产品」页一键带入。
+          资料中未识别到企业名称或地址，本页请手动填写；已识别的产品、原料与工序可在「4. 产品」页一键带入。
         </p>
       )}
       {message && <p role="status" className="mt-2 text-xs font-medium text-teal-900">{message}</p>}

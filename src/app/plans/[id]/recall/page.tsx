@@ -200,7 +200,7 @@ export default function RecallPage({ params }: { params: { id: string } }) {
 
       <h2 className="mt-8 text-sm font-semibold text-slate-800">召回计划文档（参考模板）</h2>
       <p className="mt-1 text-xs text-slate-600">
-        此处召回计划正文模板与「3. 配套模板库」中的召回分组共用同一数据，仅供按生产实际审核修改后使用；单独下载 Word，不并入独立 HACCP 计划书正文。
+        此处召回计划正文模板与「11. 配套模板库」中的召回分组共用同一数据，仅供按生产实际审核修改后使用；单独下载 Word，不并入独立 HACCP 计划书正文。
         <a href={`/plans/${params.id}/templates`} className="ml-1 font-medium text-brand-700 underline">前往统一配套模板库 →</a>
       </p>
       <div className="mt-2">

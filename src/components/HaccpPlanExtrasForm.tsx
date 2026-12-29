@@ -264,7 +264,7 @@ export default function HaccpPlanExtrasForm({ planId, onSaved }: { planId: strin
       <details className="rounded-md border border-slate-200 bg-slate-50/60 p-3">
         <summary className="cursor-pointer text-xs font-semibold text-slate-800">第 4 章 原辅料 / 食品接触包装材料 / 食品添加剂特性表（按类别与细项完善）</summary>
         {plan.products.every((p) => p.ingredients.length === 0) ? (
-          <p className="mt-2 text-xs text-slate-500">尚未在「7. 配方」页录入原料/包材。录入后会自动出现在第 4 章（包材未在配方录入时也可在此提示中查看）。</p>
+          <p className="mt-2 text-xs text-slate-500">尚未在「6. 配方」页录入原料/包材。录入后会自动出现在第 4 章（包材未在配方录入时也可在此提示中查看）。</p>
         ) : (
           <div className="mt-3 space-y-2">
             {plan.products.map((p) => (

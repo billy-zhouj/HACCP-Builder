@@ -363,7 +363,7 @@ export async function buildHaccpPlanDocx(plan: HaccpPlanSource): Promise<Buffer>
     h2('4.1 原料描述'),
     ...renderKvList(m.rawMaterialTables, '[尚未识别为原料的配方条目；如已有原料被自动归入添加剂或包材，可在「审核与导出 → 计划书补充信息」调整物料类别并补充特性。]'),
     h2('4.2 与食品直接接触包装材料描述'),
-    ...renderKvList(m.packMaterialTables, '[尚未识别为食品接触包装材料的条目；请在「7. 配方」录入内包材或在「审核与导出 → 计划书补充信息」将对应物料类别设为“食品接触包装材料”，并补充材质组成与食品接触符合性信息（GB 4806 系列标准）。]'),
+    ...renderKvList(m.packMaterialTables, '[尚未识别为食品接触包装材料的条目；请在「6. 配方」录入内包材或在「审核与导出 → 计划书补充信息」将对应物料类别设为“食品接触包装材料”，并补充材质组成与食品接触符合性信息（GB 4806 系列标准）。]'),
     h2('4.3 食品添加剂描述'),
     ...renderKvList(m.addMaterialTables, '[未录入食品添加剂类物料（若产品不使用食品添加剂可保留本节空白说明，使用食品添加剂的请补充品种、功能与使用范围并核对 GB 2760-2024）。]'),
   );
@@ -596,7 +596,7 @@ export async function buildHaccpPlanDocx(plan: HaccpPlanSource): Promise<Buffer>
     para('本章仅列出本危害控制计划引用的支撑程序/管理制度文件清单，相关文件的正文不附于本计划书内，由公司按统一受控文件体系编制、审批、发放与管理。用户在配套模板库中选用并生成的文件，经审核修改并纳入后列入下表（未勾选纳入的文件不在此列出）。'),
   );
   if (!m.prpSupportItems.length) {
-    tail.push(para('目前尚未选择纳入本计划的配套支撑文件。可在「3. 配套模板库（自愿选用）」按需生成并勾选纳入，或在「审核与导出 → 计划书文控与补充信息」调整纳入范围。'));
+    tail.push(para('目前尚未选择纳入本计划的配套支撑文件。可在「11. 配套模板库（自愿选用）」按需生成并勾选纳入，或在「审核与导出 → 计划书文控与补充信息」调整纳入范围。'));
   } else {
     const prpW = pw([10, 52, 20, 18], PORTRAIT_W);
     tail.push(

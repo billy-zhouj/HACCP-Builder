@@ -3,21 +3,23 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-const STEPS = [
+export const WIZARD_STEPS = [
   { slug: "facility", label: "1. 企业概况" },
   { slug: "haccp-team", label: "2. HACCP 团队（预备步骤 1）" },
-  { slug: "templates", label: "3. 配套模板库（自愿选用）" },
-  { slug: "vendors", label: "4. 供应商" },
-  { slug: "products", label: "5. 产品（预备步骤 2 和 3）" },
-  { slug: "process-flow", label: "6. 工艺流程（预备步骤 4 和 5）" },
-  { slug: "formulations", label: "7. 配方" },
-  { slug: "hazard-analysis", label: "8. 危害分析（原则 1）" },
-  { slug: "ccp-determination", label: "9. CCP 判定（原则 2）" },
-  { slug: "preventive-controls", label: "10. 预防控制措施（原则 3-7）" },
-  { slug: "recall", label: "11. 召回计划" },
+  { slug: "vendors", label: "3. 供应商" },
+  { slug: "products", label: "4. 产品（预备步骤 2 和 3）" },
+  { slug: "process-flow", label: "5. 工艺流程（预备步骤 4 和 5）" },
+  { slug: "formulations", label: "6. 配方" },
+  { slug: "hazard-analysis", label: "7. 危害分析（原则 1）" },
+  { slug: "ccp-determination", label: "8. CCP 判定（原则 2）" },
+  { slug: "preventive-controls", label: "9. 预防控制措施（原则 3-7）" },
+  { slug: "recall", label: "10. 召回计划" },
+  { slug: "templates", label: "11. 配套模板库（自愿选用）" },
   { slug: "review-export", label: "12. 审核与导出" },
   { slug: "reanalysis", label: "计划维护 · 变更与再分析" },
 ];
+
+const STEPS = WIZARD_STEPS;
 
 export default function WizardNav({ planId }: { planId: string }) {
   const pathname = usePathname();
