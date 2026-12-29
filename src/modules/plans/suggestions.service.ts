@@ -14,10 +14,12 @@ import { randomUUID } from "node:crypto";
 import { Prisma, type PrismaClient } from "@prisma/client";
 import { PermissionError, assertCan } from "@/modules/organizations/permissions";
 import { canRecordSuggestionDecision } from "@/domain/plan/suggestionContracts";
+import { CURRENT_KNOWLEDGE_VERSION } from "@/modules/plans/engines/releaseInfo";
 import {
   analysisSuggestionSchema,
   decideSuggestionRequestSchema,
   deriveSuggestionStatus,
+  isKnowledgeStale,
   evaluateDraftApplication,
   suggestionStatuses,
   suggestionTypes,
@@ -55,7 +57,7 @@ function toDecisionDto(row: any) {
 function toSuggestionDto(row: any, decisions: any[]) {
   const latest = decisions[0] ?? null;
   const latestDto = latest ? toDecisionDto(latest) : null;
-  return {
+  const dto = {
     suggestionId: row.id as string,
     planId: row.planId as string,
     revisionId: row.revisionId as string,
@@ -81,6 +83,7 @@ function toSuggestionDto(row: any, decisions: any[]) {
     latestDecision: latestDto,
     decisionCount: decisions.length,
   };
+  return { ...dto, isKnowledgeStale: isKnowledgeStale(dto, CURRENT_KNOWLEDGE_VERSION) };
 }
 
 /**

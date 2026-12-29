@@ -15,6 +15,17 @@
 
 > 本平台用于协助核对、起草与留痕，不能替代企业食品安全负责人、食品安全顾问或监管/认证机构的审核与签署。
 
+## V3.0「系统建议—企业决策」分阶段落地状态
+
+- **阶段 0（已完成）**：冻结三入口与建议/决策 Zod 契约（`src/domain/plan/suggestionContracts.ts`），禁止企业内部复核人/批准人等字段进入 V3 载荷；详见 `docs/v3.0/阶段0-领域契约与接口规范.md`。
+- **阶段 1（已完成）**：`AnalysisSuggestion`（不可变）与 `EnterpriseDecision`（只追加）持久化、行锁 + `expectedLatestDecisionId` 乐观并发控制与决策 API；只有 `DRAFT` 修订可记录新决策；采纳/修改后采纳写入修订级 `FieldFact`（`field='v3.suggestion'`、`scope=suggestionId`），随冻结纳入快照并继承非 `REJECTED` 项；详见 `docs/v3.0/阶段1-持久化与决策接口实施记录.md`。
+- **阶段 2（已完成）**：共享危害候选、显著性收敛包装与控制建议桥接包（`src/modules/plans/engines/`）接通，并把“建议—决策”接入**新建计划（`taskMode='CREATE'`）的危害分析页**：
+  - 危害分析页展示 V3 建议工作区：可生成/重新分析建议（新 `suggestionId` + `supersedesSuggestionId` 关联旧建议，初始 `PENDING` 不继承旧决策）、查看结构化 `basis`/`limitations`/`missingFacts`、绑定 `knowledgeVersion`（`KB-YYYY.MM.N`）与 `ruleVersion`（`x.y.z`）、`isKnowledgeStale` 过期提示、5 种企业决策与乐观并发冲突自动刷新；非 `DRAFT` 修订只读。
+  - 控制建议桥接 `controlMatrix`、`controlMechanisms`、`controlBasis`、`controlDecisions`：保留 `matchControl` 的 `CANDIDATE`/`NEED_LINK` 匹配状态与机理卡作用局限，列出控制分类（`classDecision`）与依据验证（`basisDecision`）待补事实，**不自动判定 CCP/OPRP、不宣称控制已验证**；控制矩阵未收录精确映射的危害改产 `EVIDENCE_GAP` 缺证提示，不跨桶硬套措施。
+  - 水产品参考候选同样走 V3 建议—决策流程，并标明非约束性参考指南性质、不预填 S/L；系统建议与决策**不直接改写产品级 `Hazard` 表**，采纳结果进入草稿建议采纳项（`v3.suggestion` FieldFact），物化为正式计划危害清单属于阶段 3 的后续闭环。
+  - 历史兼容工作区（`taskMode` 为 `null`）保留原“加入计划”直接写入危害表方式并在页面上明示；详见 `docs/v3.0/阶段2-共享专业引擎与新建计划建议决策实施记录.md`。
+- **后续阶段（尚未实施）**：阶段 3 新建计划全流程草稿闭环与物化导出统一；阶段 4 审核计划发现清单、逐项处理理由与审核报告；阶段 5 修订计划变化登记、影响分析与新旧对比；阶段 6 观察期满后再清理旧兼容字段（须用户再次确认）。
+
 计划工作区遵循《国际食品法典委员会》(Codex Alimentarius) / NACMCF 的 HACCP 结构——
 **5 个预备步骤 + 7 项原则**。
 

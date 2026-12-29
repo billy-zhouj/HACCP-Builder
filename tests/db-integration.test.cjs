@@ -1049,6 +1049,215 @@ test('V3 Stage 1：并发乐观锁唯一成功、修改后采纳与再拒绝联�
   }
 });
 
+test('V3 Stage 2：共享引擎建议生成、supersedes 关联、知识过期提示与草稿采纳闭环', async () => {
+  const {
+    generateRevisionSuggestions,
+    getSuggestionWorkspace,
+  } = require('../src/modules/plans/suggestionGeneration.service');
+  const {
+    listRevisionSuggestions,
+    decideSuggestion,
+    createAnalysisSuggestions,
+    V3_SUGGESTION_FACT_FIELD,
+  } = require('../src/modules/plans/suggestions.service');
+  const { freezePlanRevision } = require('../src/modules/plans/freeze.service');
+  const { isKnowledgeVersionFormat, isRuleVersionFormat, findForbiddenFieldsDeep } = require('../src/domain/plan/knowledgeVersion');
+  const { forbiddenGovernanceFields } = require('../src/domain/plan/suggestionContracts');
+
+  const suffix = `v3s2-${Date.now()}`;
+  const author = await prisma.user.create({ data: { email: `${suffix}-author@example.test`, passwordHash: 'x', name: '阶段2编制人' } });
+  const reader = await prisma.user.create({ data: { email: `${suffix}-reader@example.test`, passwordHash: 'x' } });
+  const outsider = await prisma.user.create({ data: { email: `${suffix}-out@example.test`, passwordHash: 'x' } });
+  const orgAdmin = await prisma.user.create({ data: { email: `${suffix}-admin@example.test`, passwordHash: 'x' } });
+  let orgId = null;
+
+  try {
+    const org = await prisma.organization.create({ data: { name: `${suffix}-org` } });
+    orgId = org.id;
+    const site = await prisma.site.create({ data: { organizationId: org.id, name: '加工一厂' } });
+    await prisma.membership.create({ data: { organizationId: org.id, userId: author.id, role: 'AUTHOR', siteId: site.id } });
+    await prisma.membership.create({ data: { organizationId: org.id, userId: reader.id, role: 'EVALUATOR', siteId: site.id } });
+    await prisma.membership.create({ data: { organizationId: org.id, userId: orgAdmin.id, role: 'ORG_ADMIN', siteId: null } });
+
+    const plan = await prisma.plan.create({
+      data: {
+        userId: author.id, createdById: author.id, organizationId: org.id, siteId: site.id,
+        name: `${suffix}-CREATE-plan`, taskMode: 'CREATE',
+        products: {
+          create: [{
+            name: '冷冻三文鱼排', order: 0, intendedUse: '熟制后食用', intendedConsumer: '一般人群', shelfLifeAndStorage: '冷冻 12 个月',
+            ingredients: { create: [{ name: '三文鱼', isAllergen: true, allergenType: '鱼', order: 0 }] },
+            processSteps: {
+              create: [
+                { name: '原料验收', order: 1 },
+                { name: '真空包装', order: 2 },
+                { name: '金属检测', order: 3 },
+              ],
+            },
+          }],
+        },
+        revisions: { create: { revision: 1, createdById: author.id, status: 'DRAFT' } },
+      },
+      include: { products: true, revisions: true },
+    });
+    const prod = plan.products[0];
+    const draftId = plan.revisions[0].id;
+
+    const otherPlan = await prisma.plan.create({
+      data: { userId: author.id, createdById: author.id, organizationId: org.id, siteId: site.id, name: `${suffix}-other`, revisions: { create: { revision: 1, createdById: author.id, status: 'DRAFT' } } },
+      include: { revisions: true },
+    });
+
+    // 1. Permission boundary on generation and workspace read.
+    await assert.rejects(
+      generateRevisionSuggestions(prisma, reader, { planId: plan.id, revisionId: draftId, productId: prod.id }),
+      (e) => e.status === 403,
+    );
+    await assert.rejects(
+      generateRevisionSuggestions(prisma, outsider, { planId: plan.id, revisionId: draftId, productId: prod.id }),
+      (e) => e.status === 404,
+    );
+    await assert.rejects(
+      generateRevisionSuggestions(prisma, author, { planId: plan.id, revisionId: otherPlan.revisions[0].id, productId: prod.id }),
+      (e) => e.status === 404,
+    );
+    await assert.rejects(
+      generateRevisionSuggestions(prisma, author, { planId: plan.id, revisionId: draftId, productId: 'non-existent-prod' }),
+      (e) => e.status === 404,
+    );
+    assert.equal(await prisma.analysisSuggestion.count({ where: { planId: plan.id } }), 0, '权限或参数失败不得写入任何建议');
+
+    // 2. Generate suggestions on DRAFT: no FieldFact or Hazard rows created yet.
+    const g1 = await generateRevisionSuggestions(prisma, author, { planId: plan.id, revisionId: draftId, productId: prod.id });
+    assert.equal(g1.revision.id, draftId);
+    assert.equal(g1.revision.isDraft, true);
+    assert.equal(g1.createdCount > 20, true, `三文鱼产品预期生成较丰富的候选与控制建议，实际 ${g1.createdCount}`);
+    assert.equal(g1.suggestions.length, g1.createdCount);
+    assert.equal(g1.draftFacts.length, 0, '生成建议本身绝不写入草稿采纳项');
+    assert.equal(await prisma.fieldFact.count({ where: { revisionId: draftId, field: V3_SUGGESTION_FACT_FIELD } }), 0);
+    assert.equal(await prisma.hazard.count({ where: { processStep: { product: { planId: plan.id } } } }), 0);
+    assert.equal(g1.byType.HAZARD_CANDIDATE > 0, true);
+    assert.equal(g1.byType.SIGNIFICANCE_ASSESSMENT > 0, true);
+    assert.equal(g1.byType.CONTROL_RECOMMENDATION > 0, true);
+
+    for (const s of g1.suggestions) {
+      assert.equal(s.entryMode, 'CREATE');
+      assert.equal(isKnowledgeVersionFormat(s.knowledgeVersion), true, `knowledgeVersion 格式非法：${s.knowledgeVersion}`);
+      assert.equal(isRuleVersionFormat(s.ruleVersion), true);
+      assert.equal(isKnowledgeVersionFormat('KB-2026.12.2'), true);
+      assert.ok(s.basis.length >= 1 && s.limitations.length >= 1);
+      assert.equal(s.derivedStatus, 'PENDING');
+      assert.deepEqual(findForbiddenFieldsDeep(s, forbiddenGovernanceFields), []);
+    }
+    assert.equal(g1.suggestions.some((s) => s.suggestionType === 'HAZARD_CANDIDATE' && s.result.isNonBindingGuidelineReference === true), true, '应含指南参考候选');
+
+    // Workspace readable by EVALUATOR and carries current knowledge release metadata.
+    const wsRead = await getSuggestionWorkspace(prisma, reader.id, { planId: plan.id });
+    assert.equal(wsRead.revision.id, draftId);
+    assert.equal(wsRead.currentKnowledgeVersion, g1.currentKnowledgeVersion);
+    assert.equal(wsRead.suggestions.every((s) => s.isKnowledgeStale === false), true);
+
+    // 3. Decision semantics: REJECTED writes no draft fact; ACCEPTED and ACCEPTED_WITH_MODIFICATION write v3.suggestion facts.
+    const sHaz = g1.suggestions.find((s) => s.suggestionType === 'HAZARD_CANDIDATE');
+    await assert.rejects(
+      decideSuggestion(prisma, author, { planId: plan.id, revisionId: draftId, suggestionId: sHaz.suggestionId, body: { decision: 'REJECTED', reason: '' } }),
+      (e) => e.status === 422 && e.code === 'REASON_REQUIRED',
+    );
+    await assert.rejects(
+      decideSuggestion(prisma, author, { planId: plan.id, revisionId: draftId, suggestionId: sHaz.suggestionId, body: { decision: 'ACCEPTED', reviewerId: reader.id } }),
+      (e) => e.status === 422 && e.code === 'FORBIDDEN_GOVERNANCE_FIELD',
+    );
+
+    const rejected = await decideSuggestion(prisma, author, {
+      planId: plan.id, revisionId: draftId, suggestionId: sHaz.suggestionId,
+      body: { decision: 'REJECTED', reason: '企业现场证据不支持该候选', expectedLatestDecisionId: null },
+    });
+    assert.equal(rejected.draftApplication.appliesToDraft, false);
+    assert.equal(await prisma.fieldFact.count({ where: { revisionId: draftId, field: V3_SUGGESTION_FACT_FIELD } }), 0, '不采纳不得写入草稿');
+
+    const accepted = await decideSuggestion(prisma, author, {
+      planId: plan.id, revisionId: draftId, suggestionId: sHaz.suggestionId,
+      body: { decision: 'ACCEPTED', reason: '', expectedLatestDecisionId: rejected.decision.decisionId },
+    });
+    assert.equal(accepted.draftApplication.appliesToDraft, true);
+    assert.equal(accepted.draftApplication.source, 'ORIGINAL_SUGGESTION');
+
+    // Concurrent/stale optimistic lock -> 409 CONCURRENT_DECISION_CONFLICT, zero partial writes.
+    await assert.rejects(
+      decideSuggestion(prisma, author, {
+        planId: plan.id, revisionId: draftId, suggestionId: sHaz.suggestionId,
+        body: { decision: 'ACCEPTED', expectedLatestDecisionId: null },
+      }),
+      (e) => e.status === 409 && e.code === 'CONCURRENT_DECISION_CONFLICT',
+    );
+
+    const sCtrl = g1.suggestions.find((s) => s.suggestionType === 'CONTROL_RECOMMENDATION');
+    const modifiedPayload = { ...sCtrl.result, enterpriseNote: '企业调整控制频率为每 2 小时' };
+    await decideSuggestion(prisma, author, {
+      planId: plan.id, revisionId: draftId, suggestionId: sCtrl.suggestionId,
+      body: { decision: 'ACCEPTED_WITH_MODIFICATION', reason: '按本厂班次调整监控频次', modifiedContent: modifiedPayload, expectedLatestDecisionId: null },
+    });
+    const factCtrl = await prisma.fieldFact.findUniqueOrThrow({
+      where: { revisionId_field_scope: { revisionId: draftId, field: V3_SUGGESTION_FACT_FIELD, scope: sCtrl.suggestionId } },
+    });
+    assert.equal(JSON.parse(factCtrl.value).enterpriseNote, '企业调整控制频率为每 2 小时');
+    assert.deepEqual(factCtrl.context.originalResult, sCtrl.result, '原建议 result 完整保留在上下文，不被修改');
+    assert.deepEqual((await prisma.analysisSuggestion.findUniqueOrThrow({ where: { id: sCtrl.suggestionId } })).result, sCtrl.result);
+
+    // 4. Re-analysis: fresh IDs, supersedes links, no decision inheritance, old decisions & old draft facts retained.
+    const g2 = await generateRevisionSuggestions(prisma, author, { planId: plan.id, revisionId: draftId, productId: prod.id });
+    assert.equal(g2.supersededPreviousCount, g1.createdCount, '同一草稿整产品重分析应逐条替代上一轮建议');
+    const activeG2 = g2.suggestions.filter((s) => !g2.suggestions.some((o) => o.supersedesSuggestionId === s.suggestionId));
+    assert.equal(activeG2.length, g1.createdCount);
+    assert.equal(activeG2.every((s) => s.derivedStatus === 'PENDING' && s.latestDecision === null), true, '新建议全部以 PENDING 开始、不继承旧决策');
+    const supOfHaz = activeG2.find((s) => s.supersedesSuggestionId === sHaz.suggestionId);
+    assert.ok(supOfHaz, '应有新建议通过 supersedesSuggestionId 指向上一轮危害候选建议');
+    const oldHazRow = g2.suggestions.find((s) => s.suggestionId === sHaz.suggestionId);
+    assert.equal(oldHazRow.derivedStatus, 'ACCEPTED', '旧建议上的企业决策作为历史保留');
+    assert.ok(g2.draftFacts.some((f) => f.suggestionId === sHaz.suggestionId), '旧已采纳草稿项不被静默删除，待企业对新建议决策');
+
+    // 5. isKnowledgeStale on persisted rows via listRevisionSuggestions DTO (insert an older version row directly).
+    await createAnalysisSuggestions(prisma, {
+      planId: plan.id, revisionId: draftId, generatedById: author.id,
+      suggestions: [{
+        suggestionId: `stale-${suffix}`, planId: plan.id, revisionId: draftId, entryMode: 'CREATE',
+        scope: { type: 'PLAN', id: plan.id, label: '全计划' },
+        suggestionType: 'HAZARD_CANDIDATE',
+        inputFacts: { logicalKey: `STALE_TEST|${suffix}` }, result: { description: '旧知识版本建议' },
+        rationale: '用于验证知识版本过期提示', basis: [{ sourceType: 'KNOWLEDGE_CARD', title: '测试知识卡' }],
+        limitations: ['测试限制'], knowledgeVersion: 'KB-2026.11.1', ruleVersion: '3.0.0',
+        generatedAt: new Date().toISOString(),
+      }],
+    });
+    const rowsWithStale = await listRevisionSuggestions(prisma, reader.id, { planId: plan.id, revisionId: draftId });
+    assert.equal(rowsWithStale.find((r) => r.suggestionId === `stale-${suffix}`).isKnowledgeStale, true, '旧 knowledgeVersion 的建议 isKnowledgeStale=true');
+
+    // 6. Freeze protection: frozen revision cannot generate suggestions; default generate lands on next DRAFT and links cross-revision history.
+    await freezePlanRevision(prisma, orgAdmin, { planId: plan.id, revisionId: draftId });
+    await assert.rejects(
+      generateRevisionSuggestions(prisma, author, { planId: plan.id, revisionId: draftId, productId: prod.id }),
+      (e) => e.status === 409 && e.code === 'REVISION_NOT_DRAFT',
+    );
+    const frozenList = await getSuggestionWorkspace(prisma, reader.id, { planId: plan.id, revisionId: draftId });
+    assert.equal(frozenList.revision.isDraft, false);
+    assert.ok(frozenList.revision.readOnlyReason);
+
+    const g3 = await generateRevisionSuggestions(prisma, author, { planId: plan.id, productId: prod.id });
+    assert.notEqual(g3.revision.id, draftId, '默认生成应落到冻结后新建的 DRAFT 修订而非旧冻结修订');
+    assert.equal(g3.revision.isDraft, true);
+    assert.ok(g3.suggestions.some((s) => s.supersedesSuggestionId === supOfHaz.suggestionId && supOfHaz.revisionId === draftId), '跨修订首次生成通过 supersedesSuggestionId 关联上一修订最新同键建议');
+    assert.ok(g3.draftFacts.length >= 2, '上一版非 REJECTED 的 v3.suggestion 草稿项随冻结继承到新草稿');
+
+    await prisma.organization.delete({ where: { id: org.id } });
+    await assertZeroOrphans(plan.id, 'v3s2-cascade');
+    await assertZeroOrphans(otherPlan.id, 'v3s2-other-cascade');
+    orgId = null;
+  } finally {
+    if (orgId) await prisma.organization.deleteMany({ where: { id: orgId } });
+    await prisma.user.deleteMany({ where: { id: { in: [author.id, reader.id, outsider.id, orgAdmin.id] } } });
+  }
+});
+
 test.after(async () => {
   await prisma.$disconnect();
 });
