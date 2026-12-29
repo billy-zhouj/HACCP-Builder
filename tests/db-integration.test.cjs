@@ -1258,6 +1258,353 @@ test('V3 Stage 2：共享引擎建议生成、supersedes 关联、知识过期�
   }
 });
 
+test('V3 Stage 3：新建计划采纳项显式物化到危害草稿、幂等/人工保护/撤回、一致性概览与冻结恢复闭环', async () => {
+  const { generateRevisionSuggestions } = require('../src/modules/plans/suggestionGeneration.service');
+  const { decideSuggestion, V3_SUGGESTION_FACT_FIELD } = require('../src/modules/plans/suggestions.service');
+  const { freezePlanRevision, resetDraftFromRevision } = require('../src/modules/plans/freeze.service');
+  const { getDraftClosureOverview, materializeDraftSuggestions } = require('../src/modules/plans/draftClosure.service');
+
+  const suffix = `v3s3-${Date.now()}`;
+  const author = await prisma.user.create({ data: { email: `${suffix}-author@example.test`, passwordHash: 'x', name: '阶段3编制人' } });
+  const orgAdmin = await prisma.user.create({ data: { email: `${suffix}-admin@example.test`, passwordHash: 'x' } });
+  const reader = await prisma.user.create({ data: { email: `${suffix}-reader@example.test`, passwordHash: 'x' } });
+  const outsider = await prisma.user.create({ data: { email: `${suffix}-out@example.test`, passwordHash: 'x' } });
+  let orgId = null;
+
+  try {
+    const org = await prisma.organization.create({ data: { name: `${suffix}-org` } });
+    orgId = org.id;
+    const site = await prisma.site.create({ data: { organizationId: org.id, name: '加工一厂' } });
+    await prisma.membership.create({ data: { organizationId: org.id, userId: author.id, role: 'AUTHOR', siteId: site.id } });
+    await prisma.membership.create({ data: { organizationId: org.id, userId: orgAdmin.id, role: 'ORG_ADMIN', siteId: null } });
+    await prisma.membership.create({ data: { organizationId: org.id, userId: reader.id, role: 'EVALUATOR', siteId: site.id } });
+
+    const plan = await prisma.plan.create({
+      data: {
+        userId: author.id, createdById: author.id, organizationId: org.id, siteId: site.id,
+        name: `${suffix}-CREATE-plan`, taskMode: 'CREATE',
+        products: {
+          create: [{
+            name: '冷冻三文鱼排', order: 0, intendedUse: '熟制后食用', intendedConsumer: '一般人群', shelfLifeAndStorage: '冷冻 12 个月',
+            ingredients: { create: [{ name: '三文鱼', isAllergen: true, allergenType: '鱼', order: 0 }] },
+            processSteps: {
+              create: [
+                { name: '原料验收', order: 1 },
+                { name: '金属检测', order: 2 },
+              ],
+            },
+          }],
+        },
+        revisions: { create: { revision: 1, createdById: author.id, status: 'DRAFT' } },
+      },
+      include: { products: { include: { processSteps: true } }, revisions: true },
+    });
+    const prod = plan.products[0];
+    const steps = [...prod.processSteps].sort((a, b) => a.order - b.order);
+    const draftId = plan.revisions[0].id;
+    const stepIds = new Set(steps.map((s) => s.id));
+
+    const otherPlan = await prisma.plan.create({
+      data: { userId: author.id, createdById: author.id, organizationId: org.id, siteId: site.id, name: `${suffix}-other`, revisions: { create: { revision: 1, createdById: author.id, status: 'DRAFT' } } },
+      include: { revisions: true },
+    });
+
+    // 1. Initial overview: GET is read-only (no revision or hazard creation), clean DTO without governance columns.
+    const initOv = await getDraftClosureOverview(prisma, reader.id, { planId: plan.id });
+    assert.equal(initOv.viewMode, 'DRAFT');
+    assert.equal(initOv.revision.id, draftId);
+    assert.equal(initOv.draftFacts.length, 0);
+    assert.equal(initOv.suggestions.length, 0);
+    assert.equal(await prisma.planRevision.count({ where: { planId: plan.id } }), 1);
+    const initOvJson = JSON.stringify(initOv);
+    for (const banned of ['selfApproved', 'approvedAt', 'submittedById', 'reviewerId', 'approverId', 'approvalChain']) {
+      assert.equal(initOvJson.includes(banned), false, `概览 DTO 不得包含 ${banned}`);
+    }
+
+    // 2. Permission & cross-plan boundaries.
+    await assert.rejects(materializeDraftSuggestions(prisma, reader, { planId: plan.id }), (e) => e.status === 403);
+    await assert.rejects(materializeDraftSuggestions(prisma, outsider, { planId: plan.id }), (e) => e.status === 404);
+    await assert.rejects(getDraftClosureOverview(prisma, outsider.id, { planId: plan.id }), (e) => e.status === 404);
+    await assert.rejects(
+      materializeDraftSuggestions(prisma, author, { planId: plan.id, revisionId: otherPlan.revisions[0].id }),
+      (e) => e.status === 404,
+    );
+    await assert.rejects(
+      getDraftClosureOverview(prisma, author.id, { planId: plan.id, revisionId: otherPlan.revisions[0].id }),
+      (e) => e.status === 404,
+    );
+
+    // 3. Generate suggestions -> still zero Hazard rows from V3.
+    const g1 = await generateRevisionSuggestions(prisma, author, { planId: plan.id, revisionId: draftId, productId: prod.id });
+    assert.equal(g1.suggestions.every((s) => stepIds.has(s.result.targetStepId) || s.suggestionType !== 'HAZARD_CANDIDATE' || stepIds.has(s.result.targetStepId)), true);
+
+    const hazCands = g1.suggestions.filter((s) => s.suggestionType === 'HAZARD_CANDIDATE' && s.result.targetStepId && s.result.candidateKey);
+    const guideCand = hazCands.find((s) => s.result.isNonBindingGuidelineReference === true);
+    assert.ok(guideCand, '水产品三文鱼计划应含指南参考候选');
+
+    const trio = hazCands
+      .filter((s) => s.result.isNonBindingGuidelineReference !== true)
+      .map((hc) => ({
+        hc,
+        sig: g1.suggestions.find((s) => s.suggestionType === 'SIGNIFICANCE_ASSESSMENT' && s.result.candidateKey === hc.result.candidateKey && s.result.targetStepId === hc.result.targetStepId),
+        ctrl: g1.suggestions.find((s) => s.suggestionType === 'CONTROL_RECOMMENDATION' && s.result.candidateKey === hc.result.candidateKey && s.result.targetStepId === hc.result.targetStepId),
+      }))
+      .find((x) => x.hc.suggestionId !== guideCand.suggestionId && x.sig && x.ctrl);
+    assert.ok(trio, '应存在同时具备危害候选、显著性与控制建议的同概念候选组');
+
+    const manualLinkCand = hazCands.find(
+      (s) => s.suggestionId !== guideCand.suggestionId && s.suggestionId !== trio.hc.suggestionId && s.result.targetStepId,
+    );
+    assert.ok(manualLinkCand, '应有可测试人工已有危害关联的候选');
+    const manualSig = g1.suggestions.find(
+      (s) => s.suggestionType === 'SIGNIFICANCE_ASSESSMENT' && s.result.candidateKey === manualLinkCand.result.candidateKey && s.result.targetStepId === manualLinkCand.result.targetStepId,
+    );
+
+    const modHazCand = hazCands.find(
+      (s) => ![guideCand.suggestionId, trio.hc.suggestionId, manualLinkCand.suggestionId].includes(s.suggestionId) && s.result.targetStepId,
+    );
+    assert.ok(modHazCand, '应有可用于修改后采纳测试的候选');
+
+    // Pre-existing manual hazard with matching conceptKey and non-PENDING S/L, plus an unrelated manual hazard.
+    const manualLinked = await prisma.hazard.create({
+      data: {
+        processStepId: manualLinkCand.result.targetStepId,
+        type: manualLinkCand.result.hazardType,
+        description: '人工先录危害描述（不得被系统覆盖）',
+        originFacts: { conceptKey: manualLinkCand.result.candidateKey },
+        severity: 'SEVERE', likelihood: 'POSSIBLE', significance: 'YES',
+        requiresPreventiveControl: true, isLikelyToOccur: true, justification: '企业历史批次检测证据',
+      },
+    });
+    const manualUnrelated = await prisma.hazard.create({
+      data: { processStepId: steps[0].id, type: 'CHEMICAL', description: '人工独立化学危害记录', severity: 'MODERATE', likelihood: 'RARE' },
+    });
+    const baselineHazardCount = await prisma.hazard.count({ where: { processStep: { product: { planId: plan.id } } } });
+    assert.equal(baselineHazardCount, 2);
+
+    // 4. Adopt facts via decideSuggestion -> FieldFact written, Hazard count unchanged until explicit materialize.
+    await decideSuggestion(prisma, author, {
+      planId: plan.id, revisionId: draftId, suggestionId: trio.hc.suggestionId,
+      body: { decision: 'ACCEPTED', expectedLatestDecisionId: null },
+    });
+    const sigDec = await decideSuggestion(prisma, author, {
+      planId: plan.id, revisionId: draftId, suggestionId: trio.sig.suggestionId,
+      body: { decision: 'ACCEPTED', expectedLatestDecisionId: null },
+    });
+    await decideSuggestion(prisma, author, {
+      planId: plan.id, revisionId: draftId, suggestionId: trio.ctrl.suggestionId,
+      body: { decision: 'ACCEPTED', expectedLatestDecisionId: null },
+    });
+    const guideDec = await decideSuggestion(prisma, author, {
+      planId: plan.id, revisionId: draftId, suggestionId: guideCand.suggestionId,
+      body: { decision: 'ACCEPTED', expectedLatestDecisionId: null },
+    });
+    await decideSuggestion(prisma, author, {
+      planId: plan.id, revisionId: draftId, suggestionId: manualLinkCand.suggestionId,
+      body: { decision: 'ACCEPTED', expectedLatestDecisionId: null },
+    });
+    if (manualSig) {
+      await decideSuggestion(prisma, author, {
+        planId: plan.id, revisionId: draftId, suggestionId: manualSig.suggestionId,
+        body: { decision: 'ACCEPTED', expectedLatestDecisionId: null },
+      });
+    }
+    const modDec = await decideSuggestion(prisma, author, {
+      planId: plan.id, revisionId: draftId, suggestionId: modHazCand.suggestionId,
+      body: {
+        decision: 'ACCEPTED_WITH_MODIFICATION',
+        reason: '按本厂原料实际形态修正危害描述',
+        modifiedContent: { ...modHazCand.result, description: '企业修改后采纳的异物描述' },
+        expectedLatestDecisionId: null,
+      },
+    });
+
+    assert.equal(
+      await prisma.hazard.count({ where: { processStep: { product: { planId: plan.id } } } }),
+      baselineHazardCount,
+      '仅做采纳决策不自动物化到 Hazard 表',
+    );
+    const preSyncOv = await getDraftClosureOverview(prisma, reader.id, { planId: plan.id });
+    assert.equal(preSyncOv.consistency.syncState, 'NEEDS_SYNC');
+    assert.ok(preSyncOv.consistency.issues.some((i) => i.code === 'UNSYNCED_ADOPTED_FACTS' && i.level === 'ACTION'));
+
+    const decisionCountBefore = await prisma.enterpriseDecision.count({ where: { suggestion: { planId: plan.id } } });
+
+    // 5. Explicit materialization.
+    const m1 = await materializeDraftSuggestions(prisma, author, { planId: plan.id });
+    assert.equal(m1.viewMode, 'DRAFT');
+    assert.equal(m1.revision.id, draftId);
+    assert.equal(m1.consistency.syncState, 'IN_SYNC', '物化完成后重算概览应为 IN_SYNC: ' + JSON.stringify({ items: m1.materializationPreview && m1.materializationPreview.items, summary: m1.materializationPreview && m1.materializationPreview.summary }));
+    assert.equal(m1.materializationPreview.summary.pendingWriteCount, 0);
+    assert.equal(m1.materialization.appliedCounts.dbCreatedHazardRows >= 3, true);
+    assert.equal(
+      await prisma.enterpriseDecision.count({ where: { suggestion: { planId: plan.id } } }),
+      decisionCountBefore,
+      '物化绝不新增或修改企业决策',
+    );
+    assert.equal(
+      await prisma.fieldFactDecision.count({ where: { fact: { revisionId: draftId, field: V3_SUGGESTION_FACT_FIELD } } }),
+      0,
+      'V3 采纳项与物化均不写带 reviewerId 的 FieldFactDecision',
+    );
+
+    // Guide candidate S/L stays PENDING.
+    const guideHazards = (await prisma.hazard.findMany({ where: { processStep: { product: { planId: plan.id } } } }))
+      .filter((h) => h.originFacts && h.originFacts.v3 && h.originFacts.v3.hazardSources && h.originFacts.v3.hazardSources[guideCand.suggestionId]);
+    assert.equal(guideHazards.length, 1);
+    assert.equal(guideHazards[0].severity, 'PENDING');
+    assert.equal(guideHazards[0].likelihood, 'PENDING');
+    assert.equal(guideHazards[0].significance, 'PENDING');
+    assert.equal(guideHazards[0].managementMode, 'AUTO');
+    assert.equal(guideHazards[0].criticalLimit, null);
+    assert.equal(guideHazards[0].originFacts.v3.isNonBindingGuidelineReference, true);
+
+    // Trio hazard got S/L from sig suggestion and control name from control suggestion, managementMode still AUTO.
+    const trioHazards = (await prisma.hazard.findMany({ where: { processStep: { product: { planId: plan.id } } } }))
+      .filter((h) => h.originFacts && h.originFacts.v3 && h.originFacts.v3.hazardSources && h.originFacts.v3.hazardSources[trio.hc.suggestionId]);
+    assert.equal(trioHazards.length, 1);
+    assert.equal(trioHazards[0].severity, trio.sig.result.severity);
+    assert.equal(trioHazards[0].likelihood, trio.sig.result.likelihood);
+    assert.ok((trioHazards[0].controlMethod ?? '').includes(trio.ctrl.result.controlName));
+    assert.equal(trioHazards[0].managementMode, 'AUTO');
+
+    // Manual hazard linked without overwrite and without duplicate.
+    const manualLinkedAfter = await prisma.hazard.findUniqueOrThrow({ where: { id: manualLinked.id } });
+    assert.equal(manualLinkedAfter.description, '人工先录危害描述（不得被系统覆盖）');
+    assert.equal(manualLinkedAfter.severity, 'SEVERE');
+    assert.equal(manualLinkedAfter.significance, 'YES');
+    assert.equal(manualLinkedAfter.justification, '企业历史批次检测证据');
+    assert.ok(manualLinkedAfter.originFacts.v3.hazardSources[manualLinkCand.suggestionId]);
+    assert.equal(
+      await prisma.hazard.count({ where: { processStepId: manualLinkCand.result.targetStepId } }) >= 1,
+      true,
+    );
+    // Modified content used; original suggestion result unchanged.
+    assert.ok(
+      await prisma.hazard.findFirst({
+        where: { processStep: { product: { planId: plan.id } }, description: '企业修改后采纳的异物描述' },
+      }),
+    );
+    assert.deepEqual(
+      (await prisma.analysisSuggestion.findUniqueOrThrow({ where: { id: modHazCand.suggestionId } })).result,
+      modHazCand.result,
+    );
+    const unrelatedAfter = await prisma.hazard.findUniqueOrThrow({ where: { id: manualUnrelated.id } });
+    assert.equal(unrelatedAfter.originFacts, null);
+
+    // 6. Idempotency: second sync performs zero DB row writes.
+    const m2 = await materializeDraftSuggestions(prisma, author, { planId: plan.id });
+    assert.deepEqual(m2.materialization.appliedCounts, {
+      dbCreatedHazardRows: 0, dbUpdatedHazardRows: 0, dbDeletedHazardRows: 0,
+    });
+
+    // 7a. Reject pristine modified-candidate adoption -> fact becomes REJECTED, hazard removed only on explicit sync.
+    const beforeRejectCount = await prisma.hazard.count({ where: { processStep: { product: { planId: plan.id } } } });
+    await decideSuggestion(prisma, author, {
+      planId: plan.id, revisionId: draftId, suggestionId: modHazCand.suggestionId,
+      body: { decision: 'REJECTED', reason: '复核原料形态后决定不列入', expectedLatestDecisionId: modDec.decision.decisionId },
+    });
+    assert.ok(
+      await prisma.hazard.findFirst({ where: { description: '企业修改后采纳的异物描述' } }),
+      '拒绝决策本身不直接删 Hazard，需显式同步',
+    );
+    const afterRejectSync = await materializeDraftSuggestions(prisma, author, { planId: plan.id });
+    assert.equal(
+      await prisma.hazard.findFirst({ where: { description: '企业修改后采纳的异物描述' } }),
+      null,
+      '纯净无人工改动的物化行在同步时撤回',
+    );
+    assert.ok(afterRejectSync.materialization.appliedCounts.dbDeletedHazardRows >= 1);
+    assert.ok(beforeRejectCount > await prisma.hazard.count({ where: { processStep: { product: { planId: plan.id } } } }));
+
+    // 7b. Reject guide candidate AFTER user manually adds criticalLimit -> hazard kept and flagged for review.
+    await prisma.hazard.update({ where: { id: guideHazards[0].id }, data: { criticalLimit: '人工补充关键限值 72℃' } });
+    await decideSuggestion(prisma, author, {
+      planId: plan.id, revisionId: draftId, suggestionId: guideCand.suggestionId,
+      body: { decision: 'REJECTED', reason: '改为其他途径管控', expectedLatestDecisionId: guideDec.decision.decisionId },
+    });
+    const afterGuideReject = await materializeDraftSuggestions(prisma, author, { planId: plan.id });
+    const guideKept = await prisma.hazard.findUniqueOrThrow({ where: { id: guideHazards[0].id } });
+    assert.equal(guideKept.criticalLimit, '人工补充关键限值 72℃', '人工填写的关键限值绝不因撤回而删除');
+    assert.equal(guideKept.originFacts.v3.hazardSources[guideCand.suggestionId], undefined);
+    assert.ok(afterGuideReject.consistency.issues.some((i) => i.code === 'WITHDRAWN_HAZARD_KEPT'));
+    assert.ok(guideKept.originFacts.v3.reviewNotes.length > 0);
+
+    // Also reject trio.sig decisionId to confirm S/L is not silently wiped.
+    await decideSuggestion(prisma, author, {
+      planId: plan.id, revisionId: draftId, suggestionId: trio.sig.suggestionId,
+      body: { decision: 'DEFERRED', reason: '待补充企业实测 S/L 数据后再确认', expectedLatestDecisionId: sigDec.decision.decisionId },
+    });
+    await materializeDraftSuggestions(prisma, author, { planId: plan.id });
+    const trioAfterSigDefer = await prisma.hazard.findUniqueOrThrow({ where: { id: trioHazards[0].id } });
+    assert.equal(trioAfterSigDefer.severity, trio.sig.result.severity, 'S/L 建议后续暂缓不静默抹掉已写入 S/L');
+
+    // 8. Freeze by orgAdmin -> snapshot holds hazards and v3.suggestion facts; old revision read-only; next draft inherits facts.
+    const fr = await freezePlanRevision(prisma, orgAdmin, { planId: plan.id, revisionId: draftId });
+    assert.equal(fr.frozenRevision.status, 'FROZEN');
+    const frozenId = draftId;
+    const nextDraftId = fr.nextDraftRevision.id;
+    const hazardCountAtFreeze = await prisma.hazard.count({ where: { processStep: { product: { planId: plan.id } } } });
+
+    await assert.rejects(
+      materializeDraftSuggestions(prisma, author, { planId: plan.id, revisionId: frozenId }),
+      (e) => e.status === 409 && e.code === 'REVISION_NOT_DRAFT',
+    );
+    await assert.rejects(
+      materializeDraftSuggestions(prisma, reader, { planId: plan.id }),
+      (e) => e.status === 403,
+    );
+
+    const frozenView = await getDraftClosureOverview(prisma, reader.id, { planId: plan.id, revisionId: frozenId });
+    assert.equal(frozenView.viewMode, 'READONLY_REVISION');
+    assert.equal(frozenView.materializationPreview, null);
+    assert.equal(frozenView.consistency.syncState, 'READONLY');
+    assert.equal(frozenView.snapshotSummary.hazardCount, hazardCountAtFreeze);
+    assert.ok(frozenView.snapshotSummary.confirmedSuggestionFactCount >= 3);
+    assert.equal(JSON.stringify(frozenView).includes('sodAudit'), false, '快照摘要 DTO 不暴露内部 SoD 审计字段');
+
+    // Default workspace now resolves next DRAFT with carried CONFIRMED facts; materialization on it is idempotent via cross-revision lookup.
+    const nextOv = await getDraftClosureOverview(prisma, reader.id, { planId: plan.id });
+    assert.equal(nextOv.revision.id, nextDraftId);
+    assert.ok(nextOv.draftFacts.filter((f) => f.status === 'CONFIRMED').length >= 3, 'CONFIRMED v3.suggestion 继承到新草稿');
+    const mOnNext = await materializeDraftSuggestions(prisma, author, { planId: plan.id });
+    assert.equal(mOnNext.revision.id, nextDraftId);
+    assert.deepEqual(mOnNext.materialization.appliedCounts, {
+      dbCreatedHazardRows: 0, dbUpdatedHazardRows: 0, dbDeletedHazardRows: 0,
+    });
+
+    // 9. Mutate current working child tables then resetDraftFromRevision from frozen snapshot -> restores hazards & facts; materialize stays idempotent.
+    await prisma.hazard.create({
+      data: { processStepId: steps[0].id, type: 'PHYSICAL', description: '快照后新增的临时危害' },
+    });
+    await prisma.hazard.update({ where: { id: trioHazards[0].id }, data: { controlMethod: '快照后人工临时改动' } });
+    const restored = await resetDraftFromRevision(prisma, author, { planId: plan.id, sourceRevisionId: frozenId });
+    assert.equal(restored.targetDraftRevisionId, nextDraftId);
+    assert.equal(
+      await prisma.hazard.count({ where: { description: '快照后新增的临时危害' } }),
+      0,
+      'reset-draft 从快照恢复产品/危害子表',
+    );
+    const afterResetCount = await prisma.hazard.count({ where: { processStep: { product: { planId: plan.id } } } });
+    assert.equal(afterResetCount, hazardCountAtFreeze);
+    const mAfterReset = await materializeDraftSuggestions(prisma, author, { planId: plan.id });
+    assert.deepEqual(
+      mAfterReset.materialization.appliedCounts,
+      { dbCreatedHazardRows: 0, dbUpdatedHazardRows: 0, dbDeletedHazardRows: 0 },
+      '从快照恢复的 Hazard 已含 originFacts.v3 与快照 FieldFact，同步立即幂等',
+    );
+
+    // 10. Cascade cleanup leaves zero orphans.
+    await prisma.organization.delete({ where: { id: org.id } });
+    await assertZeroOrphans(plan.id, 'v3s3-cascade');
+    await assertZeroOrphans(otherPlan.id, 'v3s3-other-cascade');
+    orgId = null;
+  } finally {
+    if (orgId) await prisma.organization.deleteMany({ where: { id: orgId } });
+    await prisma.user.deleteMany({ where: { id: { in: [author.id, orgAdmin.id, reader.id, outsider.id] } } });
+  }
+});
+
 test.after(async () => {
   await prisma.$disconnect();
 });

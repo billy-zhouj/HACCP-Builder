@@ -1,4 +1,5 @@
 import WizardNav from "@/components/WizardNav";
+import V3DraftClosurePanel from "@/components/V3DraftClosurePanel";
 
 import {getCurrentUser} from '@/infra/session';
 import {getAccessiblePlan} from '@/modules/auth/access';
@@ -18,6 +19,7 @@ export default async function PlanWizardLayout({
       <WizardNav planId={params.id} />
       <div className="min-w-0 flex-1">
         {process.env.NEXT_PUBLIC_R3_FACTS === '1' && <a className="mb-4 inline-block text-sm font-medium text-teal-800 underline" href={`/plans/${params.id}/evidence`}>企业资料与事实核实 · 试用</a>}
+        {plan?.taskMode === 'CREATE' && <V3DraftClosurePanel planId={params.id} />}
         {children}
       </div>
     </main>

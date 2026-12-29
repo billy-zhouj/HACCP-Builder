@@ -189,7 +189,7 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
 
       {saveError && <p role="alert" className="text-red-700">{saveError}</p>}
       <GuidancePanel title="候选危害与核对提示">
-        {taskMode==='CREATE' && <span className="mb-2 block rounded bg-teal-50 p-2 font-medium text-teal-900">新建计划入口已启用 V3「系统建议—企业决策」流程：系统候选先在上方 V3 面板作出采纳、修改后采纳、不采纳、暂缓或需补充信息决定；未采纳不写入草稿，采纳写入当前草稿修订的建议采纳项（不直接改动下方危害表或历史版本）。</span>}
+        {taskMode==='CREATE' && <span className="mb-2 block rounded bg-teal-50 p-2 font-medium text-teal-900">新建计划入口已启用 V3「系统建议—企业决策」全流程闭环：系统候选先在 V3 面板作出采纳、修改后采纳、不采纳、暂缓或需补充信息决定；未采纳不写入草稿。采纳先写入当前草稿修订的建议采纳项（不自动改动下方危害表），再通过 V3 面板或顶部「草稿闭环」的同步按钮显式物化到产品危害草稿，供 CCP 判定、预防控制与导出读取。</span>}
         显著性按危害在<strong>本步骤的固有严重度×固有发生可能性</strong>评定（不预扣下游杀菌或拦截效果）；由哪一步控制则按判定树方向与本支路拓扑单独给出。点击“加入计划”时：带机理分级建议（assessment）的候选会写入建议的固有分级与理由，水产品指南参考候选（标有“指南参考”徽标）仅写入出处与核对依据、S/L 保持待评价；入库后手动修改严重性/可能性会自动按矩阵重算显著性（保留您选的 S/L），也可点“按当前 S/L 重算”同步；只有“按机理重评”会由规则库重新给出并覆盖 S/L。未匹配也不代表没有危害。
         {report && <details className="mt-2"><summary>适用范围与参考依据 · {report.version}</summary>
           <p>{report.applicability.reason}</p>
@@ -238,6 +238,7 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
           activeProduct={active ? { id: active.id, name: active.name, processSteps: active.processSteps } : null}
           focusCandidateKey={focusCandidateKey}
           onClearFocus={() => setFocusCandidateKey(null)}
+          onDraftMaterialized={() => load(true)}
         />
       )}
       {taskMode !== 'CREATE' && (

@@ -105,11 +105,13 @@ export default function V3SuggestionWorkspace({
   activeProduct,
   focusCandidateKey,
   onClearFocus,
+  onDraftMaterialized,
 }: {
   planId: string;
   activeProduct: { id: string; name: string; processSteps: Array<{ id: string; name: string; order: number }> } | null;
   focusCandidateKey?: string | null;
   onClearFocus?: () => void;
+  onDraftMaterialized?: () => void | Promise<void>;
 }) {
   const [workspace, setWorkspace] = useState<WorkspaceDto | null>(null);
   const [revisions, setRevisions] = useState<RevisionOption[]>([]);
@@ -119,6 +121,8 @@ export default function V3SuggestionWorkspace({
   const [decidingId, setDecidingId] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [materializing, setMaterializing] = useState(false);
+  const [materializeNotice, setMaterializeNotice] = useState("");
 
   const [statusFilter, setStatusFilter] = useState("ALL");
   const [typeFilter, setTypeFilter] = useState("ALL");
@@ -268,11 +272,12 @@ export default function V3SuggestionWorkspace({
         return false;
       }
       await loadWorkspace(workspace.revision.id);
+      window.dispatchEvent(new CustomEvent("v3:draft-facts-changed", { detail: { planId } }));
       const label = decisionActionLabels[body.decision];
       setNotice(
         body.decision === "ACCEPTED" || body.decision === "ACCEPTED_WITH_MODIFICATION"
-          ? `已记录“${label}”决定，内容已写入本修订草稿的建议采纳项（原始系统建议保持不变）。`
-          : `已记录“${label}”决定（理由已留存）；本次不采纳内容不写入草稿。`,
+          ? `已记录“${label}”决定，内容已写入本修订草稿的建议采纳项（原始系统建议不变）。如需反映到下方危害列表、CCP 判定、预防控制与 Word 导出，请点击下方“同步已采纳项到危害与控制草稿”。`
+          : `已记录“${label}”决定（理由已留存）；本次不采纳内容不写入草稿。若此前已同步到危害草稿，可点击下方同步按钮撤回未被人为修改的纯净物化行。`,
       );
       return true;
     } catch {
@@ -280,6 +285,37 @@ export default function V3SuggestionWorkspace({
       return false;
     } finally {
       setDecidingId(null);
+    }
+  }
+
+  async function handleMaterializeDraft() {
+    if (materializing || !canDecide) return;
+    setMaterializing(true);
+    setMaterializeNotice("");
+    setError("");
+    try {
+      const res = await fetch(`/api/plans/${planId}/draft-closure/materialize`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ revisionId: null }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        setError(`同步到危害草稿失败：${data?.error ?? `HTTP ${res.status}`}`);
+        if (data?.code === "REVISION_NOT_DRAFT") await loadWorkspace(null);
+        return;
+      }
+      const ac = data.materialization?.appliedCounts ?? {};
+      setMaterializeNotice(
+        `已同步到计划危害/控制草稿：新建 ${ac.dbCreatedHazardRows ?? 0} 行、更新 ${ac.dbUpdatedHazardRows ?? 0} 行、撤回纯净物化行 ${ac.dbDeletedHazardRows ?? 0} 行。` +
+          `S/L 保持 PENDING 的项仍需在下方评价；未写入项（如目标危害尚未在草稿中）可在顶部草稿闭环面板查看原因。`,
+      );
+      window.dispatchEvent(new CustomEvent("v3:draft-facts-changed", { detail: { planId } }));
+      if (onDraftMaterialized) await onDraftMaterialized();
+    } catch {
+      setError("同步请求网络异常，请稍后重试。");
+    } finally {
+      setMaterializing(false);
     }
   }
 
@@ -443,8 +479,25 @@ export default function V3SuggestionWorkspace({
           已采纳进当前修订草稿的建议项（{activeDraftFacts.length} 条）
         </h3>
         <p className="mt-1 text-[11px] leading-relaxed text-emerald-900">
-          此处展示本修订下 field=v3.suggestion、状态为 CONFIRMED 的草稿采纳项。它会随修订冻结自动纳入快照，并在新版本草稿继承；之后若把同一建议改为不采纳/暂缓/需补充信息，该项会转为 REJECTED 不再继承。产品危害表（Hazard）的人工新增/修改请仍在下方危害列表操作。
+          此处展示本修订下 field=v3.suggestion、状态为 CONFIRMED 的草稿采纳项。它会随修订冻结自动纳入快照，并在新版本草稿继承；之后若把同一建议改为不采纳/暂缓/需补充信息，该项会转为 REJECTED 不再继承。
+          点击下方按钮可将已采纳项幂等同步到下方产品危害表（供第 8 步 CCP 判定、第 9 步预防控制与导出读取）：指南参考候选物化后 S/L 仍为待评价，控制建议只合并措施名称，不自动判定 CCP 或填写关键限值；已被人工修改的字段不会被覆盖。
         </p>
+        {canDecide && (activeDraftFacts.length > 0 || nonActiveDraftFacts.length > 0) && (
+          <div className="mt-2 flex flex-wrap items-center gap-3">
+            <button
+              type="button"
+              disabled={materializing}
+              onClick={handleMaterializeDraft}
+              className="rounded bg-teal-700 px-3 py-1.5 font-semibold text-white hover:bg-teal-800 disabled:bg-slate-300"
+            >
+              {materializing ? "正在同步到危害草稿…" : "同步已采纳项到危害与控制草稿"}
+            </button>
+            <a href="#v3-draft-closure" className="text-teal-800 underline">查看顶部草稿闭环状态与一致性核对 ↑</a>
+          </div>
+        )}
+        {materializeNotice && (
+          <p role="status" className="mt-2 rounded border border-teal-300 bg-white p-2 text-teal-950">{materializeNotice}</p>
+        )}
         {activeDraftFacts.length === 0 ? (
           <p className="mt-2 text-emerald-900/80">当前还没有建议被采纳写入草稿。</p>
         ) : (

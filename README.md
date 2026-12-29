@@ -22,9 +22,14 @@
 - **阶段 2（已完成）**：共享危害候选、显著性收敛包装与控制建议桥接包（`src/modules/plans/engines/`）接通，并把“建议—决策”接入**新建计划（`taskMode='CREATE'`）的危害分析页**：
   - 危害分析页展示 V3 建议工作区：可生成/重新分析建议（新 `suggestionId` + `supersedesSuggestionId` 关联旧建议，初始 `PENDING` 不继承旧决策）、查看结构化 `basis`/`limitations`/`missingFacts`、绑定 `knowledgeVersion`（`KB-YYYY.MM.N`）与 `ruleVersion`（`x.y.z`）、`isKnowledgeStale` 过期提示、5 种企业决策与乐观并发冲突自动刷新；非 `DRAFT` 修订只读。
   - 控制建议桥接 `controlMatrix`、`controlMechanisms`、`controlBasis`、`controlDecisions`：保留 `matchControl` 的 `CANDIDATE`/`NEED_LINK` 匹配状态与机理卡作用局限，列出控制分类（`classDecision`）与依据验证（`basisDecision`）待补事实，**不自动判定 CCP/OPRP、不宣称控制已验证**；控制矩阵未收录精确映射的危害改产 `EVIDENCE_GAP` 缺证提示，不跨桶硬套措施。
-  - 水产品参考候选同样走 V3 建议—决策流程，并标明非约束性参考指南性质、不预填 S/L；系统建议与决策**不直接改写产品级 `Hazard` 表**，采纳结果进入草稿建议采纳项（`v3.suggestion` FieldFact），物化为正式计划危害清单属于阶段 3 的后续闭环。
-  - 历史兼容工作区（`taskMode` 为 `null`）保留原“加入计划”直接写入危害表方式并在页面上明示；详见 `docs/v3.0/阶段2-共享专业引擎与新建计划建议决策实施记录.md`。
-- **后续阶段（尚未实施）**：阶段 3 新建计划全流程草稿闭环与物化导出统一；阶段 4 审核计划发现清单、逐项处理理由与审核报告；阶段 5 修订计划变化登记、影响分析与新旧对比；阶段 6 观察期满后再清理旧兼容字段（须用户再次确认）。
+  - 指南参考候选同样走 V3 建议—决策流程，并标明非约束性参考指南性质、不预填 S/L；系统建议与决策本身**不直接改写产品级 `Hazard` 表**，采纳结果先进入草稿建议采纳项（`v3.suggestion` FieldFact），再由阶段 3 的显式同步动作物化到草稿危害表。
+  - 历史兼容工作区（`taskMode` 为 `null`）保留原“加入计划”直接写入危害表方式并在页面上明示；详见 `docs/v3.0/阶段2-共享专业引擎与新建计划建议决策实施记录.md`（阶段 2 已合并进 `main`）。
+- **阶段 3（已完成于 `feature/v3-0-stage3` 分支，合并状态以 `main` 为准）**：完善新建计划（`CREATE`）全流程前端草稿闭环：
+  - 显式物化同步（`POST /api/plans/[id]/draft-closure/materialize` 与服务 `draftClosure.service.ts`、纯规划器 `src/domain/plan/draftMaterialization.ts`）：由用户点击触发，把当前草稿中 `CONFIRMED` 的 `v3.suggestion` 采纳项幂等写入产品级 `Hazard` 草稿（含修改后采纳的 `modifiedContent`），使第 8 步 CCP 判定页、第 9 步预防控制页与现有 Word 计划书导出直接读取。
+  - 严格边界：指南参考候选物化后 S/L 恒为 `PENDING`（不代填指南分值）；显著性只来自被采纳的 `SIGNIFICANCE_ASSESSMENT`（不单独新建危害行）；控制建议只把措施名称合并进 `controlMethod`，**不改写 `managementMode`、四问作答、`criticalLimit`/`actionCriterion`**；证据缺口采纳项保留在草稿项中跟踪。
+  - 幂等与人工保护：`originFacts.v3` 记录来源建议、决策 ID 与上次物化快照（键序无关 canonical JSON 比对）；人工修改过的字段与已存在的人工危害不被覆盖、不重复建行；后续改为不采纳/暂缓时，仅撤回无其他采纳来源且未被人工改动的纯净物化行，其余保留并提醒核对。
+  - 新建计划全流程草稿闭环面板（`V3DraftClosurePanel`，挂载于 `CREATE` 计划布局、默认在“审核与导出”页展开，不改变 `WIZARD_STEPS` 顺序）：统一展示草稿修订、活动建议待决策数、已采纳草稿项与危害物化同步状态、12 类草稿一致性/缺口核对提醒（只提醒不作内部审批门槛）、一键同步、历史冻结快照只读查看与“冻结技术快照检查点 / 从冻结快照恢复当前草稿”入口。详见 `docs/v3.0/阶段3-新建计划全流程前端草稿闭环实施记录.md`。
+- **后续阶段（尚未实施）**：阶段 4 审核计划发现清单、逐项处理理由与审核报告；阶段 5 修订计划变化登记、影响分析与新旧对比；阶段 6 观察期满后再清理旧兼容字段（须用户再次确认）。
 
 计划工作区遵循《国际食品法典委员会》(Codex Alimentarius) / NACMCF 的 HACCP 结构——
 **5 个预备步骤 + 7 项原则**。
