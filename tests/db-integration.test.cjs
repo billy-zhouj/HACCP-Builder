@@ -50,6 +50,8 @@ async function assertZeroOrphans(planId, tag) {
     assessments,
     fieldFacts,
     fieldFactDecisions,
+    analysisSuggestions,
+    enterpriseDecisions,
   ] = await Promise.all([
     prisma.product.count({ where: { planId } }),
     prisma.ingredient.count({ where: { product: { planId } } }),
@@ -74,12 +76,14 @@ async function assertZeroOrphans(planId, tag) {
     prisma.planAssessment.count({ where: { planId } }),
     prisma.fieldFact.count({ where: { revision: { planId } } }),
     prisma.fieldFactDecision.count({ where: { fact: { revision: { planId } } } }),
+    prisma.analysisSuggestion.count({ where: { planId } }),
+    prisma.enterpriseDecision.count({ where: { suggestion: { planId } } }),
   ]);
   const counts = {
     products, ingredients, steps, hazards, vendors, sops, exports_, recallContacts,
     mockRecalls, team, sourceFiles, batches, anchors, reviews, stepMatches,
     candidates, facts, revisions, reanalyses, evidence, assessments,
-    fieldFacts, fieldFactDecisions,
+    fieldFacts, fieldFactDecisions, analysisSuggestions, enterpriseDecisions,
   };
   for (const [k, v] of Object.entries(counts)) {
     assert.equal(v, 0, `[${tag}] expected 0 orphan ${k}, found ${v}`);
@@ -731,6 +735,317 @@ test('2A 回填脚本 + 回填后约束脚本：分批执行、强制备份文�
     // Clean any personal orgs created for u1/u2 (cascades any remaining plans).
     await prisma.organization.deleteMany({ where: { personalOwnerId: { in: [u1.id, u2.id] } } });
     await prisma.user.deleteMany({ where: { id: { in: [u1.id, u2.id] } } });
+  }
+});
+
+test('V3 Stage 1：建议不可变、决策只追加、理由/审批字段边界、跨计划隔离与权限校验', async () => {
+  const { createAnalysisSuggestions, listRevisionSuggestions, decideSuggestion, V3_SUGGESTION_FACT_FIELD } = require('../src/modules/plans/suggestions.service');
+
+  const suffix = `v3s1-${Date.now()}`;
+  const author = await prisma.user.create({ data: { email: `${suffix}-author@example.test`, passwordHash: 'x', name: '编制人甲' } });
+  const reader = await prisma.user.create({ data: { email: `${suffix}-reader@example.test`, passwordHash: 'x', name: '只读评估乙' } });
+  const outsider = await prisma.user.create({ data: { email: `${suffix}-out@example.test`, passwordHash: 'x' } });
+  const coAuthor = await prisma.user.create({ data: { email: `${suffix}-coauthor@example.test`, passwordHash: 'x', name: '编制人丙' } });
+  let orgId = null;
+  let org2Id = null;
+
+  try {
+    const org = await prisma.organization.create({ data: { name: `${suffix}-org` } });
+    const org2 = await prisma.organization.create({ data: { name: `${suffix}-org2` } });
+    orgId = org.id; org2Id = org2.id;
+    const site = await prisma.site.create({ data: { organizationId: org.id, name: '一车间' } });
+    await prisma.membership.create({ data: { organizationId: org.id, userId: author.id, role: 'AUTHOR', siteId: site.id } });
+    await prisma.membership.create({ data: { organizationId: org.id, userId: coAuthor.id, role: 'AUTHOR', siteId: site.id } });
+    await prisma.membership.create({ data: { organizationId: org.id, userId: reader.id, role: 'EVALUATOR', siteId: site.id } });
+    const site2 = await prisma.site.create({ data: { organizationId: org2.id, name: '二车间' } });
+
+    const plan = await prisma.plan.create({
+      data: {
+        userId: author.id, createdById: author.id, organizationId: org.id, siteId: site.id, name: `${suffix}-planA`,
+        revisions: { create: { revision: 1, createdById: author.id, status: 'DRAFT' } },
+      },
+      include: { revisions: true },
+    });
+    const draftId = plan.revisions[0].id;
+    const otherPlan = await prisma.plan.create({
+      data: {
+        userId: author.id, createdById: author.id, organizationId: org.id, siteId: site.id, name: `${suffix}-planB`,
+        revisions: { create: { revision: 1, createdById: author.id, status: 'DRAFT' } },
+      },
+      include: { revisions: true },
+    });
+    const org2Plan = await prisma.plan.create({
+      data: {
+        userId: author.id, createdById: author.id, organizationId: org2.id, siteId: site2.id, name: `${suffix}-org2Plan`,
+        revisions: { create: { revision: 1, createdById: author.id, status: 'DRAFT' } },
+      },
+    });
+    void otherPlan; void org2Plan;
+
+    const mkInput = (id, result) => ({
+      suggestionId: id, planId: plan.id, revisionId: draftId, entryMode: 'CREATE',
+      scope: { type: 'PROCESS_STEP', id: 'step-1', label: '杀菌' },
+      suggestionType: 'CONTROL_RECOMMENDATION',
+      inputFacts: { step: '杀菌' }, result, rationale: '热处理杀菌依据',
+      basis: [{ sourceType: 'KNOWLEDGE_CARD', code: 'CCM-1', title: '杀菌控制卡' }],
+      limitations: ['未经验证不得直接作为关键限值'],
+      knowledgeVersion: 'KB-2026.12.1', ruleVersion: '3.0.0',
+      generatedAt: new Date().toISOString(),
+    });
+
+    await createAnalysisSuggestions(prisma, {
+      planId: plan.id, revisionId: draftId, generatedById: author.id,
+      suggestions: [
+        mkInput('sug-a', { controlMethod: '85℃/15s' }),
+        mkInput('sug-b', { controlMethod: '金属检测' }),
+      ],
+    });
+
+    // 1. DB triggers & CHECK constraints enforce immutability and append-only history.
+    await assert.rejects(
+      prisma.analysisSuggestion.update({ where: { id: 'sug-a' }, data: { rationale: '篡改理由' } }),
+      /append-only|immutable/,
+    );
+    await assert.rejects(
+      prisma.analysisSuggestion.update({ where: { id: 'sug-a' }, data: { knowledgeVersion: 'KB-HACK' } }),
+      /append-only|immutable/,
+    );
+
+    // 2. Business validation: reason required, governance fields forbidden, spoof operator rejected.
+    await assert.rejects(
+      decideSuggestion(prisma, author, { planId: plan.id, revisionId: draftId, suggestionId: 'sug-a', body: { decision: 'REJECTED', reason: '' } }),
+      (e) => e.status === 422 && e.code === 'REASON_REQUIRED',
+    );
+    for (const extra of [{ reviewerId: author.id }, { approverId: reader.id }, { approvalStatus: 'APPROVED' }]) {
+      await assert.rejects(
+        decideSuggestion(prisma, author, { planId: plan.id, revisionId: draftId, suggestionId: 'sug-a', body: { decision: 'ACCEPTED', ...extra } }),
+        (e) => e.status === 422 && e.code === 'FORBIDDEN_GOVERNANCE_FIELD',
+      );
+    }
+    await assert.rejects(
+      decideSuggestion(prisma, author, { planId: plan.id, revisionId: draftId, suggestionId: 'sug-a', body: { decision: 'ACCEPTED_WITH_MODIFICATION', reason: '调整参数', modifiedContent: {} } }),
+      (e) => e.status === 422 && e.code === 'MODIFIED_CONTENT_REQUIRED',
+    );
+    await assert.rejects(
+      decideSuggestion(prisma, author, { planId: plan.id, revisionId: draftId, suggestionId: 'sug-a', body: { decision: 'ACCEPTED', operatorId: 'someone-else' } }),
+      (e) => e.status === 400 && e.code === 'INVALID_DECISION_PAYLOAD',
+    );
+    assert.equal(await prisma.enterpriseDecision.count({ where: { suggestionId: 'sug-a' } }), 0, '失败决策不得落库部分数据');
+
+    // DB CHECK constraints also block direct bypass of service (without touching triggers).
+    await assert.rejects(
+      prisma.enterpriseDecision.create({ data: { suggestionId: 'sug-a', version: 99, decision: 'APPROVED', reason: '越界状态', operatorId: author.id } }),
+    );
+    await assert.rejects(
+      prisma.enterpriseDecision.create({ data: { suggestionId: 'sug-a', version: 98, decision: 'REJECTED', reason: '', operatorId: author.id } }),
+    );
+
+    // 3. Append-only history on same suggestion: REJECTED -> DEFERRED -> ACCEPTED.
+    const r1 = await decideSuggestion(prisma, author, {
+      planId: plan.id, revisionId: draftId, suggestionId: 'sug-a',
+      body: { decision: 'REJECTED', reason: '现有供应商控制已足够' },
+    });
+    assert.equal(r1.decision.operatorId, author.id);
+    const r1Row = await prisma.enterpriseDecision.findUniqueOrThrow({ where: { id: r1.decision.decisionId } });
+    assert.equal(r1Row.operatorName, '编制人甲');
+    assert.equal(r1.derivedStatus, 'REJECTED');
+    assert.equal(r1.draftApplication.appliesToDraft, false);
+
+    await assert.rejects(
+      prisma.enterpriseDecision.update({ where: { id: r1.decision.decisionId }, data: { reason: '改历史' } }),
+      /append-only|immutable/,
+    );
+
+    await decideSuggestion(prisma, author, {
+      planId: plan.id, revisionId: draftId, suggestionId: 'sug-a',
+      body: { decision: 'DEFERRED', reason: '等待第三方检测报告' },
+    });
+    await decideSuggestion(prisma, author, {
+      planId: plan.id, revisionId: draftId, suggestionId: 'sug-a',
+      body: { decision: 'ACCEPTED' },
+    });
+
+    const sugRows = await listRevisionSuggestions(prisma, reader.id, { planId: plan.id, revisionId: draftId });
+    assert.equal(sugRows.length, 2);
+    const sugA = sugRows.find((r) => r.suggestionId === 'sug-a');
+    assert.equal(sugA.decisionCount, 3, '三次决策全部只追加保留');
+    assert.equal(sugA.derivedStatus, 'ACCEPTED');
+    assert.deepEqual(sugA.result, { controlMethod: '85℃/15s' }, '原建议 result 永不被修改');
+    assert.equal(sugRows.find((r) => r.suggestionId === 'sug-b').derivedStatus, 'PENDING');
+    assert.equal((await listRevisionSuggestions(prisma, reader.id, { planId: plan.id, revisionId: draftId, status: 'ACCEPTED' })).length, 1);
+    assert.equal((await listRevisionSuggestions(prisma, reader.id, { planId: plan.id, revisionId: draftId, status: 'PENDING' })).length, 1);
+    await assert.rejects(
+      listRevisionSuggestions(prisma, reader.id, { planId: plan.id, revisionId: draftId, status: 'APPROVED' }),
+      (e) => e.status === 400,
+    );
+
+    // Applied draft FieldFact uses dedicated namespace and never touches human facts.
+    const appliedFact = await prisma.fieldFact.findUniqueOrThrow({
+      where: { revisionId_field_scope: { revisionId: draftId, field: V3_SUGGESTION_FACT_FIELD, scope: 'sug-a' } },
+    });
+    assert.equal(appliedFact.status, 'CONFIRMED');
+    assert.deepEqual(appliedFact.value ? JSON.parse(appliedFact.value) : null, { controlMethod: '85℃/15s' });
+    assert.equal(appliedFact.context.kind, 'V3_SUGGESTION_DECISION');
+    assert.ok(appliedFact.context.decisionId);
+    assert.equal(appliedFact.context.originalResult.controlMethod, '85℃/15s');
+
+    // 4. Read-only role (EVALUATOR) can read but cannot decide (403); outsider gets 404.
+    await assert.rejects(
+      decideSuggestion(prisma, reader, { planId: plan.id, revisionId: draftId, suggestionId: 'sug-b', body: { decision: 'ACCEPTED' } }),
+      (e) => e.status === 403,
+    );
+    await assert.rejects(
+      listRevisionSuggestions(prisma, outsider.id, { planId: plan.id, revisionId: draftId }),
+      (e) => e.status === 404,
+    );
+
+    // 5. Cross-plan / cross-revision / non-DRAFT isolation.
+    await assert.rejects(
+      decideSuggestion(prisma, author, { planId: otherPlan.id, revisionId: otherPlan.revisions[0].id, suggestionId: 'sug-a', body: { decision: 'ACCEPTED' } }),
+      (e) => e.status === 404,
+    );
+    await assert.rejects(
+      listRevisionSuggestions(prisma, author.id, { planId: otherPlan.id, revisionId: draftId }),
+      (e) => e.status === 404,
+    );
+    const frozenOnly = await prisma.planRevision.create({
+      data: { planId: plan.id, revision: 50, createdById: author.id, status: 'FROZEN' },
+    });
+    await createAnalysisSuggestions(prisma, {
+      planId: plan.id, revisionId: frozenOnly.id, generatedById: author.id,
+      suggestions: [mkInput('sug-frozen', { controlMethod: 'x' })],
+    });
+    await assert.rejects(
+      decideSuggestion(prisma, author, { planId: plan.id, revisionId: frozenOnly.id, suggestionId: 'sug-frozen', body: { decision: 'ACCEPTED' } }),
+      (e) => e.status === 409 && e.code === 'REVISION_NOT_DRAFT',
+    );
+
+    // 6. Deleting a decision operator (not the Plan creator) never touches suggestion/decision rows (no User FK).
+    await decideSuggestion(prisma, coAuthor, {
+      planId: plan.id, revisionId: draftId, suggestionId: 'sug-b',
+      body: { decision: 'REJECTED', reason: '丙根据现场记录决定不采纳' },
+    });
+    await prisma.user.delete({ where: { id: coAuthor.id } });
+    assert.equal(await prisma.user.findUnique({ where: { id: coAuthor.id } }), null);
+    const sugBDecisions = await prisma.enterpriseDecision.findMany({ where: { suggestionId: 'sug-b' } });
+    assert.equal(sugBDecisions.length, 1, '删除非计划创建人的操作员后，其决策审计记录仍完整保留');
+    assert.equal(sugBDecisions[0].operatorId, coAuthor.id);
+    assert.equal(sugBDecisions[0].operatorName, '编制人丙');
+    assert.equal((await prisma.enterpriseDecision.findMany({ where: { suggestionId: 'sug-a' } })).length, 3);
+
+    await prisma.organization.delete({ where: { id: org.id } });
+    await assertZeroOrphans(plan.id, 'v3s1-cascade-org');
+    await prisma.organization.delete({ where: { id: org2.id } });
+    orgId = null; org2Id = null;
+  } finally {
+    if (orgId) await prisma.organization.deleteMany({ where: { id: orgId } });
+    if (org2Id) await prisma.organization.deleteMany({ where: { id: org2Id } });
+    await prisma.user.deleteMany({ where: { id: { in: [author.id, reader.id, outsider.id, coAuthor.id] } } });
+  }
+});
+
+test('V3 Stage 1：并发乐观锁唯一成功、修改后采纳与再拒绝联动草稿、冻结继承闭环', async () => {
+  const { createAnalysisSuggestions, decideSuggestion, V3_SUGGESTION_FACT_FIELD } = require('../src/modules/plans/suggestions.service');
+  const { freezePlanRevision } = require('../src/modules/plans/freeze.service');
+  const { ensurePersonalWorkspace } = require('../src/modules/organizations/personalSpace');
+
+  const u = await prisma.user.create({ data: { email: `v3s1c-${Date.now()}@example.test`, passwordHash: 'x' } });
+  let orgId = null;
+  try {
+    const ws = await ensurePersonalWorkspace(prisma, u.id, 'V3并发测试空间');
+    orgId = ws.organizationId;
+    const plan = await prisma.plan.create({
+      data: {
+        userId: u.id, createdById: u.id, organizationId: orgId, siteId: ws.siteId, name: 'V3并发与冻结计划',
+        revisions: { create: { revision: 1, createdById: u.id, status: 'DRAFT' } },
+      },
+      include: { revisions: true },
+    });
+    const draftId = plan.revisions[0].id;
+
+    const mk = (id, content) => ({
+      suggestionId: id, planId: plan.id, revisionId: draftId, entryMode: 'UPDATE',
+      scope: { type: 'CONTROL_MEASURE', id: 'cm-1' },
+      suggestionType: 'CONTROL_RECOMMENDATION',
+      inputFacts: { a: 1 }, result: content, rationale: '控制机理匹配',
+      basis: [{ sourceType: 'KNOWLEDGE_CARD', title: '控制卡' }], limitations: ['需本厂验证'],
+      knowledgeVersion: 'KB-2026.12.1', ruleVersion: '3.0.0',
+      generatedAt: new Date().toISOString(),
+    });
+    await createAnalysisSuggestions(prisma, {
+      planId: plan.id, revisionId: draftId,
+      suggestions: [mk('sug-c', { method: 'A' }), mk('sug-d', { method: 'B' })],
+    });
+
+    // 1. Two concurrent requests with the same expectedLatestDecisionId=null: exactly one wins.
+    const results = await Promise.allSettled([
+      decideSuggestion(prisma, u, {
+        planId: plan.id, revisionId: draftId, suggestionId: 'sug-c',
+        body: { decision: 'ACCEPTED', expectedLatestDecisionId: null },
+      }),
+      decideSuggestion(prisma, u, {
+        planId: plan.id, revisionId: draftId, suggestionId: 'sug-c',
+        body: { decision: 'ACCEPTED', expectedLatestDecisionId: null },
+      }),
+    ]);
+    const okCount = results.filter((r) => r.status === 'fulfilled').length;
+    const failed = results.filter((r) => r.status === 'rejected');
+    assert.equal(okCount, 1, '并发相同 expectedLatestDecisionId 只能成功一次');
+    assert.equal(failed.length, 1);
+    assert.equal(failed[0].reason.code, 'CONCURRENT_DECISION_CONFLICT');
+    assert.equal(failed[0].reason.status, 409);
+    assert.equal(await prisma.enterpriseDecision.count({ where: { suggestionId: 'sug-c' } }), 1);
+
+    // 2. ACCEPTED_WITH_MODIFICATION writes modifiedContent; subsequent REJECTED marks draft fact REJECTED.
+    const modContent = { method: 'B+在线校准', limit: '待本厂验证' };
+    const rMod = await decideSuggestion(prisma, u, {
+      planId: plan.id, revisionId: draftId, suggestionId: 'sug-d',
+      body: { decision: 'ACCEPTED_WITH_MODIFICATION', reason: '结合本厂在线校准能力', modifiedContent: modContent },
+    });
+    assert.equal(rMod.draftApplication.source, 'USER_MODIFIED');
+    const factD1 = await prisma.fieldFact.findUniqueOrThrow({
+      where: { revisionId_field_scope: { revisionId: draftId, field: V3_SUGGESTION_FACT_FIELD, scope: 'sug-d' } },
+    });
+    assert.equal(factD1.status, 'CONFIRMED');
+    assert.deepEqual(JSON.parse(factD1.value), modContent);
+    assert.equal(factD1.context.originalResult.method, 'B');
+
+    await decideSuggestion(prisma, u, {
+      planId: plan.id, revisionId: draftId, suggestionId: 'sug-d',
+      body: { decision: 'REJECTED', reason: '复核后决定不采用该控制方案' },
+    });
+    const factD2 = await prisma.fieldFact.findUniqueOrThrow({ where: { id: factD1.id } });
+    assert.equal(factD2.status, 'REJECTED', '再拒绝后草稿对应项转为 REJECTED，不进入后续继承');
+    assert.equal(factD2.value, factD1.value, '历史采纳值保留在 value 供审计回看');
+
+    // 3. Freeze revision: CONFIRMED v3 suggestion fact carried into new DRAFT; REJECTED one not carried.
+    await freezePlanRevision(prisma, u, { planId: plan.id, revisionId: draftId });
+    const frozenRow = await prisma.planRevision.findUniqueOrThrow({ where: { id: draftId } });
+    const draft2 = await prisma.planRevision.findFirstOrThrow({ where: { planId: plan.id, status: 'DRAFT' } });
+    assert.ok(frozenRow.snapshotSha256);
+    const snapFields = frozenRow.snapshot.fieldFacts.filter((f) => f.field === V3_SUGGESTION_FACT_FIELD);
+    assert.equal(snapFields.length, 2, '冻结快照完整记录建议草稿项');
+
+    const nextDraftFacts = await prisma.fieldFact.findMany({ where: { revisionId: draft2.id, field: V3_SUGGESTION_FACT_FIELD } });
+    assert.equal(nextDraftFacts.length, 1);
+    assert.equal(nextDraftFacts[0].scope, 'sug-c');
+    assert.deepEqual(JSON.parse(nextDraftFacts[0].value), { method: 'A' });
+
+    // Frozen revision remains read-only for new decisions after freeze.
+    await assert.rejects(
+      decideSuggestion(prisma, u, {
+        planId: plan.id, revisionId: draftId, suggestionId: 'sug-c',
+        body: { decision: 'REJECTED', reason: '尝试在已冻结版本上修改' },
+      }),
+      (e) => e.status === 409 && e.code === 'REVISION_NOT_DRAFT',
+    );
+
+    await prisma.organization.delete({ where: { id: orgId } });
+    await assertZeroOrphans(plan.id, 'v3s1-freeze-cascade');
+    orgId = null;
+  } finally {
+    if (orgId) await prisma.organization.deleteMany({ where: { id: orgId } });
+    await prisma.user.deleteMany({ where: { id: u.id } });
   }
 });
 

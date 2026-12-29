@@ -315,6 +315,7 @@ model Plan {
   reanalyses        PlanReanalysis[]
   evidenceVersions  PlanEvidence[]
   assessments       PlanAssessment[]
+  analysisSuggestions AnalysisSuggestion[]
 
   @@index([userId])
   @@index([organizationId, siteId])
@@ -681,11 +682,64 @@ model PlanRevision {
   flowEdges     FlowEdge[]
   facts         FieldFact[]
   importBatches ImportBatch[] @relation("ImportBatchRevision")
+  analysisSuggestions AnalysisSuggestion[]
 
   @@unique([planId, revision])
   @@index([planId])
   @@index([planId, status])
   @@index([createdById])
+}
+
+// V3.0 (Stage 1): immutable system suggestions. UPDATE is blocked by DB trigger;
+// rows are only removed by FK cascade when their owning Plan/PlanRevision is removed.
+model AnalysisSuggestion {
+  id                     String              @id
+  planId                 String
+  plan                   Plan                @relation(fields: [planId], references: [id], onDelete: Cascade)
+  revisionId             String
+  revision               PlanRevision        @relation(fields: [revisionId], references: [id], onDelete: Cascade)
+  entryMode              String
+  scopeType              String
+  scopeId                String
+  scopeLabel             String?
+  suggestionType         String
+  inputFacts             Json                @default("{}")
+  result                 Json                @default("{}")
+  rationale              String
+  basis                  Json                @default("[]")
+  assumptions            Json                @default("[]")
+  limitations            Json                @default("[]")
+  missingFacts           Json                @default("[]")
+  knowledgeVersion       String
+  ruleVersion            String
+  supersedesSuggestionId String?
+  generatedById          String? // plain scalar (no User FK): deleting a user never blocks or erases suggestions
+  createdAt              DateTime            @default(now())
+
+  decisions              EnterpriseDecision[]
+
+  @@index([planId, revisionId])
+  @@index([revisionId, suggestionType])
+  @@index([knowledgeVersion])
+}
+
+// V3.0 (Stage 1): append-only enterprise user decisions on suggestions.
+// No reviewer/approver fields: only operatorId + operatedAt + reason.
+model EnterpriseDecision {
+  id                 String             @id @default(cuid())
+  suggestionId       String
+  suggestion         AnalysisSuggestion @relation(fields: [suggestionId], references: [id], onDelete: Cascade)
+  version            Int
+  decision           String
+  reason             String             @default("")
+  modifiedContent    Json?
+  evidenceReferences Json               @default("[]")
+  operatorId         String // plain scalar (no User FK): user deletion never touches decision audit rows
+  operatorName       String?
+  operatedAt         DateTime           @default(now())
+
+  @@unique([suggestionId, version])
+  @@index([suggestionId, version])
 }
 
 enum FieldFactStatus {
