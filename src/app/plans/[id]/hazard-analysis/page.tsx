@@ -28,7 +28,7 @@ interface Hazard {
   justification: string | null;
   ccpStatus: string;
   updatedAt?: string;
-  originFacts?: { mechanismSuggestion?: MechanismSuggestionMeta } | null;
+  originFacts?: { mechanismSuggestion?: MechanismSuggestionMeta; sources?: unknown } | null;
 }
 
 function placementLabel(ms?: MechanismSuggestionMeta): string {
@@ -80,6 +80,7 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
   const [reports,setReports]=useState<Screening[]>([]);
   const [adding,setAdding]=useState(false);
   const report=reports.find(r=>r.productId===activeId);
+  const guideProfile=report?.profiles.find(p=>p.id==='FDA_SEAFOOD_GUIDE_2022' && p.relevant);
   async function load(keepActive = true) {
     const plan=await fetch(`/api/plans/${params.id}?include=screening`).then(r=>r.ok?r.json():null).catch(()=>null);
     if(!plan) {setLoading(false); setReports([]); setSaveError('未能刷新计划，请重新加载核对。'); return;}
@@ -184,7 +185,7 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
 
       {saveError && <p role="alert" className="text-red-700">{saveError}</p>}
       <GuidancePanel title="候选危害与核对提示">
-        显著性按危害在<strong>本步骤的固有严重度×固有发生可能性</strong>评定（不预扣下游杀菌或拦截效果）；由哪一步控制则按判定树方向与本支路拓扑单独给出。点击“加入计划”会写入建议的固有分级、显著性与理由；入库后手动修改严重性/可能性会自动按矩阵重算显著性（保留您选的 S/L），也可点“按当前 S/L 重算”同步；只有“按机理重评”会由规则库重新给出并覆盖 S/L。未匹配也不代表没有危害。
+        显著性按危害在<strong>本步骤的固有严重度×固有发生可能性</strong>评定（不预扣下游杀菌或拦截效果）；由哪一步控制则按判定树方向与本支路拓扑单独给出。点击“加入计划”时：带机理分级建议（assessment）的候选会写入建议的固有分级与理由，水产品指南参考候选（标有“指南参考”徽标）仅写入出处与核对依据、S/L 保持待评价；入库后手动修改严重性/可能性会自动按矩阵重算显著性（保留您选的 S/L），也可点“按当前 S/L 重算”同步；只有“按机理重评”会由规则库重新给出并覆盖 S/L。未匹配也不代表没有危害。
         {report && <details className="mt-2"><summary>适用范围与参考依据 · {report.version}</summary>
           <p>{report.applicability.reason}</p>
           {report.profiles.filter(p=>p.relevant).map(p=>(
@@ -202,6 +203,30 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
       <ProductSelector products={products} activeProductId={activeId} onSelect={setActiveId} />
 
       {active&&<QualityPanel key={active.id+active.updatedAt} product={active} url={`/api/plans/${params.id}/products/${active.id}`} reload={()=>load()}/>}
+      {active && guideProfile && (
+        <div className="mb-6 rounded-lg border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-sm font-semibold">水产品指南危害参考（2022 年 6 月版）</h2>
+            <span className="rounded bg-amber-200 px-2 py-0.5 text-xs font-medium text-amber-950">非约束性参考指南 · 非 21 CFR 123 法规正文</span>
+          </div>
+          <p className="mt-2 text-xs leading-relaxed">
+            <strong>指南出处：</strong>
+            <a href={guideProfile.url} target="_blank" rel="noopener noreferrer" className="underline">{guideProfile.title}</a>
+            （中文参考译名：FDA 鱼类与渔业产品危害与控制指南，2022 年 6 月版），原件 SeafoodHazardsGuide-CompleteDocument-June2022.pdf（库内原件与索引均经 SHA-256 完整性校验）。
+          </p>
+          <p className="mt-1.5 rounded bg-white/80 p-2 text-xs leading-relaxed text-slate-700">
+            <strong>参考性质：</strong>本指南为 FDA 非约束性行业指导文件，不是 21 CFR 123 法规正文，也不替代法定强制要求。表 3-2/3-3 物种相关标记只挂到原料验收类工序（无独立验收工序时暂挂首步并注明），表 3-4 加工/包装相关标记按成品类别、包装方式与工序语义挂接。标记仅代表潜在危害线索：有标记不等于已存在或显著，空白格也不排除危害；指南不提供本企业特定步骤的 S/L 分值，新增候选不预填严重度/可能性，是否点击“加入计划”及如何定级完全由企业决定。
+          </p>
+          {guideProfile.checks.length > 0 && (
+            <details className="mt-2 text-xs">
+              <summary className="cursor-pointer font-medium text-amber-900">查看本产品的指南匹配明细与判读边界（{guideProfile.checks.length} 项）</summary>
+              <ul className="mt-1 list-disc space-y-1 pl-5 text-slate-700">
+                {guideProfile.checks.map((c,i)=><li key={i}>{c}</li>)}
+              </ul>
+            </details>
+          )}
+        </div>
+      )}
       {active &&
         [...active.processSteps].sort((a, b) => a.order - b.order).map((step) => (
           <div key={step.id} className="mb-6 rounded-lg border border-slate-200 bg-white p-4">
@@ -214,9 +239,16 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
               <details key={s.stepId} className="mt-2 rounded-md bg-slate-50 p-3 text-sm text-slate-700">
                 <summary className="cursor-pointer text-brand-700">{s.candidates.length ? `查看候选危害（${s.candidates.length}）与核对提示` : '未生成候选，不代表无危害 · 请人工核查本工序'}</summary>
                 {s.questions.map(q=><p key={q} className="mt-2">{q}</p>)}
-                {s.candidates.map(c=><div key={c.type+c.description} className="mt-3 border-t pt-2">
+                {s.candidates.map(c=>{
+                  const isGuide = c.basis.some(b=>b.includes('FDA 水产品指南'));
+                  return (
+                <div key={c.type+c.description} className="mt-3 border-t pt-2">
                   <button disabled={adding||c.existing} onClick={()=>addHazard(step.id,c.type,c.description,c.key)} className="float-right ml-3 text-brand-700 disabled:text-slate-500">{c.existing?'已列入':'加入计划'}</button>
                   <strong>{c.description}</strong>
+                  {isGuide && <span className="ml-2 inline-block rounded bg-amber-100 px-1.5 py-0.5 align-middle text-[11px] font-medium text-amber-900">指南参考 · 非约束性</span>}
+                  {isGuide && !c.assessment && (
+                    <p className="mt-1 text-xs text-slate-500">指南不预填 S/L：加入计划后严重性/可能性/显著性均为“待评价”，请由企业结合现场证据选择分级并记录理由。</p>
+                  )}
                   {c.assessment && (
                     <div className="mt-1 rounded bg-emerald-50 p-2 text-xs text-slate-700">
                       <p className="font-medium text-emerald-900">
@@ -231,7 +263,9 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
                     </div>
                   )}
                   {c.basis.map(b=><p key={b} className="mt-1 text-xs text-slate-600">{b}</p>)}
-                </div>)}
+                </div>
+                  );
+                })}
               </details>
             ))}
 
@@ -241,9 +275,20 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
                 const oldEngine = ms?.engineVersion && ms.engineVersion !== 'SIG.M2';
                 const matrixPreview = matrixSignificanceOrPending(h.severity, h.likelihood);
                 const slOutOfSync = matrixPreview !== 'PENDING' && h.significance !== matrixPreview;
+                const rawSources = Array.isArray(h.originFacts?.sources) ? h.originFacts!.sources as unknown[] : [];
+                const guideSources = rawSources.filter((s): s is string => typeof s === 'string' && (s.includes('FDA 水产品指南') || s.includes('表3-') || s.includes('指南'))).slice(0, 8);
                 return (
                 <div key={`${h.id}-${h.severity}-${h.likelihood}-${h.significance}-${h.updatedAt ?? ''}`} className="rounded-md border border-slate-100 bg-slate-50 p-3">
                   <p className="mb-2 text-xs text-amber-800">{report?.steps.find(s=>s.stepId===step.id)?.reviews.find(r=>r.id===h.id)?.messages.join('；')}</p>
+                  {guideSources.length > 0 && (
+                    <details className="mb-2 rounded bg-amber-50 p-2 text-xs text-amber-950">
+                      <summary className="cursor-pointer font-medium">指南参考出处与参考性质（非约束性，点击查看页码与条件）</summary>
+                      <ul className="mt-1 list-disc space-y-1 pl-4 text-slate-700">
+                        {guideSources.map((s,i)=><li key={i}>{s}</li>)}
+                      </ul>
+                      <p className="mt-1 font-medium text-amber-950">参考性质：该候选源自 FDA 2022 年 6 月版水产品危害与控制指南（非约束性参考指南，非 21 CFR 123 法规正文），由企业决定采纳列入；入库后分级与结论由企业自行评价确定。</p>
+                    </details>
+                  )}
                   {ms && (
                     <p className={`mb-2 text-xs ${oldEngine ? 'text-amber-700' : 'text-emerald-800'}`}>
                       机理控制位置建议：{placementLabel(ms)}

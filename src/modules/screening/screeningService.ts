@@ -8,6 +8,7 @@ import { applySignificanceSuggestions } from '@/modules/screening/significanceEn
 import { scopeHints } from '@/domain/screening/screenContext';
 import { quality } from '@/modules/screening/qualityContext';
 import { buildCfrProfileSummaries } from '@/modules/screening/cfrHaccpRules';
+import { applySeafoodGuideScreening } from '@/modules/screening/seafoodGuideHazards';
 
 type ProductsInput = Parameters<typeof screenPlan>[0];
 type ProfileSummary = { id: string; title: string; url: string; level: string; relevant: boolean; checks: string[] };
@@ -50,7 +51,12 @@ export async function screenProductsWithPlanContext(
     const productText = [product.name, product.foodCategory, product.foodSubcategory, ...product.ingredients.map((i) => i.name)]
       .filter(Boolean)
       .join(' ');
-    const extraProfiles = buildCfrProfileSummaries(scopeInfo.s, productText);
-    return { ...enriched, profiles: [...enriched.profiles, ...extraProfiles] };
+    // FDA 2022 Seafood guidance (non-binding guidance, not Part 123 regulation):
+    // species/process hazard candidates from verified guide matrix marks, with
+    // source & reference nature written into candidate basis (and thus persisted
+    // into originFacts.sources on adoption). Adds no S/L assessment.
+    const guidePass = applySeafoodGuideScreening(enriched, product);
+    const extraProfiles = [...buildCfrProfileSummaries(scopeInfo.s, productText), ...guidePass.profiles];
+    return { ...guidePass.report, profiles: [...guidePass.report.profiles, ...extraProfiles] };
   });
 }
