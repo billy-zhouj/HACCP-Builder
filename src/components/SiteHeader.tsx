@@ -21,6 +21,9 @@ export default async function SiteHeader() {
           </span>
         </Link>
         <nav className="flex shrink-0 items-center gap-4 sm:gap-5">
+          <Link href="/knowledge" className="text-sm font-medium text-slate-600 hover:text-slate-900">
+            知识库
+          </Link>
           {session?.user ? (
             <>
               <Link href="/dashboard" className="text-sm font-medium text-slate-600 hover:text-slate-900">

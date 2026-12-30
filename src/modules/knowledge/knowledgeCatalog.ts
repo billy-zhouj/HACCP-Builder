@@ -1,0 +1,752 @@
+// Server-side aggregation of existing, traceable knowledge assets into one unified catalog.
+// Read-only over src/lib locked modules: never mutates them and never adds new files under src/lib.
+import {
+  cfrHaccpRules,
+  cfrKnowledgeMeta,
+  cfrPartMetas,
+  cfrSections,
+} from '@/modules/screening/cfrHaccpRules';
+import extraCfrData from './data/cfrExtraKnowledge.json';
+import seafoodMatrixData from '@/modules/screening/data/seafoodGuideMatrix.json';
+import { checks as m0bChecks, sources as m0bSourcesMeta } from '@/lib/m0b';
+import { gbEffects, snapshots as m0bSnapshots } from '@/lib/m0bSources';
+import { prpProfiles, reviewPolicy } from '@/lib/prpDictionary';
+import { basisCards } from '@/lib/controlBasis';
+import { controlTerms } from '@/lib/controlTerms';
+import { catalog as hazardCatalog, fdaFull, references, codex75, guideIntact } from '@/lib/hazardKnowledge';
+import { seafood, seafoodSections } from '@/lib/seafoodGuide';
+import {
+  CONTENT_NATURE_LABELS,
+  knowledgeCategoryLabels,
+  knowledgeRegimeLabels,
+  type ContentNature,
+  type KnowledgeCategory,
+  type KnowledgeItem,
+  type KnowledgeRegime,
+  type KnowledgeQuery,
+  type KnowledgeSearchResult,
+  searchKnowledgeCatalog,
+} from '@/domain/knowledge/knowledgeCatalog';
+
+export interface RegulationPartCardMeta {
+  part: string;
+  cfrTitle: string;
+  titleEn: string;
+  titleZh: string;
+  authority: string;
+  scopeZh: string;
+  url: string;
+  sha256: string;
+  snapshotDates: string[];
+  sectionCount: number;
+}
+
+const LEGACY_PART_SCOPE_ZH: Record<string, string> = {
+  '123': '适用于输美水产品加工（鱼类及渔业产品 HACCP），含进口水产品与双壳贝类/熏制产品专项要求；与 21 CFR Part 117 的衔接按 §123.5 核对。',
+  '120': '适用于作为饮料或饮料配料销售或使用的果汁加工（含 5-log 病原菌削减）；与 21 CFR Part 117 的衔接按 §120.5 核对。',
+  '417': '仅适用于 USDA FSIS 管辖的官方肉、禽及蛋制品企业 HACCP；须与 9 CFR Part 416（SSOP）及 Part 430/381 等性能标准配合核对。',
+};
+
+const SEAFOOD_GUIDE_URL =
+  'https://www.fda.gov/regulatory-information/search-fda-guidance-documents/guidance-industry-fish-and-fishery-products-hazards-and-controls';
+
+const SECTION_LABEL_BY_ID = new Map(seafoodSections.map((s) => [s.id, s.label]));
+
+function buildRegulationItems(): { items: KnowledgeItem[]; partsMeta: RegulationPartCardMeta[] } {
+  const items: KnowledgeItem[] = [];
+  const partsMeta: RegulationPartCardMeta[] = [];
+  const openstdNote = '';
+
+  for (const m of cfrPartMetas) {
+    const scopeZh = LEGACY_PART_SCOPE_ZH[m.part] ?? '';
+    partsMeta.push({
+      part: m.part,
+      cfrTitle: m.cfrTitle,
+      titleEn: m.titleEn,
+      titleZh: m.titleZh,
+      authority: m.authority,
+      scopeZh,
+      url: m.url,
+      sha256: m.sha256,
+      snapshotDates: [...m.snapshotDates],
+      sectionCount: m.sectionCount,
+    });
+    items.push(
+      makeItem({
+        id: `reg-overview-${m.part}`,
+        category: 'REGULATION_TEXT',
+        regimes: [m.authority.startsWith('FDA') ? 'FDA' : 'FSIS'],
+        part: undefined,
+        citation: m.cfrTitle,
+        title: m.titleZh,
+        subtitle: `${m.authority} · 共收录 ${m.sectionCount} 个条款官方英文全文`,
+        authority: m.authority,
+        scopeNote: scopeZh,
+        contentNature: 'CLAUSE_LOCATOR_METHOD',
+        isRegulationText: false,
+        summary: `本法规已收录 ${m.sectionCount} 个条款的官方英文全文（eCFR 时点快照 ${m.snapshotDates.join('、')}，SHA-256 锁定）。点击上方法规部按钮 ${m.cfrTitle} 浏览全部条款，或输入条款号（如 ${m.part === '123' ? '123.6' : m.part === '120' ? '120.24' : '417.2'}）直接定位。${openstdNote}`,
+        sourceUrl: m.url,
+        sourceLabel: '官方现行 eCFR 文本入口（请核对最新修订）',
+        sha256: m.sha256,
+        snapshotDates: [...m.snapshotDates],
+        version: cfrKnowledgeMeta.version,
+        hasFullText: false,
+        keywords: [m.part, m.cfrTitle, m.titleEn, m.titleZh, '法规 全文', m.authority],
+        meta: { kind: 'REGULATION_OVERVIEW' },
+      }),
+    );
+  }
+
+  for (const m of extraCfrData.parts) {
+    partsMeta.push({
+      part: m.part,
+      cfrTitle: m.cfrTitle,
+      titleEn: m.titleEn,
+      titleZh: m.titleZh,
+      authority: m.authority,
+      scopeZh: m.scopeZh,
+      url: m.url,
+      sha256: m.sha256,
+      snapshotDates: [...m.snapshotDates],
+      sectionCount: m.sectionCount,
+    });
+    items.push(
+      makeItem({
+        id: `reg-overview-${m.part}`,
+        category: 'REGULATION_TEXT',
+        regimes: [m.authority.startsWith('FDA') ? 'FDA' : 'FSIS'],
+        citation: m.cfrTitle,
+        title: m.titleZh,
+        subtitle: `${m.authority} · 共收录 ${m.sectionCount} 个条款官方英文全文`,
+        authority: m.authority,
+        scopeNote: m.scopeZh,
+        contentNature: 'CLAUSE_LOCATOR_METHOD',
+        isRegulationText: false,
+        summary: `本法规已收录 ${m.sectionCount} 个条款的官方英文全文（eCFR 时点快照 ${m.snapshotDates.join('、')}，SHA-256 锁定）。点击上方法规部按钮 ${m.cfrTitle} 浏览全部条款，或输入条款号（如 ${m.part === '117' ? '117.130' : '416.13'}）直接定位。`,
+        sourceUrl: m.url,
+        sourceLabel: '官方现行 eCFR 文本入口（请核对最新修订）',
+        sha256: m.sha256,
+        snapshotDates: [...m.snapshotDates],
+        version: extraCfrData.version,
+        hasFullText: false,
+        keywords: [m.part, m.cfrTitle, m.titleEn, m.titleZh, '法规 全文', m.authority, 'PCHF', 'cGMP', 'SSOP'],
+        meta: { kind: 'REGULATION_OVERVIEW' },
+      }),
+    );
+  }
+
+  const allSections = [
+    ...cfrSections.map((s) => ({
+      ...s,
+      headingEn: s.headingEn.replace(/^§\s*\d+\.\d+[a-z]?\s*/, '').trim(),
+      scopeZh: LEGACY_PART_SCOPE_ZH[s.part] ?? '',
+      version: cfrKnowledgeMeta.version,
+      url: cfrPartMetas.find((p) => p.part === s.part)?.url ?? '',
+      authority: cfrPartMetas.find((p) => p.part === s.part)?.authority ?? '',
+      sha256: cfrPartMetas.find((p) => p.part === s.part)?.sha256 ?? '',
+      snapshotDates: cfrPartMetas.find((p) => p.part === s.part)?.snapshotDates ?? [],
+    })),
+    ...extraCfrData.sections.map((s) => {
+      const pm = extraCfrData.parts.find((p) => p.part === s.part)!;
+      return {
+        ...s,
+        scopeZh: pm.scopeZh,
+        version: extraCfrData.version,
+        url: pm.url,
+        authority: pm.authority,
+        sha256: pm.sha256,
+        snapshotDates: [...pm.snapshotDates] as string[],
+      };
+    }),
+  ];
+
+  for (const s of allSections) {
+    const relatedRules =
+      s.part === '123' || s.part === '120' || s.part === '417'
+        ? cfrHaccpRules
+            .filter((r) => r.section === s.num)
+            .map((r) => ({ id: r.id, clause: r.clause, title: r.title, need: r.need, hit: r.hit, exception: r.exception }))
+        : m0bChecks
+            .filter(
+              (r) =>
+                (s.part === '117' && r.profile === 'FDA') || (s.part === '416' && r.profile === 'FSIS'),
+            )
+            .filter((r) => r.clause.includes(s.num))
+            .map((r) => ({
+              id: r.id,
+              clause: r.clause,
+              title: r.need.join('；'),
+              need: r.need,
+              hit: r.hit,
+              exception: r.exception,
+            }));
+
+    const regime: KnowledgeRegime = s.authority.startsWith('FDA') ? 'FDA' : 'FSIS';
+    const partTitle = cfrPartMetaLabel(s.part);
+    items.push(
+      makeItem({
+        id: `cfr-${s.part}-${s.num}`,
+        category: 'REGULATION_TEXT',
+        regimes: [regime],
+        part: s.part,
+        citation: s.citation,
+        title: `§${s.num} ${s.headingZh}`,
+        subtitle: s.headingEn,
+        authority: s.authority,
+        scopeNote: `${partTitle}｜${s.scopeZh}`,
+        contentNature: 'OFFICIAL_ECFR_TEXT',
+        isRegulationText: true,
+        summary: s.summaryZh,
+        locator: s.subpartLabelZh ? `${s.citation}（${s.subpartLabelZh}）` : s.citation,
+        sourceUrl: s.url,
+        sourceLabel: '官方 eCFR 现行文本入口',
+        sha256: s.sha256,
+        snapshotDates: [...s.snapshotDates],
+        version: s.version,
+        hasFullText: true,
+        paragraphsCount: s.paragraphs.length,
+        keywords: [
+          s.part,
+          `§${s.num}`,
+          s.num,
+          s.headingEn,
+          s.headingZh,
+          s.subpartLabelZh,
+          ...relatedRules.map((r) => `${r.id} ${r.clause}`),
+        ],
+        paragraphs: s.paragraphs,
+        meta: { kind: 'REGULATION_SECTION', subpart: s.subpart, relatedRules },
+      }),
+    );
+  }
+
+  return { items, partsMeta };
+}
+
+function cfrPartMetaLabel(part: string): string {
+  const found = cfrPartMetas.find((p) => p.part === part);
+  if (found) return found.cfrTitle;
+  const extra = extraCfrData.parts.find((p) => p.part === part);
+  return extra ? extra.cfrTitle : `21 CFR Part ${part}`;
+}
+
+function m0bRuleSummary(r: { need: string[]; hit: string; exception: string }): string {
+  return `需核对要点：${r.need.join('、')}。典型缺口提示：${r.hit}。允许的替代/例外说明：${r.exception}。以上为候选核查提示，未经现场证据核实不作符合与否结论。`;
+}
+
+function buildStandardMethodItems(): KnowledgeItem[] {
+  const items: KnowledgeItem[] = [];
+  const gbSnap = m0bSnapshots.find((s) => s.key === 'GB')!;
+  const cxcSnap = m0bSnapshots.find((s) => s.key === 'CXC')!;
+
+  items.push(
+    makeItem({
+      id: 'std-gb-14881-overview',
+      category: 'STANDARD_METHOD',
+      regimes: ['CN_GB'],
+      citation: 'GB 14881-2025',
+      title: '食品安全国家标准 食品生产通用卫生规范（GB 14881-2025）',
+      subtitle: '2025-09-02 发布，2026-09-02 实施',
+      authority: '中国国家标准（食品生产卫生规范）',
+      scopeNote: '适用于各类食品生产加工过程的基础卫生要求与方法对标；具体食品类别另有专项规范时需同时核对。标准正式原文请通过官方渠道获取，本卡片不提供标准全文复制。',
+      contentNature: 'CLAUSE_LOCATOR_METHOD',
+      isRegulationText: false,
+      summary: `本知识库提供 GB 14881-2025 的条款效力要点与候选核查规则（含危害分析 6.1.1–6.1.3、清洁消毒与纠偏 8.1.1.3、致敏物质培训与共线 8.4.1–8.4.2 等），用于方法对标和证据提示；不复制受版权保护的标准正文。`,
+      sourceUrl: m0bSourcesMeta.GB.url,
+      sourceLabel: 'GB 14881-2025 官方公开 PDF 链接（m0b 来源登记）',
+      sha256: gbSnap.sha256,
+      version: 'GB 14881-2025',
+      hasFullText: false,
+      keywords: ['GB 14881-2025', 'GB 14881', '食品生产通用卫生规范', '卫生规范', '前提方案', 'GMP', '致敏', '6.1.1', '8.1.1.3', '8.4'],
+      meta: { kind: 'STANDARD_OVERVIEW', published: '2025-09-02', effectiveFrom: '2026-09-02', gbEffects, ruleCount: m0bChecks.filter((r) => r.profile === 'GB').length },
+    }),
+  );
+
+  for (const r of m0bChecks.filter((x) => x.profile === 'GB')) {
+    items.push(
+      makeItem({
+        id: `std-rule-${r.id}`,
+        category: 'STANDARD_METHOD',
+        regimes: ['CN_GB'],
+        citation: `GB 14881-2025 · ${r.clause}`,
+        title: `${r.id} 候选核查规则：${r.need.slice(0, 2).join('、')}`,
+        subtitle: r.clause,
+        authority: '中国 GB 14881-2025（方法规则卡）',
+        scopeNote: '方法核查提示卡（条款号与定位真实引用；核查逻辑为系统辅助规则，具体条文措辞请以 GB 14881-2025 正版原文为准）。',
+        contentNature: 'CLAUSE_LOCATOR_METHOD',
+        isRegulationText: false,
+        summary: m0bRuleSummary(r),
+        locator: `GB 14881-2025 ${r.clause}`,
+        sourceUrl: m0bSourcesMeta.GB.url,
+        sourceLabel: '官方公开链接（条款定位核对）',
+        version: 'GB 14881-2025',
+        hasFullText: false,
+        keywords: [r.id, 'GB 14881-2025', r.clause, ...r.need],
+        meta: { kind: 'METHOD_RULE', ruleId: r.id, when: r.when, need: r.need, hit: r.hit, exception: r.exception },
+      }),
+    );
+  }
+
+  const gbExtraCards = [
+    {
+      id: 'std-gb-2760-2024',
+      citation: 'GB 2760-2024',
+      title: '食品安全国家标准 食品添加剂使用标准（GB 2760-2024）',
+      subtitle: '2025-02-08 实施（代替 GB 2760-2014）',
+      summary:
+        '本知识库在化学危害（添加剂超量/超范围）模板与危害建议中引用 GB 2760-2024 附录 A 表 A.1 最大使用量及附录 E 食品分类定位；同功能防腐剂/抗氧化剂/相同色泽着色剂混合使用时需核对各自用量占比之和不超过 1 的口径。此处提供标准定位与核对方法说明，不附标准全文。',
+      keywords: ['GB 2760-2024', '食品添加剂', '使用标准', '最大使用量', '附录 A', '附录 E', '防腐剂', '抗氧化剂'],
+    },
+    {
+      id: 'std-gb-7718-2025',
+      citation: 'GB 7718-2025',
+      title: '预包装食品标签通则中的致敏物质标示（GB 7718-2025）',
+      subtitle: '2027-03-16 在中国境内实施（过渡期安排以主管部门现行规定为准）',
+      summary:
+        '代码内致敏物质词库与标签核对使用 GB 7718-2025 第 4 章/附录 D 的八类强制标示致敏物质口径（2027-03-16 起强制标示，依据标准问答第三十八条与官方解读）；同时区分国际常见八类/中国八类差异。正式实施时间前的过渡要求请以主管部门现行规定为准；本卡不提供标准正文全文。',
+      keywords: ['GB 7718-2025', '标签', '致敏物质', '过敏原', '八类', '强制标示', '2027-03-16'],
+    },
+    {
+      id: 'std-gb-5749-2022',
+      citation: 'GB 5749-2022',
+      title: '生活饮用水卫生标准（GB 5749-2022）',
+      subtitle: '生产用水/SSOP 水质核对引用标准',
+      summary:
+        '本知识库在饮用水 SSOP 模板与水质核对要点中引用 GB 5749-2022（生活饮用水水质要求定位）。具体检测指标与限值请以官方公布的标准文本为准，本卡不复制标准全文。',
+      keywords: ['GB 5749-2022', '饮用水', '生活饮用水', '水质', 'SSOP', '用水安全'],
+    },
+  ];
+  for (const c of gbExtraCards) {
+    items.push(
+      makeItem({
+        id: c.id,
+        category: 'STANDARD_METHOD',
+        regimes: ['CN_GB'],
+        citation: c.citation,
+        title: c.title,
+        subtitle: c.subtitle,
+        authority: '中国食品安全国家标准（条款/应用定位）',
+        scopeNote: '标准条款与业务应用定位卡（不含标准原文全文）；正式执行请以主管部门公布的正版标准与现行过渡文件为准。',
+        contentNature: 'CLAUSE_LOCATOR_METHOD',
+        isRegulationText: false,
+        summary: c.summary,
+        locator: c.citation,
+        sourceUrl: 'https://openstd.samr.gov.cn',
+        sourceLabel: '国家标准全文公开系统官方入口（查询正版标准）',
+        version: c.citation,
+        hasFullText: false,
+        keywords: c.keywords,
+        meta: { kind: 'STANDARD_OVERVIEW' },
+      }),
+    );
+  }
+
+  items.push(
+    makeItem({
+      id: 'std-cxc-1-overview',
+      category: 'STANDARD_METHOD',
+      regimes: ['CODEX_ISO'],
+      citation: 'CXC 1-1969 (2022)',
+      title: 'Codex 食品卫生总则与 HACCP 体系（CXC 1-1969，2022 修订版）',
+      subtitle: 'CAC/RCP 1-1969 的现行代号文本（5 个预备步骤 + 7 项 HACCP 原则）',
+      authority: 'FAO / WHO Codex Alimentarius',
+      scopeNote: '国际通用食品卫生与 HACCP 方法基准，不按单一国家或单一产品划分；具体法域法规另有强制要求时需同时遵守。原文请通过 FAO/Codex 官方渠道获取。',
+      contentNature: 'CLAUSE_LOCATOR_METHOD',
+      isRegulationText: false,
+      summary: `本知识库按 CXC 1-1969 (2022) 的方法框架设置预备步骤核对（流程图现场核实、危害识别具体化、危害控制组合）与原则 1–7 方法规则（CCP 判定、关键限值确认、监控、纠偏、确认与验证、文件记录），共 ${m0bChecks.filter((r) => r.profile === 'CXC').length} 条 CXC 规则及通用识别规则。以下提供方法卡片与条款/步骤定位，不复制标准全文。`,
+      sourceUrl: m0bSourcesMeta.CXC.url,
+      sourceLabel: 'FAO 官方文本入口（DOI）',
+      locator: 'General Principles of Food Hygiene CXC 1-1969 (2022)',
+      sha256: cxcSnap.sha256,
+      version: 'CXC 1-1969 (2022)',
+      hasFullText: false,
+      keywords: ['CXC 1-1969', 'CAC/RCP 1-1969', 'Codex', 'HACCP 七原则', '预备步骤', '国际方法'],
+      meta: { kind: 'STANDARD_OVERVIEW' },
+    }),
+  );
+
+  for (const r of m0bChecks.filter((x) => x.profile === 'CXC')) {
+    items.push(
+      makeItem({
+        id: `std-rule-${r.id}`,
+        category: 'STANDARD_METHOD',
+        regimes: ['CODEX_ISO'],
+        citation: `CXC 1-1969 (2022) · ${r.clause}`,
+        title: `${r.id} HACCP 方法规则：${r.need.slice(0, 2).join('、')}`,
+        subtitle: r.clause,
+        authority: 'Codex CXC 1-1969 (2022)（方法规则卡）',
+        scopeNote: '国际 HACCP 方法核对提示卡（条款/步骤定位为对标提示，具体措辞以 FAO 官方文本为准）。',
+        contentNature: 'CLAUSE_LOCATOR_METHOD',
+        isRegulationText: false,
+        summary: m0bRuleSummary(r),
+        locator: `CXC 1-1969 (2022) ${r.clause}`,
+        sourceUrl: m0bSourcesMeta.CXC.url,
+        sourceLabel: 'FAO 官方文本入口（DOI）',
+        version: 'CXC 1-1969 (2022)',
+        hasFullText: false,
+        keywords: [r.id, 'CXC 1-1969', r.clause, ...r.need],
+        meta: { kind: 'METHOD_RULE', ruleId: r.id, when: r.when, need: r.need, hit: r.hit, exception: r.exception },
+      }),
+    );
+  }
+
+  // ISO / FSSC method and version navigation card — clause/method pointers only, no copyrighted text.
+  items.push(
+    makeItem({
+      id: 'std-iso-22000-fssc-roadmap',
+      category: 'STANDARD_METHOD',
+      regimes: ['CODEX_ISO'],
+      citation: 'ISO 22000 / ISO 22002-x / FSSC 22000 方法导航',
+      title: 'ISO 22000 与 FSSC 22000 现行版本状态及原文获取指引（方法提示，不含标准原文）',
+      subtitle: 'ISO 22000:2018（现行本体）· Amd 1:2024 气候行动表述 · FSSC 22000 V7 采用 ISO 22002-x:2025',
+      authority: 'ISO / FSSC（方法状态与官方渠道导航）',
+      scopeNote: '本条仅为标准版本状态与认证方案时间线的方法提示；ISO、FSSC 及 ISO 22002 系列标准受版权保护，本站不提供原文复制，请通过 ISO / FSSC 官方渠道获取。',
+      contentNature: 'AUDIT_PROMPT_CARD',
+      isRegulationText: false,
+      summary:
+        '版本与热点提示：① 现行 ISO 22000 标准本体仍是 ISO 22000:2018（Amd 1:2024 仅补充气候行动相关 PDCA 表述，不构成换版）；第三版尚在 DIS 草案阶段、预计 2027 年发布，DIS 草案不得作为审核依据。② FSSC 22000 V7 于 2026 年 5 月发布并采用 ISO 22002-x:2025 新版前提方案；V6 审核截至 2027-04-30，2027 年 5 月起只按 V7 审核，升级审核窗口为 2027-05 至 2028-04。③ 本站 PRP 审核要点和控制机理卡提供相关条款号与方法提示，正式审核/认证引用请购买核对 ISO/FSSC 正版文本。',
+      sourceUrl: 'https://www.iso.org',
+      sourceLabel: 'ISO 官方网站（正版标准获取入口）',
+      locator: 'ISO 22000:2018 / Amd 1:2024；ISO 22002-1:2025；ISO 22002-100:2025；FSSC 22000 V7',
+      version: 'ISO 22000:2018 / FSSC 22000 V7 导航（2026-12 状态说明）',
+      hasFullText: false,
+      keywords: ['ISO 22000', 'ISO 22000:2018', 'Amd 1:2024', 'ISO 22002', 'ISO 22002-1:2025', 'ISO 22002-100:2025', 'FSSC 22000', 'FSSC V7', 'DIS', '换版', '前提方案', '食品安全管理体系'],
+      meta: {
+        kind: 'VERSION_GUIDANCE',
+        links: [
+          { label: 'ISO 官网', url: 'https://www.iso.org' },
+          { label: 'FSSC 官网', url: 'https://www.fssc.com' },
+        ],
+      },
+    }),
+  );
+
+  return items;
+}
+
+function buildPrpItems(): KnowledgeItem[] {
+  return prpProfiles.map((p) => {
+    const [part, clause] = p.key.split(':');
+    const stdTitle = part === '1' ? 'ISO 22002-1:2025' : 'ISO 22002-100:2025';
+    const namesText = p.names.join('；');
+    return makeItem({
+      id: `prp-${p.key.replace(':', '-')}`,
+      category: 'PRP_REVIEW',
+      regimes: ['CODEX_ISO'],
+      citation: `${stdTitle} §${clause}`,
+      title: `${stdTitle} §${clause} 前提方案审核提示（${p.scope}）`,
+      subtitle: `范围提示：${p.scope}`,
+      authority: `${stdTitle}（内部审核提示映射，非标准原文）`,
+      scopeNote: '内部审核提示卡：摘自本项目的 PRP 复核词典（注释明确为审核提示而非规范性翻译）。正式审核条款措辞与强制属性请以 ISO 22002 正版标准原文为准。',
+      contentNature: 'AUDIT_PROMPT_CARD',
+      isRegulationText: false,
+      summary: `范围：${p.scope}。证据抽查示例：文件/制度类（${p.evidenceExamples.document}）；执行记录类（${p.evidenceExamples.execution}）；效果/复核类（${p.evidenceExamples.effectiveness}）。可复核对象提示：${namesText}。证据仅为抽查示例，不强制三类齐全；未提交资料不能直接排除。`,
+      locator: `${stdTitle} §${clause}`,
+      sourceUrl: 'https://www.iso.org',
+      sourceLabel: 'ISO 官网正版标准获取入口',
+      version: 'PRP 复核词典（M0B-PRP-1.0）',
+      hasFullText: false,
+      keywords: [
+        stdTitle,
+        `ISO22002 ${part}`,
+        `§${clause}`,
+        p.scope,
+        ...p.names,
+        ...Object.values(p.evidenceExamples),
+      ],
+      meta: { kind: 'PRP_PROMPT', scope: p.scope, evidenceExamples: p.evidenceExamples, names: p.names, reviewPolicy },
+    });
+  });
+}
+
+function safeGuideIntact(source: { file: string; sha256: string }): boolean {
+  try {
+    return guideIntact(source);
+  } catch {
+    return false;
+  }
+}
+
+function buildGuideItems(): KnowledgeItem[] {
+  const items: KnowledgeItem[] = [];
+
+  items.push(
+    makeItem({
+      id: 'guide-seafood-overview',
+      category: 'GUIDE_HAZARD',
+      regimes: ['FDA'],
+      citation: 'FDA Seafood Guidance（2022-06）',
+      title: 'FDA 鱼类与渔业产品危害与控制指南（2022 年 6 月版）章节与矩阵导航',
+      subtitle: seafood.title,
+      authority: 'FDA（非约束性指南，非 21 CFR 123 法规正文）',
+      scopeNote: '非约束性参考指南：帮助水产品企业识别危害与常见控制思路，不是 21 CFR 123 法规正文，也不自动决定某危害显著或必须设为 CCP。收录的矩阵页码对应官方完整版 PDF。',
+      contentNature: 'NON_BINDING_GUIDE',
+      isRegulationText: false,
+      summary: `已结构化收录指南表 3-2（脊椎动物物种危害）、表 3-3（无脊椎动物物种危害）与表 3-4（加工/包装相关危害）共 ${seafoodMatrixData.rowCount} 行物种/加工标记矩阵（PDF 页码、拉丁名、市售名与危害章节标记）。可搜索物种名（如 SALMON、tuna）、拉丁名、章节代码（如 C7 组胺、C6 天然毒素、C5 寄生虫）或中文危害词。空白标记不等于排除危害。`,
+      sourceUrl: SEAFOOD_GUIDE_URL,
+      sourceLabel: 'FDA 官方指南介绍页',
+      locator: 'Tables 3-2 / 3-3 / 3-4（对应 PDF 页码见各矩阵条目）',
+      sha256: seafood.sha256,
+      version: 'FDA-SEAFOOD-GUIDE-2022-06 / matrix 2026-12-29.1',
+      hasFullText: false,
+      keywords: ['水产品', 'FDA 水产品指南', 'Seafood', 'Fish', '组胺', '寄生虫', '天然毒素', '致病菌', '非约束性'],
+      meta: {
+        kind: 'GUIDE_OVERVIEW',
+        localArchiveVerified: safeGuideIntact({ file: seafood.file, sha256: seafood.sha256 }),
+        sections: seafoodSections.map((s) => ({ id: s.id, first: s.first, last: s.last, label: s.label })),
+      },
+    }),
+  );
+
+  // Matrix rows (1028 items) — searchable by market name, Latin name, Chinese chapter hazard label or chapter code.
+  for (const r of seafoodMatrixData.rows) {
+    const markLabels = r.marks.map((m) => {
+      const label = SECTION_LABEL_BY_ID.get(m.chapter) ?? m.chapter;
+      return `${label}${m.token ? `（${m.token}）` : ''}${m.notes?.length ? `[脚注 ${m.notes.join(',')}]` : ''}`;
+    });
+    const markKeywords = r.marks.flatMap((m) => [
+      m.chapter,
+      m.token ?? '',
+      SECTION_LABEL_BY_ID.get(m.chapter) ?? '',
+    ]).filter(Boolean);
+    const summaryText = markLabels.length
+      ? `标记关联危害/主题章节：${markLabels.join('；')}。页码定位：表 ${r.table}，官方 PDF 第 ${r.pdf} 页${r.fieldNotes?.length ? `；表注引用键：${r.fieldNotes.join('、')}` : ''}。请回查指南对应章节与脚注确认具体控制思路，指南标记本身不等于显著性判定或 CCP 结论。`
+      : `该行在矩阵表中未标记特定章节危害（表 ${r.table}，官方 PDF 第 ${r.pdf} 页）。注意：指南矩阵空白格不等于排除该物种的某种危害，仍须结合物种来源水域、养殖方式与具体加工工艺判断。`;
+
+    items.push(
+      makeItem({
+        id: `seafood-matrix-${r.id}`,
+        category: 'GUIDE_HAZARD',
+        regimes: ['FDA'],
+        citation: `水产品指南 表 ${r.table} · PDF p.${r.pdf}`,
+        title: `${r.market}（${r.latin}）`,
+        subtitle: `FDA 水产品指南 2022 · 表 ${r.table} 矩阵行`,
+        authority: 'FDA（非约束性参考指南，非 21 CFR 123 法规正文）',
+        scopeNote: `非约束性指南参考：仅针对水产品物种/加工危害识别参考（非约束性、非法规正文）；页码对应官方 PDF p.${r.pdf}。`,
+        contentNature: 'NON_BINDING_GUIDE',
+        isRegulationText: false,
+        summary: summaryText.slice(0, 900),
+        locator: `Table ${r.table}（PDF p.${r.pdf}）`,
+        sourceUrl: SEAFOOD_GUIDE_URL,
+        sourceLabel: 'FDA 官方指南介绍页',
+        sha256: seafoodMatrixData.sourcePdfSha256,
+        version: `matrix ${seafoodMatrixData.version}`,
+        hasFullText: false,
+        keywords: [r.market, r.latin, r.table, `C${r.table}`, ...markKeywords, r.fieldNotes ? '' : ''].filter(Boolean),
+        meta: { kind: 'SEAFOOD_MATRIX_ROW', table: r.table, pdfPage: r.pdf, market: r.market, latin: r.latin, marks: r.marks, fieldNotes: r.fieldNotes },
+      }),
+    );
+  }
+
+  // PCHF 2024-01 draft compilation card — accurately reflect repo provenance metadata.
+  items.push(
+    makeItem({
+      id: 'guide-pchf-overview',
+      category: 'GUIDE_HAZARD',
+      regimes: ['FDA'],
+      citation: 'FDA PCHF Guidance（2024-01 参考合订稿）',
+      title: 'FDA 人类食品危害分析与基于风险的预防控制指南（PCHF）参考出处卡',
+      subtitle: fdaFull.origin,
+      authority: 'FDA（非约束性指南参考；与 21 CFR Part 117 法规正文区分）',
+      scopeNote: '非约束性指南参考：不得与 21 CFR Part 117（法规正文全文见“法规原文全文”分类）混同。本仓库登记的参考文件来源为：' + fdaFull.origin + '；正式办理请通过 FDA 官方链接核对现行发布版本与状态。',
+      contentNature: 'NON_BINDING_GUIDE',
+      isRegulationText: false,
+      summary: `项目危害知识条目引用了 PCHF 指南的 Appendix 1（潜在危害识别参考）与第 3 章（§3.4–§3.5 等危害特征与控制考虑），下面“原料/工艺—候选危害参考条目”保留了对应页码和段落定位。引用参考页：${references.A1.locator}；Ch.3 参考：${references.C3.locator}。`,
+      sourceUrl: references.C3.url,
+      sourceLabel: 'FDA 官方文件入口（同时请在 FDA 官网核对现行正式版本）',
+      locator: `Appendix 1 ${references.A1.locator}；Ch.3 ${references.C3.locator}`,
+      sha256: fdaFull.sha256,
+      version: 'PCHF 参考合订稿登记（含草案来源说明）',
+      hasFullText: false,
+      keywords: ['PCHF', 'PCHF 指南', '21 CFR 117 指南', '预防控制指南', 'Appendix 1', 'Appendix 1 附录', '人类食品预防控制', '非约束性'],
+      meta: {
+        kind: 'GUIDE_OVERVIEW',
+        originNote: fdaFull.origin,
+        localArchiveVerified: safeGuideIntact(fdaFull),
+        links: [
+          { label: 'PCHF 指南 Ch.3 参考链接', url: references.C3.url },
+          { label: 'Appendix 1 参考链接', url: references.A1.url },
+        ],
+      },
+    }),
+  );
+
+  items.push(
+    makeItem({
+      id: 'guide-fsis-2018-overview',
+      category: 'GUIDE_HAZARD',
+      regimes: ['FSIS'],
+      citation: 'FSIS 2018-03 肉禽危害与控制指南',
+      title: references.FS.title,
+      subtitle: references.FS.origin,
+      authority: 'USDA FSIS（检查/参考指南，非企业法规义务本身）',
+      scopeNote: `非约束性参考指南：${references.FS.origin}；与 9 CFR 416/417 法规正文区分。`,
+      contentNature: 'NON_BINDING_GUIDE',
+      isRegulationText: false,
+      summary: `项目危害知识库引用该指南的原料接收潜在危害参考（${references.FS.locator}），用于提示接收生牛/生禽/生猪肉等原料时需核对的生物性危害与上游来源证据。`,
+      sourceUrl: references.FS.url,
+      sourceLabel: 'FSIS 官方指南链接',
+      locator: references.FS.locator,
+      sha256: references.FS.sha256,
+      version: 'FSIS Guide 2018-03（登记参考版）',
+      hasFullText: false,
+      keywords: ['FSIS', '肉禽指南', '危害与控制指南', '生牛肉', '生禽肉', '猪肉', '沙门氏菌', '非约束性'],
+      meta: { kind: 'GUIDE_OVERVIEW', originNote: references.FS.origin, localArchiveVerified: safeGuideIntact(references.FS) },
+    }),
+  );
+
+  items.push(
+    makeItem({
+      id: 'guide-cxc75-overview',
+      category: 'GUIDE_HAZARD',
+      regimes: ['CODEX_ISO'],
+      citation: 'CXC 75-2015（2016 修订、2018 修正）',
+      title: references.CX.title,
+      subtitle: references.CX.origin,
+      authority: 'Codex Alimentarius（国际操作规范参考）',
+      scopeNote: '国际卫生操作规范参考（低水分食品）；引用时核对修正版章节范围，不等同于特定国家法规强制条文。',
+      contentNature: 'NON_BINDING_GUIDE',
+      isRegulationText: false,
+      summary: `项目用于低水分食品危害路径核对时引用其 ${references.CX.locator}（Introduction、§2.1、§2.2）等条款范围；低水分不等于微生物零风险（如沙门氏菌在低水分环境存活与再污染路径）。另有早期 2015 版 CAC/RCP 75-2015 历史参考卡（${codex75.locator}），请注意版本差异。`,
+      sourceUrl: references.CX.url,
+      sourceLabel: 'Codex 官方 PDF 链接',
+      locator: references.CX.locator,
+      sha256: references.CX.sha256,
+      version: 'CXC 75-2015 (2016/2018 rev.)',
+      hasFullText: false,
+      keywords: ['CXC 75', 'CXC 75-2015', '低水分食品', '低水分', '沙门氏菌', 'Codex 操作规范'],
+      meta: { kind: 'GUIDE_OVERVIEW', originNote: references.CX.origin, localArchiveVerified: safeGuideIntact(references.CX) },
+    }),
+  );
+
+  // Ingredient/process -> candidate hazard reference entries from hazardKnowledge catalog().
+  for (const e of hazardCatalog()) {
+    const refs = (e.refs as string[]).map((key) => {
+      const r = (references as unknown as Record<string, { title: string; locator: string; url: string }>)[key];
+      return r ? { key, title: r.title, locator: r.locator, url: r.url } : null;
+    }).filter((x): x is { key: string; title: string; locator: string; url: string } => Boolean(x));
+
+    items.push(
+      makeItem({
+        id: `guide-haz-${e.id}`,
+        category: 'GUIDE_HAZARD',
+        regimes: refs.some((r) => r.key === 'FS') ? ['FSIS'] : refs.some((r) => r.key === 'CX') ? ['CODEX_ISO'] : ['FDA'],
+        citation: `指南危害参考 · ${e.hazard}`,
+        title: `${e.hazard} · ${e.pathway}（条件参考：${e.category}危害）`,
+        subtitle: `危害类别：${e.category}｜关联路径：${e.pathway}`,
+        authority: '项目危害知识条目（综合指南出处，非约束性参考）',
+        scopeNote: '非约束性危害识别参考条目：依据特定原料/工序条件提示可能的危害来源与路径，不代表该产品一定存在该显著危害，也不自动决定 CCP/OPRP。具体出处以引用的指南页码定位为准。',
+        contentNature: 'NON_BINDING_GUIDE',
+        isRegulationText: false,
+        summary: `${e.reason}。触发条件提示：${Object.keys(e.when).join('、')}。参考出处：${refs.map((r) => `${r.title}（${r.locator}）`).join('；')}。`,
+        locator: refs.map((r) => r.locator).join('；'),
+        sourceUrl: refs[0]?.url,
+        sourceLabel: '首项参考来源官方链接',
+        version: '危害参考知识目录（guide-haz）',
+        hasFullText: false,
+        keywords: [e.id, e.hazard, e.pathway, e.category, ...Object.keys(e.when), ...refs.map((r) => r.title)],
+        meta: { kind: 'GUIDE_HAZARD_REF', hazardTypeZh: e.category, conceptKey: (e as unknown as { conceptKey?: string }).conceptKey, pathwayId: (e as unknown as { pathwayId?: string }).pathwayId, when: e.when, reason: e.reason, refs },
+      }),
+    );
+  }
+
+  return items;
+}
+
+function buildControlBasisItems(): KnowledgeItem[] {
+  const termByCode = new Map(controlTerms.map((t) => [t.code, t]));
+  return basisCards.map((b) => {
+    const t = termByCode.get(b.code);
+    const name = t ? t.name : b.code;
+    const group = t ? t.group : '';
+    const en = t ? t.en : '';
+    return makeItem({
+      id: `ctrl-basis-${b.code}`,
+      category: 'CONTROL_BASIS',
+      regimes: ['INTERNAL'],
+      citation: `${b.code} · ${name}`,
+      title: `${name}（${b.code}）控制依据卡`,
+      subtitle: `${en}${group ? ` · 分组：${group}` : ''}`,
+      authority: '控制机理与依据方法库（内部复核提示卡）',
+      scopeNote: '控制机理与依据复核提示：描述此类措施的常见作用目标、适用条件、确认与持续验证思路及能力边界。locator 字段是复核提示定位码（如 ISO100:10、CX-05），不表示该标准强制要求本措施；也不证明企业现场措施已被确认有效。',
+      contentNature: 'CONTROL_BASIS_CARD',
+      isRegulationText: false,
+      summary: `作用目标：${b.goal}；适用/覆盖条件：${b.scope}；确认思路：${b.validation}；持续验证方式：${b.verification}；能力局限（不能证明什么）：${b.limit}；方法学参考：${b.method}。复核提示定位：${b.locator}（提示码，非强制条文声明）。`,
+      locator: `${b.locator}（复核提示定位，非强制条文引用）`,
+      version: '控制依据卡（controlBasis）',
+      hasFullText: false,
+      keywords: [b.code, name, en, group, ...(t?.aliases ?? []), b.goal, group],
+      meta: { kind: 'CONTROL_BASIS', code: b.code, name, group, en, goal: b.goal, scope: b.scope, validation: b.validation, verification: b.verification, limit: b.limit, locator: b.locator, method: b.method, locatorDisclaimer: '提示码，不表示标准强制要求本措施' },
+    });
+  });
+}
+
+function makeItem(input: {
+  id: string;
+  category: KnowledgeCategory;
+  regimes: KnowledgeRegime[];
+  part?: string;
+  citation: string;
+  title: string;
+  subtitle: string;
+  authority: string;
+  scopeNote: string;
+  contentNature: ContentNature;
+  isRegulationText: boolean;
+  summary: string;
+  locator?: string;
+  sourceUrl?: string;
+  sourceLabel?: string;
+  version?: string;
+  sha256?: string;
+  snapshotDates?: string[];
+  hasFullText: boolean;
+  paragraphsCount?: number;
+  keywords: string[];
+  paragraphs?: string[];
+  meta: Record<string, unknown>;
+}): KnowledgeItem {
+  const regimeLabel = input.regimes.map((r) => knowledgeRegimeLabels[r]).join(' / ');
+  return {
+    ...input,
+    regimeLabel,
+    natureLabel: CONTENT_NATURE_LABELS[input.contentNature],
+  };
+}
+
+let cachedCatalog: { items: KnowledgeItem[]; partsMeta: RegulationPartCardMeta[] } | null = null;
+
+export function getKnowledgeCatalog(): { items: KnowledgeItem[]; partsMeta: RegulationPartCardMeta[] } {
+  if (!cachedCatalog) {
+    const reg = buildRegulationItems();
+    const items = [
+      ...reg.items,
+      ...buildStandardMethodItems(),
+      ...buildPrpItems(),
+      ...buildGuideItems(),
+      ...buildControlBasisItems(),
+    ];
+    cachedCatalog = { items, partsMeta: reg.partsMeta };
+  }
+  return cachedCatalog;
+}
+
+export function queryKnowledgeCenter(query: KnowledgeQuery): KnowledgeSearchResult & {
+  regulationParts: RegulationPartCardMeta[];
+  categoryLabels: Record<KnowledgeCategory, string>;
+} {
+  const { items, partsMeta } = getKnowledgeCatalog();
+  const result = searchKnowledgeCatalog(items, query);
+  return {
+    ...result,
+    regulationParts: partsMeta,
+    categoryLabels: knowledgeCategoryLabels,
+  };
+}
+
+export function getKnowledgeItemDetail(id: string): KnowledgeItem | null {
+  const { items } = getKnowledgeCatalog();
+  const found = items.find((i) => i.id === id);
+  if (!found) return null;
+  return found;
+}

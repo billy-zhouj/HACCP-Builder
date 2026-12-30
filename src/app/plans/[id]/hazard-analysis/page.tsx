@@ -1,9 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import ProductSelector from "@/components/ProductSelector";
 import GuidancePanel from "@/components/GuidancePanel";
-import CfrKnowledgeBrowser from "@/components/CfrKnowledgeBrowser";
 import V3SuggestionWorkspace from "@/components/V3SuggestionWorkspace";
 import type { HazardTypeKey } from '@/domain/hazard/hazardLibrary';
 import type { Screening } from '@/modules/professional/professionalEngine';
@@ -203,7 +203,13 @@ export default function HazardAnalysisPage({ params }: { params: { id: string } 
         {!!report?.missing.length && <p>建议补充：{report.missing.join('、')}</p>}
       </GuidancePanel>
 
-      <CfrKnowledgeBrowser />
+      <p className="mb-4 rounded-lg border border-slate-200 bg-slate-50/80 px-3 py-2 text-xs text-slate-600">
+        需要核对法规原文、国家标准/国际方法条款定位或指南出处？请前往独立的
+        <Link href="/knowledge" className="mx-1 font-medium text-brand-700 underline hover:text-brand-800">
+          知识库与法规资料中心
+        </Link>
+        检索（内容按来源性质与适用范围标注，不会自动写入本计划草稿）。
+      </p>
 
       <ProductSelector products={products} activeProductId={activeId} onSelect={setActiveId} />
 

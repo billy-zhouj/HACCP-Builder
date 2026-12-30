@@ -1,0 +1,238 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import crypto from 'node:crypto';
+import {
+  getKnowledgeCatalog,
+  getKnowledgeItemDetail,
+  queryKnowledgeCenter,
+} from '../src/modules/knowledge/knowledgeCatalog';
+import {
+  searchKnowledgeCatalog,
+  knowledgeCategoryLabels,
+  type KnowledgeItem,
+} from '../src/domain/knowledge/knowledgeCatalog';
+import { findForbiddenFieldsDeep } from '../src/domain/plan/knowledgeVersion';
+import { forbiddenGovernanceFields } from '../src/domain/plan/suggestionContracts';
+
+function decodeXml(s: string): string {
+  return s
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&#x([0-9A-Fa-f]+);/g, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&#(\d+);/g, (_, d) => String.fromCodePoint(Number(d)))
+    .replace(/&amp;/g, '&')
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&quot;/g, '"')
+    .replace(/&sect;/g, '§')
+    .replace(/&nbsp;/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function parseXmlOracle(xml: string) {
+  return [...xml.matchAll(/<DIV8[^>]*\bN="([^"]+)"[^>]*>([\s\S]*?)<\/DIV8>/g)].map((m) => {
+    const headingRaw = decodeXml(m[2].match(/<HEAD>([\s\S]*?)<\/HEAD>/)?.[1] ?? '');
+    const headingEn = headingRaw.replace(/^§\s*\d+\.\d+[a-z]?\s*/, '').trim();
+    const paragraphs = [...m[2].matchAll(/<P>([\s\S]*?)<\/P>/g)].map((p) => decodeXml(p[1]));
+    return { num: m[1], headingEn, paragraphs };
+  });
+}
+
+test('KC-01：五部法规部元数据与 110 个全文条款数量正确，XML 快照 SHA-256 与两个时点一致', () => {
+  const { partsMeta } = getKnowledgeCatalog();
+  const partNumbers = partsMeta.map((p) => p.part).sort();
+  assert.deepEqual(partNumbers, ['117', '120', '123', '416', '417']);
+  const counts: Record<string, number> = { '117': 61, '120': 15, '123': 13, '416': 13, '417': 8 };
+  for (const p of partsMeta) {
+    assert.equal(p.sectionCount, counts[p.part], p.cfrTitle);
+    assert.ok(p.scopeZh.length > 20);
+    assert.deepEqual(p.snapshotDates, ['2026-09-02', '2026-12-16']);
+    for (const date of p.snapshotDates) {
+      const bytes = fs.readFileSync(path.join(process.cwd(), 'benchmark/m0/sources', `${p.part}-${date}.xml`));
+      assert.equal(crypto.createHash('sha256').update(bytes).digest('hex'), p.sha256);
+    }
+  }
+  const { items } = getKnowledgeCatalog();
+  const sections = items.filter((i) => i.hasFullText);
+  assert.equal(sections.length, 110);
+  assert.equal(sections.reduce((n, s) => n + (s.paragraphs?.length ?? 0), 0) > 800, true);
+});
+
+test('KC-02：新增 21 CFR 117（61 节）与 9 CFR 416（13 节）英文标题与逐段正文和官方 XML 零差异', () => {
+  const { items } = getKnowledgeCatalog();
+  for (const part of ['117', '416']) {
+    const xml = fs.readFileSync(path.join(process.cwd(), 'benchmark/m0/sources', `${part}-2026-12-16.xml`), 'utf8');
+    const oracle = parseXmlOracle(xml);
+    assert.equal(oracle.length, part === '117' ? 61 : 13);
+    for (const row of oracle) {
+      const item = items.find((i) => i.id === `cfr-${part}-${row.num}`);
+      assert.ok(item, `缺少 cfr-${part}-${row.num}`);
+      assert.equal(item.hasFullText, true);
+      assert.equal(item.isRegulationText, true);
+      assert.equal(item.contentNature, 'OFFICIAL_ECFR_TEXT');
+      assert.equal(item.paragraphs?.length, row.paragraphs.length, `§${row.num} 段落数`);
+      assert.deepEqual(item.paragraphs, row.paragraphs, `§${row.num} 正文逐字一致`);
+      assert.equal(item.subtitle, row.headingEn, `§${row.num} 英文标题`);
+      assert.ok(item.summary.length >= 10);
+    }
+  }
+});
+
+test('KC-03：目录分类计数闭合；列表接口结果绝不携带全文 paragraphs', () => {
+  const { items } = getKnowledgeCatalog();
+  const r = queryKnowledgeCenter({ limit: 50 });
+  const sumByCat = Object.values(r.byCategory).reduce((a, b) => a + b, 0);
+  assert.equal(sumByCat, items.length);
+  assert.equal(r.byCategory.REGULATION_TEXT, 115);
+  assert.equal(knowledgeCategoryLabels.GUIDE_HAZARD.length > 0, true);
+  for (const it of r.items) {
+    assert.equal('paragraphs' in it, false);
+  }
+});
+
+test('KC-04：类别、法域与法规部过滤生效；part=117 恰好返回 61 个全文条款', () => {
+  const part117 = queryKnowledgeCenter({ category: 'REGULATION_TEXT', part: '117', limit: 50 });
+  assert.equal(part117.total, 61);
+  assert.equal(part117.byCategory.REGULATION_TEXT, 61);
+  assert.ok(part117.items.every((i) => i.part === '117' && i.hasFullText));
+
+  const part416 = queryKnowledgeCenter({ category: 'REGULATION_TEXT', part: '416', limit: 50 });
+  assert.equal(part416.total, 13);
+  assert.ok(part416.items.every((i) => i.part === '416'));
+
+  const fsis = queryKnowledgeCenter({ regime: 'FSIS', limit: 50 });
+  assert.ok(fsis.total > 0);
+  assert.ok(fsis.items.every((i) => i.regimes.includes('FSIS')));
+  assert.equal(fsis.byCategory.GUIDE_HAZARD >= 1, true);
+
+  // Category tabs keep counts consistent with current query + regime filter.
+  const switchCat = queryKnowledgeCenter({ q: '沙门氏菌', category: 'CONTROL_BASIS', limit: 10 });
+  const refTotal = queryKnowledgeCenter({ q: '沙门氏菌', category: 'GUIDE_HAZARD', limit: 10 }).total;
+  assert.equal(switchCat.byCategory.GUIDE_HAZARD, refTotal);
+});
+
+test('KC-05：典型法规与方法检索命中准确（条款号精确优先）', () => {
+  const r117 = queryKnowledgeCenter({ q: '117.130', limit: 10 });
+  assert.equal(r117.items[0]?.id, 'cfr-117-117.130');
+  assert.equal(r117.items[0]?.title.includes('危害分析'), true);
+
+  const juice = queryKnowledgeCenter({ q: '5-log' });
+  assert.ok(juice.items.some((i) => i.id === 'cfr-120-120.24'));
+
+  const gb = queryKnowledgeCenter({ q: 'GB 14881-2025' });
+  assert.ok(gb.total >= 5);
+  assert.ok(gb.items.every((i) => i.category === 'STANDARD_METHOD' && i.contentNature === 'CLAUSE_LOCATOR_METHOD'));
+
+  const prp = queryKnowledgeCenter({ q: 'ISO 22002-1 12.3' });
+  assert.ok(prp.items.some((i) => i.category === 'PRP_REVIEW' && i.citation.includes('12.3')));
+});
+
+test('KC-06：中英物种同义词组（组内 OR、组间 AND）使中文物种词可检索水产品英文矩阵', () => {
+  const salmonRows = queryKnowledgeCenter({ q: '三文鱼', category: 'GUIDE_HAZARD', limit: 50 });
+  assert.ok(
+    salmonRows.items.some((i) => i.id.startsWith('seafood-matrix-') && i.title.toUpperCase().includes('SALMON')),
+    '三文鱼 synonym should match SALMON matrix rows',
+  );
+  // Histamine-forming chapter C7 is genuinely marked for tuna rows in the pinned guide matrix.
+  const r = queryKnowledgeCenter({ q: '金枪鱼 组胺', category: 'GUIDE_HAZARD', limit: 50 });
+  assert.ok(r.total > 0, 'expected tuna + histamine (C7) matches');
+  assert.ok(
+    r.items.some(
+      (i) =>
+        i.id.startsWith('seafood-matrix-') &&
+        i.title.toUpperCase().includes('TUNA') &&
+        JSON.stringify(i.meta.marks).includes('"chapter":"C7"'),
+    ),
+  );
+  const noMatch = queryKnowledgeCenter({ q: '金枪鱼 组胺 绝对不存在的词XYZ123' });
+  assert.equal(noMatch.total, 0);
+});
+
+test('KC-07：分页与 limit/offset 边界钳制正确且稳定可复现', () => {
+  const all = getKnowledgeCatalog().items;
+  const p1 = searchKnowledgeCatalog(all, { limit: 7, offset: 0 });
+  const p2 = searchKnowledgeCatalog(all, { limit: 7, offset: 7 });
+  assert.equal(p1.items.length, 7);
+  assert.equal(p2.items.length, 7);
+  assert.equal(p1.items[0].id === p2.items[0].id, false);
+  assert.equal(p1.hasNext, true);
+  assert.equal(p1.byCategory.REGULATION_TEXT, searchKnowledgeCatalog(all, { limit: 50 }).byCategory.REGULATION_TEXT);
+
+  const maxL = searchKnowledgeCatalog(all, { limit: 9999, offset: 0 });
+  assert.equal(maxL.items.length, 50);
+  const minL = searchKnowledgeCatalog(all, { limit: 0, offset: -10 });
+  assert.equal(minL.items.length, 1);
+  assert.equal(minL.offset, 0);
+});
+
+test('KC-08：单条详情按需返回英文全文段落，并关联正确的候选核查规则', () => {
+  const detail = getKnowledgeItemDetail('cfr-117-117.130');
+  assert.ok(detail && detail.hasFullText);
+  assert.equal(detail.paragraphs?.length, 24);
+  const rules = detail.meta.relatedRules as { id: string }[];
+  assert.ok(rules.some((r) => r.id === 'PC-01' || r.id === 'HI-05'));
+
+  const haccpDetail = getKnowledgeItemDetail('cfr-123-123.6');
+  const haccpRules = (haccpDetail?.meta.relatedRules as { id: string }[]) || [];
+  assert.ok(haccpRules.some((r) => r.id === 'SH-01'));
+
+  assert.equal(getKnowledgeItemDetail('does-not-exist'), null);
+});
+
+test('KC-09：受版权保护标准无全文；指南均标非约束且非法规正文；ISO 版本卡含关键边界提示', () => {
+  const { items } = getKnowledgeCatalog();
+  for (const i of items) {
+    if (i.category === 'STANDARD_METHOD' || i.category === 'PRP_REVIEW' || i.category === 'GUIDE_HAZARD') {
+      assert.equal(i.hasFullText, false, i.id);
+      assert.equal(i.isRegulationText, false, i.id);
+      assert.equal(i.paragraphs, undefined, i.id);
+    }
+    if (i.category === 'GUIDE_HAZARD') {
+      assert.equal(i.contentNature, 'NON_BINDING_GUIDE');
+      assert.ok(i.scopeNote.includes('非约束性') || i.authority.includes('非约束性') || i.scopeNote.includes('非企业法规义务') || i.scopeNote.includes('不等同于'), i.id);
+    }
+  }
+  const isoCard = items.find((i) => i.id === 'std-iso-22000-fssc-roadmap')!;
+  for (const phrase of ['ISO 22000:2018', 'Amd 1:2024', 'DIS 草案不得作为审核依据', '2027-04-30', '2027-05', '2028-04']) {
+    assert.ok(isoCard.summary.includes(phrase), `ISO card missing phrase: ${phrase}`);
+  }
+  const stdItems = items.filter((i) => i.category === 'STANDARD_METHOD');
+  assert.ok(stdItems.some((i) => i.citation.includes('GB 2760-2024')));
+  assert.ok(stdItems.some((i) => i.citation.includes('GB 5749-2022')));
+  assert.ok(stdItems.some((i) => i.citation.includes('GB 7718-2025')));
+});
+
+test('KC-10：全目录对外条目零内部复核/批准治理字段', () => {
+  const { items } = getKnowledgeCatalog();
+  const found = findForbiddenFieldsDeep(items, forbiddenGovernanceFields);
+  assert.deepEqual(found, []);
+});
+
+test('KC-11：原则 1 危害分析页不再内嵌速查框，而是跳转独立 /knowledge 入口；全站导航挂载', () => {
+  const hazPage = fs.readFileSync(path.join(process.cwd(), 'src/app/plans/[id]/hazard-analysis/page.tsx'), 'utf8');
+  assert.equal(hazPage.includes('CfrKnowledgeBrowser'), false);
+  assert.ok(hazPage.includes('/knowledge'));
+  assert.equal(fs.existsSync(path.join(process.cwd(), 'src/components/CfrKnowledgeBrowser.tsx')), false);
+
+  const header = fs.readFileSync(path.join(process.cwd(), 'src/components/SiteHeader.tsx'), 'utf8');
+  assert.ok(header.includes('href="/knowledge"'));
+  assert.ok(fs.existsSync(path.join(process.cwd(), 'src/app/knowledge/page.tsx')));
+
+  const apiRoute = fs.readFileSync(path.join(process.cwd(), 'src/app/api/knowledge/catalog/route.ts'), 'utf8');
+  assert.ok(apiRoute.includes('getCurrentUser()'));
+  assert.ok(apiRoute.includes('401'));
+});
+
+test('KC-12：知识构建脚本确定性可复现（脚本包含哈希断言与章节数一致性校验）', () => {
+  const script = fs.readFileSync(path.join(process.cwd(), 'scripts/build-cfr-extra-knowledge.mjs'), 'utf8');
+  assert.ok(script.includes('038d298d6659d35f1eb6106dc0c8cfe217396672b841a4969e58a910530a0b87'));
+  assert.ok(script.includes('d64477071695e58ea078b728b7e8f3850a639243285148e93f29a00267d366c1'));
+  assert.ok(script.includes('中文配置数'));
+  // extra JSON file itself is byte-stable JSON with expected version
+  const raw = fs.readFileSync(path.join(process.cwd(), 'src/modules/knowledge/data/cfrExtraKnowledge.json'), 'utf8');
+  const parsed = JSON.parse(raw) as { version: string; sections: unknown[] };
+  assert.equal(parsed.version, '2026-12-30.1');
+  assert.equal(parsed.sections.length, 74);
+});

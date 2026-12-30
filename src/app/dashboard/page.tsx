@@ -26,6 +26,7 @@ export default async function DashboardPage(){
       <Link href="/dashboard/organizations">组织、场所与成员授权</Link>
       <Link href="/dashboard/inventory" prefetch={false}>只读盘点</Link>
       <Link href="/dashboard/import">旧版导入核对工具</Link>
+      <Link href="/knowledge">知识库与法规资料中心</Link>
     </nav>
     <h2 className="mb-4 mt-10 text-lg font-semibold">继续处理 · {plans.length}</h2>
     {!plans.length&&<p>暂无任务，请从上方选择入口。</p>}

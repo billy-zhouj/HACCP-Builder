@@ -108,21 +108,31 @@
 | 中国 · 食品添加剂 | GB 2760-2024（2025-02-08 实施） | `sc_02` 4.2.8、`foodCategories.ts` 附录 E 分类 |
 | 中国 · 致敏物质 | GB 7718-2025（2027-03-16 实施）、GB 14881-2025 第 8.4 条 | `allergenLibrary.ts`、`allergen_control`、`label_inspection` |
 | 中国 · 饮用水 | GB 5749-2022 | `ssop_01_water`、`water_potability` |
-| 美国 · 预防性控制（一般食品） | FDA 21 CFR Part 117 Subpart C | `src/lib/m0b.ts` FDA profile（§117.130 危害分析等规则） |
-| 美国 · 水产品 HACCP | 21 CFR 123（即 21 CFR Part 123，官方 eCFR 时点 XML 快照） | 13 个条款全文知识库、15 项初筛规则 `SH-01`～`SH-15`（`src/modules/screening/cfrHaccpRules.ts`），危害分析页知识速查与 `/api/knowledge/haccp-regulations` |
-| 美国 · 果汁 HACCP | 21 CFR 120（即 21 CFR Part 120，含 5-log 削减与 §120.25 验证） | 15 个条款全文知识库、15 项初筛规则 `JH-01`～`JH-15`，同上入口 |
-| 美国 · 肉禽 SSOP | 9 CFR 416（9 CFR 416.2～416.5 等，8 个 SSOP 模板对位） | `ssop_01`～`ssop_08` 模板 + `m0b.ts` FS-04/FS-05 |
-| 美国 · 肉禽 HACCP | 9 CFR 417（独立 Part 417 规则组，另有 `m0b.ts` FSIS profile 内部分条款） | 8 个条款全文知识库、14 项专项初筛规则 `MH-01`～`MH-14`，同上入口 |
+| 美国 · 预防性控制（一般食品） | FDA 21 CFR Part 117 Subpart C（及 Part 117 其他子部分） | 61 个条款官方英文全文知识库（`/knowledge` 法规原文全文检索）+ `src/lib/m0b.ts` FDA profile（§117.130 危害分析等规则） |
+| 美国 · 水产品 HACCP | 21 CFR 123（即 21 CFR Part 123，官方 eCFR 时点 XML 快照） | 13 个条款全文知识库、15 项初筛规则 `SH-01`～`SH-15`（`src/modules/screening/cfrHaccpRules.ts`），统一检索入口为 `/knowledge`（`/api/knowledge/catalog`；原接口 `/api/knowledge/haccp-regulations` 保留） |
+| 美国 · 果汁 HACCP | 21 CFR 120（即 21 CFR Part 120，含 5-log 削减与 §120.25 验证） | 15 个条款全文知识库、15 项初筛规则 `JH-01`～`JH-15`，统一入口 `/knowledge` |
+| 美国 · 肉禽 SSOP | 9 CFR 416（官方 eCFR 时点 XML 快照，含 §§416.11–416.17 SSOP 专项条款） | 13 个条款官方英文全文知识库（`/knowledge`）+ `ssop_01`～`ssop_08` 模板与 `m0b.ts` FS-04/FS-05 |
+| 美国 · 肉禽 HACCP | 9 CFR 417（独立 Part 417 规则组，另有 `m0b.ts` FSIS profile 内部分条款） | 8 个条款全文知识库、14 项专项初筛规则 `MH-01`～`MH-14`，统一入口 `/knowledge` |
 | 李斯特菌环境监测 | CAC/GL 61-2007 及附件 I / II | `gmp_05_environmental_monitoring` |
-| 非强制参考指南 · 水产品危害参考 | FDA《Fish and Fishery Products Hazards and Controls Guidance》（2022 年 6 月版，非约束性指南，**不是** 21 CFR 123 法规正文） | 表 3-2/3-3 物种标记与表 3-4 加工/包装标记接入危害分析页候选（`src/modules/screening/seafoodGuideHazards.ts`），写明出处、PDF 页码、中文脚注与非约束性质，不预填 S/L |
+| 非强制参考指南 · 水产品危害参考 | FDA《Fish and Fishery Products Hazards and Controls Guidance》（2022 年 6 月版，非约束性指南，**不是** 21 CFR 123 法规正文） | 表 3-2/3-3 物种标记与表 3-4 加工/包装标记接入危害分析页候选（`src/modules/screening/seafoodGuideHazards.ts`），写明出处、PDF 页码、中文脚注与非约束性质，不预填 S/L；1028 行矩阵亦可在 `/knowledge` 指南危害参考分类中检索 |
 
-上述三部 HACCP 法规（Part 123 / Part 120 / Part 417）的知识库说明：
-- 英文标题与逐段正文逐字取自官方 eCFR API 时点快照（`2026-09-02` 与 `2026-12-16` 两个时点，文件 SHA-256 锁定）；
-  中文标题与要点为辅助摘译，不替代英文原文。
+五部美国法规（21 CFR Part 117 / 120 / 123 与 9 CFR Part 416 / 417）的全文知识库说明（统一独立入口：知识库与法规资料中心 `/knowledge`，危害分析页仅保留跳转链接、不再内嵌三部法规速查框）：
+- 共收录 **110 个条款官方英文全文**（Part 117：61 节，Part 120：15 节，Part 123：13 节，Part 416：13 节，Part 417：8 节）。
+  英文标题与逐段正文取自官方 eCFR API 时点快照（`2026-09-02` 与 `2026-12-16` 两个时点一致，文件 SHA-256 锁定）；
+  中文标题与要点为辅助摘译，不替代英文原文。全文 JSON 随代码提交（`src/modules/screening/data/cfrHaccpKnowledge.json` 与
+  `src/modules/knowledge/data/cfrExtraKnowledge.json`），由 `scripts/build-cfr-haccp-knowledge.mjs` 与 `scripts/build-cfr-extra-knowledge.mjs` 生成。
 - 规则评估遵循 `m0b` 同一证据原则：未核实版本/日期/适用性或 `verified=false` 的事实一律返回 `UNKNOWN`
   或 `NOT_APPLICABLE`，不作 `PASS` / `FAIL` 结论；所有结果 `previewOnly=true`。
-- 原文快照与官方链接随代码附在 `benchmark/m0/sources/`；`tests/cfr-haccp-knowledge.test.ts` 会逐段核对
-  收录正文与官方 XML 零差异、规则条款号真实存在。
+- `/knowledge` 除法规全文外还收录（严格区分内容性质与适用边界）：
+  1. **国标与国际方法定位卡**：GB 14881-2025、GB 2760-2024、GB 7718-2025、GB 5749-2022、CXC 1-1969 (2022) 的条款定位与候选核查规则，
+     以及 ISO 22000:2018（现行本体）/ Amd 1:2024 / FSSC 22000 V7（ISO 22002-x:2025）版本状态导航；受版权保护的标准**不复制原文全文**，
+     卡片提供官方查询/获取入口。
+  2. **前提方案 PRP 审核提示**：26 条 ISO 22002-1:2025 / ISO 22002-100:2025 章节复核提示（内部审核提示，非标准原文翻译）。
+  3. **指南危害参考（非约束性）**：FDA 2022 水产品指南 1028 行物种/加工矩阵、PCHF 指南参考出处卡（如实标明仓库登记来源状态）、
+     FSIS 肉禽指南、CXC 75-2015 及危害知识参考条目；明确非法规正文、矩阵空白格不等于排除危害。
+  4. **控制措施与依据卡**：28 个控制码的作用目标、适用条件、确认与持续验证思路、能力局限与复核提示定位。
+- 原文快照与官方链接随代码附在 `benchmark/m0/sources/`；`tests/cfr-haccp-knowledge.test.ts` 与 `tests/knowledge-center.test.ts`
+  逐段核对收录正文与官方 XML 零差异、条款号真实存在。
 
 FDA 2022 年 6 月版水产品指南危害参考候选（方案 A）的边界说明：
 - **参考性质**：该指南是 FDA 非约束性行业指导文件，**不是法规正文**，也不替代 21 CFR Part 123 的强制要求。

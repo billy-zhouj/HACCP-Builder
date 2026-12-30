@@ -139,6 +139,20 @@ export default function HomePage() {
               </div>
             ))}
           </div>
+          <div className="mt-7 flex flex-col gap-3 rounded-xl border border-brand-100 bg-brand-50/50 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 className="text-sm font-semibold text-slate-900">知识库与法规资料中心（独立检索入口）</h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                集中检索美国法规官方英文全文、中国国家标准与国际 Codex/ISO 的条款定位与方法规则、前提方案审核提示、非约束性指南危害参考和控制依据卡；按来源性质与适用边界分类展示，供人工核对参考。
+              </p>
+            </div>
+            <Link
+              href="/knowledge"
+              className="shrink-0 rounded-lg border border-brand-300 bg-white px-4 py-2 text-center text-xs font-semibold text-brand-700 hover:bg-brand-50"
+            >
+              进入知识库 / 资料中心 →
+            </Link>
+          </div>
         </div>
       </section>
     </main>
