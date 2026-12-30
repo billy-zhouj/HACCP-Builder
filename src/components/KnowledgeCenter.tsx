@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { PchfBrowseView } from './PchfGuideViews';
+import { App1HazardMatrixView, FsisProcessHazardView } from './HazardMatrixViews';
 import {
   knowledgeCategoryLabels,
   shortScopeLabel,
@@ -40,6 +41,8 @@ type BrowseView =
   | { kind: 'STANDARD'; itemId: string; title: string; rulePrefix?: string }
   | { kind: 'LIST'; title: string; note: string; category: KnowledgeCategory; kindParam?: string }
   | { kind: 'MATRIX' }
+  | { kind: 'APP1_MATRIX'; groupCode?: string }
+  | { kind: 'FSIS_HAZARD'; groupId?: string }
   | { kind: 'PCHF'; unitKey: string; sectionId: string | null }
   | { kind: 'CONTROLS' };
 
@@ -496,9 +499,32 @@ export default function KnowledgeCenter({
 
             {/* 5. Guides */}
             <NavGroup title="指南危害参考（非约束）">
-              <NavItem label="水产品指南物种矩阵（1028 行）" active={!isSearchMode && isNavActive({ kind: 'MATRIX' })} onClick={() => goBrowse({ kind: 'MATRIX' })} />
+              <NavItem
+                label="食品组危害矩阵（16 大组，原料亚类→生物/化学危害标记+脚注）"
+                active={!isSearchMode && isNavActive({ kind: 'APP1_MATRIX' })}
+                onClick={() => goBrowse({ kind: 'APP1_MATRIX' })}
+              />
+              <NavItem
+                label="工艺与设施危害参考（FSIS 145 行 + PCHF 专题直达）"
+                active={!isSearchMode && isNavActive({ kind: 'FSIS_HAZARD' })}
+                onClick={() => goBrowse({ kind: 'FSIS_HAZARD' })}
+              />
+              <NavItem
+                label="水产品物种矩阵（1028 行）"
+                active={!isSearchMode && isNavActive({ kind: 'MATRIX' })}
+                onClick={() => goBrowse({ kind: 'MATRIX' })}
+              />
+              <NavItem
+                label="附录 1 官方表格全文（A1.10 / A1.11）"
+                active={!isSearchMode && view.kind === 'PCHF' && view.unitKey === 'app1' && (view.sectionId === 'pchf-app1-35-a1.10' || view.sectionId === 'pchf-app1-36-a1.11')}
+                onClick={() => goBrowse({ kind: 'PCHF', unitKey: 'app1', sectionId: 'pchf-app1-35-a1.10' })}
+              />
               <NavItem label="指南出处与章节导航（4 份指南）" active={!isSearchMode && isNavActive({ kind: 'LIST', title: '指南出处与章节导航', note: '', category: 'GUIDE_HAZARD' })} onClick={() => goBrowse({ kind: 'LIST', title: '指南出处与章节导航', note: '各参考指南的来源性质、章节页码定位与官方链接（均非法规正文）。', category: 'GUIDE_HAZARD', kindParam: 'GUIDE_OVERVIEW' })} />
-              <NavItem label="原料—危害参考条目" active={!isSearchMode && isNavActive({ kind: 'LIST', title: '原料与工艺危害参考条目', note: '', category: 'GUIDE_HAZARD' })} onClick={() => goBrowse({ kind: 'LIST', title: '原料与工艺危害参考条目', note: '基于特定原料/工艺条件的非约束性危害识别参考，引用出处见各条目定位。', category: 'GUIDE_HAZARD', kindParam: 'GUIDE_HAZARD_REF' })} />
+              <NavItem
+                label="特定规则候选条目（27 条）"
+                active={!isSearchMode && isNavActive({ kind: 'LIST', title: '特定规则候选条目（27 条）', note: '', category: 'GUIDE_HAZARD' })}
+                onClick={() => goBrowse({ kind: 'LIST', title: '特定规则候选条目（27 条）', note: '仅服务特定候选核查规则的 27 条最小提示集（来自锁定 hazardKnowledge.catalog()），不代表全部危害参考；非约束性，引用出处见各条目定位。', category: 'GUIDE_HAZARD', kindParam: 'GUIDE_HAZARD_REF' })}
+              />
             </NavGroup>
 
             {/* 6. Controls */}
@@ -534,8 +560,13 @@ export default function KnowledgeCenter({
               onPage={(nextOffset) => setSearchOffset(nextOffset)}
               onEnsureDetail={ensureDetail}
               onOpenInReader={(item) => {
-                if (item.meta?.kind === 'FDA_PCHF_SECTION') {
+                const k = item.meta?.kind;
+                if (k === 'FDA_PCHF_SECTION') {
                   goBrowse({ kind: 'PCHF', unitKey: String(item.meta?.unitKey ?? 'ch1'), sectionId: item.id });
+                } else if (k === 'APP1_MATRIX_ROW' || k === 'APP1_FOOD_GROUP') {
+                  goBrowse({ kind: 'APP1_MATRIX', groupCode: String(item.meta?.groupCode ?? '1A') });
+                } else if (k === 'FSIS_HAZARD_ROW' || k === 'FSIS_STEP') {
+                  goBrowse({ kind: 'FSIS_HAZARD', groupId: String(item.meta?.groupId ?? 'FS-34') });
                 } else if (item.part) {
                   openRegSection(item.part, item.id);
                 }
@@ -556,6 +587,18 @@ export default function KnowledgeCenter({
             <ListBrowseView view={view} />
           ) : view.kind === 'MATRIX' ? (
             <MatrixTableView />
+          ) : view.kind === 'APP1_MATRIX' ? (
+            <App1HazardMatrixView
+              key={view.groupCode ?? 'app1-default'}
+              initialGroupCode={view.groupCode}
+              onOpenPchfTopic={(unitKey, sectionId) => goBrowse({ kind: 'PCHF', unitKey, sectionId })}
+            />
+          ) : view.kind === 'FSIS_HAZARD' ? (
+            <FsisProcessHazardView
+              key={view.groupId ?? 'fsis-default'}
+              initialGroupId={view.groupId}
+              onOpenPchfTopic={(unitKey, sectionId) => goBrowse({ kind: 'PCHF', unitKey, sectionId })}
+            />
           ) : view.kind === 'PCHF' ? (
             <PchfBrowseView
               view={view}
@@ -828,6 +871,7 @@ function SearchResultsPane({
       {res?.items.map((item) => {
         const open = Boolean(openIds[item.id]);
         const detail = details[item.id];
+        const isMatrixKind = ['APP1_MATRIX_ROW', 'APP1_FOOD_GROUP', 'FSIS_HAZARD_ROW', 'FSIS_STEP'].includes(String(item.meta?.kind ?? ''));
         const ns = NATURE_SHORT[item.contentNature] ?? { label: item.natureLabel, cls: 'bg-slate-100 text-slate-700' };
         return (
           <article key={item.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -851,13 +895,13 @@ function SearchResultsPane({
                 )}
               </div>
               <div className="flex items-center gap-2">
-                {((item.hasFullText && item.part) || item.meta?.kind === 'FDA_PCHF_SECTION') && (
+                {((item.hasFullText && item.part) || item.meta?.kind === 'FDA_PCHF_SECTION' || isMatrixKind) && (
                   <button
                     type="button"
                     onClick={() => onOpenInReader(item)}
                     className="rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 hover:bg-brand-100"
                   >
-                    在阅读视图中打开 →
+                    {isMatrixKind ? '在矩阵视图中打开 →' : '在阅读视图中打开 →'}
                   </button>
                 )}
                 <button
@@ -1435,6 +1479,111 @@ function ReadableMeta({ meta }: { meta: Record<string, unknown> }) {
         {typeof meta.published === 'string' && meta.published ? <p>发布日期：{meta.published}</p> : null}
         {typeof meta.effectiveFrom === 'string' && meta.effectiveFrom ? <p>实施日期：{meta.effectiveFrom}</p> : null}
         {meta.ruleCount !== undefined && <p>内置候选核查规则数：{String(meta.ruleCount)}</p>}
+      </div>
+    );
+  }
+
+  if (meta.kind === 'APP1_MATRIX_ROW') {
+    const marks = Object.entries((meta.marks as Record<string, string>) || {});
+    const colZh = (meta.columnZh || {}) as Record<string, string>;
+    const fns = Object.entries((meta.footnotes as Record<string, string>) || {});
+    return (
+      <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
+        <p>
+          <strong>所属表：</strong>{String(meta.tableLabel || '')}（{String(meta.foodGroupZh || '')} · {String(meta.foodGroupEn || '')}） · <strong>官方 PDF 页码：</strong>p.{String(meta.pdfPage ?? '')}
+        </p>
+        <p><strong>储藏条件：</strong>{String(meta.storageEn || '—')}　<strong>原表备注：</strong>{String(meta.commentsEn || '—')}</p>
+        <div>
+          <strong>已标记危害（X）：</strong>
+          {marks.length ? (
+            <ul className="mt-1 flex flex-wrap gap-1.5">
+              {marks.map(([col, tok]) => (
+                <li key={col} className="rounded bg-amber-100 px-2 py-0.5 text-[11px] font-medium text-amber-950">
+                  {colZh[col] ?? col}（{col}）：{tok}
+                </li>
+              ))}
+            </ul>
+          ) : <span> 本行无 X 标记（空白不等于排除危害）。</span>}
+        </div>
+        {fns.length > 0 && (
+          <div>
+            <strong>引用脚注原文：</strong>
+            <ul className="mt-1 space-y-1">
+              {fns.map(([num, text]) => <li key={num} className="pl-2 text-slate-600">脚注 {num}：{text}</li>)}
+            </ul>
+          </div>
+        )}
+        <p className="text-[11px] text-amber-900">X 标记为 FDA 草案提示，不等于显著危害判定；本卡不预填 S/L、不自动判 CCP/OPRP。</p>
+      </div>
+    );
+  }
+
+  if (meta.kind === 'APP1_FOOD_GROUP') {
+    const fns = Object.entries((meta.footnotes as Record<string, string>) || {});
+    const related = Array.isArray(meta.relatedTableCodes) ? (meta.relatedTableCodes as string[]) : [];
+    const narrative = Array.isArray(meta.narrativeEn) ? (meta.narrativeEn as string[]) : [];
+    return (
+      <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
+        <p><strong>表格/组标识：</strong>{String(meta.tableLabel || '')} · {String(meta.tableTitleEn || '')}</p>
+        <p><strong>官方 PDF 页码范围：</strong>p.{String(meta.pdfFirst ?? '')}–{String(meta.pdfLast ?? '')}（草案，复制日期 {String(meta.snapshotDate || '')}）</p>
+        {meta.mode === 'narrative' && (
+          <div className="space-y-1 rounded bg-white p-2 text-slate-800">
+            <p><strong>叙述原文要点（该组无独立 X 标记表，参考表：{related.map((c) => `Table ${c}`).join('、') || '—'}）：</strong></p>
+            {narrative.slice(0, 8).map((p, i) => <p key={i}>{p}</p>)}
+          </div>
+        )}
+        {fns.length > 0 && (
+          <p><strong>本表脚注条数：</strong>{fns.length} 条（点击上方“在矩阵视图中打开”查看完整矩阵与全部脚注原文）。</p>
+        )}
+      </div>
+    );
+  }
+
+  if (meta.kind === 'FSIS_STEP') {
+    const questions = Array.isArray(meta.questionsEn) ? (meta.questionsEn as string[]) : [];
+    const scopes = Array.isArray(meta.scopeEntries) ? (meta.scopeEntries as { categoriesEn?: string[] }[]) : [];
+    return (
+      <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
+        <p><strong>英文工序名：</strong>{String(meta.stepEn || '')}</p>
+        <p><strong>PDF 页码：</strong>p.{String(meta.pdfFirst ?? '')}–{String(meta.pdfLast ?? '')} · <strong>行数：</strong>{String(meta.rowCount ?? '')}</p>
+        <p className="text-amber-900"><strong>来源状态：</strong>{String(meta.originNote || '')}</p>
+        {scopes.length > 0 && (
+          <p><strong>适用产品类别：</strong>{Array.from(new Set(scopes.flatMap((s) => s.categoriesEn ?? []))).join('、')}</p>
+        )}
+        {questions.length > 0 && (
+          <div>
+            <strong>建议核查问题（原文）：</strong>
+            <ul className="mt-1 list-disc space-y-1 pl-5">
+              {questions.map((q, i) => <li key={i}>{q}</li>)}
+            </ul>
+          </div>
+        )}
+      </div>
+    );
+  }
+
+  if (meta.kind === 'FSIS_HAZARD_ROW') {
+    const hb = Array.isArray(meta.hazardBulletsEn) ? (meta.hazardBulletsEn as string[]) : [];
+    const cb = Array.isArray(meta.controlsBulletsEn) ? (meta.controlsBulletsEn as string[]) : [];
+    return (
+      <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
+        <p><strong>工序：</strong>{String(meta.stepZh || '')}（{String(meta.stepEn || '')}） · <strong>PDF 页码：</strong>p.{String(meta.pdfPage ?? '')}</p>
+        <p><strong>危害类别：</strong>{String(meta.hazardTypeZh || '')}{meta.sharedRow ? ' · 控制措施跨行共享' : ''}</p>
+        <div>
+          <strong>潜在危害原文：</strong>
+          {meta.noCommonHazard ? (
+            <p className="mt-0.5">No common hazard. <span className="text-amber-800">（仅为原文措辞，不等于排除危害）</span></p>
+          ) : (
+            <ul className="mt-1 space-y-0.5 pl-2">{hb.map((x, i) => <li key={i}>· {x}</li>)}</ul>
+          )}
+        </div>
+        {cb.length > 0 && (
+          <div>
+            <strong>常见控制参考要点原文：</strong>
+            <ul className="mt-1 list-disc space-y-0.5 pl-5">{cb.map((x, i) => <li key={i}>{x}</li>)}</ul>
+          </div>
+        )}
+        <p className="text-[11px] text-amber-900">来源状态：{String(meta.originNote || '')}。列举不等于显著危害或 CCP/OPRP 结论。</p>
       </div>
     );
   }

@@ -142,6 +142,70 @@ const SYNONYM_MAP: Record<string, string[]> = {
   鳗鱼: ['eel'],
   海藻: ['seaweed'],
   海带: ['kelp'],
+  // Food-group & hazard cross-language groups for Appendix 1 / FSIS structured matrices (non-binding guides).
+  生乳: ['raw milk'],
+  生牛乳: ['raw milk'],
+  牛奶: ['milk'],
+  牛乳: ['milk'],
+  奶酪: ['cheese'],
+  干酪: ['cheese'],
+  酸奶: ['yogurt'],
+  黄油: ['butter'],
+  奶油: ['cream'],
+  奶粉: ['milk powder'],
+  鸡蛋: ['egg'],
+  蛋制品: ['egg'],
+  烘焙: ['bakery'],
+  面包: ['bread'],
+  面粉: ['flour'],
+  谷物: ['grains'],
+  大米: ['rice'],
+  豆类: ['pulses'],
+  淀粉: ['starches'],
+  坚果: ['nuts'],
+  花生: ['peanuts'],
+  芝麻: ['sesame'],
+  大豆: ['soybean'],
+  水果: ['fruits'],
+  蔬菜: ['vegetables'],
+  菠菜: ['spinach'],
+  番茄: ['tomato'],
+  苹果: ['apple'],
+  巧克力: ['chocolate'],
+  糖果: ['candy'],
+  蜂蜜: ['honey'],
+  饮料: ['beverage'],
+  咖啡: ['coffee'],
+  茶: ['tea'],
+  果汁: ['juice'],
+  香辛料: ['spices'],
+  香草: ['herbs'],
+  调味品: ['condiments'],
+  油脂: ['oils'],
+  汤: ['soups'],
+  酱汁: ['sauces'],
+  零食: ['snack'],
+  甜味剂: ['sweeteners'],
+  即食: ['ready-to-eat'],
+  致病菌: ['pathogens', 'pathogenic'],
+  沙门氏菌: ['salmonella'],
+  李斯特菌: ['listeria'],
+  单增李斯特菌: ['listeria'],
+  大肠杆菌: ['e. coli'],
+  肉毒梭菌: ['clostridium botulinum'],
+  蜡样芽孢杆菌: ['bacillus cereus'],
+  产气荚膜梭菌: ['perfringens'],
+  弯曲菌: ['campylobacter'],
+  布鲁氏菌: ['brucella'],
+  金黄色葡萄球菌: ['s. aureus'],
+  黄曲霉毒素: ['aflatoxin'],
+  霉菌毒素: ['mycotoxins'],
+  农药残留: ['pesticides'],
+  兽药残留: ['drug residues'],
+  重金属: ['heavy metals'],
+  旋毛虫: ['trichinella'],
+  弓形虫: ['toxoplasma'],
+  过敏原: ['allergens', 'allergen'],
 };
 
 function tokenGroupsOf(tokens: string[]): string[][] {
@@ -150,7 +214,9 @@ function tokenGroupsOf(tokens: string[]): string[][] {
 
 function itemHaystack(item: KnowledgeItem): string {
   const fullText = item.meta?.fullTextSearch === true && item.paragraphs ? item.paragraphs.join(' ') : '';
+  const metaSearchText = typeof item.meta?.searchText === 'string' ? item.meta.searchText : '';
   return [
+    metaSearchText,
     item.citation,
     item.part ?? '',
     item.title,
@@ -232,6 +298,12 @@ export function compareCatalogDefault(a: KnowledgeItem, b: KnowledgeItem): numbe
     const d = compareNumStrings(na, nb);
     if (d !== 0) return d;
   }
+  // Structured hazard matrix rows/groups follow document order via meta.matrixOrder.
+  if (typeof a.meta?.matrixOrder === 'number' && typeof b.meta?.matrixOrder === 'number'
+    && a.meta.kind === b.meta.kind) {
+    const d = (a.meta.matrixOrder as number) - (b.meta.matrixOrder as number);
+    if (d !== 0) return d;
+  }
   return a.id.localeCompare(b.id, 'zh-CN', { numeric: true });
 }
 
@@ -297,6 +369,128 @@ export interface PchfGuideTreePayload {
   totalSections: number;
   totalPdfPages: number;
 }
+
+/* -------- Structured hazard matrix payloads (non-binding guide snapshots) -------- */
+
+export interface App1MatrixRowData {
+  id: string;
+  group: string;
+  pdfPage: number;
+  categoryEn: string;
+  number: string;
+  subcategoryEn: string;
+  storageEn: string;
+  commentsEn: string;
+  marks: Record<string, string>;
+}
+
+export interface App1MatrixGroupData {
+  code: string;
+  order: number;
+  groupNo: number;
+  letter: string;
+  hazardKind: 'biological' | 'chemical';
+  hazardKindZh: string;
+  mode: 'matrix' | 'narrative';
+  tableLabel: string;
+  tableTitleEn: string;
+  foodGroupEn: string;
+  foodGroupZh: string;
+  titleFootnoteRefs: string[];
+  pdfFirst: number;
+  pdfLast: number;
+  columns: string[];
+  columnZh: Record<string, string>;
+  footnotes: Record<string, string>;
+  narrativeEn: string[];
+  relatedTableCodes: string[];
+  rowIds: string[];
+  rowCount: number;
+  markCount: number;
+}
+
+export interface App1MatrixPayload {
+  version: string;
+  sourceTitle: string;
+  sourceUrl: string;
+  sourcePdfSha256: string;
+  sourcePdfBytes: number;
+  sourcePdfPages: number;
+  snapshotDate: string;
+  frNoticeUrl: string;
+  note: string;
+  hazardZhDictionary: Record<string, string>;
+  groupCount: number;
+  rowCount: number;
+  markCount: number;
+  footnoteCount: number;
+  groups: App1MatrixGroupData[];
+  rows: App1MatrixRowData[];
+}
+
+export interface FsisMatrixGroupData {
+  id: string;
+  section: string;
+  sectionZh: string;
+  sectionEn: string;
+  sectionOrder: number;
+  pdfFirst: number;
+  pdfLast: number;
+  stepEn: string;
+  stepZh: string;
+  scopeEntries: { pdfPage: number; labelEn: string | null; categoriesEn: string[] }[];
+  questionsEn: string[];
+  notes: { pdfPage: number; textEn: string }[];
+}
+
+export interface FsisMatrixRowData {
+  id: string;
+  group: string;
+  section: string;
+  pdfPage: number;
+  hazardType: string;
+  hazardTypeZh: string;
+  hazardEn: string;
+  hazardCoreEn: string;
+  controlsBulletsEn: string[];
+  hasControlsText: boolean;
+  sharedRow: boolean;
+  noCommonHazard: boolean;
+  controlsSharedSpan: boolean;
+}
+
+export interface FsisMatrixPayload {
+  version: string;
+  sourceTitle: string;
+  sourceUrl: string;
+  sourcePdfSha256: string;
+  sourceIndexSha256: string;
+  originNote: string;
+  note: string;
+  generalQuestionsEn: string[];
+  productCategoriesEn: string[];
+  groupCount: number;
+  rowCount: number;
+  questionCount: number;
+  groups: FsisMatrixGroupData[];
+  rows: FsisMatrixRowData[];
+}
+
+/** PCHF topic shortcuts for process / facility / physical / chemical hazard identification. */
+export interface HazardTopicLink {
+  label: string;
+  unitKey: string;
+  sectionId: string;
+  hint: string;
+}
+
+export const PROCESS_HAZARD_TOPIC_LINKS: HazardTopicLink[] = [
+  { label: 'PCHF §3.3.4 过程相关生物性危害', unitKey: 'ch3', sectionId: 'pchf-ch3-7-3.3.4', hint: '加热后存活、时间/温度失控、冷却不足、配方控制不足、减氧包装、杀菌后配料、包装完整性等路径' },
+  { label: 'PCHF §3.3.5 设施相关生物性危害', unitKey: 'ch3', sectionId: 'pchf-ch3-15-3.3.5', hint: '设施环境污染来源、暂时性与常驻性环境病原体、湿式/干式车间环境与李斯特菌等' },
+  { label: 'PCHF 附录 1 · A1.7 过程与设施相关危害', unitKey: 'app1', sectionId: 'pchf-app1-27-a1.7', hint: '附录 1 对过程相关与设施相关生物/化学/物理危害的总体定位' },
+  { label: 'PCHF §3.4.2.3 加热产生的工艺污染物', unitKey: 'ch3', sectionId: 'pchf-ch3-40-3.4.2.3', hint: '加热/加工过程中产生的化学性工艺污染物（3.4.2.3）；配料/过程其他化学危害背景（3.4.2）可在全文阅读器中继续查看' },
+  { label: 'PCHF §3.5 物理性危害', unitKey: 'ch3', sectionId: 'pchf-ch3-43-3.5', hint: '玻璃、金属等常见物理性危害与来源讨论' },
+];
 
 /** Build left-sidebar regulation tree grouped by Subpart and sorted numerically by section number. */
 export function buildRegulationSectionTree(

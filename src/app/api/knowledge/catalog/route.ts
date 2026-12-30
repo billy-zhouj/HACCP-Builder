@@ -2,6 +2,8 @@ import { NextResponse } from 'next/server';
 import { getCurrentUser } from '@/infra/session';
 import { apiHandler } from '@/infra/apiHandler';
 import {
+  getApp1HazardMatrix,
+  getFsisHazardMatrix,
   getKnowledgeItemDetail,
   getPchfGuideTree,
   getRegulationSectionTree,
@@ -25,6 +27,12 @@ export const GET = apiHandler(async (req: Request) => {
   }
   if (url.searchParams.get('pchfTree') === '1') {
     return NextResponse.json(getPchfGuideTree());
+  }
+  if (url.searchParams.get('app1Matrix') === '1') {
+    return NextResponse.json(getApp1HazardMatrix());
+  }
+  if (url.searchParams.get('fsisMatrix') === '1') {
+    return NextResponse.json(getFsisHazardMatrix());
   }
   const detailId = (url.searchParams.get('detail') ?? '').trim();
   if (detailId) {

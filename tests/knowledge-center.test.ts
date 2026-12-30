@@ -4,6 +4,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import {
+  getApp1HazardMatrix,
+  getFsisHazardMatrix,
   getKnowledgeCatalog,
   getKnowledgeItemDetail,
   getPchfGuideTree,
@@ -15,6 +17,7 @@ import {
   knowledgeCategoryLabels,
   compareRegulationNums,
   shortScopeLabel,
+  PROCESS_HAZARD_TOPIC_LINKS,
   type KnowledgeItem,
 } from '../src/domain/knowledge/knowledgeCatalog';
 import { findForbiddenFieldsDeep } from '../src/domain/plan/knowledgeVersion';
@@ -410,4 +413,160 @@ test('KC-20：PCHF 草案指南与 21 CFR 强制法规严格隔离，计数与�
   const comp = fs.readFileSync(path.join(process.cwd(), 'src/components/PchfGuideViews.tsx'), 'utf8');
   assert.ok(comp.includes('复制日期') && comp.includes('Coming Soon') && comp.includes('非约束'));
   assert.ok(!comp.includes('JSON.stringify(meta'));
+});
+
+test('KC-21：附录 1 结构化矩阵 JSON 计数、页码与官方 PDF SHA-256 锁定', () => {
+  const m = getApp1HazardMatrix();
+  assert.equal(m.sourcePdfSha256, '901dbd904b5f88dca2a703bc2c8bb6faf1d8df5718e8a6becaebd1845393ac35');
+  assert.equal(m.sourceUrl, 'https://www.fda.gov/media/99581/download');
+  assert.equal(m.snapshotDate, '2026-12-30');
+  assert.equal(m.groupCount, 32);
+  assert.equal(m.groups.length, 32);
+  assert.equal(m.groups.filter((g) => g.mode === 'matrix').length, 28);
+  assert.deepEqual(m.groups.filter((g) => g.mode === 'narrative').map((g) => g.code).sort(), ['2A', '2F', '2M', '2N']);
+  assert.equal(m.rowCount, 218);
+  assert.equal(m.rows.length, 218);
+  const groupByCode = new Map(m.groups.map((g) => [g.code, g]));
+  assert.equal(m.rows.filter((r) => groupByCode.get(r.group)!.hazardKind === 'biological').length, 183);
+  assert.equal(m.rows.filter((r) => groupByCode.get(r.group)!.hazardKind === 'chemical').length, 35);
+  assert.equal(m.markCount, 499);
+  assert.equal(Object.values(m.rows.reduce<Record<string, number>>((acc, r) => {
+    for (const k of Object.keys(r.marks)) acc[k] = (acc[k] || 0) + 1;
+    return acc;
+  }, {})).reduce((a, b) => a + b, 0), 499);
+  assert.equal(m.footnoteCount, 65);
+  assert.equal(m.groups.reduce((n, g) => n + Object.keys(g.footnotes).length, 0), 65);
+
+  for (const r of m.rows) {
+    const g = groupByCode.get(r.group)!;
+    assert.ok(r.pdfPage >= g.pdfFirst && r.pdfPage <= g.pdfLast, `${r.id} pdfPage out of group span`);
+    for (const col of Object.keys(r.marks)) {
+      assert.ok(g.columns.includes(col), `${r.id} mark column ${col} not in group header columns`);
+      assert.match(r.marks[col], /^X\d*$/, `${r.id} invalid mark token`);
+    }
+  }
+  const firstRow = m.rows.find((r) => r.id === 'FDA-1A-31-1')!;
+  assert.equal(firstRow.pdfPage, 31);
+  assert.equal(firstRow.marks['Salmonella spp.'], 'X');
+  assert.equal(firstRow.marks['Pathogenic E. coli'], 'X');
+  assert.equal(firstRow.marks['L. monocytogenes'], 'X');
+  assert.equal(groupByCode.get('2P')!.columns.length, 7);
+  assert.ok(groupByCode.get('2P')!.columns.includes('Mercury'));
+  const rowIds = new Set(m.rows.map((r) => r.id));
+  for (const g of m.groups) {
+    if (g.mode === 'matrix') for (const id of g.rowIds) assert.ok(rowIds.has(id), `missing row ${id}`);
+    else assert.ok(g.narrativeEn.length > 0, `narrative group ${g.code} has no text`);
+  }
+});
+
+test('KC-22：FSIS 工序矩阵 JSON 145 行/47 组计数与来源状态如实标注', () => {
+  const m = getFsisHazardMatrix();
+  assert.equal(m.sourcePdfSha256, '5e043aad76b162a8a4da4f19f840dbd364c4ad3af8398c38b659d7b36c4a3e39');
+  assert.equal(m.sourceIndexSha256, '827fe69fa712ea46ebe5e641affe481fffc59610d8052f8656a9696c85b426fd');
+  assert.ok(m.originNote.includes('用户提供'));
+  assert.ok(m.originNote.includes('不作为企业法规义务'));
+  assert.ok(m.originNote.includes('未与官网逐字节比对'));
+  assert.equal(m.groupCount, 47);
+  assert.equal(m.groups.length, 47);
+  assert.equal(m.rowCount, 145);
+  assert.equal(m.rows.length, 145);
+  assert.equal(m.questionCount, 235);
+  assert.equal(m.generalQuestionsEn.length, 11);
+  assert.equal(m.productCategoriesEn.length, 8);
+  const groupById = new Map(m.groups.map((g) => [g.id, g]));
+  for (const g of m.groups) {
+    assert.ok(g.stepZh && g.stepZh.length > 1, `${g.id} missing Chinese step name`);
+    if (g.section === 'processing') assert.ok(g.scopeEntries.length > 0, `${g.id} processing group missing scope`);
+  }
+  for (const r of m.rows) {
+    const g = groupById.get(r.group)!;
+    assert.ok(g, `row ${r.id} unknown group`);
+    assert.ok(r.pdfPage >= g.pdfFirst && r.pdfPage <= g.pdfLast, `${r.id} pdfPage outside group pages`);
+    assert.ok(['Biological', 'Chemical', 'Physical', ''].includes(r.hazardType));
+  }
+});
+
+test('KC-23：两个矩阵构建脚本锁定源文件 SHA-256 且输出不含运行时日期', () => {
+  const py = fs.readFileSync(path.join(process.cwd(), 'scripts/build-app1-hazard-matrix.py'), 'utf8');
+  assert.ok(py.includes('901dbd904b5f88dca2a703bc2c8bb6faf1d8df5718e8a6becaebd1845393ac35'));
+  assert.ok(py.includes('app1HazardMatrix.json'));
+  assert.ok(py.includes('SHA-256') || py.includes('sha256'));
+  assert.ok(!py.includes('datetime.now'), 'reproducible script must not embed runtime datetime');
+
+  const mjs = fs.readFileSync(path.join(process.cwd(), 'scripts/build-fsis-hazard-matrix.mjs'), 'utf8');
+  assert.ok(mjs.includes('5e043aad76b162a8a4da4f19f840dbd364c4ad3af8398c38b659d7b36c4a3e39'));
+  assert.ok(mjs.includes('827fe69fa712ea46ebe5e641affe481fffc59610d8052f8656a9696c85b426fd'));
+  assert.ok(mjs.includes('SHA-256 mismatch'));
+  assert.ok(!mjs.includes('new Date('), 'reproducible script must not embed new Date()');
+});
+
+test('KC-24：新矩阵条目接入主目录且保持原有计数与非约束/非全文边界不变', () => {
+  const { items } = getKnowledgeCatalog();
+  for (const [kind, expected] of [
+    ['APP1_FOOD_GROUP', 32],
+    ['APP1_MATRIX_ROW', 218],
+    ['FSIS_STEP', 47],
+    ['FSIS_HAZARD_ROW', 145],
+  ] as const) {
+    const r = queryKnowledgeCenter({ kind, limit: 50, offset: 0 });
+    assert.equal(r.total, expected, `kind ${kind} count`);
+    const sample = getKnowledgeItemDetail(r.items[0].id)!;
+    assert.ok(sample);
+    assert.equal(sample.hasFullText, false);
+    assert.equal(sample.paragraphs, undefined);
+    assert.equal(sample.isRegulationText, false);
+    assert.equal(sample.contentNature, 'NON_BINDING_GUIDE');
+    assert.ok(sample.scopeNote.includes('非约束性'), `${sample.id} scopeNote non-binding`);
+    assert.equal(shortScopeLabel(sample), '非约束性指南参考');
+    assert.ok(sample.meta.searchText, `${sample.id} searchText present`);
+  }
+  assert.equal(items.filter((i) => i.meta?.kind === 'APP1_FOOD_GROUP').length, 32);
+  assert.equal(queryKnowledgeCenter({ part: '117', limit: 1 }).total, 61, 'part=117 must not absorb matrix items');
+  assert.equal(queryKnowledgeCenter({ kind: 'GUIDE_HAZARD_REF', limit: 1 }).total, 27);
+  assert.equal(queryKnowledgeCenter({ kind: 'GUIDE_OVERVIEW', limit: 1 }).total, 4);
+  assert.equal(queryKnowledgeCenter({ kind: 'SEAFOOD_MATRIX_ROW', limit: 1 }).total, 1028);
+});
+
+test('KC-25：矩阵检索精确不误召回未标记危害，专题直达与前端菜单就位', () => {
+  const rawMilk = queryKnowledgeCenter({ q: '生乳', kind: 'APP1_MATRIX_ROW', limit: 50, offset: 0 });
+  assert.ok(rawMilk.total >= 1, '生乳 should find raw milk row');
+  assert.ok(rawMilk.items.some((i) => /raw milk/i.test(`${i.meta?.categoryCleanEn ?? ''} ${i.meta?.subcategoryCleanEn ?? ''}`)));
+
+  const lead = queryKnowledgeCenter({ q: '铅', kind: 'APP1_MATRIX_ROW', limit: 50, offset: 0 });
+  assert.ok(lead.total > 0);
+  for (const i of lead.items) {
+    assert.ok('Lead' in ((i.meta?.marks as Record<string, string>) || {}), `row ${i.id} recalled by 铅 without Lead mark`);
+  }
+  const cd = queryKnowledgeCenter({ q: 'Cadmium', kind: 'APP1_MATRIX_ROW', limit: 50, offset: 0 });
+  assert.ok(cd.total > 0);
+  for (const i of cd.items) {
+    assert.ok('Cadmium' in ((i.meta?.marks as Record<string, string>) || {}), `row ${i.id} recalled by Cadmium without mark`);
+  }
+
+  const cook = queryKnowledgeCenter({ q: '蒸煮', kind: 'FSIS_STEP,FSIS_HAZARD_ROW', limit: 50, offset: 0 });
+  assert.ok(cook.total > 0 && cook.items.some((i) => String(i.meta?.groupId ?? '').startsWith('FS-44')));
+
+  assert.equal(PROCESS_HAZARD_TOPIC_LINKS.length, 5);
+  const { items } = getKnowledgeCatalog();
+  for (const link of PROCESS_HAZARD_TOPIC_LINKS) {
+    const target = items.find((i) => i.id === link.sectionId);
+    assert.ok(target, `missing PCHF topic section ${link.sectionId}`);
+    assert.equal(target!.meta?.unitKey, link.unitKey);
+  }
+
+  const routeSrc = fs.readFileSync(path.join(process.cwd(), 'src/app/api/knowledge/catalog/route.ts'), 'utf8');
+  assert.ok(routeSrc.indexOf('getCurrentUser()') < routeSrc.indexOf('app1Matrix'));
+  assert.ok(routeSrc.includes('fsisMatrix'));
+
+  const comp = fs.readFileSync(path.join(process.cwd(), 'src/components/KnowledgeCenter.tsx'), 'utf8');
+  for (const label of ['食品组危害矩阵', '工艺与设施危害参考', '水产品物种矩阵', '附录 1 官方表格全文', '特定规则候选条目（27 条）', '指南出处与章节导航']) {
+    assert.ok(comp.includes(label), `KnowledgeCenter missing nav label: ${label}`);
+  }
+  assert.ok(!comp.includes('JSON.stringify(meta'));
+
+  const mv = fs.readFileSync(path.join(process.cwd(), 'src/components/HazardMatrixViews.tsx'), 'utf8');
+  for (const phrase of ['非约束', '不预填', '不自动', '未与官网逐字节比对', 'No common hazard']) {
+    assert.ok(mv.includes(phrase), `HazardMatrixViews missing boundary phrase: ${phrase}`);
+  }
+  assert.ok(!mv.includes('JSON.stringify(meta'));
 });

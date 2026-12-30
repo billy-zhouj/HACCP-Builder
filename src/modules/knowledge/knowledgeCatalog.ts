@@ -8,6 +8,8 @@ import {
 } from '@/modules/screening/cfrHaccpRules';
 import extraCfrData from './data/cfrExtraKnowledge.json';
 import fdaPchfGuideData from './data/fdaPchfGuideKnowledge.json';
+import app1MatrixJson from './data/app1HazardMatrix.json';
+import fsisMatrixJson from './data/fsisHazardMatrix.json';
 import seafoodMatrixData from '@/modules/screening/data/seafoodGuideMatrix.json';
 import { checks as m0bChecks, sources as m0bSourcesMeta } from '@/lib/m0b';
 import { gbEffects, snapshots as m0bSnapshots } from '@/lib/m0bSources';
@@ -30,6 +32,8 @@ import {
   buildRegulationSectionTree,
   type RegulationTreeNode,
   type PchfGuideTreePayload,
+  type App1MatrixPayload,
+  type FsisMatrixPayload,
 } from '@/domain/knowledge/knowledgeCatalog';
 
 export interface RegulationPartCardMeta {
@@ -777,6 +781,348 @@ function buildPchfGuideSectionItems(): KnowledgeItem[] {
   });
 }
 
+const app1Matrix: App1MatrixPayload = app1MatrixJson as unknown as App1MatrixPayload;
+const fsisMatrix: FsisMatrixPayload = fsisMatrixJson as unknown as FsisMatrixPayload;
+
+export function getApp1HazardMatrix(): App1MatrixPayload {
+  return app1Matrix;
+}
+
+export function getFsisHazardMatrix(): FsisMatrixPayload {
+  return fsisMatrix;
+}
+
+const APP1_AUTHORITY = 'FDA PCHF 指南附录 1（草案 · 非约束性参考，非法规正文）';
+const APP1_MATRIX_SCOPE =
+  '非约束性草案指南参考（Draft Guidance，Not for Implementation）：X 标记仅表示 FDA 草案认为该亚类可能存在的潜在危害提示，不等于显著危害结论，不预填 S/L，也不自动判 CCP/OPRP；空白格不等于排除危害。来源为 FDA 官网 Appendix 1 官方 PDF（复制日期 2026-12-30），与 21 CFR Part 117 强制法规正文区分。';
+
+const FSIS_HAZARD_ZH_HINTS: [RegExp, string][] = [
+  [/salmonella/i, '沙门氏菌'],
+  [/listeria|lmonocytogenes|l\. monocytogenes/i, '李斯特菌'],
+  [/E\.\s*coli|STEC|O157/i, '大肠杆菌'],
+  [/clostridium|botulinum|perfringens/i, '梭菌'],
+  [/campylobacter/i, '弯曲菌'],
+  [/virus|norovirus|hepatitis/i, '病毒'],
+  [/parasite|trichinella|toxoplasma/i, '寄生虫'],
+  [/staphylococcus|aureus/i, '金黄色葡萄球菌'],
+  [/allergen|milk|egg|wheat|soy|peanut|sesame|tree nut|fish|crustacean/i, '过敏原'],
+  [/metal|glass|plastic|foreign material|wood|stone/i, '异物'],
+  [/pesticide|residue|drug|antibiotic|sulfonamide/i, '化学残留'],
+  [/histamine|scombrotoxin|mycotoxin|toxin/i, '毒素'],
+];
+
+function fsisHazardZhHints(texts: string[]): string[] {
+  const joined = texts.join(' ');
+  return FSIS_HAZARD_ZH_HINTS.filter(([re]) => re.test(joined)).map(([, zh]) => zh);
+}
+
+// Remove inline PDF superscript footnote digits (e.g. "Raw1 Milk" -> "Raw Milk") for display/search;
+// raw extracted strings remain untouched in meta for source traceability.
+function cleanFootnoteDigits(s: string): string {
+  return s.replace(/([A-Za-z)])[1-9](?=\s|$|[,.()/])/g, '$1');
+}
+
+function buildHazardMatrixItems(): KnowledgeItem[] {
+  const items: KnowledgeItem[] = [];
+  const groupByCode = new Map(app1Matrix.groups.map((g) => [g.code, g]));
+
+  for (const g of app1Matrix.groups) {
+    const usedCols = new Set<string>();
+    for (const rowId of g.rowIds) {
+      const r = app1Matrix.rows.find((x) => x.id === rowId);
+      if (r) for (const col of Object.keys(r.marks)) usedCols.add(col);
+    }
+    const usedColNames = g.columns.filter((c) => usedCols.has(c));
+    const usedZh = usedColNames.map((c) => g.columnZh[c] ?? c);
+    const isMatrix = g.mode === 'matrix';
+    const summary = isMatrix
+      ? `${g.foodGroupZh}（${g.foodGroupEn}）在 PCHF 附录 1 ${g.tableLabel} 中收录 ${g.rowCount} 个原料/食品亚类行、共 ${g.markCount} 处 X 标记，定位官方 PDF 第 ${g.pdfFirst}–${g.pdfLast} 页。表内标记的危害列：${usedColNames.map((c) => `${g.columnZh[c] ?? c}（${c}）`).join('、')}。未列出的危害列不等于排除该危害，请打开矩阵视图查看逐行标记与脚注原文。`
+      : `${g.foodGroupZh}（${g.foodGroupEn}）在 PCHF 附录 1 中以叙述文字说明（${g.tableLabel}），未设独立 X 标记矩阵表，定位官方 PDF 第 ${g.pdfFirst} 页。原文建议参考的相关表格：${g.relatedTableCodes.map((c) => `Table ${c}`).join('、') || '见正文'}。点击打开可阅读叙述原文并一键跳转关联食品组表。`;
+
+    items.push(
+      makeItem({
+        id: `app1-group-${g.code.toLowerCase()}`,
+        category: 'GUIDE_HAZARD',
+        regimes: ['FDA'],
+        citation: `附录1 ${g.tableLabel} · 食品组 ${g.code}`,
+        title: `${g.code} ${g.foodGroupZh}（${g.hazardKindZh}${isMatrix ? '矩阵' : '叙述说明'}）`,
+        subtitle: g.tableTitleEn,
+        authority: APP1_AUTHORITY,
+        scopeNote: APP1_MATRIX_SCOPE,
+        contentNature: 'NON_BINDING_GUIDE',
+        isRegulationText: false,
+        summary,
+        locator: `${g.tableLabel}（官方 PDF pp. ${g.pdfFirst}–${g.pdfLast}）`,
+        sourceUrl: app1Matrix.sourceUrl,
+        sourceLabel: 'FDA Appendix 1 官方 PDF ↗',
+        sha256: app1Matrix.sourcePdfSha256,
+        version: `PCHF 附录1矩阵 ${app1Matrix.version}（草案）`,
+        hasFullText: false,
+        keywords: [
+          g.code,
+          g.tableLabel,
+          `Food Group ${g.code}`,
+          g.foodGroupEn,
+          g.foodGroupZh,
+          g.hazardKindZh,
+          ...usedColNames,
+          ...usedZh,
+          ...(g.relatedTableCodes.length ? g.relatedTableCodes.map((c) => `Table ${c}`) : []),
+          '食品组矩阵',
+          'Appendix 1',
+        ],
+        meta: {
+          kind: 'APP1_FOOD_GROUP',
+          matrixOrder: g.order,
+          groupCode: g.code,
+          groupNo: g.groupNo,
+          letter: g.letter,
+          hazardKind: g.hazardKind,
+          hazardKindZh: g.hazardKindZh,
+          mode: g.mode,
+          tableLabel: g.tableLabel,
+          tableTitleEn: g.tableTitleEn,
+          foodGroupEn: g.foodGroupEn,
+          foodGroupZh: g.foodGroupZh,
+          pdfFirst: g.pdfFirst,
+          pdfLast: g.pdfLast,
+          columns: usedColNames,
+          columnZh: g.columnZh,
+          footnotes: g.footnotes,
+          titleFootnoteRefs: g.titleFootnoteRefs,
+          narrativeEn: g.narrativeEn,
+          relatedTableCodes: g.relatedTableCodes,
+          rowCount: g.rowCount,
+          markCount: g.markCount,
+          isDraft: true,
+          snapshotDate: app1Matrix.snapshotDate,
+          searchText: [...g.narrativeEn, g.tableTitleEn, g.foodGroupEn].join(' '),
+        },
+      }),
+    );
+  }
+
+  app1Matrix.rows.forEach((r, idx) => {
+    const g = groupByCode.get(r.group);
+    if (!g) throw new Error(`APP1 row ${r.id} references unknown group ${r.group}`);
+    const markedCols = Object.keys(r.marks);
+    const markedLabels = markedCols.map((col) => {
+      const token = r.marks[col];
+      const fn = token.match(/^X(\d+)$/)?.[1];
+      return `${g.columnZh[col] ?? col}（${col}）${token === 'X' ? '' : `[${token}${fn ? ` → 脚注 ${fn}` : ''}]`}`;
+    });
+    const fnRefs = Array.from(
+      new Set(
+        Object.values(r.marks)
+          .map((v) => v.match(/^X(\d+)$/)?.[1])
+          .filter((x): x is string => Boolean(x)),
+      ),
+    );
+    const rowFootnotes: Record<string, string> = {};
+    for (const k of fnRefs) {
+      if (g.footnotes[k]) rowFootnotes[k] = g.footnotes[k];
+    }
+    const catClean = cleanFootnoteDigits(r.categoryEn);
+    const subClean = cleanFootnoteDigits(r.subcategoryEn);
+    const scopeZh = [catClean, subClean].filter(Boolean).join(' / ');
+    const summary = markedLabels.length
+      ? `${g.foodGroupZh} · ${scopeZh}${r.storageEn ? `（储藏条件：${r.storageEn}）` : ''}：表 ${g.tableLabel} 标记的潜在危害为 ${markedLabels.join('、')}。官方 PDF 第 ${r.pdfPage} 页${r.commentsEn ? `；原表备注：${r.commentsEn}` : ''}。X 标记为草案提示，不等于显著危害或 CCP 判定，空白格也不等于排除危害。`
+      : `${g.foodGroupZh} · ${scopeZh}：该行在表 ${g.tableLabel} 中无 X 标记（官方 PDF 第 ${r.pdfPage} 页）。注意：无标记不等于排除危害，仍须结合具体配方、来源与工艺评估。`;
+
+    items.push(
+      makeItem({
+        id: `app1-row-${r.id.toLowerCase()}`,
+        category: 'GUIDE_HAZARD',
+        regimes: ['FDA'],
+        citation: `附录1 ${g.tableLabel} #${r.number || idx + 1} · PDF p.${r.pdfPage}`,
+        title: `${g.foodGroupZh} · ${subClean}${r.number ? `（${r.number}）` : ''}`,
+        subtitle: `${g.tableLabel} · ${g.foodGroupEn} · ${catClean}`,
+        authority: APP1_AUTHORITY,
+        scopeNote: APP1_MATRIX_SCOPE,
+        contentNature: 'NON_BINDING_GUIDE',
+        isRegulationText: false,
+        summary: summary.slice(0, 900),
+        locator: `${g.tableLabel}（官方 PDF p.${r.pdfPage}）`,
+        sourceUrl: app1Matrix.sourceUrl,
+        sourceLabel: 'FDA Appendix 1 官方 PDF ↗',
+        sha256: app1Matrix.sourcePdfSha256,
+        version: `PCHF 附录1矩阵 ${app1Matrix.version}（草案）`,
+        hasFullText: false,
+        // Only include marked hazard labels in keywords/searchText so searching e.g. "铅" does not recall unmarked rows.
+        keywords: [
+          r.id,
+          g.code,
+          g.tableLabel,
+          g.foodGroupZh,
+          g.foodGroupEn,
+          catClean,
+          subClean,
+          r.storageEn,
+          ...markedCols,
+          ...markedCols.map((c) => g.columnZh[c] ?? c),
+        ].filter(Boolean),
+        meta: {
+          kind: 'APP1_MATRIX_ROW',
+          matrixOrder: idx + 1,
+          rowId: r.id,
+          groupCode: g.code,
+          letter: g.letter,
+          tableLabel: g.tableLabel,
+          foodGroupZh: g.foodGroupZh,
+          foodGroupEn: g.foodGroupEn,
+          hazardKind: g.hazardKind,
+          pdfPage: r.pdfPage,
+          categoryEn: r.categoryEn,
+          number: r.number,
+          subcategoryEn: r.subcategoryEn,
+          categoryCleanEn: catClean,
+          subcategoryCleanEn: subClean,
+          storageEn: r.storageEn,
+          commentsEn: r.commentsEn,
+          marks: r.marks,
+          markedLabels,
+          footnoteRefs: fnRefs,
+          footnotes: rowFootnotes,
+          columnZh: Object.fromEntries(markedCols.map((c) => [c, g.columnZh[c] ?? c])),
+          isDraft: true,
+          searchText: [catClean, subClean, r.categoryEn, r.subcategoryEn, r.storageEn, r.commentsEn, ...markedCols, ...markedCols.map((c) => g.columnZh[c] ?? '')].join(' '),
+        },
+      }),
+    );
+  });
+
+  const fsisGroupById = new Map(fsisMatrix.groups.map((g) => [g.id, g]));
+  fsisMatrix.groups.forEach((g, idx) => {
+    const groupRows = fsisMatrix.rows.filter((r) => r.group === g.id);
+    const zhHints = fsisHazardZhHints(groupRows.map((r) => `${r.hazardEn} ${r.controlsBulletsEn.join(' ')}`));
+    const scopeCats = Array.from(new Set(g.scopeEntries.flatMap((s) => s.categoriesEn)));
+    const summary = `${g.sectionZh}工序「${g.stepZh}」（${g.stepEn}），收录危害/控制参考行 ${groupRows.length} 行、核查建议问题 ${g.questionsEn.length} 条，定位本地 FSIS 2018-03 指南 PDF 第 ${g.pdfFirst}–${g.pdfLast} 页。${zhHints.length ? `涉及常见危害提示：${zhHints.join('、')}。` : ''}指南示例非穷尽清单，“No common hazard”仅为原文表述，不等于排除危害。`;
+
+    items.push(
+      makeItem({
+        id: `fsis-step-${g.id.toLowerCase()}`,
+        category: 'GUIDE_HAZARD',
+        regimes: ['FSIS'],
+        citation: `FSIS 工序参考 · ${g.id}`,
+        title: `${g.stepZh}（${g.sectionZh}）`,
+        subtitle: g.stepEn,
+        authority: 'USDA FSIS（非约束性参考指南；检查人员核查参考，不作为企业法规义务）',
+        scopeNote: `非约束性参考：${fsisMatrix.originNote}；与 9 CFR Part 417 / Part 416 法规正文区分。指南列出的危害与控制示例不构成完整清单，也不自动决定危害显著性、CCP 或 OPRP。`,
+        contentNature: 'NON_BINDING_GUIDE',
+        isRegulationText: false,
+        summary,
+        locator: `${g.id} · PDF pp. ${g.pdfFirst}–${g.pdfLast}`,
+        sourceUrl: fsisMatrix.sourceUrl,
+        sourceLabel: 'FSIS 官方链接（本地副本未与官网逐字节比对）',
+        sha256: fsisMatrix.sourcePdfSha256,
+        version: `FSIS 工序矩阵 ${fsisMatrix.version}`,
+        hasFullText: false,
+        keywords: [
+          g.id,
+          g.stepZh,
+          g.stepEn,
+          g.sectionZh,
+          g.sectionEn,
+          ...zhHints,
+          ...scopeCats,
+          'FSIS 工序矩阵',
+          '肉禽危害与控制',
+        ],
+        meta: {
+          kind: 'FSIS_STEP',
+          matrixOrder: idx + 1,
+          groupId: g.id,
+          section: g.section,
+          sectionZh: g.sectionZh,
+          sectionOrder: g.sectionOrder,
+          pdfFirst: g.pdfFirst,
+          pdfLast: g.pdfLast,
+          stepEn: g.stepEn,
+          stepZh: g.stepZh,
+          scopeEntries: g.scopeEntries,
+          questionsEn: g.questionsEn,
+          notes: g.notes,
+          rowCount: groupRows.length,
+          originNote: fsisMatrix.originNote,
+          searchText: [...g.questionsEn, ...g.notes.map((n) => n.textEn)].join(' '),
+        },
+      }),
+    );
+  });
+
+  fsisMatrix.rows.forEach((r, idx) => {
+    const g = fsisGroupById.get(r.group)!;
+    const zhHints = fsisHazardZhHints([r.hazardEn, ...r.controlsBulletsEn]);
+    const hazardBulletsEn = r.hazardCoreEn.split('•').map((s) => s.trim()).filter(Boolean);
+    const controlsPreview = r.controlsBulletsEn.length
+      ? `常见控制参考要点（原文 ${r.controlsBulletsEn.length} 条${r.sharedRow ? '，控制措施跨多行共享' : ''}）：${r.controlsBulletsEn.slice(0, 3).join('；')}${r.controlsBulletsEn.length > 3 ? '…' : ''}。`
+      : '原表该行未另行列出控制文字（请结合相邻共享行与组内核查问题核对）。';
+    const shortHazardLabel = r.noCommonHazard
+      ? '原文未列常见危害（No common hazard）'
+      : zhHints.length
+        ? zhHints.slice(0, 4).join('、')
+        : (hazardBulletsEn[0] ?? r.hazardCoreEn).slice(0, 60);
+    const summary = `${g.sectionZh} · ${g.stepZh}（FSIS 指南 PDF 第 ${r.pdfPage} 页）：${r.hazardTypeZh || '危害参考'}，原文危害描述“${hazardBulletsEn.join('；')}”。${controlsPreview}注意：指南列举仅为示例而非穷尽清单，“No common hazard”不等于排除危害，也不自动决定 CCP/OPRP。`;
+
+    items.push(
+      makeItem({
+        id: `fsis-row-${r.id.toLowerCase()}`,
+        category: 'GUIDE_HAZARD',
+        regimes: ['FSIS'],
+        citation: `FSIS 工序参考 ${r.group} #${idx + 1} · PDF p.${r.pdfPage}`,
+        title: `${g.stepZh} · ${r.hazardTypeZh ? `${r.hazardTypeZh} · ` : ''}${shortHazardLabel}`,
+        subtitle: `${g.sectionZh} · ${r.hazardTypeZh || '危害'} · ${hazardBulletsEn.join('；')}`.slice(0, 220),
+        authority: 'USDA FSIS（非约束性参考指南；检查人员核查参考，不作为企业法规义务）',
+        scopeNote: `非约束性参考：${fsisMatrix.originNote}；与 9 CFR 417 法规正文区分。标记/列举不等于显著危害或 CCP/OPRP 结论。`,
+        contentNature: 'NON_BINDING_GUIDE',
+        isRegulationText: false,
+        summary: summary.slice(0, 900),
+        locator: `${g.id}（PDF p.${r.pdfPage}）`,
+        sourceUrl: fsisMatrix.sourceUrl,
+        sourceLabel: 'FSIS 官方链接（本地副本未与官网逐字节比对）',
+        sha256: fsisMatrix.sourcePdfSha256,
+        version: `FSIS 工序矩阵 ${fsisMatrix.version}`,
+        hasFullText: false,
+        keywords: [
+          r.id,
+          g.id,
+          g.stepZh,
+          g.stepEn,
+          g.sectionZh,
+          r.hazardTypeZh,
+          r.hazardEn,
+          ...zhHints,
+          ...(r.noCommonHazard ? ['No common hazard'] : []),
+        ].filter(Boolean),
+        meta: {
+          kind: 'FSIS_HAZARD_ROW',
+          matrixOrder: idx + 1,
+          rowId: r.id,
+          groupId: r.group,
+          section: r.section,
+          sectionZh: g.sectionZh,
+          stepZh: g.stepZh,
+          stepEn: g.stepEn,
+          pdfPage: r.pdfPage,
+          hazardType: r.hazardType,
+          hazardTypeZh: r.hazardTypeZh,
+          hazardEn: r.hazardEn,
+          hazardCoreEn: r.hazardCoreEn,
+          hazardBulletsEn,
+          controlsBulletsEn: r.controlsBulletsEn,
+          hasControlsText: r.hasControlsText,
+          sharedRow: r.sharedRow,
+          noCommonHazard: r.noCommonHazard,
+          originNote: fsisMatrix.originNote,
+          searchText: [r.hazardEn, ...r.controlsBulletsEn].join(' '),
+        },
+      }),
+    );
+  });
+
+  return items;
+}
+
 let cachedCatalog: { items: KnowledgeItem[]; partsMeta: RegulationPartCardMeta[] } | null = null;
 
 export function getKnowledgeCatalog(): { items: KnowledgeItem[]; partsMeta: RegulationPartCardMeta[] } {
@@ -788,6 +1134,7 @@ export function getKnowledgeCatalog(): { items: KnowledgeItem[]; partsMeta: Regu
       ...buildPrpItems(),
       ...buildGuideItems(),
       ...buildPchfGuideSectionItems(),
+      ...buildHazardMatrixItems(),
       ...buildControlBasisItems(),
     ];
     cachedCatalog = { items, partsMeta: reg.partsMeta };

@@ -1,0 +1,4817 @@
+{
+  "version": "2026-12-30.1",
+  "sourceTitle": "FDA Draft Guidance for Industry: Hazard Analysis and Risk-Based Preventive Controls for Human Food — Appendix 1 (Tables 1A–1P, Food Group 2A–2P)",
+  "sourceUrl": "https://www.fda.gov/media/99581/download",
+  "sourcePdfFile": "guide-FDA-PCHF-99581.pdf",
+  "sourcePdfSha256": "901dbd904b5f88dca2a703bc2c8bb6faf1d8df5718e8a6becaebd1845393ac35",
+  "sourcePdfBytes": 960175,
+  "sourcePdfPages": 97,
+  "snapshotDate": "2026-12-30",
+  "frNoticeUrl": "https://www.federalregister.gov/public-inspection/2024-01911",
+  "note": "From the official FDA Appendix 1 draft guidance PDF (SHA-256 pinned, copy date 2026-12-30). Marks X / X<n> are non-binding SME-identified known or reasonably foreseeable (\"potential\") hazards; numbered footnotes are reproduced per table. Tables do not identify hazards requiring preventive controls, do not pre-fill S/L and do not determine CCP/OPRP. Blank cells never exclude a hazard. Four chemical food groups (2A/2F/2M/2N) have no table and instead refer users to ingredient-specific tables (English narrative reproduced).",
+  "hazardZhDictionary": {
+    "Bacillus cereus": "蜡样芽孢杆菌",
+    "Clostridium botulinum": "肉毒梭菌",
+    "C. perfringens": "产气荚膜梭菌",
+    "Brucella spp.": "布鲁氏菌属",
+    "Campylobacter spp.": "弯曲菌属",
+    "Pathogenic E. coli": "致病性大肠杆菌",
+    "Salmonella spp.": "沙门氏菌",
+    "L. monocytogenes": "单核细胞增生李斯特菌",
+    "S. aureus": "金黄色葡萄球菌",
+    "Parasites": "寄生虫",
+    "Viruses": "病毒",
+    "Drug residues": "兽药残留",
+    "Arsenic": "砷",
+    "Cadmium": "镉",
+    "Lead": "铅",
+    "Mercury": "汞",
+    "Mycotoxins/Natural toxins": "霉菌毒素/天然毒素",
+    "Pesticides": "农药残留"
+  },
+  "groupCount": 32,
+  "rowCount": 218,
+  "markCount": 499,
+  "footnoteCount": 65,
+  "groups": [
+    {
+      "code": "1A",
+      "order": 1,
+      "groupNo": 1,
+      "letter": "A",
+      "hazardKind": "biological",
+      "hazardKindZh": "生物性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 1A",
+      "tableTitleEn": "Table 1A: Known or reasonably foreseeable (“potential”) food-related biological hazards for Bakery Items",
+      "foodGroupEn": "Bakery Items",
+      "foodGroupZh": "烘焙食品",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 31,
+      "pdfLast": 36,
+      "columns": [
+        "Bacillus cereus",
+        "Clostridium botulinum",
+        "C. perfringens",
+        "Brucella spp.",
+        "Campylobacter spp.",
+        "Pathogenic E. coli",
+        "Salmonella spp.",
+        "L. monocytogenes",
+        "S. aureus",
+        "Parasites",
+        "Viruses"
+      ],
+      "columnZh": {
+        "Bacillus cereus": "蜡样芽孢杆菌",
+        "Clostridium botulinum": "肉毒梭菌",
+        "C. perfringens": "产气荚膜梭菌",
+        "Brucella spp.": "布鲁氏菌属",
+        "Campylobacter spp.": "弯曲菌属",
+        "Pathogenic E. coli": "致病性大肠杆菌",
+        "Salmonella spp.": "沙门氏菌",
+        "L. monocytogenes": "单核细胞增生李斯特菌",
+        "S. aureus": "金黄色葡萄球菌",
+        "Parasites": "寄生虫",
+        "Viruses": "病毒"
+      },
+      "footnotes": {
+        "1": "If your food product includes an inclusion, your hazard analysis should also consider known or reasonably foreseeable (“potential”) biological hazards associated with the inclusion (e.g., hazards for nuts, chocolate chips, fruit). The other tables in section A1.10 are resources that could be applicable to the inclusion.",
+        "2": "In a cream/crème pie, the crust is baked and then a cooked filling is added to the baked crust. In a custard pie, the filling is poured into the crust and then the filling and crust are baked at the same time.",
+        "3": "The SMEs noted that whether these pathogenic sporeformers are known or reasonably foreseeable (“potential”) biological hazards that could require time/temperature controls depends on the product (e.g., pH, water activity) and the process used to make the product."
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-1A-31-1",
+        "FDA-1A-31-2",
+        "FDA-1A-31-3",
+        "FDA-1A-32-1",
+        "FDA-1A-32-2",
+        "FDA-1A-32-3",
+        "FDA-1A-33-1",
+        "FDA-1A-33-2",
+        "FDA-1A-33-3",
+        "FDA-1A-33-4",
+        "FDA-1A-34-1",
+        "FDA-1A-34-2",
+        "FDA-1A-34-3",
+        "FDA-1A-34-4",
+        "FDA-1A-34-5",
+        "FDA-1A-35-1",
+        "FDA-1A-35-2",
+        "FDA-1A-35-3",
+        "FDA-1A-35-4"
+      ],
+      "rowCount": 19,
+      "markCount": 69
+    },
+    {
+      "code": "1B",
+      "order": 2,
+      "groupNo": 1,
+      "letter": "B",
+      "hazardKind": "biological",
+      "hazardKindZh": "生物性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 1B",
+      "tableTitleEn": "Table 1B: Known or reasonably foreseeable (“potential”) food-related biological hazards for Beverage Items",
+      "foodGroupEn": "Beverage Items",
+      "foodGroupZh": "饮料",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 37,
+      "pdfLast": 41,
+      "columns": [
+        "Bacillus cereus",
+        "Clostridium botulinum",
+        "C. perfringens",
+        "Brucella spp.",
+        "Campylobacter spp.",
+        "Pathogenic E. coli",
+        "Salmonella spp.",
+        "L. monocytogenes",
+        "S. aureus",
+        "Parasites",
+        "Viruses"
+      ],
+      "columnZh": {
+        "Bacillus cereus": "蜡样芽孢杆菌",
+        "Clostridium botulinum": "肉毒梭菌",
+        "C. perfringens": "产气荚膜梭菌",
+        "Brucella spp.": "布鲁氏菌属",
+        "Campylobacter spp.": "弯曲菌属",
+        "Pathogenic E. coli": "致病性大肠杆菌",
+        "Salmonella spp.": "沙门氏菌",
+        "L. monocytogenes": "单核细胞增生李斯特菌",
+        "S. aureus": "金黄色葡萄球菌",
+        "Parasites": "寄生虫",
+        "Viruses": "病毒"
+      },
+      "footnotes": {
+        "1": "The SMEs noted that whether these pathogenic sporeformers are known or reasonably foreseeable (“potential”) biological hazards that could require time/temperature controls depends on the product (e.g., pH, water activity) and the process used to make the product.",
+        "2": "Depending on the ingredients there could be other hazards. Refer to other tables for the ingredients.",
+        "3": "There may not be any known or reasonably foreseeable (“potential”) biological hazard applicable to shelf-stable products. Shelf-stable products that are LACF products are not subject to the requirements for biological hazards in 21 CFR Part 117. Shelf-stable non-LACF products generally are produced using an exceptionally lethal process. (See the discussion of exceptionally lethal processes in section A1.6.1.3.)",
+        "4": "The SMEs identified this as a known or reasonably foreseeable (“potential”) biological hazard applicable only when the beverage includes an herb.",
+        "5": "See Table 1J for the known or reasonably foreseeable (“potential”) biological hazards associated with the applicable roasted grain."
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-1B-37-1",
+        "FDA-1B-37-2",
+        "FDA-1B-37-3",
+        "FDA-1B-37-4",
+        "FDA-1B-37-5",
+        "FDA-1B-37-6",
+        "FDA-1B-38-1",
+        "FDA-1B-38-2",
+        "FDA-1B-38-3",
+        "FDA-1B-38-4",
+        "FDA-1B-38-5",
+        "FDA-1B-39-1",
+        "FDA-1B-39-2",
+        "FDA-1B-39-3",
+        "FDA-1B-39-4",
+        "FDA-1B-40-1",
+        "FDA-1B-40-2",
+        "FDA-1B-40-3",
+        "FDA-1B-41-1",
+        "FDA-1B-41-2",
+        "FDA-1B-41-3"
+      ],
+      "rowCount": 21,
+      "markCount": 41
+    },
+    {
+      "code": "1C",
+      "order": 3,
+      "groupNo": 1,
+      "letter": "C",
+      "hazardKind": "biological",
+      "hazardKindZh": "生物性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 1C",
+      "tableTitleEn": "Table 1C: Known or reasonably foreseeable (“potential”) food-related biological hazards for Miscellaneous Food Additives, Color Additives, and GRAS Substances",
+      "foodGroupEn": "Miscellaneous Food Additives, Color Additives, and GRAS Substances",
+      "foodGroupZh": "食品添加剂、着色剂与 GRAS 物质",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 42,
+      "pdfLast": 47,
+      "columns": [
+        "Bacillus cereus",
+        "Clostridium botulinum",
+        "C. perfringens",
+        "Brucella spp.",
+        "Campylobacter spp.",
+        "Pathogenic E. coli",
+        "Salmonella spp.",
+        "L. monocytogenes",
+        "S. aureus",
+        "Parasites",
+        "Viruses"
+      ],
+      "columnZh": {
+        "Bacillus cereus": "蜡样芽孢杆菌",
+        "Clostridium botulinum": "肉毒梭菌",
+        "C. perfringens": "产气荚膜梭菌",
+        "Brucella spp.": "布鲁氏菌属",
+        "Campylobacter spp.": "弯曲菌属",
+        "Pathogenic E. coli": "致病性大肠杆菌",
+        "Salmonella spp.": "沙门氏菌",
+        "L. monocytogenes": "单核细胞增生李斯特菌",
+        "S. aureus": "金黄色葡萄球菌",
+        "Parasites": "寄生虫",
+        "Viruses": "病毒"
+      },
+      "footnotes": {
+        "1": "Although the SMEs identified known or reasonably foreseeable (“potential”) biological hazards in the source plant of some of these oils (e.g., sesame, almond), such hazards have not been found in the oils.",
+        "2": "See also Category 3b (Essential oils) in Table 1O (Spices and Herbs).",
+        "3": "Salmonella has been isolated from soy lecithin (Food Navigator.co, 2006; and The Brussels Times, 2022a and b) and dried yeast (Wilson et al., 1975)."
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-1C-42-1",
+        "FDA-1C-42-2",
+        "FDA-1C-42-3",
+        "FDA-1C-42-4",
+        "FDA-1C-43-1",
+        "FDA-1C-43-2",
+        "FDA-1C-43-3",
+        "FDA-1C-43-4",
+        "FDA-1C-44-1",
+        "FDA-1C-44-2",
+        "FDA-1C-44-3",
+        "FDA-1C-44-4",
+        "FDA-1C-44-5",
+        "FDA-1C-44-6",
+        "FDA-1C-45-1",
+        "FDA-1C-45-2",
+        "FDA-1C-45-3",
+        "FDA-1C-45-4",
+        "FDA-1C-46-1",
+        "FDA-1C-46-2",
+        "FDA-1C-46-3",
+        "FDA-1C-46-4",
+        "FDA-1C-47-1"
+      ],
+      "rowCount": 23,
+      "markCount": 8
+    },
+    {
+      "code": "1D",
+      "order": 4,
+      "groupNo": 1,
+      "letter": "D",
+      "hazardKind": "biological",
+      "hazardKindZh": "生物性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 1D",
+      "tableTitleEn": "Table 1D: Known or reasonably foreseeable (“potential”) food-related biological hazards for Chocolate and Candy",
+      "foodGroupEn": "Chocolate and Candy",
+      "foodGroupZh": "巧克力与糖果",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 48,
+      "pdfLast": 50,
+      "columns": [
+        "Bacillus cereus",
+        "Clostridium botulinum",
+        "C. perfringens",
+        "Brucella spp.",
+        "Campylobacter spp.",
+        "Pathogenic E. coli",
+        "Salmonella spp.",
+        "L. monocytogenes",
+        "S. aureus",
+        "Parasites",
+        "Viruses"
+      ],
+      "columnZh": {
+        "Bacillus cereus": "蜡样芽孢杆菌",
+        "Clostridium botulinum": "肉毒梭菌",
+        "C. perfringens": "产气荚膜梭菌",
+        "Brucella spp.": "布鲁氏菌属",
+        "Campylobacter spp.": "弯曲菌属",
+        "Pathogenic E. coli": "致病性大肠杆菌",
+        "Salmonella spp.": "沙门氏菌",
+        "L. monocytogenes": "单核细胞增生李斯特菌",
+        "S. aureus": "金黄色葡萄球菌",
+        "Parasites": "寄生虫",
+        "Viruses": "病毒"
+      },
+      "footnotes": {
+        "1": "With the exception of inclusions (e.g., nuts, chocolate chips, fruit) added after the cooking process for the chocolate confection is complete, the SMEs did not identify any known or reasonably foreseeable (“potential”) biological hazards for products found in this Food Subcategory because the products are processed by an “exceptionally lethal process.” (See the discussion of exceptionally lethal processes in section A1.6.1.3.) If your food product includes an inclusion added after the cooking process for the chocolate confection, your hazard analysis should also consider known or reasonably foreseeable (“potential”) biological hazards associated with the inclusion (e.g., hazards for nuts, chocolate chips, fruit). The other tables in section A1.10 are resources that could be applicable to the inclusion.",
+        "2": "The SMEs did not identify any known or reasonably foreseeable (“potential”) biological hazards for products found in this Food Subcategory or identified in the comment box because the products are processed by an “exceptionally lethal process.” (See the discussion of exceptionally lethal processes in section A1.6.1.3.)",
+        "3": "The SMEs identified a known or reasonably foreseeable (“potential”) Salmonella hazard only if the product contains ingredients for which Salmonella is a known or reasonably foreseeable (“potential”) hazard. See the applicable Table for any known or reasonably foreseeable (“potential”) hazards associated with the ingredients of your food product."
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-1D-48-1",
+        "FDA-1D-48-2",
+        "FDA-1D-48-3",
+        "FDA-1D-48-4",
+        "FDA-1D-48-5",
+        "FDA-1D-48-6",
+        "FDA-1D-49-1",
+        "FDA-1D-49-2",
+        "FDA-1D-49-3",
+        "FDA-1D-49-4",
+        "FDA-1D-50-1"
+      ],
+      "rowCount": 11,
+      "markCount": 8
+    },
+    {
+      "code": "1E",
+      "order": 5,
+      "groupNo": 1,
+      "letter": "E",
+      "hazardKind": "biological",
+      "hazardKindZh": "生物性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 1E",
+      "tableTitleEn": "Table 1E: Known or reasonably foreseeable (“potential”) food-related biological hazards for Dairy",
+      "foodGroupEn": "Dairy",
+      "foodGroupZh": "乳与乳制品",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 51,
+      "pdfLast": 54,
+      "columns": [
+        "Bacillus cereus",
+        "Clostridium botulinum",
+        "C. perfringens",
+        "Brucella spp.",
+        "Campylobacter spp.",
+        "Pathogenic E. coli",
+        "Salmonella spp.",
+        "L. monocytogenes",
+        "S. aureus",
+        "Parasites",
+        "Viruses"
+      ],
+      "columnZh": {
+        "Bacillus cereus": "蜡样芽孢杆菌",
+        "Clostridium botulinum": "肉毒梭菌",
+        "C. perfringens": "产气荚膜梭菌",
+        "Brucella spp.": "布鲁氏菌属",
+        "Campylobacter spp.": "弯曲菌属",
+        "Pathogenic E. coli": "致病性大肠杆菌",
+        "Salmonella spp.": "沙门氏菌",
+        "L. monocytogenes": "单核细胞增生李斯特菌",
+        "S. aureus": "金黄色葡萄球菌",
+        "Parasites": "寄生虫",
+        "Viruses": "病毒"
+      },
+      "footnotes": {
+        "1": "Milk and cream, and butter made from them, in this Table are considered “pasteurized” under 21 CFR 1240.61 and the Pasteurized Milk Ordinance. Raw milk is only used in certain cheeses that are aged for at least 60 days. Brucella spp. and Campylobacter spp. are not identified as known or reasonably foreseeable (“potential”) hazards for Food Categories other than Raw Milk because processes targeting the principal pathogens associated with dairy products will also address these pathogens and they generally are not reintroduced into milk after it has been pasteurized.",
+        "2": "The SMEs noted that whether these pathogenic sporeformers are known or reasonably foreseeable (“potential”) biological hazards that could require time/temperature controls depends on the product (e.g., pH, water activity) and the process used to make the product.",
+        "3": "Excludes LACF (shelf-stable) products (including evaporated and sweetened and condensed milk products), which are not subject to the requirements for biological hazards in 21 CFR Part 117.",
+        "4": "We recommend that you also consider Cronobacter spp. (including C. sakazakii) as a known or reasonably foreseeable (“potential”) biological hazard when milk powders are destined for use in dry blended powdered infant formula products. A facility that manufactures/processes powdered infant formula is subject to the microbiological criteria in 21 CFR 106.55(e) for when a powdered infant formula that contains Cronobacter spp. will be deemed adulterated under sections 402(a)(1), 402(a)(4), and 412(a)(3) of the FD&C Act.",
+        "5": "The SMEs identified this as a known or reasonably foreseeable (“potential”) biological hazard applicable only when the food is used as an ingredient in another product where the dried milk becomes hydrated.",
+        "6": "If your food product includes an inclusion, your hazard analysis should also consider known or reasonably foreseeable (“potential”) biological hazards associated with the inclusion (e.g., hazards for nuts, chocolate chips, fruit). The other tables in section A1.10 are resources that could be applicable to the inclusion.",
+        "7": "Excludes LACF (shelf-stable) pasteurized process cheese products (e.g., jars of cheese spreads), which are not subject to the requirements for biological hazards in 21 CFR Part 117."
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-1E-51-1",
+        "FDA-1E-51-2",
+        "FDA-1E-51-3",
+        "FDA-1E-51-4",
+        "FDA-1E-51-5",
+        "FDA-1E-51-6",
+        "FDA-1E-52-1",
+        "FDA-1E-52-2",
+        "FDA-1E-52-3",
+        "FDA-1E-52-4",
+        "FDA-1E-52-5",
+        "FDA-1E-52-6",
+        "FDA-1E-53-1",
+        "FDA-1E-53-2",
+        "FDA-1E-53-3",
+        "FDA-1E-53-4",
+        "FDA-1E-53-5"
+      ],
+      "rowCount": 17,
+      "markCount": 66
+    },
+    {
+      "code": "1F",
+      "order": 6,
+      "groupNo": 1,
+      "letter": "F",
+      "hazardKind": "biological",
+      "hazardKindZh": "生物性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 1F",
+      "tableTitleEn": "Table 1F: Known or reasonably foreseeable (“potential”) food-related biological hazards for Dressings, Condiments, and Dips",
+      "foodGroupEn": "Dressings, Condiments, and Dips",
+      "foodGroupZh": "调味酱、调味品与蘸酱",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 55,
+      "pdfLast": 56,
+      "columns": [
+        "Bacillus cereus",
+        "Clostridium botulinum",
+        "C. perfringens",
+        "Brucella spp.",
+        "Campylobacter spp.",
+        "Pathogenic E. coli",
+        "Salmonella spp.",
+        "L. monocytogenes",
+        "S. aureus",
+        "Parasites",
+        "Viruses"
+      ],
+      "columnZh": {
+        "Bacillus cereus": "蜡样芽孢杆菌",
+        "Clostridium botulinum": "肉毒梭菌",
+        "C. perfringens": "产气荚膜梭菌",
+        "Brucella spp.": "布鲁氏菌属",
+        "Campylobacter spp.": "弯曲菌属",
+        "Pathogenic E. coli": "致病性大肠杆菌",
+        "Salmonella spp.": "沙门氏菌",
+        "L. monocytogenes": "单核细胞增生李斯特菌",
+        "S. aureus": "金黄色葡萄球菌",
+        "Parasites": "寄生虫",
+        "Viruses": "病毒"
+      },
+      "footnotes": {
+        "1": "Excludes LACF (shelf-stable) products which are not subject to the requirements for biological hazards in 21 CFR Part 117.",
+        "2": "The SMEs identified known or reasonably foreseeable (“potential) biological hazards for sporeformers that would apply only when these products are rehydrated and/or used as an ingredient in a product where pH would permit growth."
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-1F-55-1",
+        "FDA-1F-55-2",
+        "FDA-1F-55-3",
+        "FDA-1F-55-4",
+        "FDA-1F-55-5",
+        "FDA-1F-55-6",
+        "FDA-1F-55-7",
+        "FDA-1F-56-1",
+        "FDA-1F-56-2"
+      ],
+      "rowCount": 9,
+      "markCount": 25
+    },
+    {
+      "code": "1G",
+      "order": 7,
+      "groupNo": 1,
+      "letter": "G",
+      "hazardKind": "biological",
+      "hazardKindZh": "生物性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 1G",
+      "tableTitleEn": "Table 1G: Known or reasonably foreseeable (“potential”) food-related biological hazards for Egg and Egg Products",
+      "foodGroupEn": "Egg and Egg Products",
+      "foodGroupZh": "蛋与蛋制品",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 57,
+      "pdfLast": 57,
+      "columns": [
+        "Bacillus cereus",
+        "Clostridium botulinum",
+        "C. perfringens",
+        "Brucella spp.",
+        "Campylobacter spp.",
+        "Pathogenic E. coli",
+        "Salmonella spp.",
+        "L. monocytogenes",
+        "S. aureus",
+        "Parasites",
+        "Viruses"
+      ],
+      "columnZh": {
+        "Bacillus cereus": "蜡样芽孢杆菌",
+        "Clostridium botulinum": "肉毒梭菌",
+        "C. perfringens": "产气荚膜梭菌",
+        "Brucella spp.": "布鲁氏菌属",
+        "Campylobacter spp.": "弯曲菌属",
+        "Pathogenic E. coli": "致病性大肠杆菌",
+        "Salmonella spp.": "沙门氏菌",
+        "L. monocytogenes": "单核细胞增生李斯特菌",
+        "S. aureus": "金黄色葡萄球菌",
+        "Parasites": "寄生虫",
+        "Viruses": "病毒"
+      },
+      "footnotes": {
+        "1": "As discussed in section A1.6.1.4, the production of certain processed egg products (e.g., pasteurized liquid whole egg) is subject to regulation by USDA’s FSIS under the Egg Products Inspection Act. However, these processed egg products could be used as ingredients in foods subject to FDA’s jurisdiction."
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-1G-57-1",
+        "FDA-1G-57-2",
+        "FDA-1G-57-3",
+        "FDA-1G-57-4"
+      ],
+      "rowCount": 4,
+      "markCount": 6
+    },
+    {
+      "code": "1H",
+      "order": 8,
+      "groupNo": 1,
+      "letter": "H",
+      "hazardKind": "biological",
+      "hazardKindZh": "生物性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 1H",
+      "tableTitleEn": "Table 1H: Known or reasonably foreseeable (“potential”) food-related biological hazards for Fruits and Vegetables",
+      "foodGroupEn": "Fruits and Vegetables",
+      "foodGroupZh": "水果与蔬菜",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 58,
+      "pdfLast": 61,
+      "columns": [
+        "Bacillus cereus",
+        "Clostridium botulinum",
+        "C. perfringens",
+        "Brucella spp.",
+        "Campylobacter spp.",
+        "Pathogenic E. coli",
+        "Salmonella spp.",
+        "L. monocytogenes",
+        "S. aureus",
+        "Parasites",
+        "Viruses"
+      ],
+      "columnZh": {
+        "Bacillus cereus": "蜡样芽孢杆菌",
+        "Clostridium botulinum": "肉毒梭菌",
+        "C. perfringens": "产气荚膜梭菌",
+        "Brucella spp.": "布鲁氏菌属",
+        "Campylobacter spp.": "弯曲菌属",
+        "Pathogenic E. coli": "致病性大肠杆菌",
+        "Salmonella spp.": "沙门氏菌",
+        "L. monocytogenes": "单核细胞增生李斯特菌",
+        "S. aureus": "金黄色葡萄球菌",
+        "Parasites": "寄生虫",
+        "Viruses": "病毒"
+      },
+      "footnotes": {
+        "1": "The SME identification of the parasite Cyclospora as a known or reasonably foreseeable (“potential”) biological hazard in this subcategory primarily applies to berries and berry-containing products that have not been heat treated sufficiently to inactivate Cyclospora, but could also apply to other produce from areas where Cyclospora has been determined to be present, e.g., in the water supply.",
+        "2": "The SME identification of viruses (such as norovirus and hepatitis A) as known or reasonably foreseeable (“potential”) biological hazards is limited to berries, pomegranates (the arils), and any fresh, refrigerated, or frozen products containing berries or pomegranate.",
+        "3": "Excludes LACF (shelf-stable) products such as heat-treated canned mangoes, which are not subject to the requirements for biological hazards in 21 CFR Part 117.",
+        "4": "The SMEs did not identify any known or reasonably foreseeable (“potential”) biological hazards for shelf-stable products found in this Food Subcategory because the products are processed by an “exceptionally lethal process.” (See the discussion of exceptionally lethal processes in section A1.6.1.3.)",
+        "5": "Your hazard analysis should also consider known or reasonably foreseeable (“potential”) biological hazards associated with the coating (e.g., hazards for chocolate) and the specific fruits being coated. The other tables in section A1.10 are resources that could be applicable to the coating.",
+        "6": "See the discussion, in Chapter 3 of this guidance, of the potential for reduced oxygen packaging (ROP) to create a process-related biological hazard. When we finalize Chapter 3, we intend to emphasize that this risk may not apply to all fresh and fresh-cut produce RACs (e.g., we are not aware of reports of botulism associated with commercially available fresh-cut leafy greens packaged in ROP). We also intend to emphasize the importance of evaluating whether ROP presents an increased risk from sporeforming pathogens in your specific food product when deciding whether to use ROP.",
+        "7": "The SME identification of parasites (such as Cyclospora) as a known or reasonably foreseeable (“potential”) biological hazard in this subcategory primarily applies to fresh herbs (such as basil and cilantro) and uncooked foods containing these herbs, but could also apply to other produce from areas where Cyclospora has been determined to be present, e.g., in the water supply.",
+        "8": "The SMEs identified known or reasonably foreseeable (“potential”) biological hazards only when the food is used as an ingredient in another product where the dehydrated vegetable becomes hydrated."
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-1H-58-1",
+        "FDA-1H-58-2",
+        "FDA-1H-58-3",
+        "FDA-1H-58-4",
+        "FDA-1H-58-5",
+        "FDA-1H-58-6",
+        "FDA-1H-59-1",
+        "FDA-1H-59-2",
+        "FDA-1H-59-3",
+        "FDA-1H-59-4",
+        "FDA-1H-59-5",
+        "FDA-1H-59-6",
+        "FDA-1H-60-1",
+        "FDA-1H-60-2",
+        "FDA-1H-60-3"
+      ],
+      "rowCount": 15,
+      "markCount": 59
+    },
+    {
+      "code": "1I",
+      "order": 9,
+      "groupNo": 1,
+      "letter": "I",
+      "hazardKind": "biological",
+      "hazardKindZh": "生物性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 1I",
+      "tableTitleEn": "Table 1I: Known or reasonably foreseeable (“potential”) food-related biological hazards for Game Meat Products1",
+      "foodGroupEn": "Game Meat Products",
+      "foodGroupZh": "野味肉制品",
+      "titleFootnoteRefs": [
+        "1"
+      ],
+      "pdfFirst": 62,
+      "pdfLast": 63,
+      "columns": [
+        "Bacillus cereus",
+        "Clostridium botulinum",
+        "C. perfringens",
+        "Brucella spp.",
+        "Campylobacter spp.",
+        "Pathogenic E. coli",
+        "Salmonella spp.",
+        "L. monocytogenes",
+        "S. aureus",
+        "Parasites",
+        "Viruses"
+      ],
+      "columnZh": {
+        "Bacillus cereus": "蜡样芽孢杆菌",
+        "Clostridium botulinum": "肉毒梭菌",
+        "C. perfringens": "产气荚膜梭菌",
+        "Brucella spp.": "布鲁氏菌属",
+        "Campylobacter spp.": "弯曲菌属",
+        "Pathogenic E. coli": "致病性大肠杆菌",
+        "Salmonella spp.": "沙门氏菌",
+        "L. monocytogenes": "单核细胞增生李斯特菌",
+        "S. aureus": "金黄色葡萄球菌",
+        "Parasites": "寄生虫",
+        "Viruses": "病毒"
+      },
+      "footnotes": {
+        "1": "The SMEs identified known or reasonably foreseeable (“potential”) biological hazards in the broad category “Game Meat Products” but did not differentiate between species (e.g., bison, deer, rabbit).",
+        "2": "Toxoplasma gondii is associated with deer and elk."
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-1I-62-1",
+        "FDA-1I-62-2",
+        "FDA-1I-62-3",
+        "FDA-1I-62-4",
+        "FDA-1I-63-1"
+      ],
+      "rowCount": 5,
+      "markCount": 26
+    },
+    {
+      "code": "1J",
+      "order": 10,
+      "groupNo": 1,
+      "letter": "J",
+      "hazardKind": "biological",
+      "hazardKindZh": "生物性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 1J",
+      "tableTitleEn": "Table 1J: Known or reasonably foreseeable (“potential”) food-related biological hazards for Grains, Pulses, Flours, and Starches",
+      "foodGroupEn": "Grains, Pulses, Flours, and Starches",
+      "foodGroupZh": "谷物、豆类、面粉与淀粉",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 64,
+      "pdfLast": 65,
+      "columns": [
+        "Bacillus cereus",
+        "Clostridium botulinum",
+        "C. perfringens",
+        "Brucella spp.",
+        "Campylobacter spp.",
+        "Pathogenic E. coli",
+        "Salmonella spp.",
+        "L. monocytogenes",
+        "S. aureus",
+        "Parasites",
+        "Viruses"
+      ],
+      "columnZh": {
+        "Bacillus cereus": "蜡样芽孢杆菌",
+        "Clostridium botulinum": "肉毒梭菌",
+        "C. perfringens": "产气荚膜梭菌",
+        "Brucella spp.": "布鲁氏菌属",
+        "Campylobacter spp.": "弯曲菌属",
+        "Pathogenic E. coli": "致病性大肠杆菌",
+        "Salmonella spp.": "沙门氏菌",
+        "L. monocytogenes": "单核细胞增生李斯特菌",
+        "S. aureus": "金黄色葡萄球菌",
+        "Parasites": "寄生虫",
+        "Viruses": "病毒"
+      },
+      "footnotes": {
+        "1": "The SMEs identified this as a known or reasonably foreseeable (“potential”) biological hazard applicable only when the food becomes hydrated to an a that w allows growth or is used as an ingredient in another product where the grains/pulse/flour/starch become hydrated to an a that allows growth. w",
+        "2": "If a cereal product contains one or more inclusions (such as nuts or chocolate), your hazard analysis should also consider known or reasonably foreseeable (“potential”) biological hazards associated with the inclusion (e.g., hazards for nuts, chocolate chips, fruit). The other tables in section A1.10 are resources that could be applicable to the inclusion.",
+        "3": "Pulses are the dried, edible, pod-grown seed from produce (such as peas, beans, or lentils) within the legume family. Pulses include commodities such as bambara beans; chickpeas; cowpeas; dry beans (such as adzuki, black, flageolet, great northern, kidney, lima, mung, navy, pink, pinto, and tepary beans); dry broad beans; dry peas; lentils; and pigeon peas.",
+        "4": "Excludes LACF (shelf-stable) products such as canned pulses or bean pastes, which are not subject to the requirements for biological hazards in 21 CFR Part 117."
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-1J-64-1",
+        "FDA-1J-64-2",
+        "FDA-1J-64-3",
+        "FDA-1J-64-4",
+        "FDA-1J-64-5",
+        "FDA-1J-64-6",
+        "FDA-1J-64-7",
+        "FDA-1J-64-8",
+        "FDA-1J-65-1",
+        "FDA-1J-65-2",
+        "FDA-1J-65-3",
+        "FDA-1J-65-4",
+        "FDA-1J-65-5",
+        "FDA-1J-65-6"
+      ],
+      "rowCount": 14,
+      "markCount": 48
+    },
+    {
+      "code": "1K",
+      "order": 11,
+      "groupNo": 1,
+      "letter": "K",
+      "hazardKind": "biological",
+      "hazardKindZh": "生物性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 1K",
+      "tableTitleEn": "Table 1K: Known or reasonably foreseeable (“potential”) food-related biological hazards for Nuts and Seeds",
+      "foodGroupEn": "Nuts and Seeds",
+      "foodGroupZh": "坚果与籽类",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 66,
+      "pdfLast": 67,
+      "columns": [
+        "Bacillus cereus",
+        "Clostridium botulinum",
+        "C. perfringens",
+        "Brucella spp.",
+        "Campylobacter spp.",
+        "Pathogenic E. coli",
+        "Salmonella spp.",
+        "L. monocytogenes",
+        "S. aureus",
+        "Parasites",
+        "Viruses"
+      ],
+      "columnZh": {
+        "Bacillus cereus": "蜡样芽孢杆菌",
+        "Clostridium botulinum": "肉毒梭菌",
+        "C. perfringens": "产气荚膜梭菌",
+        "Brucella spp.": "布鲁氏菌属",
+        "Campylobacter spp.": "弯曲菌属",
+        "Pathogenic E. coli": "致病性大肠杆菌",
+        "Salmonella spp.": "沙门氏菌",
+        "L. monocytogenes": "单核细胞增生李斯特菌",
+        "S. aureus": "金黄色葡萄球菌",
+        "Parasites": "寄生虫",
+        "Viruses": "病毒"
+      },
+      "footnotes": {},
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-1K-66-1",
+        "FDA-1K-66-2",
+        "FDA-1K-66-3",
+        "FDA-1K-66-4",
+        "FDA-1K-66-5",
+        "FDA-1K-66-6",
+        "FDA-1K-66-7",
+        "FDA-1K-66-8",
+        "FDA-1K-66-9",
+        "FDA-1K-67-1"
+      ],
+      "rowCount": 10,
+      "markCount": 30
+    },
+    {
+      "code": "1L",
+      "order": 12,
+      "groupNo": 1,
+      "letter": "L",
+      "hazardKind": "biological",
+      "hazardKindZh": "生物性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 1L",
+      "tableTitleEn": "Table 1L: Known or reasonably foreseeable (“potential”) food-related biological hazards for Oils and Oil Products",
+      "foodGroupEn": "Oils and Oil Products",
+      "foodGroupZh": "油脂与油制品",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 68,
+      "pdfLast": 68,
+      "columns": [
+        "Bacillus cereus",
+        "Clostridium botulinum",
+        "C. perfringens",
+        "Brucella spp.",
+        "Campylobacter spp.",
+        "Pathogenic E. coli",
+        "Salmonella spp.",
+        "L. monocytogenes",
+        "S. aureus",
+        "Parasites",
+        "Viruses"
+      ],
+      "columnZh": {
+        "Bacillus cereus": "蜡样芽孢杆菌",
+        "Clostridium botulinum": "肉毒梭菌",
+        "C. perfringens": "产气荚膜梭菌",
+        "Brucella spp.": "布鲁氏菌属",
+        "Campylobacter spp.": "弯曲菌属",
+        "Pathogenic E. coli": "致病性大肠杆菌",
+        "Salmonella spp.": "沙门氏菌",
+        "L. monocytogenes": "单核细胞增生李斯特菌",
+        "S. aureus": "金黄色葡萄球菌",
+        "Parasites": "寄生虫",
+        "Viruses": "病毒"
+      },
+      "footnotes": {
+        "1": "The SMEs only identified C. botulinum as a known or reasonably foreseeable (“potential”) hazard for oils infused with an ingredient that has not been acidified."
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-1L-68-1",
+        "FDA-1L-68-2",
+        "FDA-1L-68-3",
+        "FDA-1L-68-4",
+        "FDA-1L-68-5"
+      ],
+      "rowCount": 5,
+      "markCount": 1
+    },
+    {
+      "code": "1M",
+      "order": 13,
+      "groupNo": 1,
+      "letter": "M",
+      "hazardKind": "biological",
+      "hazardKindZh": "生物性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 1M",
+      "tableTitleEn": "Table 1M: Known or reasonably foreseeable (“potential”) food-related biological hazards for Snack Foods1",
+      "foodGroupEn": "Snack Foods",
+      "foodGroupZh": "零食与休闲食品",
+      "titleFootnoteRefs": [
+        "1"
+      ],
+      "pdfFirst": 69,
+      "pdfLast": 71,
+      "columns": [
+        "Bacillus cereus",
+        "Clostridium botulinum",
+        "C. perfringens",
+        "Brucella spp.",
+        "Campylobacter spp.",
+        "Pathogenic E. coli",
+        "Salmonella spp.",
+        "L. monocytogenes",
+        "S. aureus",
+        "Parasites",
+        "Viruses"
+      ],
+      "columnZh": {
+        "Bacillus cereus": "蜡样芽孢杆菌",
+        "Clostridium botulinum": "肉毒梭菌",
+        "C. perfringens": "产气荚膜梭菌",
+        "Brucella spp.": "布鲁氏菌属",
+        "Campylobacter spp.": "弯曲菌属",
+        "Pathogenic E. coli": "致病性大肠杆菌",
+        "Salmonella spp.": "沙门氏菌",
+        "L. monocytogenes": "单核细胞增生李斯特菌",
+        "S. aureus": "金黄色葡萄球菌",
+        "Parasites": "寄生虫",
+        "Viruses": "病毒"
+      },
+      "footnotes": {
+        "1": "See other Food Groups such as Bakery, Confectionary, Dairy, Grains, Pulses, Flours, and Starches, and Nuts and Seeds for additional Snack Categories such as cookies, candy, ice cream dairy novelties, mixed nuts, sunflower seeds, and instant noodles.",
+        "2": "If the product is seasoned after baking or frying, see also Table 1O for known or reasonably foreseeable (“potential”) hazards in spices and herbs that could be used in the seasoning.",
+        "3": "The SMEs did not identify any known or reasonably foreseeable (“potential”) biological hazards for shelf-stable products found in this Food Subcategory because the products are processed by an “exceptionally lethal process.” (See the discussion of exceptionally lethal processes in section A1.6.1.3.)",
+        "4": "If the product contains ingredients addressed by other Tables, see the applicable Table as well.",
+        "5": "Excludes LACF (shelf-stable) products, which are not subject to the requirements for biological hazards in 21 CFR Part 117."
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-1M-69-1",
+        "FDA-1M-69-2",
+        "FDA-1M-69-3",
+        "FDA-1M-69-4",
+        "FDA-1M-69-5",
+        "FDA-1M-69-6",
+        "FDA-1M-70-1",
+        "FDA-1M-70-2",
+        "FDA-1M-70-3",
+        "FDA-1M-70-4",
+        "FDA-1M-70-5",
+        "FDA-1M-70-6",
+        "FDA-1M-70-7",
+        "FDA-1M-71-1"
+      ],
+      "rowCount": 14,
+      "markCount": 25
+    },
+    {
+      "code": "1N",
+      "order": 14,
+      "groupNo": 1,
+      "letter": "N",
+      "hazardKind": "biological",
+      "hazardKindZh": "生物性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 1N",
+      "tableTitleEn": "Table 1N: Known or reasonably foreseeable (“potential”) food-related biological hazards for Soups and Sauces",
+      "foodGroupEn": "Soups and Sauces",
+      "foodGroupZh": "汤类与酱汁",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 72,
+      "pdfLast": 73,
+      "columns": [
+        "Bacillus cereus",
+        "Clostridium botulinum",
+        "C. perfringens",
+        "Brucella spp.",
+        "Campylobacter spp.",
+        "Pathogenic E. coli",
+        "Salmonella spp.",
+        "L. monocytogenes",
+        "S. aureus",
+        "Parasites",
+        "Viruses"
+      ],
+      "columnZh": {
+        "Bacillus cereus": "蜡样芽孢杆菌",
+        "Clostridium botulinum": "肉毒梭菌",
+        "C. perfringens": "产气荚膜梭菌",
+        "Brucella spp.": "布鲁氏菌属",
+        "Campylobacter spp.": "弯曲菌属",
+        "Pathogenic E. coli": "致病性大肠杆菌",
+        "Salmonella spp.": "沙门氏菌",
+        "L. monocytogenes": "单核细胞增生李斯特菌",
+        "S. aureus": "金黄色葡萄球菌",
+        "Parasites": "寄生虫",
+        "Viruses": "病毒"
+      },
+      "footnotes": {
+        "1": "The SMEs identified known or reasonably foreseeable (“potential”) biological hazards for sporeformers that would apply only when these products are rehydrated and/or used as an ingredient in a high-moisture food.",
+        "2": "In some cases, for vegetative cells of pathogens the cooking step for a product in this Food Subcategory is an exceptionally lethal process. (See the discussion of exceptionally lethal processes in section A1.6.1.3.) Because some products in this Food Subcategory are produced using processing that is not an exceptionally lethal process, the SMEs recommended that the vegetative pathogen hazards marked with an X be identified as known or reasonably foreseeable (“potential”) biological hazards. If the processing step is an exceptionally lethal process, the outcome of the hazard analysis could be that the listed known or reasonably foreseeable (“potential”) biological hazard does not require a preventive control. Check other tables for the major ingredients, because, depending on the ingredients, there may be other hazards, and some of the hazards listed here may not apply to all products in a Food Subcategory."
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-1N-72-1",
+        "FDA-1N-72-2",
+        "FDA-1N-72-3"
+      ],
+      "rowCount": 3,
+      "markCount": 18
+    },
+    {
+      "code": "1O",
+      "order": 15,
+      "groupNo": 1,
+      "letter": "O",
+      "hazardKind": "biological",
+      "hazardKindZh": "生物性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 1O",
+      "tableTitleEn": "Table 1O: Known or reasonably foreseeable (“potential”) food-related biological hazards for Spices and Herbs",
+      "foodGroupEn": "Spices and Herbs",
+      "foodGroupZh": "香辛料与香草",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 74,
+      "pdfLast": 75,
+      "columns": [
+        "Bacillus cereus",
+        "Clostridium botulinum",
+        "C. perfringens",
+        "Brucella spp.",
+        "Campylobacter spp.",
+        "Pathogenic E. coli",
+        "Salmonella spp.",
+        "L. monocytogenes",
+        "S. aureus",
+        "Parasites",
+        "Viruses"
+      ],
+      "columnZh": {
+        "Bacillus cereus": "蜡样芽孢杆菌",
+        "Clostridium botulinum": "肉毒梭菌",
+        "C. perfringens": "产气荚膜梭菌",
+        "Brucella spp.": "布鲁氏菌属",
+        "Campylobacter spp.": "弯曲菌属",
+        "Pathogenic E. coli": "致病性大肠杆菌",
+        "Salmonella spp.": "沙门氏菌",
+        "L. monocytogenes": "单核细胞增生李斯特菌",
+        "S. aureus": "金黄色葡萄球菌",
+        "Parasites": "寄生虫",
+        "Viruses": "病毒"
+      },
+      "footnotes": {
+        "1": "The SMEs identified this as a known or reasonably foreseeable (“potential”) biological hazard applicable only when these products are rehydrated and/or used as an ingredient in a high-moisture food.",
+        "2": "The SMEs identified Salmonella spp., but not pathogenic E. coli, as a known or reasonably foreseeable (“potential”) biological hazard in this subcategory based on a 2022 FAO/WHO report (FAO/WHO 2022b).",
+        "3": "The SME identification of the parasite Cyclospora as a known or reasonably foreseeable (“potential”) biological hazard in this subcategory primarily applies only to certain herbs (e.g., basil and cilantro), but could also apply to other herbs from areas where Cyclospora has been determined to be present, e.g., in the water supply."
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-1O-74-1",
+        "FDA-1O-74-2",
+        "FDA-1O-74-3",
+        "FDA-1O-75-1",
+        "FDA-1O-75-2",
+        "FDA-1O-75-3",
+        "FDA-1O-75-4"
+      ],
+      "rowCount": 7,
+      "markCount": 19
+    },
+    {
+      "code": "1P",
+      "order": 16,
+      "groupNo": 1,
+      "letter": "P",
+      "hazardKind": "biological",
+      "hazardKindZh": "生物性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 1P",
+      "tableTitleEn": "Table 1P: Known or reasonably foreseeable (“potential”) food-related biological hazards for Food Sweeteners (Nutritive and Non-Nutritive)",
+      "foodGroupEn": "Food Sweeteners (Nutritive and Non-Nutritive)",
+      "foodGroupZh": "食品甜味剂（营养性与非营养性）",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 76,
+      "pdfLast": 77,
+      "columns": [
+        "Bacillus cereus",
+        "Clostridium botulinum",
+        "C. perfringens",
+        "Brucella spp.",
+        "Campylobacter spp.",
+        "Pathogenic E. coli",
+        "Salmonella spp.",
+        "L. monocytogenes",
+        "S. aureus",
+        "Parasites",
+        "Viruses"
+      ],
+      "columnZh": {
+        "Bacillus cereus": "蜡样芽孢杆菌",
+        "Clostridium botulinum": "肉毒梭菌",
+        "C. perfringens": "产气荚膜梭菌",
+        "Brucella spp.": "布鲁氏菌属",
+        "Campylobacter spp.": "弯曲菌属",
+        "Pathogenic E. coli": "致病性大肠杆菌",
+        "Salmonella spp.": "沙门氏菌",
+        "L. monocytogenes": "单核细胞增生李斯特菌",
+        "S. aureus": "金黄色葡萄球菌",
+        "Parasites": "寄生虫",
+        "Viruses": "病毒"
+      },
+      "footnotes": {
+        "1": "The SMEs identified this as a known or reasonably foreseeable (“potential”) biological hazard applicable only if honey is used as an ingredient in infant foods."
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-1P-76-1",
+        "FDA-1P-76-2",
+        "FDA-1P-76-3",
+        "FDA-1P-76-4",
+        "FDA-1P-76-5",
+        "FDA-1P-77-1"
+      ],
+      "rowCount": 6,
+      "markCount": 1
+    },
+    {
+      "code": "2A",
+      "order": 17,
+      "groupNo": 2,
+      "letter": "A",
+      "hazardKind": "chemical",
+      "hazardKindZh": "化学性危害",
+      "mode": "narrative",
+      "tableLabel": "Food Group 2A",
+      "tableTitleEn": "Food Group 2A: Known or reasonably foreseeable (“potential”) food-related chemical hazards for Bakery Items",
+      "foodGroupEn": "Bakery Items",
+      "foodGroupZh": "烘焙食品",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 80,
+      "pdfLast": 80,
+      "columns": [],
+      "columnZh": {},
+      "footnotes": {},
+      "narrativeEn": [
+        "This Appendix does not include a Table of known or reasonably foreseeable (“potential”) food-related chemical hazards for Bakery Items. Instead, for known or reasonably foreseeable (“potential”) food-related chemical hazards for Bakery Items, you should see the Table(s) associated with the ingredients in your Bakery Item. For example:",
+        "• If your Bakery Item contains chocolate, you should consult Table 2D regarding known or reasonably foreseeable (“potential”) food-related chemical hazards for Chocolate and Candy.",
+        "• If your Bakery Item contains eggs, you should consult Table 2G regarding known or reasonably foreseeable (“potential”) food-related chemical hazards for Egg and Egg Products.",
+        "• If your Bakery Item contains wheat flour, you should consult Table 2J regarding known or reasonably foreseeable (“potential”) food-related chemical hazards for Grains, Pulses, Flours, and Starches.",
+        "• If your Bakery Item contains fruit, you should consult Table 2H regarding known or reasonably foreseeable (“potential”) food-related chemical hazards for Fruits and Vegetables."
+      ],
+      "relatedTableCodes": [
+        "2D",
+        "2G",
+        "2H",
+        "2J"
+      ],
+      "rowIds": [],
+      "rowCount": 0,
+      "markCount": 0
+    },
+    {
+      "code": "2B",
+      "order": 18,
+      "groupNo": 2,
+      "letter": "B",
+      "hazardKind": "chemical",
+      "hazardKindZh": "化学性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 2B",
+      "tableTitleEn": "Table 2B: Known or reasonably foreseeable (“potential”) food-related chemical hazards for Beverage Items",
+      "foodGroupEn": "Beverage Items",
+      "foodGroupZh": "饮料",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 81,
+      "pdfLast": 81,
+      "columns": [
+        "Drug residues",
+        "Arsenic",
+        "Cadmium",
+        "Lead",
+        "Mycotoxins/Natural toxins",
+        "Pesticides"
+      ],
+      "columnZh": {
+        "Drug residues": "兽药残留",
+        "Arsenic": "砷",
+        "Cadmium": "镉",
+        "Lead": "铅",
+        "Mycotoxins/Natural toxins": "霉菌毒素/天然毒素",
+        "Pesticides": "农药残留"
+      },
+      "footnotes": {
+        "1": "The applicable mycotoxin is ochratoxin. (See FDA Compliance Program 7307.001 (in Table 5 in section VI of the Introduction of this guidance) and Codex Code of Practice CAC/RCP 69-2009 and CAC/RCP 72-2013 (in Table 6 in section VI of the Introduction of this guidance).)",
+        "2": "The applicable mycotoxin depends on the grain. For the applicable mycotoxin for a specific grain, see Table 1J."
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-2B-81-1",
+        "FDA-2B-81-2",
+        "FDA-2B-81-3",
+        "FDA-2B-81-4",
+        "FDA-2B-81-5"
+      ],
+      "rowCount": 5,
+      "markCount": 7
+    },
+    {
+      "code": "2C",
+      "order": 19,
+      "groupNo": 2,
+      "letter": "C",
+      "hazardKind": "chemical",
+      "hazardKindZh": "化学性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 2C",
+      "tableTitleEn": "Table 2C: Food Additives, Color Additives, and GRAS Substances",
+      "foodGroupEn": "Food Additives, Color Additives, and GRAS Substances",
+      "foodGroupZh": "食品添加剂、着色剂与 GRAS 物质",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 82,
+      "pdfLast": 82,
+      "columns": [
+        "Drug residues",
+        "Arsenic",
+        "Cadmium",
+        "Lead",
+        "Mycotoxins/Natural toxins",
+        "Pesticides"
+      ],
+      "columnZh": {
+        "Drug residues": "兽药残留",
+        "Arsenic": "砷",
+        "Cadmium": "镉",
+        "Lead": "铅",
+        "Mycotoxins/Natural toxins": "霉菌毒素/天然毒素",
+        "Pesticides": "农药残留"
+      },
+      "footnotes": {
+        "1": "Bair, EC, 2022."
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-2C-82-1"
+      ],
+      "rowCount": 1,
+      "markCount": 2
+    },
+    {
+      "code": "2D",
+      "order": 20,
+      "groupNo": 2,
+      "letter": "D",
+      "hazardKind": "chemical",
+      "hazardKindZh": "化学性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 2D",
+      "tableTitleEn": "Table 2D: Known or reasonably foreseeable (“potential”) food-related chemical hazards for Chocolate and Candy",
+      "foodGroupEn": "Chocolate and Candy",
+      "foodGroupZh": "巧克力与糖果",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 83,
+      "pdfLast": 83,
+      "columns": [
+        "Drug residues",
+        "Arsenic",
+        "Cadmium",
+        "Lead",
+        "Mycotoxins/Natural toxins",
+        "Pesticides"
+      ],
+      "columnZh": {
+        "Drug residues": "兽药残留",
+        "Arsenic": "砷",
+        "Cadmium": "镉",
+        "Lead": "铅",
+        "Mycotoxins/Natural toxins": "霉菌毒素/天然毒素",
+        "Pesticides": "农药残留"
+      },
+      "footnotes": {
+        "1": "The applicable mycotoxin is ochratoxin. (See FDA Compliance Program 7307.001 (in Table 5 in section VI of the Introduction of this guidance) and Codex Code of Practice CAC/RCP 72-2013 (in Table 6 in section VI of the Introduction of this guidance).)"
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-2D-83-1",
+        "FDA-2D-83-2"
+      ],
+      "rowCount": 2,
+      "markCount": 6
+    },
+    {
+      "code": "2E",
+      "order": 21,
+      "groupNo": 2,
+      "letter": "E",
+      "hazardKind": "chemical",
+      "hazardKindZh": "化学性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 2E",
+      "tableTitleEn": "Table 2E: Known or reasonably foreseeable (“potential”) food-related chemical hazards for Dairy",
+      "foodGroupEn": "Dairy",
+      "foodGroupZh": "乳与乳制品",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 84,
+      "pdfLast": 84,
+      "columns": [
+        "Drug residues",
+        "Arsenic",
+        "Cadmium",
+        "Lead",
+        "Mycotoxins/Natural toxins",
+        "Pesticides"
+      ],
+      "columnZh": {
+        "Drug residues": "兽药残留",
+        "Arsenic": "砷",
+        "Cadmium": "镉",
+        "Lead": "铅",
+        "Mycotoxins/Natural toxins": "霉菌毒素/天然毒素",
+        "Pesticides": "农药残留"
+      },
+      "footnotes": {},
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-2E-84-1"
+      ],
+      "rowCount": 1,
+      "markCount": 1
+    },
+    {
+      "code": "2F",
+      "order": 22,
+      "groupNo": 2,
+      "letter": "F",
+      "hazardKind": "chemical",
+      "hazardKindZh": "化学性危害",
+      "mode": "narrative",
+      "tableLabel": "Food Group 2F",
+      "tableTitleEn": "Food Group 2F: Dressings, Condiments, and Dips",
+      "foodGroupEn": "Dressings, Condiments, and Dips",
+      "foodGroupZh": "调味酱、调味品与蘸酱",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 85,
+      "pdfLast": 85,
+      "columns": [],
+      "columnZh": {},
+      "footnotes": {},
+      "narrativeEn": [
+        "This Appendix does not include a Table of known or reasonably foreseeable (“potential”) food-related chemical hazards for Dressings, Condiments, and Dips. Instead, for known or reasonably foreseeable (“potential”) food-related chemical hazards for Dressings, Condiments, and Dips, you should see the Table(s) associated with the ingredients in your Dressing, Condiment or Dip Item. For example:",
+        "• If your Dressing, Condiment, or Dip contains dairy ingredients, you should consult Table 2D regarding known or reasonably foreseeable (“potential”) food-related chemical hazards for Dairy.",
+        "• If your Dressing, Condiment, or Dip contains eggs, you should consult Table 2G regarding known or reasonably foreseeable (“potential”) food-related chemical hazards for Egg and Egg Products.",
+        "• If your Dressing, Condiment, or Dip contains flour or a pulse such as chickpeas, you should consult Table 2J regarding known or reasonably foreseeable (“potential”) food-related chemical hazards for Grains, Pulses, Flours, and Starches.",
+        "• If your Dressing, Condiment, or Dip contains a fruit or vegetable, you should consult Table 2H regarding known or reasonably foreseeable (“potential”) food-related chemical hazards for Fruits and Vegetables."
+      ],
+      "relatedTableCodes": [
+        "2D",
+        "2G",
+        "2H",
+        "2J"
+      ],
+      "rowIds": [],
+      "rowCount": 0,
+      "markCount": 0
+    },
+    {
+      "code": "2G",
+      "order": 23,
+      "groupNo": 2,
+      "letter": "G",
+      "hazardKind": "chemical",
+      "hazardKindZh": "化学性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 2G",
+      "tableTitleEn": "Table 2G: Known or reasonably foreseeable (“potential”) food-related chemical hazards for Egg and Egg Products",
+      "foodGroupEn": "Egg and Egg Products",
+      "foodGroupZh": "蛋与蛋制品",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 86,
+      "pdfLast": 86,
+      "columns": [
+        "Drug residues",
+        "Arsenic",
+        "Cadmium",
+        "Lead",
+        "Mycotoxins/Natural toxins",
+        "Pesticides"
+      ],
+      "columnZh": {
+        "Drug residues": "兽药残留",
+        "Arsenic": "砷",
+        "Cadmium": "镉",
+        "Lead": "铅",
+        "Mycotoxins/Natural toxins": "霉菌毒素/天然毒素",
+        "Pesticides": "农药残留"
+      },
+      "footnotes": {},
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-2G-86-1"
+      ],
+      "rowCount": 1,
+      "markCount": 1
+    },
+    {
+      "code": "2H",
+      "order": 24,
+      "groupNo": 2,
+      "letter": "H",
+      "hazardKind": "chemical",
+      "hazardKindZh": "化学性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 2H",
+      "tableTitleEn": "Table 2H: Known or reasonably foreseeable (“potential”) food-related chemical hazards for Fruits and Vegetables1",
+      "foodGroupEn": "Fruits and Vegetables",
+      "foodGroupZh": "水果与蔬菜",
+      "titleFootnoteRefs": [
+        "1"
+      ],
+      "pdfFirst": 87,
+      "pdfLast": 87,
+      "columns": [
+        "Drug residues",
+        "Arsenic",
+        "Cadmium",
+        "Lead",
+        "Mycotoxins/Natural toxins",
+        "Pesticides"
+      ],
+      "columnZh": {
+        "Drug residues": "兽药残留",
+        "Arsenic": "砷",
+        "Cadmium": "镉",
+        "Lead": "铅",
+        "Mycotoxins/Natural toxins": "霉菌毒素/天然毒素",
+        "Pesticides": "农药残留"
+      },
+      "footnotes": {
+        "1": "Known or reasonably foreseeable (“potential”) chemical hazards generally apply to a raw agricultural commodity regardless of whether and how it is processed. Therefore, each row in Table 2H applies to “fruits and vegetables,” regardless of whether they are whole RACs or processed as described in Table 1H regarding known or reasonably foreseeable (“potential”) biological hazards. The difference between each row is the chemical hazard that is listed as a known or reasonably foreseeable (“potential”) chemical hazard.",
+        "2": "For apples and apple products, the applicable mycotoxin is patulin. For dried fruits the applicable mycotoxins are aflatoxin (dried figs) (FDA Import Alert 23-14; see Table 5 in section VI of the Introduction of this guidance) or ochratoxin A (raisins, dried figs) (FDA Compliance Program 7307.001; see Table 5 in section VI of the Introduction of this guidance). For dried vegetable (beans and peas) the applicable mycotoxin is ochratoxin A (FDA Compliance Program 7307.001; see Table 5 in section VI of the Introduction of this guidance)."
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-2H-87-1",
+        "FDA-2H-87-2",
+        "FDA-2H-87-3",
+        "FDA-2H-87-4"
+      ],
+      "rowCount": 4,
+      "markCount": 4
+    },
+    {
+      "code": "2I",
+      "order": 25,
+      "groupNo": 2,
+      "letter": "I",
+      "hazardKind": "chemical",
+      "hazardKindZh": "化学性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 2I",
+      "tableTitleEn": "Table 2I: Known or reasonably foreseeable (“potential”) food-related chemical hazards for Game Meat Products",
+      "foodGroupEn": "Game Meat Products",
+      "foodGroupZh": "野味肉制品",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 88,
+      "pdfLast": 88,
+      "columns": [
+        "Drug residues",
+        "Arsenic",
+        "Cadmium",
+        "Lead",
+        "Mycotoxins/Natural toxins",
+        "Pesticides"
+      ],
+      "columnZh": {
+        "Drug residues": "兽药残留",
+        "Arsenic": "砷",
+        "Cadmium": "镉",
+        "Lead": "铅",
+        "Mycotoxins/Natural toxins": "霉菌毒素/天然毒素",
+        "Pesticides": "农药残留"
+      },
+      "footnotes": {
+        "1": "The SMEs identified known or reasonably foreseeable (“potential”) drug residue hazards in the broad category “Game Meat Products” but did not differentiate between species (e.g., bison, deer, rabbit). You can search for drug approvals by species using the advanced search feature on our website at https://animaldrugsatfda.fda.gov/. (See Table 8 in section VI of the Introduction of this guidance.) You can find tolerances for approved animal drugs in 21 CFR Part 556."
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-2I-88-1"
+      ],
+      "rowCount": 1,
+      "markCount": 1
+    },
+    {
+      "code": "2J",
+      "order": 26,
+      "groupNo": 2,
+      "letter": "J",
+      "hazardKind": "chemical",
+      "hazardKindZh": "化学性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 2J",
+      "tableTitleEn": "Table 2J: Known or reasonably foreseeable (“potential”) food-related chemical hazards for Grains, Pulses, Flours, and Starches",
+      "foodGroupEn": "Grains, Pulses, Flours, and Starches",
+      "foodGroupZh": "谷物、豆类、面粉与淀粉",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 89,
+      "pdfLast": 90,
+      "columns": [
+        "Drug residues",
+        "Arsenic",
+        "Cadmium",
+        "Lead",
+        "Mycotoxins/Natural toxins",
+        "Pesticides"
+      ],
+      "columnZh": {
+        "Drug residues": "兽药残留",
+        "Arsenic": "砷",
+        "Cadmium": "镉",
+        "Lead": "铅",
+        "Mycotoxins/Natural toxins": "霉菌毒素/天然毒素",
+        "Pesticides": "农药残留"
+      },
+      "footnotes": {
+        "1": "The applicable mycotoxins are ochratoxin A (oats, wheat, barley), aflatoxin (dried corn), fumonisins (dried corn), and deoxynivalenol/ vomitoxin (wheat, barley) (See CPG Sec. 555.400 (in Table 3 in section VI of the Introduction of this guidance); Advisory Levels for Deoxynivalenol (DON) in Finished Wheat Products for Human Consumption and Grains and Grain By-Products used for Animal Feed (in Table 4 in section VI of the Introduction of this guidance); FDA Compliance Program 7307.001 (in Table 5 in section VI of the Introduction of this guidance); and Import Alert 23-14 (in Table 5 in section VI of the Introduction of this guidance).)",
+        "2": "Aflatoxin is the applicable mycotoxin (only for raw brown rice).",
+        "3": "Cassava contains cyanogenic glycosides that produce cyanide. Depending on the level of cyanogenic glycosides, cassava is detoxified by heat processing alone, or by a combination of heat processing and food preparation techniques such as peeling, soaking, sun-drying, and scraping off the outer layer to leach out the cyanide (Canadian Food Inspection Agency, 2019).",
+        "4": "The applicable mycotoxin is ochratoxin A for dried peas and beans. (See FDA Compliance Program 7307.001 (in Table 5 in section VI of the Introduction of this guidance).)"
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-2J-89-1",
+        "FDA-2J-89-2",
+        "FDA-2J-89-3",
+        "FDA-2J-89-4",
+        "FDA-2J-89-5"
+      ],
+      "rowCount": 5,
+      "markCount": 10
+    },
+    {
+      "code": "2K",
+      "order": 27,
+      "groupNo": 2,
+      "letter": "K",
+      "hazardKind": "chemical",
+      "hazardKindZh": "化学性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 2K",
+      "tableTitleEn": "Table 2K: Known or reasonably foreseeable (“potential”) food-related chemical hazards for Nuts and Seeds",
+      "foodGroupEn": "Nuts and Seeds",
+      "foodGroupZh": "坚果与籽类",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 91,
+      "pdfLast": 91,
+      "columns": [
+        "Drug residues",
+        "Arsenic",
+        "Cadmium",
+        "Lead",
+        "Mycotoxins/Natural toxins",
+        "Pesticides"
+      ],
+      "columnZh": {
+        "Drug residues": "兽药残留",
+        "Arsenic": "砷",
+        "Cadmium": "镉",
+        "Lead": "铅",
+        "Mycotoxins/Natural toxins": "霉菌毒素/天然毒素",
+        "Pesticides": "农药残留"
+      },
+      "footnotes": {
+        "1": "The applicable mycotoxin is aflatoxin. (See CPG Sec. 570.200, CPG Sec. 570.375, and CPG Sec. 570.500 in Table 3 in section VI of the Introduction of this guidance.)"
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-2K-91-1",
+        "FDA-2K-91-2",
+        "FDA-2K-91-3",
+        "FDA-2K-91-4",
+        "FDA-2K-91-5"
+      ],
+      "rowCount": 5,
+      "markCount": 7
+    },
+    {
+      "code": "2L",
+      "order": 28,
+      "groupNo": 2,
+      "letter": "L",
+      "hazardKind": "chemical",
+      "hazardKindZh": "化学性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 2L",
+      "tableTitleEn": "Table 2L: Known or reasonably foreseeable (“potential”) food-related chemical hazards for Oils and Oil Products",
+      "foodGroupEn": "Oils and Oil Products",
+      "foodGroupZh": "油脂与油制品",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 92,
+      "pdfLast": 92,
+      "columns": [
+        "Drug residues",
+        "Arsenic",
+        "Cadmium",
+        "Lead",
+        "Mycotoxins/Natural toxins",
+        "Pesticides"
+      ],
+      "columnZh": {
+        "Drug residues": "兽药残留",
+        "Arsenic": "砷",
+        "Cadmium": "镉",
+        "Lead": "铅",
+        "Mycotoxins/Natural toxins": "霉菌毒素/天然毒素",
+        "Pesticides": "农药残留"
+      },
+      "footnotes": {
+        "1": "The applicable mycotoxin is aflatoxin (Einolghozati et al., 2021; Sahin et al., 2022; and Table 2K)."
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-2L-92-1",
+        "FDA-2L-92-2",
+        "FDA-2L-92-3"
+      ],
+      "rowCount": 3,
+      "markCount": 2
+    },
+    {
+      "code": "2M",
+      "order": 29,
+      "groupNo": 2,
+      "letter": "M",
+      "hazardKind": "chemical",
+      "hazardKindZh": "化学性危害",
+      "mode": "narrative",
+      "tableLabel": "Food Group 2M",
+      "tableTitleEn": "Food Group 2M: Known or reasonably foreseeable (“potential”) food-related chemical hazards for Snack Foods",
+      "foodGroupEn": "Snack Foods",
+      "foodGroupZh": "零食与休闲食品",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 93,
+      "pdfLast": 93,
+      "columns": [],
+      "columnZh": {},
+      "footnotes": {},
+      "narrativeEn": [
+        "This Appendix does not include a Table of known or reasonably foreseeable (“potential”) food-related chemical hazards for Snack Foods. Instead, for known or reasonably foreseeable (“potential”) food-related chemical hazards for Snack Foods, you should see the Table(s) associated with the ingredients in your Snack Food. For example:",
+        "• If your Snack Food contains chocolate, you should consult Table 2D regarding known or reasonably foreseeable (“potential”) food-related chemical hazards for Chocolate and Candy.",
+        "• If your Snack Food contains a fruit or vegetable, you should consult Table 2H regarding known or reasonably foreseeable (“potential”) food-related chemical hazards for Fruits and Vegetables.",
+        "• If your Snack Food contains wheat flour, you should consult Table 2J regarding known or reasonably foreseeable (“potential”) food-related chemical hazards for Grains, Pulses, Flours, and Starches.",
+        "• If your Snack Food contains peanuts or tree nuts, you should consult Table 2K regarding known or reasonably foreseeable (“potential”) food-related chemical hazards for Nuts and Seeds."
+      ],
+      "relatedTableCodes": [
+        "2D",
+        "2H",
+        "2J",
+        "2K"
+      ],
+      "rowIds": [],
+      "rowCount": 0,
+      "markCount": 0
+    },
+    {
+      "code": "2N",
+      "order": 30,
+      "groupNo": 2,
+      "letter": "N",
+      "hazardKind": "chemical",
+      "hazardKindZh": "化学性危害",
+      "mode": "narrative",
+      "tableLabel": "Food Group 2N",
+      "tableTitleEn": "Food Group 2N: Known or reasonably foreseeable (“potential”) food-related chemical hazards for Soups and Sauces",
+      "foodGroupEn": "Soups and Sauces",
+      "foodGroupZh": "汤类与酱汁",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 94,
+      "pdfLast": 94,
+      "columns": [],
+      "columnZh": {},
+      "footnotes": {},
+      "narrativeEn": [
+        "This Appendix does not include a Table of known or reasonably foreseeable (“potential”) food-related chemical hazards for Soups and Sauces. Instead, for known or reasonably foreseeable (“potential”) food-related chemical hazards for Soups and Sauces, you should see the Table(s) associated with the ingredients in your Soup or Sauce. For example:",
+        "• If your Soup or Sauce contains a dairy item, you should consult Table 2E regarding known or reasonably foreseeable (“potential”) food-related chemical hazards for Dairy.",
+        "• If your Soup or Sauce contains a fruit or vegetable, you should consult Table 2H regarding known or reasonably foreseeable (“potential”) food-related chemical hazards for Fruits and Vegetables.",
+        "• If your Soup or Sauce contains wheat flour, you should consult Table 2J regarding known or reasonably foreseeable (“potential”) food-related chemical hazards for Grains, Pulses, Flours, and Starches."
+      ],
+      "relatedTableCodes": [
+        "2E",
+        "2H",
+        "2J"
+      ],
+      "rowIds": [],
+      "rowCount": 0,
+      "markCount": 0
+    },
+    {
+      "code": "2O",
+      "order": 31,
+      "groupNo": 2,
+      "letter": "O",
+      "hazardKind": "chemical",
+      "hazardKindZh": "化学性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 2O",
+      "tableTitleEn": "Table 2O: Known or reasonably foreseeable (“potential”) food-related chemical hazards for Spices and Herbs",
+      "foodGroupEn": "Spices and Herbs",
+      "foodGroupZh": "香辛料与香草",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 95,
+      "pdfLast": 95,
+      "columns": [
+        "Drug residues",
+        "Arsenic",
+        "Cadmium",
+        "Lead",
+        "Mycotoxins/Natural toxins",
+        "Pesticides"
+      ],
+      "columnZh": {
+        "Drug residues": "兽药残留",
+        "Arsenic": "砷",
+        "Cadmium": "镉",
+        "Lead": "铅",
+        "Mycotoxins/Natural toxins": "霉菌毒素/天然毒素",
+        "Pesticides": "农药残留"
+      },
+      "footnotes": {
+        "1": "See Ishida et al. 2022.",
+        "2": "The applicable mycotoxins are aflatoxin and ochratoxin A. (See Compliance Program 7307.001 in Table 5 in section VI of the Introduction of this guidance; Iha and Truckness, 2019; and Kabak and Dobson, 2017.)"
+      },
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-2O-95-1",
+        "FDA-2O-95-2",
+        "FDA-2O-95-3",
+        "FDA-2O-95-4",
+        "FDA-2O-95-5",
+        "FDA-2O-95-6"
+      ],
+      "rowCount": 6,
+      "markCount": 6
+    },
+    {
+      "code": "2P",
+      "order": 32,
+      "groupNo": 2,
+      "letter": "P",
+      "hazardKind": "chemical",
+      "hazardKindZh": "化学性危害",
+      "mode": "matrix",
+      "tableLabel": "Table 2P",
+      "tableTitleEn": "Table 2P: Known or reasonably foreseeable (“potential”) food-related chemical hazards for Food Sweeteners (Nutritive and Non-Nutritive)",
+      "foodGroupEn": "Food Sweeteners (Nutritive and Non-Nutritive)",
+      "foodGroupZh": "食品甜味剂（营养性与非营养性）",
+      "titleFootnoteRefs": [],
+      "pdfFirst": 96,
+      "pdfLast": 96,
+      "columns": [
+        "Drug residues",
+        "Arsenic",
+        "Cadmium",
+        "Lead",
+        "Mercury",
+        "Mycotoxins/Natural toxins",
+        "Pesticides"
+      ],
+      "columnZh": {
+        "Drug residues": "兽药残留",
+        "Arsenic": "砷",
+        "Cadmium": "镉",
+        "Lead": "铅",
+        "Mercury": "汞",
+        "Mycotoxins/Natural toxins": "霉菌毒素/天然毒素",
+        "Pesticides": "农药残留"
+      },
+      "footnotes": {},
+      "narrativeEn": [],
+      "relatedTableCodes": [],
+      "rowIds": [
+        "FDA-2P-96-1"
+      ],
+      "rowCount": 1,
+      "markCount": 2
+    }
+  ],
+  "rows": [
+    {
+      "id": "FDA-1A-31-1",
+      "group": "1A",
+      "pdfPage": 31,
+      "categoryEn": "Bread, Biscuits, Rolls, Brownies, Cookies, Pizza, Pie Crust",
+      "number": "1",
+      "subcategoryEn": "- Unbaked Bakery Items - Ready-To-Bake (RTB) Dough - RTB Crust - With or Without Inclusions1",
+      "storageEn": "Refrigerated or Frozen",
+      "commentsEn": "Includes bagels, croissants, puff pastry, phyllo",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1A-31-2",
+      "group": "1A",
+      "pdfPage": 31,
+      "categoryEn": "Bread, Whole/Pre-sliced",
+      "number": "2a",
+      "subcategoryEn": "- Fully-Baked - With or without Pre-Bake Added Filling or Inclusions1 - Without Post- Bake Added Frosting/Topping",
+      "storageEn": "Ambient, Refrigerated or Frozen",
+      "commentsEn": "Includes biscuits, bagels, rolls, croissants",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1A-31-3",
+      "group": "1A",
+      "pdfPage": 31,
+      "categoryEn": "Bread, Whole/Pre-sliced",
+      "number": "2b",
+      "subcategoryEn": "- Fully-Baked - With or without Pre-Bake Added Filling or Inclusions1 - With Post-Bake Added Filling, Frosting, and/or Topping",
+      "storageEn": "Ambient, Refrigerated or Frozen",
+      "commentsEn": "Includes bread with drizzles/ frosting",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "S. aureus": "X"
+      }
+    },
+    {
+      "id": "FDA-1A-32-1",
+      "group": "1A",
+      "pdfPage": 32,
+      "categoryEn": "Brownies / Cookies",
+      "number": "3a",
+      "subcategoryEn": "- Fully-Baked - With or without Pre-Bake Added Filling or Inclusions1 - Without Post- Bake Added Frosting/ Topping",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes biscotti; fruit filled bars/wafers",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1A-32-2",
+      "group": "1A",
+      "pdfPage": 32,
+      "categoryEn": "Brownies / Cookies",
+      "number": "3b",
+      "subcategoryEn": "- Fully-Baked - With or without Pre-Bake Added Filling or Inclusions1 - With Post-Bake Added Filling, Frosting, and/or Topping",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes fruit-, cream- or chocolate-filled bars/ wafers",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "S. aureus": "X"
+      }
+    },
+    {
+      "id": "FDA-1A-32-3",
+      "group": "1A",
+      "pdfPage": 32,
+      "categoryEn": "Cakes/Muffins/ Quick Breads",
+      "number": "4a",
+      "subcategoryEn": "- Fully-Baked - With or without Pre-Bake Added Filling or Inclusions1 - Without Post- Bake Added Frosting/ Topping",
+      "storageEn": "Ambient, Refrigerated, or Frozen",
+      "commentsEn": "- Includes all flavors and densities - Includes all fillings added before baking",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1A-33-1",
+      "group": "1A",
+      "pdfPage": 33,
+      "categoryEn": "Cakes/Muffins/ Quick Breads",
+      "number": "4b",
+      "subcategoryEn": "- Fully-Baked - With or without Pre-Bake Added Filling or Inclusions1 - With Post-Bake Added Filling, Frosting, and/or Topping",
+      "storageEn": "Ambient, Refrigerated or Frozen",
+      "commentsEn": "Includes tortes and products with post- bake added cream, nuts, confectionery and dried fruits and layer cakes with fillings or frosting",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "S. aureus": "X"
+      }
+    },
+    {
+      "id": "FDA-1A-33-2",
+      "group": "1A",
+      "pdfPage": 33,
+      "categoryEn": "Croutons/Bread Crumbs",
+      "number": "5",
+      "subcategoryEn": "Other Bakery Products",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes unseasoned and seasoned products",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1A-33-3",
+      "group": "1A",
+      "pdfPage": 33,
+      "categoryEn": "Custard Pies",
+      "number": "6",
+      "subcategoryEn": "- Unbaked Bakery Items - Ready-To-Bake (RTB) Crust and Filling",
+      "storageEn": "Frozen",
+      "commentsEn": "Includes pies with egg- and milk-derived ingredients",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1A-33-4",
+      "group": "1A",
+      "pdfPage": 33,
+      "categoryEn": "Custard/Cream2/ Crème Pie/ Cheesecake",
+      "number": "7a",
+      "subcategoryEn": "- Fully-Baked/ Cooked - With or Without Pre-Cook Added Fillings - Without Post- Bake Added Frosting/Topping",
+      "storageEn": "Ambient, Refrigerated or Frozen",
+      "commentsEn": "Includes cheesecake and pies with egg- and milk-derived ingredients",
+      "marks": {
+        "Bacillus cereus": "X3",
+        "Clostridium botulinum": "X3",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1A-34-1",
+      "group": "1A",
+      "pdfPage": 34,
+      "categoryEn": "Custard/Cream2/ Crème Pie/ Cheesecake",
+      "number": "7b",
+      "subcategoryEn": "- Fully-Baked/ Cooked - With Post-Bake Added Frosting/ Topping",
+      "storageEn": "Ambient, Refrigerated or Frozen",
+      "commentsEn": "Includes cheesecake and pies with whipped cream topping",
+      "marks": {
+        "Bacillus cereus": "X3",
+        "Clostridium botulinum": "X3",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "S. aureus": "X"
+      }
+    },
+    {
+      "id": "FDA-1A-34-2",
+      "group": "1A",
+      "pdfPage": 34,
+      "categoryEn": "Dry Mixes",
+      "number": "8",
+      "subcategoryEn": "Other Bakery Products",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes mixes for breads, quick breads, pancakes, cookies, cakes, brownies, biscuits, breading, pie crust",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1A-34-3",
+      "group": "1A",
+      "pdfPage": 34,
+      "categoryEn": "Fruit Pies/Cobblers",
+      "number": "9a",
+      "subcategoryEn": "Unbaked Bakery Items",
+      "storageEn": "Frozen",
+      "commentsEn": "Includes all fruits and fruit mixtures",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1A-34-4",
+      "group": "1A",
+      "pdfPage": 34,
+      "categoryEn": "Fruit Pies/Cobblers",
+      "number": "9b",
+      "subcategoryEn": "- Fully-Baked - With or Without Pre-or Post- Bake Added Fillings, Frosting, and/or Topping",
+      "storageEn": "Ambient, Refrigerated, or Frozen",
+      "commentsEn": "Includes all fruits and fruit mixtures",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1A-34-5",
+      "group": "1A",
+      "pdfPage": 34,
+      "categoryEn": "Ice Cream Cones",
+      "number": "10",
+      "subcategoryEn": "Other Bakery Products",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes plain and sugar cones",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1A-35-1",
+      "group": "1A",
+      "pdfPage": 35,
+      "categoryEn": "Liquid Batter",
+      "number": "11",
+      "subcategoryEn": "Unbaked Bakery Items",
+      "storageEn": "Refrigerated",
+      "commentsEn": "Includes batters for pancakes, brownies, waffles, doughnut",
+      "marks": {
+        "Bacillus cereus": "X3",
+        "Clostridium botulinum": "X3",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "S. aureus": "X"
+      }
+    },
+    {
+      "id": "FDA-1A-35-2",
+      "group": "1A",
+      "pdfPage": 35,
+      "categoryEn": "Other Pastry Products",
+      "number": "12a",
+      "subcategoryEn": "- Fully-Baked - With or Without Pre-Bake Added Filling - Without Post- Bake Added Frosting/Topping",
+      "storageEn": "Refrigerated or Frozen",
+      "commentsEn": "Includes several breakfast items, such as French toast, pancakes, waffles",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1A-35-3",
+      "group": "1A",
+      "pdfPage": 35,
+      "categoryEn": "Other Pastry Products",
+      "number": "12b",
+      "subcategoryEn": "- Fully-Baked - With Post-Bake Added Filling, Frosting and/or Topping",
+      "storageEn": "Ambient, Refrigerated or Frozen",
+      "commentsEn": "Includes Danishes, éclairs, cream puffs, cannoli, doughnuts, toaster pastries, turnovers",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "S. aureus": "X"
+      }
+    },
+    {
+      "id": "FDA-1A-35-4",
+      "group": "1A",
+      "pdfPage": 35,
+      "categoryEn": "Tortillas, Soft Shell/Hard Shell",
+      "number": "13",
+      "subcategoryEn": "Other Bakery Products",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes tortillas made with corn, wheat, rice, quinoa",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1B-37-1",
+      "group": "1B",
+      "pdfPage": 37,
+      "categoryEn": "Non-dairy Cocoa/ Chocolate",
+      "number": "1a",
+      "subcategoryEn": "Ready-to-Drink",
+      "storageEn": "Refrigerated",
+      "commentsEn": "Includes plant- based chocolate/ cocoa-flavored drinks",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Clostridium botulinum": "X1",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1B-37-2",
+      "group": "1B",
+      "pdfPage": 37,
+      "categoryEn": "Non-dairy Cocoa/ Chocolate",
+      "number": "1b",
+      "subcategoryEn": "Powdered Beverages",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes plant- based chocolate/ cocoa-flavored products",
+      "marks": {
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1B-37-3",
+      "group": "1B",
+      "pdfPage": 37,
+      "categoryEn": "Coffee",
+      "number": "2a",
+      "subcategoryEn": "- Roasted Beans - Whole or Ground",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes flavored, non- flavored, and single serve",
+      "marks": {
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1B-37-4",
+      "group": "1B",
+      "pdfPage": 37,
+      "categoryEn": "Coffee",
+      "number": "2b",
+      "subcategoryEn": "- Ready-to-Drink - Unflavored and Flavored",
+      "storageEn": "Refrigerated",
+      "commentsEn": "Includes brewed coffee and espresso- style coffee",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Clostridium botulinum": "X1",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1B-37-5",
+      "group": "1B",
+      "pdfPage": 37,
+      "categoryEn": "Coffee",
+      "number": "2c",
+      "subcategoryEn": "- Powdered - Freeze Dried",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes instant coffees, cappuccino mix",
+      "marks": {
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1B-37-6",
+      "group": "1B",
+      "pdfPage": 37,
+      "categoryEn": "Coffee",
+      "number": "2d",
+      "subcategoryEn": "Concentrated Liquid Base Mixes",
+      "storageEn": "Refrigerated",
+      "commentsEn": "Includes plain and flavored",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Clostridium botulinum": "X1",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1B-38-1",
+      "group": "1B",
+      "pdfPage": 38,
+      "categoryEn": "Dairy-Based",
+      "number": "3",
+      "subcategoryEn": "Ready-to-Drink",
+      "storageEn": "Refrigerated",
+      "commentsEn": "Includes flavored and unflavored fluid milk from multiple species, yogurt drinks, kefir",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Clostridium botulinum": "X1",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1B-38-2",
+      "group": "1B",
+      "pdfPage": 38,
+      "categoryEn": "Non-Dairy2",
+      "number": "4a",
+      "subcategoryEn": "- Ready-to-Drink Milk Substitutes - Plain and Flavored",
+      "storageEn": "Refrigerated",
+      "commentsEn": "Includes plant- based beverages and non-dairy liquid creamer",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Clostridium botulinum": "X1",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1B-38-3",
+      "group": "1B",
+      "pdfPage": 38,
+      "categoryEn": "Non-Dairy",
+      "number": "4b",
+      "subcategoryEn": "Powdered Coffee Creamer",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes plain and flavored",
+      "marks": {
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1B-38-4",
+      "group": "1B",
+      "pdfPage": 38,
+      "categoryEn": "Juice-Based2",
+      "number": "5",
+      "subcategoryEn": "Ready-to-Drink (not 100% juice)",
+      "storageEn": "Ambient3 or Refrigerated",
+      "commentsEn": "All fruit drinks with some juice content",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Clostridium botulinum": "X1",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1B-38-5",
+      "group": "1B",
+      "pdfPage": 38,
+      "categoryEn": "Tea and Tea Substitutes",
+      "number": "6a",
+      "subcategoryEn": "Loose Leaf and Bagged",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes flavored and non-flavored teas and herbal teas",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1B-39-1",
+      "group": "1B",
+      "pdfPage": 39,
+      "categoryEn": "Tea and Tea Substitutes",
+      "number": "6b",
+      "subcategoryEn": "- Instant - Powdered",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes flavored and non-flavored teas and herbal teas",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1B-39-2",
+      "group": "1B",
+      "pdfPage": 39,
+      "categoryEn": "Tea and Tea Substitutes",
+      "number": "6c",
+      "subcategoryEn": "Ready-to-Drink",
+      "storageEn": "Ambient3 or Refrigerated",
+      "commentsEn": "Includes flavored and non-flavored teas and herbal teas",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1B-39-3",
+      "group": "1B",
+      "pdfPage": 39,
+      "categoryEn": "Tea and Tea Substitutes",
+      "number": "6d",
+      "subcategoryEn": "Concentrated Liquid Base Mixes",
+      "storageEn": "Ambient3 or Refrigerated",
+      "commentsEn": "Includes plain and flavored and herbal teas",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1B-39-4",
+      "group": "1B",
+      "pdfPage": 39,
+      "categoryEn": "Carbonated Beverages",
+      "number": "7",
+      "subcategoryEn": "- Ready-to-Drink - Carbonated",
+      "storageEn": "Ambient",
+      "commentsEn": "Bottled drinking water is subject to the processing and bottling requirements of 21 CFR part 129 and the microbiological criteria in 21 CFR 165.110(b)",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1B-40-1",
+      "group": "1B",
+      "pdfPage": 40,
+      "categoryEn": "Uncarbonated Beverages",
+      "number": "8",
+      "subcategoryEn": "- Ready-to-Drink - Uncarbonated Waters",
+      "storageEn": "Ambient",
+      "commentsEn": "Bottled drinking water is subject to the processing and bottling requirements of 21 CFR part 129 and the microbiological criteria in 21 CFR 165.110(b)",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1B-40-2",
+      "group": "1B",
+      "pdfPage": 40,
+      "categoryEn": "Sports and Energy Beverages",
+      "number": "9",
+      "subcategoryEn": "Ready-to-Drink",
+      "storageEn": "Ambient3 or Refrigerated",
+      "commentsEn": "All varieties",
+      "marks": {
+        "Salmonella spp.": "X3"
+      }
+    },
+    {
+      "id": "FDA-1B-40-3",
+      "group": "1B",
+      "pdfPage": 40,
+      "categoryEn": "Beverage Concentrates/ Base Mixes2",
+      "number": "10a",
+      "subcategoryEn": "Liquid",
+      "storageEn": "Ambient3 or Refrigerated",
+      "commentsEn": "Includes bases for carbonated beverages and syrups for flavored drinks",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1B-41-1",
+      "group": "1B",
+      "pdfPage": 41,
+      "categoryEn": "Beverage Concentrates/ Base Mixes",
+      "number": "10b",
+      "subcategoryEn": "Dry Powdered",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes powdered flavors",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1B-41-2",
+      "group": "1B",
+      "pdfPage": 41,
+      "categoryEn": "Adult Beverage Mixers2",
+      "number": "11",
+      "subcategoryEn": "Mixes intended for alcoholic beverages (liquid and powders)",
+      "storageEn": "Ambient3 or Refrigerated",
+      "commentsEn": "All varieties",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Clostridium botulinum": "X1",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1B-41-3",
+      "group": "1B",
+      "pdfPage": 41,
+      "categoryEn": "Ground Coffee Substitutes",
+      "number": "12",
+      "subcategoryEn": "Dry Powdered",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes chicory root powder, roasted grains",
+      "marks": {
+        "Pathogenic E. coli": "X4",
+        "Salmonella spp.": "X4"
+      }
+    },
+    {
+      "id": "FDA-1C-42-1",
+      "group": "1C",
+      "pdfPage": 42,
+      "categoryEn": "Emulsifiers",
+      "number": "1",
+      "subcategoryEn": "Emulsifiers",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes substances such as lecithin (from soy, safflower, or corn oil or from egg) mono- and diglycerides, polysorbates, sorbitan monostearate",
+      "marks": {
+        "Salmonella spp.": "X3"
+      }
+    },
+    {
+      "id": "FDA-1C-42-2",
+      "group": "1C",
+      "pdfPage": 42,
+      "categoryEn": "Stabilizers and Thickeners",
+      "number": "2a",
+      "subcategoryEn": "Firming Agents",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes substances such as calcium chloride, calcium lactate",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1C-42-3",
+      "group": "1C",
+      "pdfPage": 42,
+      "categoryEn": "Stabilizers and Thickeners",
+      "number": "2b",
+      "subcategoryEn": "Humectants",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes substances such as glycerin, sorbitol",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1C-42-4",
+      "group": "1C",
+      "pdfPage": 42,
+      "categoryEn": "Stabilizers and Thickeners",
+      "number": "2c",
+      "subcategoryEn": "Leavening Agents",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes substances such as baking soda, monocalcium phosphate, calcium carbonate, dried yeast",
+      "marks": {
+        "Salmonella spp.": "X3"
+      }
+    },
+    {
+      "id": "FDA-1C-43-1",
+      "group": "1C",
+      "pdfPage": 43,
+      "categoryEn": "Stabilizers and Thickeners",
+      "number": "2d",
+      "subcategoryEn": "Stabilizers, Thickeners, Binders, Texturizers",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes substances such as gelatin, pectin, carrageenan, modified starches, acacia gum, guar gum, xanthan gum",
+      "marks": {
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1C-43-2",
+      "group": "1C",
+      "pdfPage": 43,
+      "categoryEn": "Stabilizers and Thickeners",
+      "number": "2e",
+      "subcategoryEn": "Dough Strengtheners and Conditioner",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes substances such as ammonium sulfate, azodicarbonamide, and l-cysteine",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1C-43-3",
+      "group": "1C",
+      "pdfPage": 43,
+      "categoryEn": "Stabilizers and Thickeners",
+      "number": "2f",
+      "subcategoryEn": "Anti-caking Agents",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes substances such as calcium silicate, iron ammonium citrate, silicon dioxide",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1C-43-4",
+      "group": "1C",
+      "pdfPage": 43,
+      "categoryEn": "Enzymes",
+      "number": "3",
+      "subcategoryEn": "Bakery, Proteolytic, Starch/Sugar Liquefication, Cheese- making",
+      "storageEn": "Refrigerated",
+      "commentsEn": "Includes substances such as amylases, chymosin, lactase, lipase, papain, proteases, xylanase",
+      "marks": {
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1C-44-1",
+      "group": "1C",
+      "pdfPage": 44,
+      "categoryEn": "Colors",
+      "number": "4a",
+      "subcategoryEn": "Certified Colors",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes FD&C colors listed in 21 CFR part 74, subpart A",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1C-44-2",
+      "group": "1C",
+      "pdfPage": 44,
+      "categoryEn": "Colors",
+      "number": "4b",
+      "subcategoryEn": "Colors Exempt from Certification",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes colors listed in 21 CFR part 73, subpart A",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1C-44-3",
+      "group": "1C",
+      "pdfPage": 44,
+      "categoryEn": "Flavors",
+      "number": "5a",
+      "subcategoryEn": "Liquid: Oil- Based1, 2",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes a variety of oil-based flavor extracts from plants",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1C-44-4",
+      "group": "1C",
+      "pdfPage": 44,
+      "categoryEn": "Flavors",
+      "number": "5b",
+      "subcategoryEn": "Liquid: Aqueous",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes a variety of non-oil-based flavor extracts from plants",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1C-44-5",
+      "group": "1C",
+      "pdfPage": 44,
+      "categoryEn": "Flavors",
+      "number": "5c",
+      "subcategoryEn": "Powdered: Natural Flavor",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes a variety of powdered flavor extracts from plants",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1C-44-6",
+      "group": "1C",
+      "pdfPage": 44,
+      "categoryEn": "Flavors",
+      "number": "5d",
+      "subcategoryEn": "Artificial: Synthetic Flavor",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes a variety of synthetic flavors",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1C-45-1",
+      "group": "1C",
+      "pdfPage": 45,
+      "categoryEn": "Flavors",
+      "number": "5e",
+      "subcategoryEn": "Other: Flavor Enhancer",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes substances such as monosodium glutamate, autolyzed yeast extract, hydrolyzed vegetable proteins, disodium guanylate, inosinate",
+      "marks": {
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1C-45-2",
+      "group": "1C",
+      "pdfPage": 45,
+      "categoryEn": "Flavors",
+      "number": "5f",
+      "subcategoryEn": "Flavor Paste",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes a variety of plant-based flavor pastes",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1C-45-3",
+      "group": "1C",
+      "pdfPage": 45,
+      "categoryEn": "Other Chemical Ingredients",
+      "number": "6a",
+      "subcategoryEn": "Processing Chemicals",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes substances such as potassium hydroxide, potassium bicarbonate, sodium chloride, hydrochloric acid, sodium hydroxide, calcium carbonate, calcium lactate, mineral oil",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1C-45-4",
+      "group": "1C",
+      "pdfPage": 45,
+      "categoryEn": "Other Chemical Ingredients",
+      "number": "6b",
+      "subcategoryEn": "Organic Acids",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes substances such as acetic acid, citric acid, lactic acid, fumaric acid",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1C-46-1",
+      "group": "1C",
+      "pdfPage": 46,
+      "categoryEn": "Other Chemical Ingredients",
+      "number": "6c",
+      "subcategoryEn": "Antioxidants",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes substances such as butylated hydroxy toluene (BHT), d-alpha- tocopherol acetate (TOCO)",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1C-46-2",
+      "group": "1C",
+      "pdfPage": 46,
+      "categoryEn": "Other Chemical Ingredients",
+      "number": "6d",
+      "subcategoryEn": "Antimicrobials and Preservatives",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes substances such as nisin, potassium sorbate",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1C-46-3",
+      "group": "1C",
+      "pdfPage": 46,
+      "categoryEn": "Other Chemical Ingredients",
+      "number": "6e",
+      "subcategoryEn": "Processing Aid Gases",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes gases such as nitrogen, carbon dioxide",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1C-46-4",
+      "group": "1C",
+      "pdfPage": 46,
+      "categoryEn": "Other Chemical Ingredients",
+      "number": "6f",
+      "subcategoryEn": "Soluble Fiber",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes substances such as inulin, fructan",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1C-47-1",
+      "group": "1C",
+      "pdfPage": 47,
+      "categoryEn": "Nutrients",
+      "number": "7",
+      "subcategoryEn": "Vitamins, Minerals, and Vitamin/Mineral Premixes",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes substances such as thiamine hydrochloride, riboflavin, niacin, niacinamide, folate or folic acid, beta carotene, potassium iodide, iron or ferrous sulfate, alpha tocopherols, ascorbic acid, Vitamin D, magnesium sulfate",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1D-48-1",
+      "group": "1D",
+      "pdfPage": 48,
+      "categoryEn": "Chocolate Industrial Products",
+      "number": "1a",
+      "subcategoryEn": "Raw Cocoa Beans",
+      "storageEn": "Ambient",
+      "commentsEn": "Cocoa Beans",
+      "marks": {
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1D-48-2",
+      "group": "1D",
+      "pdfPage": 48,
+      "categoryEn": "Chocolate Industrial Products",
+      "number": "1b",
+      "subcategoryEn": "Roasted Cocoa Beans and Nibs",
+      "storageEn": "Ambient",
+      "commentsEn": "Beans and Nibs",
+      "marks": {
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1D-48-3",
+      "group": "1D",
+      "pdfPage": 48,
+      "categoryEn": "Chocolate Industrial Products",
+      "number": "1c",
+      "subcategoryEn": "Chocolate/Cocoa Products for Baking",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes chocolate products with varying sweetness and includes bulk solid (blocks), bulk molded (chips), bulk powder, and bulk liquid",
+      "marks": {
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1D-48-4",
+      "group": "1D",
+      "pdfPage": 48,
+      "categoryEn": "Confectionary Industrial Products",
+      "number": "2a",
+      "subcategoryEn": "Other Products for Baking",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes bulk molded (e.g., peanut butter chips, caramel chip) and bulk liquid",
+      "marks": {
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1D-48-5",
+      "group": "1D",
+      "pdfPage": 48,
+      "categoryEn": "Confectionary Industrial Products",
+      "number": "2b",
+      "subcategoryEn": "Chocolate Coating for Enrobing",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes bulk solid and bulk liquid products",
+      "marks": {
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1D-48-6",
+      "group": "1D",
+      "pdfPage": 48,
+      "categoryEn": "Chocolate and Confectionery Products",
+      "number": "3a",
+      "subcategoryEn": "Chocolate Confections",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes bars, chips, morsels, fudge, bonbons",
+      "marks": {
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1D-49-1",
+      "group": "1D",
+      "pdfPage": 49,
+      "categoryEn": "Chocolate and Confectionery Products",
+      "number": "3b",
+      "subcategoryEn": "Chocolate Confections - With Inclusions1",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes chocolate covered nuts/ fruit/ caramel/ mints, biscuits, nougats; chocolate candy bar with nuts or fruit; chocolate with crisped rice; fudge with nuts",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1D-49-2",
+      "group": "1D",
+      "pdfPage": 49,
+      "categoryEn": "Confectionery Products",
+      "number": "3c",
+      "subcategoryEn": "Sugar Confections2",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes caramels, gummy gel candies, fruit chews, licorice, marshmallows, soft jellied candy, gel cups candy, maple creams, fondant, pastilles, rock candy, hard candy",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1D-49-3",
+      "group": "1D",
+      "pdfPage": 49,
+      "categoryEn": "Confectionery Products",
+      "number": "3d",
+      "subcategoryEn": "Sugar Confections with inclusions1",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes nut brittles (peanut brittle, almond brittle), nut clusters, candy with fruit pieces",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1D-49-4",
+      "group": "1D",
+      "pdfPage": 49,
+      "categoryEn": "Confectionery Products",
+      "number": "3e",
+      "subcategoryEn": "Sugar Confections Specialties",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes candy coated popcorn, cereal confection, marzipan, coconut roll, peanut butter fudge, cotton candy2, pastes",
+      "marks": {
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1D-50-1",
+      "group": "1D",
+      "pdfPage": 50,
+      "categoryEn": "Toppings/ Frosting",
+      "number": "4",
+      "subcategoryEn": "Toppings and Frosting (Non- Fruit/Nut)",
+      "storageEn": "Ambient",
+      "commentsEn": "All flavors and varieties",
+      "marks": {
+        "Salmonella spp.": "X3"
+      }
+    },
+    {
+      "id": "FDA-1E-51-1",
+      "group": "1E",
+      "pdfPage": 51,
+      "categoryEn": "Raw1 Milk",
+      "number": "1",
+      "subcategoryEn": "Liquid Milk for Processing",
+      "storageEn": "Refrigerated",
+      "commentsEn": "Raw fluid milk",
+      "marks": {
+        "Bacillus cereus": "X2",
+        "Clostridium botulinum": "X2",
+        "Brucella spp.": "X",
+        "Campylobacter spp.": "X",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "S. aureus": "X"
+      }
+    },
+    {
+      "id": "FDA-1E-51-2",
+      "group": "1E",
+      "pdfPage": 51,
+      "categoryEn": "Milk and Butter",
+      "number": "2a",
+      "subcategoryEn": "Liquid Milk products",
+      "storageEn": "Ambient3 or Refrigerated",
+      "commentsEn": "Includes flavored and unflavored fluid milk from multiple species (cow, goat, sheep), ultra-pasteurized milks, milk-based creamer",
+      "marks": {
+        "Bacillus cereus": "X2",
+        "Clostridium botulinum": "X2",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1E-51-3",
+      "group": "1E",
+      "pdfPage": 51,
+      "categoryEn": "Milk and Butter",
+      "number": "2b",
+      "subcategoryEn": "Cream products",
+      "storageEn": "Refrigerated",
+      "commentsEn": "Includes heavy, light, whipping creams and half-and-half",
+      "marks": {
+        "Bacillus cereus": "X2",
+        "Clostridium botulinum": "X2",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1E-51-4",
+      "group": "1E",
+      "pdfPage": 51,
+      "categoryEn": "Milk and Butter",
+      "number": "2c",
+      "subcategoryEn": "Butter products",
+      "storageEn": "Refrigerated",
+      "commentsEn": "Includes butter spreads and blends",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "S. aureus": "X"
+      }
+    },
+    {
+      "id": "FDA-1E-51-5",
+      "group": "1E",
+      "pdfPage": 51,
+      "categoryEn": "Milk and Butter",
+      "number": "2d",
+      "subcategoryEn": "Cultured milk products",
+      "storageEn": "Refrigerated",
+      "commentsEn": "Includes buttermilk, sour cream, yogurt, yogurt drinks, kefir",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1E-51-6",
+      "group": "1E",
+      "pdfPage": 51,
+      "categoryEn": "Milk and Butter",
+      "number": "2e",
+      "subcategoryEn": "Dry milk products4",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes dried products extracted from milk, such as whey powder and dried milk products used in dried dips",
+      "marks": {
+        "Bacillus cereus": "X5",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1E-52-1",
+      "group": "1E",
+      "pdfPage": 52,
+      "categoryEn": "Milk-Based Products",
+      "number": "3a",
+      "subcategoryEn": "Ice cream, regular and low fat (with and without inclusions)6",
+      "storageEn": "Frozen",
+      "commentsEn": "All flavors",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1E-52-2",
+      "group": "1E",
+      "pdfPage": 52,
+      "categoryEn": "Milk-Based Products",
+      "number": "3b",
+      "subcategoryEn": "Sherbets",
+      "storageEn": "Frozen",
+      "commentsEn": "All flavors",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1E-52-3",
+      "group": "1E",
+      "pdfPage": 52,
+      "categoryEn": "Milk-Based Products",
+      "number": "3c",
+      "subcategoryEn": "Frozen Novelty Items",
+      "storageEn": "Frozen",
+      "commentsEn": "Includes ice cream cakes/bars/ sandwiches, frozen yogurt",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1E-52-4",
+      "group": "1E",
+      "pdfPage": 52,
+      "categoryEn": "Cheese and Cheese Products – Whole",
+      "number": "4a",
+      "subcategoryEn": "Extra Hard Cheese (low pH, low water activity)",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes Parmesan, Asiago, Romano, Sbrinz",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "S. aureus": "X"
+      }
+    },
+    {
+      "id": "FDA-1E-52-5",
+      "group": "1E",
+      "pdfPage": 52,
+      "categoryEn": "Cheese and Cheese Products – Whole",
+      "number": "4b",
+      "subcategoryEn": "Hard Cheese",
+      "storageEn": "Refrigerated",
+      "commentsEn": "Includes Cheddar, Colby, Swiss, Gruyere",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "S. aureus": "X"
+      }
+    },
+    {
+      "id": "FDA-1E-52-6",
+      "group": "1E",
+      "pdfPage": 52,
+      "categoryEn": "Cheese and Cheese Products – Whole",
+      "number": "4c",
+      "subcategoryEn": "Semi-soft Cheese",
+      "storageEn": "Refrigerated",
+      "commentsEn": "Includes Monterey, Provolone, Oaxaca, Monterey Jack, Edam, Havarti, Paneer, Raclette",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "S. aureus": "X"
+      }
+    },
+    {
+      "id": "FDA-1E-53-1",
+      "group": "1E",
+      "pdfPage": 53,
+      "categoryEn": "Cheese and Cheese Products – Whole",
+      "number": "4d",
+      "subcategoryEn": "Soft, Ripened Cheese",
+      "storageEn": "Refrigerated",
+      "commentsEn": "Includes Brie, Camembert, Taleggio",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "S. aureus": "X"
+      }
+    },
+    {
+      "id": "FDA-1E-53-2",
+      "group": "1E",
+      "pdfPage": 53,
+      "categoryEn": "Cheese and Cheese Products – Whole",
+      "number": "4e",
+      "subcategoryEn": "Soft, Unripen Cheese/ Fresh Cheese",
+      "storageEn": "Refrigerated",
+      "commentsEn": "Includes Cottage Cheese, Cream Cheese, Ricotta, Queso Fresco, Cheese Curd, Mozzarella",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "S. aureus": "X"
+      }
+    },
+    {
+      "id": "FDA-1E-53-3",
+      "group": "1E",
+      "pdfPage": 53,
+      "categoryEn": "Cheese and Cheese Products - Sliced, Shredded, or Grated",
+      "number": "5a",
+      "subcategoryEn": "Hard and Extra Hard Cheese",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes Parmesan, Asiago, Romano, Cheddar",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "S. aureus": "X"
+      }
+    },
+    {
+      "id": "FDA-1E-53-4",
+      "group": "1E",
+      "pdfPage": 53,
+      "categoryEn": "Cheese and Cheese Products - Sliced, Shredded, or Grated",
+      "number": "5b",
+      "subcategoryEn": "Semi-soft Cheese",
+      "storageEn": "Refrigerated",
+      "commentsEn": "Includes Monterey, Provolone, Oaxaca, Monterey Jack",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "S. aureus": "X"
+      }
+    },
+    {
+      "id": "FDA-1E-53-5",
+      "group": "1E",
+      "pdfPage": 53,
+      "categoryEn": "Cheese and Cheese Products - Sliced, Shredded, or Grated",
+      "number": "5c",
+      "subcategoryEn": "Pasteurized Process Cheese",
+      "storageEn": "Ambient7 or Refrigerated",
+      "commentsEn": "Includes Process American Cheese",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1F-55-1",
+      "group": "1F",
+      "pdfPage": 55,
+      "categoryEn": "Condiments",
+      "number": "1a",
+      "subcategoryEn": "Mayonnaise",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes regular and “lite” products and flavored products",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1F-55-2",
+      "group": "1F",
+      "pdfPage": 55,
+      "categoryEn": "Condiments",
+      "number": "1b",
+      "subcategoryEn": "Mustard",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes all varieties",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1F-55-3",
+      "group": "1F",
+      "pdfPage": 55,
+      "categoryEn": "Condiments",
+      "number": "1c",
+      "subcategoryEn": "Ketchup",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes all varieties",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1F-55-4",
+      "group": "1F",
+      "pdfPage": 55,
+      "categoryEn": "Condiments",
+      "number": "1d",
+      "subcategoryEn": "Vinegar",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes all varieties",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1F-55-5",
+      "group": "1F",
+      "pdfPage": 55,
+      "categoryEn": "Condiments",
+      "number": "1e",
+      "subcategoryEn": "Other Condiments",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes soy sauce, Worcestershire sauce, prepared horseradish, steak sauce, Tabasco sauce",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1F-55-6",
+      "group": "1F",
+      "pdfPage": 55,
+      "categoryEn": "Salad Dressings",
+      "number": "2a",
+      "subcategoryEn": "Dressings, salad (prepared)",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes all varieties",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1F-55-7",
+      "group": "1F",
+      "pdfPage": 55,
+      "categoryEn": "Salad Dressings",
+      "number": "2b",
+      "subcategoryEn": "Dry mixes",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes all varieties",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1F-56-1",
+      "group": "1F",
+      "pdfPage": 56,
+      "categoryEn": "Dips",
+      "number": "3a",
+      "subcategoryEn": "Dips and spreads",
+      "storageEn": "Ambient1 or Refrigerated",
+      "commentsEn": "Includes dips and spreads such as guacamole, salsa, dairy-based dips, bean dips, sesame- based dips (e.g., hummus, tahini, vegetable dips, taco Dip, 7-layer dip",
+      "marks": {
+        "Bacillus cereus": "X",
+        "Clostridium botulinum": "X",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "S. aureus": "X"
+      }
+    },
+    {
+      "id": "FDA-1F-56-2",
+      "group": "1F",
+      "pdfPage": 56,
+      "categoryEn": "Dips",
+      "number": "3b",
+      "subcategoryEn": "Dips and spreads, dry",
+      "storageEn": "Ambient",
+      "commentsEn": "Dry dips, dry dairy- based dips (e.g., vegetable dip seasoning, toasted onion dip mix)",
+      "marks": {
+        "Bacillus cereus": "X2",
+        "Clostridium botulinum": "X2",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "S. aureus": "X"
+      }
+    },
+    {
+      "id": "FDA-1G-57-1",
+      "group": "1G",
+      "pdfPage": 57,
+      "categoryEn": "Shell Eggs",
+      "number": "1",
+      "subcategoryEn": "Shell Eggs",
+      "storageEn": "Refrigerated",
+      "commentsEn": "Includes raw and pasteurized in- shell",
+      "marks": {
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1G-57-2",
+      "group": "1G",
+      "pdfPage": 57,
+      "categoryEn": "Further Processed Egg Products",
+      "number": "2a",
+      "subcategoryEn": "Eggs Hard Cooked",
+      "storageEn": "Refrigerated",
+      "commentsEn": "Includes eggs in shell or shelled",
+      "marks": {
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1G-57-3",
+      "group": "1G",
+      "pdfPage": 57,
+      "categoryEn": "Further Processed Egg Products",
+      "number": "2b",
+      "subcategoryEn": "Cooked Egg Products",
+      "storageEn": "Refrigerated or Frozen",
+      "commentsEn": "Includes cooked products such as omelets, egg patties, scrambled eggs",
+      "marks": {
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1G-57-4",
+      "group": "1G",
+      "pdfPage": 57,
+      "categoryEn": "Further Processed Egg Products",
+      "number": "3",
+      "subcategoryEn": "Egg-based products and egg substitutes (not fully cooked)1",
+      "storageEn": "Refrigerated or Frozen",
+      "commentsEn": "For use as an ingredient",
+      "marks": {
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1H-58-1",
+      "group": "1H",
+      "pdfPage": 58,
+      "categoryEn": "Fruits",
+      "number": "1",
+      "subcategoryEn": "Whole RAC",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "All whole RAC fruits",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "Parasites": "X1",
+        "Viruses": "X2"
+      }
+    },
+    {
+      "id": "FDA-1H-58-2",
+      "group": "1H",
+      "pdfPage": 58,
+      "categoryEn": "Processed Fruits",
+      "number": "2a",
+      "subcategoryEn": "Fresh-cut",
+      "storageEn": "Refrigerated",
+      "commentsEn": "All fresh-cut fruit, including individual fruit and mixed fruit",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "Parasites": "X1",
+        "Viruses": "X2"
+      }
+    },
+    {
+      "id": "FDA-1H-58-3",
+      "group": "1H",
+      "pdfPage": 58,
+      "categoryEn": "Processed Fruits",
+      "number": "2b",
+      "subcategoryEn": "Whole or Cut",
+      "storageEn": "Frozen",
+      "commentsEn": "All frozen fruit",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "Parasites": "X1",
+        "Viruses": "X2"
+      }
+    },
+    {
+      "id": "FDA-1H-58-4",
+      "group": "1H",
+      "pdfPage": 58,
+      "categoryEn": "Processed Fruits",
+      "number": "2c",
+      "subcategoryEn": "Heat Treated Fruit Products",
+      "storageEn": "Ambient3,4 or Refrigerated",
+      "commentsEn": "Includes individual and mixed fruit (e.g., fruit and mixed fruit in juice or syrup)",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1H-58-5",
+      "group": "1H",
+      "pdfPage": 58,
+      "categoryEn": "Processed Fruits",
+      "number": "2d",
+      "subcategoryEn": "Dried/ Dehydrated Fruit Products",
+      "storageEn": "Ambient",
+      "commentsEn": "All dried/ dehydrated fruits",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1H-58-6",
+      "group": "1H",
+      "pdfPage": 58,
+      "categoryEn": "Processed Fruits",
+      "number": "2e",
+      "subcategoryEn": "Jams, Jellies, Chutneys4",
+      "storageEn": "Ambient",
+      "commentsEn": "All varieties",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1H-59-1",
+      "group": "1H",
+      "pdfPage": 59,
+      "categoryEn": "Processed Fruits",
+      "number": "2f",
+      "subcategoryEn": "Coated Fruits5",
+      "storageEn": "Refrigerated",
+      "commentsEn": "All coated fruits (e.g., caramel apples with inserted stick, chocolate covered strawberries)",
+      "marks": {
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1H-59-2",
+      "group": "1H",
+      "pdfPage": 59,
+      "categoryEn": "Vegetables",
+      "number": "3",
+      "subcategoryEn": "Whole RAC",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "All whole RAC vegetables",
+      "marks": {
+        "Bacillus cereus": "X6",
+        "Clostridium botulinum": "X",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "Parasites": "X7"
+      }
+    },
+    {
+      "id": "FDA-1H-59-3",
+      "group": "1H",
+      "pdfPage": 59,
+      "categoryEn": "Processed Vegetables",
+      "number": "4a",
+      "subcategoryEn": "Fresh-cut",
+      "storageEn": "Refrigerated",
+      "commentsEn": "All fresh-cut vegetables",
+      "marks": {
+        "Bacillus cereus": "X6",
+        "Clostridium botulinum": "X",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1H-59-4",
+      "group": "1H",
+      "pdfPage": 59,
+      "categoryEn": "Processed Vegetables",
+      "number": "4b",
+      "subcategoryEn": "Whole or Cut",
+      "storageEn": "Frozen",
+      "commentsEn": "All frozen vegetables",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1H-59-5",
+      "group": "1H",
+      "pdfPage": 59,
+      "categoryEn": "Processed Vegetables",
+      "number": "4c",
+      "subcategoryEn": "Whole or cut, Heat treated",
+      "storageEn": "Refrigerated",
+      "commentsEn": "All heat-treated, refrigerated vegetables, such as mashed potatoes and roasted vegetables",
+      "marks": {
+        "Bacillus cereus": "X",
+        "Clostridium botulinum": "X",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1H-59-6",
+      "group": "1H",
+      "pdfPage": 59,
+      "categoryEn": "Processed Vegetables",
+      "number": "4d",
+      "subcategoryEn": "Acidified Products",
+      "storageEn": "Ambient",
+      "commentsEn": "All ambient acidified vegetables and vegetable mixtures (such as in salsas)",
+      "marks": {
+        "Bacillus cereus": "X",
+        "Clostridium botulinum": "X",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1H-60-1",
+      "group": "1H",
+      "pdfPage": 60,
+      "categoryEn": "Processed Vegetables",
+      "number": "4e",
+      "subcategoryEn": "Dried/ Dehydrated Products",
+      "storageEn": "Ambient",
+      "commentsEn": "All dried/ dehydrated vegetables",
+      "marks": {
+        "Bacillus cereus": "X8",
+        "Clostridium botulinum": "X8",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1H-60-2",
+      "group": "1H",
+      "pdfPage": 60,
+      "categoryEn": "Processed Vegetables",
+      "number": "4f",
+      "subcategoryEn": "Fermented Products",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes sauerkraut, pickles, kimchi",
+      "marks": {
+        "Bacillus cereus": "X",
+        "Clostridium botulinum": "X",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1H-60-3",
+      "group": "1H",
+      "pdfPage": 60,
+      "categoryEn": "Processed Fruits or Vegetables",
+      "number": "5",
+      "subcategoryEn": "Acid Pureed Products",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes applesauce, apple butter, tomato paste",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1I-62-1",
+      "group": "1I",
+      "pdfPage": 62,
+      "categoryEn": "Raw Game Meat",
+      "number": "1a",
+      "subcategoryEn": "Intact (Not Ground) Game Meat",
+      "storageEn": "Refrigerated or Frozen",
+      "commentsEn": "Intact meat from all game species (e.g., bison, deer, elk, rabbit, and birds (such as pheasant, grouse, quail))",
+      "marks": {
+        "C. perfringens": "X",
+        "Campylobacter spp.": "X",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "Parasites": "X2"
+      }
+    },
+    {
+      "id": "FDA-1I-62-2",
+      "group": "1I",
+      "pdfPage": 62,
+      "categoryEn": "Raw Game Meat",
+      "number": "1b",
+      "subcategoryEn": "Ground Game Meat",
+      "storageEn": "Refrigerated or Frozen",
+      "commentsEn": "Ground meat from all game species",
+      "marks": {
+        "C. perfringens": "X",
+        "Campylobacter spp.": "X",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X",
+        "Parasites": "X2"
+      }
+    },
+    {
+      "id": "FDA-1I-62-3",
+      "group": "1I",
+      "pdfPage": 62,
+      "categoryEn": "Game Meat Products",
+      "number": "2a",
+      "subcategoryEn": "Processed Game Meat Products",
+      "storageEn": "Ambient",
+      "commentsEn": "Processed products such as jerky",
+      "marks": {
+        "C. perfringens": "X",
+        "Campylobacter spp.": "X",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1I-62-4",
+      "group": "1I",
+      "pdfPage": 62,
+      "categoryEn": "Game Meat Products",
+      "number": "2b",
+      "subcategoryEn": "Processed Game Meat Products",
+      "storageEn": "Refrigerated",
+      "commentsEn": "Processed products such as sausages, patties, frankfurters, salami",
+      "marks": {
+        "C. perfringens": "X",
+        "Campylobacter spp.": "X",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1I-63-1",
+      "group": "1I",
+      "pdfPage": 63,
+      "categoryEn": "Game Meat Products",
+      "number": "2c",
+      "subcategoryEn": "Processed Game Meat Products",
+      "storageEn": "Frozen",
+      "commentsEn": "Processed products such as sausages, patties, frankfurters, salami",
+      "marks": {
+        "C. perfringens": "X",
+        "Campylobacter spp.": "X",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1J-64-1",
+      "group": "1J",
+      "pdfPage": 64,
+      "categoryEn": "Grains",
+      "number": "1",
+      "subcategoryEn": "Whole, grains",
+      "storageEn": "Ambient",
+      "commentsEn": "All whole grains",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Clostridium botulinum": "X1",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1J-64-2",
+      "group": "1J",
+      "pdfPage": 64,
+      "categoryEn": "Grains, Milled Products",
+      "number": "2a",
+      "subcategoryEn": "Flours (other than rice flour, corn flour, and root flour)",
+      "storageEn": "Ambient",
+      "commentsEn": "All flours from grains (except as noted in the subcategory); includes gluten",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Clostridium botulinum": "X1",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1J-64-3",
+      "group": "1J",
+      "pdfPage": 64,
+      "categoryEn": "Grains, Milled Products",
+      "number": "2b",
+      "subcategoryEn": "Rice and rice products",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes all varieties of rice and rice-based noodles",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "C. perfringens": "X1",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1J-64-4",
+      "group": "1J",
+      "pdfPage": 64,
+      "categoryEn": "Grains, Milled Products",
+      "number": "2c",
+      "subcategoryEn": "Malt",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes all malted grain products",
+      "marks": {
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1J-64-5",
+      "group": "1J",
+      "pdfPage": 64,
+      "categoryEn": "Grains, Milled Products",
+      "number": "2d",
+      "subcategoryEn": "Corn",
+      "storageEn": "Ambient",
+      "commentsEn": "Cornmeal, corn flour",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1J-64-6",
+      "group": "1J",
+      "pdfPage": 64,
+      "categoryEn": "Grain-based Cereal Products",
+      "number": "3a",
+      "subcategoryEn": "Cereal Product: Ready-to-Eat",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes cereal products with and without inclusions2",
+      "marks": {
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1J-64-7",
+      "group": "1J",
+      "pdfPage": 64,
+      "categoryEn": "Grain-based Cereal Products",
+      "number": "3b",
+      "subcategoryEn": "Breakfast food, dried",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes products such as oatmeal, farina, oat bran, cream of wheat, grits",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1J-64-8",
+      "group": "1J",
+      "pdfPage": 64,
+      "categoryEn": "Grain-based Pasta Products",
+      "number": "4a",
+      "subcategoryEn": "Unfilled Pasta",
+      "storageEn": "Refrigerated or Frozen",
+      "commentsEn": "All varieties",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Clostridium botulinum": "X1",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1J-65-1",
+      "group": "1J",
+      "pdfPage": 65,
+      "categoryEn": "Grain-based Pasta Products",
+      "number": "4b",
+      "subcategoryEn": "Filled Par- boiled Pasta",
+      "storageEn": "Refrigerated or Frozen",
+      "commentsEn": "All varieties",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Clostridium botulinum": "X1",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1J-65-2",
+      "group": "1J",
+      "pdfPage": 65,
+      "categoryEn": "Grain-based Pasta Products",
+      "number": "4c",
+      "subcategoryEn": "Dried Pasta",
+      "storageEn": "Ambient",
+      "commentsEn": "All varieties",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Clostridium botulinum": "X1",
+        "C. perfringens": "X1",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1J-65-3",
+      "group": "1J",
+      "pdfPage": 65,
+      "categoryEn": "Other Milled Products",
+      "number": "5a",
+      "subcategoryEn": "Root flours",
+      "storageEn": "Ambient",
+      "commentsEn": "All root flours (e.g., from potatoes, cassava)",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1J-65-4",
+      "group": "1J",
+      "pdfPage": 65,
+      "categoryEn": "Other Milled Products",
+      "number": "5b",
+      "subcategoryEn": "Starch products",
+      "storageEn": "Ambient",
+      "commentsEn": "Cornstarch, Potato Starch, Wheat Starch",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1J-65-5",
+      "group": "1J",
+      "pdfPage": 65,
+      "categoryEn": "Pulses3",
+      "number": "6a",
+      "subcategoryEn": "Whole, dried",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes all pulses",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Clostridium botulinum": "X1",
+        "C. perfringens": "X1",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1J-65-6",
+      "group": "1J",
+      "pdfPage": 65,
+      "categoryEn": "Pulses3",
+      "number": "6b",
+      "subcategoryEn": "Cooked pulses",
+      "storageEn": "Ambient,4 Refrigerated or Frozen",
+      "commentsEn": "Includes bean paste",
+      "marks": {
+        "Bacillus cereus": "X",
+        "Clostridium botulinum": "X",
+        "C. perfringens": "X",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1K-66-1",
+      "group": "1K",
+      "pdfPage": 66,
+      "categoryEn": "Nuts",
+      "number": "1a",
+      "subcategoryEn": "Peanuts, Raw",
+      "storageEn": "Ambient",
+      "commentsEn": "Peanuts",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1K-66-2",
+      "group": "1K",
+      "pdfPage": 66,
+      "categoryEn": "Nuts",
+      "number": "1b",
+      "subcategoryEn": "Peanuts Roasted or Boiled",
+      "storageEn": "Ambient",
+      "commentsEn": "Peanuts",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1K-66-3",
+      "group": "1K",
+      "pdfPage": 66,
+      "categoryEn": "Nuts",
+      "number": "1c",
+      "subcategoryEn": "Tree Nuts, Raw",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes all tree nuts",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1K-66-4",
+      "group": "1K",
+      "pdfPage": 66,
+      "categoryEn": "Nuts",
+      "number": "1d",
+      "subcategoryEn": "Tree Nuts, Roasted",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes all tree nuts",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1K-66-5",
+      "group": "1K",
+      "pdfPage": 66,
+      "categoryEn": "Nuts",
+      "number": "1e",
+      "subcategoryEn": "Nut Butters",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes product from peanuts and tree nuts",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1K-66-6",
+      "group": "1K",
+      "pdfPage": 66,
+      "categoryEn": "Edible Seeds",
+      "number": "2a",
+      "subcategoryEn": "Raw",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes edible seeds from flax, melon, pumpkin, sesame, sunflower",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1K-66-7",
+      "group": "1K",
+      "pdfPage": 66,
+      "categoryEn": "Edible Seeds",
+      "number": "2b",
+      "subcategoryEn": "Roasted",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes edible seeds from flax, melon, pumpkin, sesame, sunflower",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1K-66-8",
+      "group": "1K",
+      "pdfPage": 66,
+      "categoryEn": "Other Nut and Seed Products",
+      "number": "3a",
+      "subcategoryEn": "Nut and Seed Pastes",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes pastes from peanuts, tree nuts, and seeds, seeds",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1K-66-9",
+      "group": "1K",
+      "pdfPage": 66,
+      "categoryEn": "Other Nut and Seed Products",
+      "number": "3b",
+      "subcategoryEn": "Nut and Seed Flours",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes flour from peanuts, tree nuts, and seeds",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1K-67-1",
+      "group": "1K",
+      "pdfPage": 67,
+      "categoryEn": "Other Nut and Seed Products",
+      "number": "3c",
+      "subcategoryEn": "Coconut Products",
+      "storageEn": "Ambient, Refrigerated, or Frozen",
+      "commentsEn": "Includes shredded, flaked, and toasted products",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1L-68-1",
+      "group": "1L",
+      "pdfPage": 68,
+      "categoryEn": "Oil Products",
+      "number": "1a",
+      "subcategoryEn": "Cooking Oils",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes single oils and oil blends",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1L-68-2",
+      "group": "1L",
+      "pdfPage": 68,
+      "categoryEn": "Oil Products",
+      "number": "1b",
+      "subcategoryEn": "Margarines and other spreads",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes all varieties",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1L-68-3",
+      "group": "1L",
+      "pdfPage": 68,
+      "categoryEn": "Oil Products",
+      "number": "1c",
+      "subcategoryEn": "Shortening",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes varieties considered as imitation/ substitute and includes partially and fully hydrogenated vegetable oils",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1L-68-4",
+      "group": "1L",
+      "pdfPage": 68,
+      "categoryEn": "Oil Products",
+      "number": "1d",
+      "subcategoryEn": "Infused Oils",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes oils infused with acidified or non-acidified ingredients",
+      "marks": {
+        "Clostridium botulinum": "X1"
+      }
+    },
+    {
+      "id": "FDA-1L-68-5",
+      "group": "1L",
+      "pdfPage": 68,
+      "categoryEn": "Oil Products",
+      "number": "1e",
+      "subcategoryEn": "Cocoa Butter and Cocoa Butter Substitutes",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes cocoa butter and cocoa butter substitutes (e.g., from coconut oil, palm kernel oil, or both oils (21 CFR 172.861) or primarily from palm oil or primarily from high-oleic safflower or sunflower oil (21 CFR 184.1259)",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1M-69-1",
+      "group": "1M",
+      "pdfPage": 69,
+      "categoryEn": "Bread Snacks",
+      "number": "1a",
+      "subcategoryEn": "Baked or Fried",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes unseasoned and seasoned2 varieties",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1M-69-2",
+      "group": "1M",
+      "pdfPage": 69,
+      "categoryEn": "Bread Snacks",
+      "number": "1b",
+      "subcategoryEn": "Baked with Filling",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes unseasoned and seasoned2 varieties",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1M-69-3",
+      "group": "1M",
+      "pdfPage": 69,
+      "categoryEn": "Chips and Crisps",
+      "number": "2a",
+      "subcategoryEn": "Fried Fruit/ Vegetable",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes unseasoned3 and seasoned2 varieties",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1M-69-4",
+      "group": "1M",
+      "pdfPage": 69,
+      "categoryEn": "Chips and Crisps",
+      "number": "2b",
+      "subcategoryEn": "Baked Fruit/ Vegetable",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes unseasoned3 and seasoned2 varieties",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1M-69-5",
+      "group": "1M",
+      "pdfPage": 69,
+      "categoryEn": "Chips and Crisps",
+      "number": "2c",
+      "subcategoryEn": "Dehydrated Fruit/ Vegetable",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes unseasoned3 and seasoned2 varieties",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1M-69-6",
+      "group": "1M",
+      "pdfPage": 69,
+      "categoryEn": "Crackers and Biscuits",
+      "number": "3a",
+      "subcategoryEn": "- Baked - Unfilled",
+      "storageEn": "Ambient3",
+      "commentsEn": "Includes unseasoned and seasoned2 varieties",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1M-70-1",
+      "group": "1M",
+      "pdfPage": 70,
+      "categoryEn": "Crackers and Biscuits",
+      "number": "3b",
+      "subcategoryEn": "- Baked - Filled4",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes unseasoned and seasoned2 varieties",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1M-70-2",
+      "group": "1M",
+      "pdfPage": 70,
+      "categoryEn": "Puffed Snacks",
+      "number": "4",
+      "subcategoryEn": "Baked or Fried",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes unseasoned3 and seasoned2 varieties",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1M-70-3",
+      "group": "1M",
+      "pdfPage": 70,
+      "categoryEn": "Snack Food Bars",
+      "number": "5",
+      "subcategoryEn": "- Cold Pressed/ Formed - With or without coating",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes bars made with nuts, fruit, seeds, chocolate chips4",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1M-70-4",
+      "group": "1M",
+      "pdfPage": 70,
+      "categoryEn": "Snack Mix",
+      "number": "6",
+      "subcategoryEn": "Mixed/ Coated Fruits, Nuts, and Pretzels",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes all varieties and coatings4",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1M-70-5",
+      "group": "1M",
+      "pdfPage": 70,
+      "categoryEn": "Pudding and Gelatin Products",
+      "number": "7a",
+      "subcategoryEn": "Dry Mixes",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes all varieties4",
+      "marks": {
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X"
+      }
+    },
+    {
+      "id": "FDA-1M-70-6",
+      "group": "1M",
+      "pdfPage": 70,
+      "categoryEn": "Pudding and Gelatin Products",
+      "number": "7b",
+      "subcategoryEn": "Prepared",
+      "storageEn": "Ambient5 or Refrigerated",
+      "commentsEn": "Includes all varieties4",
+      "marks": {
+        "Bacillus cereus": "X",
+        "Clostridium botulinum": "X",
+        "Pathogenic E. coli": "X",
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1M-70-7",
+      "group": "1M",
+      "pdfPage": 70,
+      "categoryEn": "Frozen Novelties",
+      "number": "8a",
+      "subcategoryEn": "Non-Dairy",
+      "storageEn": "Frozen",
+      "commentsEn": "Includes all varieties and coatings4",
+      "marks": {
+        "Salmonella spp.": "X",
+        "L. monocytogenes": "X"
+      }
+    },
+    {
+      "id": "FDA-1M-71-1",
+      "group": "1M",
+      "pdfPage": 71,
+      "categoryEn": "Frozen Novelties",
+      "number": "8b",
+      "subcategoryEn": "Flavored Ices",
+      "storageEn": "Frozen",
+      "commentsEn": "Includes all varieties and flavors",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1N-72-1",
+      "group": "1N",
+      "pdfPage": 72,
+      "categoryEn": "Soups, Sauces, Gravies",
+      "number": "1a",
+      "subcategoryEn": "Dry Mixes, Powders",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes all varieties",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Clostridium botulinum": "X1",
+        "C. perfringens": "X1",
+        "Pathogenic E. coli": "X2",
+        "Salmonella spp.": "X2",
+        "L. monocytogenes": "X2"
+      }
+    },
+    {
+      "id": "FDA-1N-72-2",
+      "group": "1N",
+      "pdfPage": 72,
+      "categoryEn": "Soups, Sauces, Gravies",
+      "number": "1b",
+      "subcategoryEn": "Base pastes",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes all varieties",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Clostridium botulinum": "X1",
+        "C. perfringens": "X1",
+        "Pathogenic E. coli": "X2",
+        "Salmonella spp.": "X2",
+        "L. monocytogenes": "X2"
+      }
+    },
+    {
+      "id": "FDA-1N-72-3",
+      "group": "1N",
+      "pdfPage": 72,
+      "categoryEn": "Soups, Sauces, Gravies",
+      "number": "1c",
+      "subcategoryEn": "Full Strength Liquid or Condensed",
+      "storageEn": "Refrigerated or Frozen",
+      "commentsEn": "Includes all varieties",
+      "marks": {
+        "Bacillus cereus": "X",
+        "Clostridium botulinum": "X",
+        "C. perfringens": "X",
+        "Pathogenic E. coli": "X2",
+        "Salmonella spp.": "X2",
+        "L. monocytogenes": "X2"
+      }
+    },
+    {
+      "id": "FDA-1O-74-1",
+      "group": "1O",
+      "pdfPage": 74,
+      "categoryEn": "Spices",
+      "number": "1",
+      "subcategoryEn": "Dried, Ground, Cracked, or Whole",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes cinnamon, cardamom, turmeric, paprika, pepper (black, white, red), cayenne powder, paprika, chili powder, cumin, coriander, mustard, fenugreek, horseradish, fennel seeds, caraway, allspice, nutmeg, ginger, garlic (minced or powder), onion (minced or powder), oregano, celery seed",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Clostridium botulinum": "X1",
+        "C. perfringens": "X1",
+        "Salmonella spp.": "X2"
+      }
+    },
+    {
+      "id": "FDA-1O-74-2",
+      "group": "1O",
+      "pdfPage": 74,
+      "categoryEn": "Herbs",
+      "number": "2a",
+      "subcategoryEn": "Dried",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes basil, oregano, thyme, sage, parsley, bay leaf, dill, rosemary, cilantro, mint, kaffir lime, chives, peppermint",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Clostridium botulinum": "X1",
+        "C. perfringens": "X1",
+        "Salmonella spp.": "X2"
+      }
+    },
+    {
+      "id": "FDA-1O-74-3",
+      "group": "1O",
+      "pdfPage": 74,
+      "categoryEn": "Herbs",
+      "number": "2b",
+      "subcategoryEn": "Fresh",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes basil, oregano, thyme, sage, parsley, bay leaf, dill, rosemary, cilantro, mint, kaffir lime, chives, peppermint",
+      "marks": {
+        "Salmonella spp.": "X2",
+        "Parasites": "X3"
+      }
+    },
+    {
+      "id": "FDA-1O-75-1",
+      "group": "1O",
+      "pdfPage": 75,
+      "categoryEn": "Seasonings",
+      "number": "3a",
+      "subcategoryEn": "Pastes",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes varieties made from a single spice or herb or from multiple spices or herbs",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Clostridium botulinum": "X1",
+        "C. perfringens": "X1",
+        "Salmonella spp.": "X2",
+        "Parasites": "X3"
+      }
+    },
+    {
+      "id": "FDA-1O-75-2",
+      "group": "1O",
+      "pdfPage": 75,
+      "categoryEn": "Seasonings",
+      "number": "3b",
+      "subcategoryEn": "Essential Oils",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes essential oil extracted from any spice or herb",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1O-75-3",
+      "group": "1O",
+      "pdfPage": 75,
+      "categoryEn": "Seasonings",
+      "number": "3c",
+      "subcategoryEn": "Spice and seasoning mixtures, Dry or Liquid Blends",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes all varieties",
+      "marks": {
+        "Bacillus cereus": "X1",
+        "Clostridium botulinum": "X1",
+        "C. perfringens": "X1",
+        "Salmonella spp.": "X2"
+      }
+    },
+    {
+      "id": "FDA-1O-75-4",
+      "group": "1O",
+      "pdfPage": 75,
+      "categoryEn": "Seasonings",
+      "number": "4",
+      "subcategoryEn": "Salt",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes all varieties",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1P-76-1",
+      "group": "1P",
+      "pdfPage": 76,
+      "categoryEn": "Food Sweeteners (Nutritive and Non-Nutritive)",
+      "number": "1a",
+      "subcategoryEn": "Sugars (Dry)",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes all varieties",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1P-76-2",
+      "group": "1P",
+      "pdfPage": 76,
+      "categoryEn": "Food Sweeteners (Nutritive and Non-Nutritive)",
+      "number": "1b",
+      "subcategoryEn": "Syrup/Molasses (Liquid)",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes all varieties",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1P-76-3",
+      "group": "1P",
+      "pdfPage": 76,
+      "categoryEn": "Food Sweeteners (Nutritive and Non-Nutritive)",
+      "number": "1c",
+      "subcategoryEn": "Honey (Liquid)",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes all varieties and forms (e.g., comb, strained, whipped)",
+      "marks": {
+        "Clostridium botulinum": "X1"
+      }
+    },
+    {
+      "id": "FDA-1P-76-4",
+      "group": "1P",
+      "pdfPage": 76,
+      "categoryEn": "Food Sweeteners (Nutritive and Non-Nutritive)",
+      "number": "1d",
+      "subcategoryEn": "Imitation Syrup/Molasses (Liquid)",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes all flavors/ varieties",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1P-76-5",
+      "group": "1P",
+      "pdfPage": 76,
+      "categoryEn": "Food Sweeteners (Nutritive and Non-Nutritive)",
+      "number": "1e",
+      "subcategoryEn": "Sugar Substitutes (Nutritive)",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes sugar alcohols, isomalt, tagatose",
+      "marks": {}
+    },
+    {
+      "id": "FDA-1P-77-1",
+      "group": "1P",
+      "pdfPage": 77,
+      "categoryEn": "Food Sweeteners (Nutritive and Non-Nutritive)",
+      "number": "1f",
+      "subcategoryEn": "Sugar Substitutes (Non-nutritive)",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes aspartame, saccharin, acesulfame K, neotame, stevia, sucralose",
+      "marks": {}
+    },
+    {
+      "id": "FDA-2B-81-1",
+      "group": "2B",
+      "pdfPage": 81,
+      "categoryEn": "Non-dairy Cocoa/ Chocolate",
+      "number": "1",
+      "subcategoryEn": "- Ready-to-Drink - Powdered",
+      "storageEn": "Ambient and Refrigerated",
+      "commentsEn": "Includes plant-based chocolate/ cocoa flavored products",
+      "marks": {
+        "Cadmium": "X",
+        "Lead": "X",
+        "Mycotoxins/Natural toxins": "X1"
+      }
+    },
+    {
+      "id": "FDA-2B-81-2",
+      "group": "2B",
+      "pdfPage": 81,
+      "categoryEn": "Coffee",
+      "number": "2",
+      "subcategoryEn": "- Raw and Roasted Beans/ Whole or Ground - Single Serve - Ready-to-Drink - Powdered - Freeze-Dried",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes flavored and unflavored varieties",
+      "marks": {
+        "Mycotoxins/Natural toxins": "X1"
+      }
+    },
+    {
+      "id": "FDA-2B-81-3",
+      "group": "2B",
+      "pdfPage": 81,
+      "categoryEn": "Tea",
+      "number": "6",
+      "subcategoryEn": "- Loose Leaf and Bagged - Tea and Tea Substitutes",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes plain and flavored teas and herbal teas",
+      "marks": {
+        "Pesticides": "X"
+      }
+    },
+    {
+      "id": "FDA-2B-81-4",
+      "group": "2B",
+      "pdfPage": 81,
+      "categoryEn": "Carbonated Beverages",
+      "number": "7",
+      "subcategoryEn": "Ready-to-Drink / Carbonated Plain and Flavored",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes plain and flavored varieties",
+      "marks": {
+        "Arsenic": "X"
+      }
+    },
+    {
+      "id": "FDA-2B-81-5",
+      "group": "2B",
+      "pdfPage": 81,
+      "categoryEn": "Ground Coffee Substitutes",
+      "number": "12",
+      "subcategoryEn": "Dry Powdered",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes chicory root powder, roasted grains",
+      "marks": {
+        "Mycotoxins/Natural toxins": "X2"
+      }
+    },
+    {
+      "id": "FDA-2C-82-1",
+      "group": "2C",
+      "pdfPage": 82,
+      "categoryEn": "Nutrients",
+      "number": "7",
+      "subcategoryEn": "Vitamins, Minerals, and Vitamin/Mineral Premixes",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "The specific vitamin or mineral that could be contaminated with arsenic or lead is not yet identified.",
+      "marks": {
+        "Arsenic": "X1",
+        "Lead": "X1"
+      }
+    },
+    {
+      "id": "FDA-2D-83-1",
+      "group": "2D",
+      "pdfPage": 83,
+      "categoryEn": "Chocolate Industrial Products",
+      "number": "1a",
+      "subcategoryEn": "Raw Cocoa Beans",
+      "storageEn": "Ambient",
+      "commentsEn": "Cocoa Beans",
+      "marks": {
+        "Cadmium": "X",
+        "Lead": "X",
+        "Mycotoxins/Natural toxins": "X1"
+      }
+    },
+    {
+      "id": "FDA-2D-83-2",
+      "group": "2D",
+      "pdfPage": 83,
+      "categoryEn": "Chocolate Industrial Products",
+      "number": "1b",
+      "subcategoryEn": "Roasted Cocoa Beans and Nibs, Cocoa Butter, Cocoa Powder",
+      "storageEn": "Ambient",
+      "commentsEn": "Beans and Nibs",
+      "marks": {
+        "Cadmium": "X",
+        "Lead": "X",
+        "Mycotoxins/Natural toxins": "X1"
+      }
+    },
+    {
+      "id": "FDA-2E-84-1",
+      "group": "2E",
+      "pdfPage": 84,
+      "categoryEn": "All",
+      "number": "1, 2, 3, 4, 5",
+      "subcategoryEn": "All",
+      "storageEn": "Ambient, Refrigerated, and Frozen",
+      "commentsEn": "Includes all products described in Table 1E, as well as shelf stable and aseptically processed and packaged milk and milk products that are produced in accordance with our LACF regulation in 21 CFR part 113",
+      "marks": {
+        "Drug residues": "X"
+      }
+    },
+    {
+      "id": "FDA-2G-86-1",
+      "group": "2G",
+      "pdfPage": 86,
+      "categoryEn": "Shell Eggs",
+      "number": "1",
+      "subcategoryEn": "Shell Eggs - Raw and Pasteurized in Shell",
+      "storageEn": "Refrigerated",
+      "commentsEn": "Includes all shell eggs",
+      "marks": {
+        "Drug residues": "X"
+      }
+    },
+    {
+      "id": "FDA-2H-87-1",
+      "group": "2H",
+      "pdfPage": 87,
+      "categoryEn": "Fruits and vegetables",
+      "number": "All",
+      "subcategoryEn": "Whole RAC or processed",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "All fruits and vegetables",
+      "marks": {
+        "Pesticides": "X"
+      }
+    },
+    {
+      "id": "FDA-2H-87-2",
+      "group": "2H",
+      "pdfPage": 87,
+      "categoryEn": "Fruits and vegetables",
+      "number": "All",
+      "subcategoryEn": "Whole RAC or processed",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes spinach, lettuce, potatoes, beets",
+      "marks": {
+        "Cadmium": "X"
+      }
+    },
+    {
+      "id": "FDA-2H-87-3",
+      "group": "2H",
+      "pdfPage": 87,
+      "categoryEn": "Fruits and vegetables",
+      "number": "All",
+      "subcategoryEn": "Whole RAC or processed",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes sweet potatoes, carrots, spinach, dried plums (prunes), potatoes, mushrooms, garlic",
+      "marks": {
+        "Lead": "X"
+      }
+    },
+    {
+      "id": "FDA-2H-87-4",
+      "group": "2H",
+      "pdfPage": 87,
+      "categoryEn": "Fruits and vegetables",
+      "number": "All",
+      "subcategoryEn": "Whole RAC or processed",
+      "storageEn": "Ambient or Refrigerated",
+      "commentsEn": "Includes apple products, dried fruits, dried beans and peas",
+      "marks": {
+        "Mycotoxins/Natural toxins": "X2"
+      }
+    },
+    {
+      "id": "FDA-2I-88-1",
+      "group": "2I",
+      "pdfPage": 88,
+      "categoryEn": "Raw Game Meat",
+      "number": "All",
+      "subcategoryEn": "Ground and Not Ground Game Meat",
+      "storageEn": "Refrigerated or Frozen",
+      "commentsEn": "Bison Steak, Deer Shoulder, Rabbit, and Birds (Pheasant, Grouse, Quail)",
+      "marks": {
+        "Drug residues": "X1"
+      }
+    },
+    {
+      "id": "FDA-2J-89-1",
+      "group": "2J",
+      "pdfPage": 89,
+      "categoryEn": "Grains, Non-Rice",
+      "number": "1",
+      "subcategoryEn": "Whole and milled grains (e.g., flour and bran)",
+      "storageEn": "Ambient",
+      "commentsEn": "Wheat, Rye, Sorghum, Oats, Barley, Triticale, Buckwheat, Corn, Amaranth, Millet, Quinoa (RACs and milled grain products)",
+      "marks": {
+        "Mycotoxins/Natural toxins": "X1",
+        "Pesticides": "X"
+      }
+    },
+    {
+      "id": "FDA-2J-89-2",
+      "group": "2J",
+      "pdfPage": 89,
+      "categoryEn": "Rice, Milled Rice Products",
+      "number": "2b",
+      "subcategoryEn": "Rice (whole and milled) and rice products",
+      "storageEn": "Ambient",
+      "commentsEn": "White or Brown Rice, Rice protein, Sticky/sweet Rice, Basmati Rice, Jasmine Rice, Arborio rice, Rice-based noodles, Rice- based cereal",
+      "marks": {
+        "Arsenic": "X",
+        "Cadmium": "X",
+        "Mycotoxins/Natural toxins": "X2",
+        "Pesticides": "X"
+      }
+    },
+    {
+      "id": "FDA-2J-89-3",
+      "group": "2J",
+      "pdfPage": 89,
+      "categoryEn": "Other Milled Products",
+      "number": "5a",
+      "subcategoryEn": "Root flours",
+      "storageEn": "Ambient",
+      "commentsEn": "Potato flour, Cassava flour",
+      "marks": {
+        "Mycotoxins/Natural toxins": "X3"
+      }
+    },
+    {
+      "id": "FDA-2J-89-4",
+      "group": "2J",
+      "pdfPage": 89,
+      "categoryEn": "Other Milled Products",
+      "number": "5a",
+      "subcategoryEn": "Root flours",
+      "storageEn": "Ambient",
+      "commentsEn": "Sweet potato flour, yam flour",
+      "marks": {
+        "Pesticides": "X"
+      }
+    },
+    {
+      "id": "FDA-2J-89-5",
+      "group": "2J",
+      "pdfPage": 89,
+      "categoryEn": "Pulses",
+      "number": "6a",
+      "subcategoryEn": "Whole (dried) or processed",
+      "storageEn": "Ambient",
+      "commentsEn": "Soybean, Kidney, Pinto, Navy, Azuki, Mung, Black Gram, Dried Peas; Chickpea; Cowpea/Black-eyed Pea; Lentil; Winged Bean",
+      "marks": {
+        "Mycotoxins/Natural toxins": "X4",
+        "Pesticides": "X"
+      }
+    },
+    {
+      "id": "FDA-2K-91-1",
+      "group": "2K",
+      "pdfPage": 91,
+      "categoryEn": "Nuts",
+      "number": "1a",
+      "subcategoryEn": "Peanuts, Raw and treated",
+      "storageEn": "Ambient",
+      "commentsEn": "Peanuts",
+      "marks": {
+        "Mycotoxins/Natural toxins": "X1",
+        "Pesticides": "X"
+      }
+    },
+    {
+      "id": "FDA-2K-91-2",
+      "group": "2K",
+      "pdfPage": 91,
+      "categoryEn": "Nuts",
+      "number": "1c",
+      "subcategoryEn": "Tree Nuts, Raw and treated",
+      "storageEn": "Ambient",
+      "commentsEn": "All tree nuts",
+      "marks": {
+        "Mycotoxins/Natural toxins": "X1"
+      }
+    },
+    {
+      "id": "FDA-2K-91-3",
+      "group": "2K",
+      "pdfPage": 91,
+      "categoryEn": "Nuts",
+      "number": "1c",
+      "subcategoryEn": "Tree Nuts, Raw and treated",
+      "storageEn": "Ambient",
+      "commentsEn": "Cashews and pecans",
+      "marks": {
+        "Pesticides": "X"
+      }
+    },
+    {
+      "id": "FDA-2K-91-4",
+      "group": "2K",
+      "pdfPage": 91,
+      "categoryEn": "Edible Seeds",
+      "number": "2a",
+      "subcategoryEn": "Raw and treated",
+      "storageEn": "Ambient",
+      "commentsEn": "Melon, Pumpkin, Sunflower",
+      "marks": {
+        "Mycotoxins/Natural toxins": "X1",
+        "Pesticides": "X"
+      }
+    },
+    {
+      "id": "FDA-2K-91-5",
+      "group": "2K",
+      "pdfPage": 91,
+      "categoryEn": "Edible Seeds",
+      "number": "2a",
+      "subcategoryEn": "Raw and treated",
+      "storageEn": "Ambient",
+      "commentsEn": "Sunflower",
+      "marks": {
+        "Cadmium": "X"
+      }
+    },
+    {
+      "id": "FDA-2L-92-1",
+      "group": "2L",
+      "pdfPage": 92,
+      "categoryEn": "Oil products",
+      "number": "1a 1d",
+      "subcategoryEn": "Highly refined cooking oils and infused oils",
+      "storageEn": "Ambient",
+      "commentsEn": "See the discussion in section A1.7.2 that the chemical hazards 3-monochloropropane- 1,2-diol esters (3-MCPDEs) and glycidyl esters (GEs) have the potential to form in refined oils during food production, particularly at high temperature.",
+      "marks": {}
+    },
+    {
+      "id": "FDA-2L-92-2",
+      "group": "2L",
+      "pdfPage": 92,
+      "categoryEn": "Oil products",
+      "number": "1a",
+      "subcategoryEn": "Cooking oils that are not highly refined (e.g., produced through cold pressing)",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes olive oil",
+      "marks": {
+        "Pesticides": "X"
+      }
+    },
+    {
+      "id": "FDA-2L-92-3",
+      "group": "2L",
+      "pdfPage": 92,
+      "categoryEn": "Oil products",
+      "number": "1a 1d",
+      "subcategoryEn": "Cooking oils and infused oils that are not highly refined (e.g., produced through cold pressing)",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes cold-pressed oil and flavored oils from peanuts, tree nuts, sesame, sunflower, and melon",
+      "marks": {
+        "Mycotoxins/Natural toxins": "X1"
+      }
+    },
+    {
+      "id": "FDA-2O-95-1",
+      "group": "2O",
+      "pdfPage": 95,
+      "categoryEn": "Spices",
+      "number": "1",
+      "subcategoryEn": "Dried, Ground, Cracked, or Whole",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes capsicums (which include cayenne, chili, paprika), cumin",
+      "marks": {
+        "Pesticides": "X"
+      }
+    },
+    {
+      "id": "FDA-2O-95-2",
+      "group": "2O",
+      "pdfPage": 95,
+      "categoryEn": "Spices",
+      "number": "1",
+      "subcategoryEn": "Dried, Ground, Cracked, or Whole",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes chili powder, cumin, oregano",
+      "marks": {
+        "Arsenic": "X"
+      }
+    },
+    {
+      "id": "FDA-2O-95-3",
+      "group": "2O",
+      "pdfPage": 95,
+      "categoryEn": "Spices",
+      "number": "1",
+      "subcategoryEn": "Dried, Ground, Cracked, or Whole",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes chilis/chili powder, cumin, oregano",
+      "marks": {
+        "Cadmium": "X"
+      }
+    },
+    {
+      "id": "FDA-2O-95-4",
+      "group": "2O",
+      "pdfPage": 95,
+      "categoryEn": "Spices",
+      "number": "1",
+      "subcategoryEn": "Dried, Ground, Cracked, or Whole",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes aniseed, chili powder, cinnamon, coriander, cumin, curry, ginger, five spice, red hot pepper, turmeric",
+      "marks": {
+        "Lead": "X1"
+      }
+    },
+    {
+      "id": "FDA-2O-95-5",
+      "group": "2O",
+      "pdfPage": 95,
+      "categoryEn": "Spices",
+      "number": "1",
+      "subcategoryEn": "Dried, Ground, Cracked, or Whole",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes capsicums (which include cayenne, chili, paprika), ginger, nutmeg, turmeric",
+      "marks": {
+        "Mycotoxins/Natural toxins": "X2"
+      }
+    },
+    {
+      "id": "FDA-2O-95-6",
+      "group": "2O",
+      "pdfPage": 95,
+      "categoryEn": "Herbs",
+      "number": "2a",
+      "subcategoryEn": "Fresh and Dried",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes basil, bay leaves, tarragon, thyme",
+      "marks": {
+        "Pesticides": "X"
+      }
+    },
+    {
+      "id": "FDA-2P-96-1",
+      "group": "2P",
+      "pdfPage": 96,
+      "categoryEn": "Food Sweeteners (Nutritive and Non-Nutritive)",
+      "number": "1c",
+      "subcategoryEn": "Honey (Liquid)",
+      "storageEn": "Ambient",
+      "commentsEn": "Includes all varieties and forms (e.g., comb, strained, whipped)",
+      "marks": {
+        "Drug residues": "X",
+        "Pesticides": "X"
+      }
+    }
+  ]
+}

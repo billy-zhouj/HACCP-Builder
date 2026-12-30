@@ -1,0 +1,5631 @@
+{
+  "version": "2026-12-30.1",
+  "sourceTitle": "FSIS Meat and Poultry Hazards and Controls Guide (March 2018 edition)",
+  "sourceUrl": "https://www.fsis.usda.gov/sites/default/files/import/Meat_and_Poultry_Hazards_Controls_Guide_10042005.pdf",
+  "sourcePdfFile": "guide-FSIS-201803.pdf",
+  "sourcePdfSha256": "5e043aad76b162a8a4da4f19f840dbd364c4ad3af8398c38b659d7b36c4a3e39",
+  "sourceIndexSha256": "827fe69fa712ea46ebe5e641affe481fffc59610d8052f8656a9696c85b426fd",
+  "originNote": "用户提供，检查人员核查参考，不作为企业法规义务，未与官网逐字节比对",
+  "copyrightPolicy": "USDA FSIS government works are generally public domain (17 U.S.C. §105). Source attribution and provenance note retained.",
+  "note": "Process step -> potential hazard -> common controls snapshot from the March 2018 FSIS Meat and Poultry Hazards and Controls Guide (steps 7-58 PDF pages). Local archive provenance: user-supplied copy, not byte-compared with fsis.usda.gov. Guide examples are not a complete hazard list; \"No common hazard\" reflects the guide row wording only. Non-binding reference: does not decide hazard significance, CCP or OPRP.",
+  "generalQuestionsEn": [
+    "Has the establishment included this process step in the flow chart and hazard analysis?",
+    "Does the establishment have a prerequisite program that addresses this step?",
+    "Has the establishment identified any hazards associated with this step?",
+    "Is this process step a CCP?",
+    "Can the establishment support that the hazard is not reasonably likely to occur (NRLTO)?",
+    "Did the establishment validate the control methods, including preventive measures and prerequisite programs, for this hazard?",
+    "Is the establishment following all procedures (i.e., prerequisite or other programs) identified in the hazard analysis?",
+    "Does the establishment maintain records associated with this step?",
+    "Do records contain information that indicates a reassessment of the hazard analysis or HACCP plan is necessary?",
+    "Are records made available to FSIS?",
+    "Is the equipment used clean, sanitary, and well maintained?"
+  ],
+  "productCategoriesEn": [
+    "Raw Intact",
+    "Raw Non-Intact",
+    "Fully Cooked, Not Shelf-Stable",
+    "Heat Treated, Not Fully Cooked",
+    "Heat Treated Shelf-Stable",
+    "Not Heat Treated Shelf-Stable",
+    "Secondary Inhibitors",
+    "Thermally Processed, Commercially Stable"
+  ],
+  "groupCount": 47,
+  "rowCount": 145,
+  "questionCount": 235,
+  "groups": [
+    {
+      "id": "FS-7",
+      "section": "beef",
+      "sectionZh": "牛屠宰与分割",
+      "sectionEn": "Beef (slaughter)",
+      "sectionOrder": 1,
+      "pdfFirst": 7,
+      "pdfLast": 8,
+      "stepEn": "Receiving and holding",
+      "stepZh": "接收与暂养（牛）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "Does the establishment implement pre-harvest strategies or purchase specification programs to address incoming pathogen loads?",
+        "How is the establishment maintaining sanitation in the holding pens, ramps, chutes, runways, etc.?",
+        "Does the establishment implement a scoring system or other controls (e.g., cattle wash) to address excessive amounts of mud or feces present on the hides of incoming cattle?",
+        "Does the establishment have procedures in place to identify animals 30 months of age and older?",
+        "How does the establishment handle non-ambulatory animals?",
+        "How does the establishment ensure residues are not present in edible tissues above legal tolerances?",
+        "Does the establishment monitor the repeat violator list? How does the establishment address animals received which are supplied by repeat violators?",
+        "Does the establishment have procedures to restrict employee movement from dirty (e.g., holding pens) to clean areas of the establishment?"
+      ],
+      "notes": [
+        {
+          "pdfPage": 7,
+          "textEn": "Note: See FSIS Directives, Notices, and Compliance Guidelines for additional information on controls used in beef slaughter. There may be similar processes, hazards, and controls for other livestock species (e.g., sheep, goats, or other small ruminants.)"
+        }
+      ]
+    },
+    {
+      "id": "FS-9",
+      "section": "beef",
+      "sectionZh": "牛屠宰与分割",
+      "sectionEn": "Beef (slaughter)",
+      "sectionOrder": 1,
+      "pdfFirst": 9,
+      "pdfLast": 9,
+      "stepEn": "Stunning/shooting, bleeding, hide removal",
+      "stepZh": "致昏/电击枪击、放血与剥皮",
+      "scopeEntries": [],
+      "questionsEn": [
+        "Does the establishment have procedures or controls to minimize incidental and cross contamination throughout the slaughter and hide removal process?",
+        "Are establishment personnel properly sanitizing knives, gloves, and other equipment between carcasses?",
+        "Does the establishment remove visible contamination at the cut line?",
+        "If the establishment uses a firearm, does it take the necessary measures to address physical hazards?",
+        "If the establishment uses an antimicrobial, how does the establishment monitor and support its use?",
+        "Does the establishment have measures in place to avoid contamination of digestive tract contents or specified risk materials?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-10",
+      "section": "beef",
+      "sectionZh": "牛屠宰与分割",
+      "sectionEn": "Beef (slaughter)",
+      "sectionOrder": 1,
+      "pdfFirst": 10,
+      "pdfLast": 10,
+      "stepEn": "Head removal/rodding the weasand (esophagus)",
+      "stepZh": "去头与去除食管（rodding weasand）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "If the establishment uses an antimicrobial, how does the establishment monitor and support its use?",
+        "Does the establishment have sanitation procedures to prevent cross-contamination during head removal?",
+        "Does the establishment have measures in place to avoid contamination with digestive tract contents or specified risk materials?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-11",
+      "section": "beef",
+      "sectionZh": "牛屠宰与分割",
+      "sectionEn": "Beef (slaughter)",
+      "sectionOrder": 1,
+      "pdfFirst": 11,
+      "pdfLast": 11,
+      "stepEn": "Evisceration Note: Evisceration includes multiple processes and ends at the final wash.",
+      "stepZh": "开膛去内脏（牛）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "Does the establishment have procedures or controls that address incidental and cross- contamination throughout the evisceration process?",
+        "Do establishment personnel sanitize knives, gloves, and other equipment as frequently as necessary to prevent cross-contamination?",
+        "Do the carcasses move along the rail in a manner to prevent cross-contamination of carcasses?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-12",
+      "section": "beef",
+      "sectionZh": "牛屠宰与分割",
+      "sectionEn": "Beef (slaughter)",
+      "sectionOrder": 1,
+      "pdfFirst": 12,
+      "pdfLast": 12,
+      "stepEn": "Variety meats or edible offal processing.",
+      "stepZh": "内脏与可食副产物（杂碎）处理（牛）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "Does the establishment have procedures or controls that address incidental and cross- contamination during the harvesting of edible offal?",
+        "How does the establishment address foreign material contamination in its HACCP system?",
+        "Does the establishment monitor time/temperature during cooling and storage of offal products to prevent outgrowth of pathogenic bacteria?",
+        "If the establishment does not follow Appendix B or have other validation data for cooling of scalded offal products, is there data to indicate products remain in the danger zone for growth (120 to 80°F) for greater than 1 hour?",
+        "Does the establishment conduct microbiological testing of offal products?",
+        "Does the establishment have procedures to address the removal, segregation and disposition of SRMs in offal products?",
+        "If the establishment uses an antimicrobial, how does the establishment monitor and support its use?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-13",
+      "section": "beef",
+      "sectionZh": "牛屠宰与分割",
+      "sectionEn": "Beef (slaughter)",
+      "sectionOrder": 1,
+      "pdfFirst": 13,
+      "pdfLast": 13,
+      "stepEn": "Final wash (and antimicrobial intervention)",
+      "stepZh": "终洗及抗菌干预（牛）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "Does the establishment incorporate its final wash and antimicrobial intervention in the HACCP system (HACCP plan, Sanitation SOP or prerequisite or other program)?",
+        "Does the establishment have supporting documentation that identifies critical operating parameters such as coverage of the application, contact time, pH, temperature, and concentration of the intervention?",
+        "Is the antimicrobial that the establishment uses listed in Directive 7120.1 or 9 CFR 424.21(c)?",
+        "Does the establishment monitor critical operating parameters during production?",
+        "Does the establishment have procedures to monitor and remove visible contamination prior to carcasses entering the wash?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-14",
+      "section": "beef",
+      "sectionZh": "牛屠宰与分割",
+      "sectionEn": "Beef (slaughter)",
+      "sectionOrder": 1,
+      "pdfFirst": 14,
+      "pdfLast": 14,
+      "stepEn": "Chilling",
+      "stepZh": "胴体冷却（牛）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "How does the establishment incorporate its chilling procedures in the HACCP system (HACCP plan, Sanitation SOP or prerequisite or other program)?",
+        "Does the establishment have validation support for the time and temperature parameters?",
+        "Does the establishment monitor time and temperature during chilling?",
+        "Are the carcass halves adequately spaced in the cooler to allow for proper chilling?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-15",
+      "section": "swine",
+      "sectionZh": "猪屠宰与分割",
+      "sectionEn": "Pork (slaughter)",
+      "sectionOrder": 2,
+      "pdfFirst": 15,
+      "pdfLast": 15,
+      "stepEn": "Receiving and holding",
+      "stepZh": "接收与暂养（猪）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "Does the establishment implement pre-harvest strategies or purchase specification programs to address incoming pathogen loads?",
+        "How is the establishment maintaining sanitation in the holding pens, ramps, chutes, runways?",
+        "How does the establishment address parasites in its hazard analysis?",
+        "How does the establishment ensure residues are not present in edible tissues above established tolerances?",
+        "Does the establishment monitor the repeat violator list? How does the establishment address animals that are supplied by repeat violators?",
+        "Does the establishment have procedures to restrict employee movement from dirty (e.g., holding pens) to clean areas of the establishment?"
+      ],
+      "notes": [
+        {
+          "pdfPage": 15,
+          "textEn": "*See FSIS Compliance Guideline for the Prevention and Control of Trichinella and Other Parasitic Hazards in Pork and Products Containing Pork for additional information on parasitic controls in swine slaughter. Note: See FSIS Directives, Notices, and Compliance Guidelines for additional information on controls in swine slaughter."
+        }
+      ]
+    },
+    {
+      "id": "FS-16",
+      "section": "swine",
+      "sectionZh": "猪屠宰与分割",
+      "sectionEn": "Pork (slaughter)",
+      "sectionOrder": 2,
+      "pdfFirst": 16,
+      "pdfLast": 16,
+      "stepEn": "Stunning and bleeding",
+      "stepZh": "致昏与放血（猪）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "Does the establishment have procedures or controls to minimize incidental and cross- contamination during bleeding?",
+        "Are establishment personnel properly sanitizing knives, gloves, and other equipment between carcasses?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-17",
+      "section": "swine",
+      "sectionZh": "猪屠宰与分割",
+      "sectionEn": "Pork (slaughter)",
+      "sectionOrder": 2,
+      "pdfFirst": 17,
+      "pdfLast": 17,
+      "stepEn": "Scalding",
+      "stepZh": "烫毛/浸烫（猪）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "Does the establishment use a counter current application (fresh or recirculated scald water that flows into the scalder in an opposite direction from that of the carcasses) to increase heating efficiency and water cleanliness?",
+        "Does the establishment clean or treat the scald water at a frequency that prevents accumulations of hair and protein?",
+        "Is the scalding water maintained at an adequate temperature to reduce growth of Salmonella?",
+        "Does the scalder medium include an antimicrobial? If so, does the establishment maintain adequate scientific or technological support for its use?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-18",
+      "section": "swine",
+      "sectionZh": "猪屠宰与分割",
+      "sectionEn": "Pork (slaughter)",
+      "sectionOrder": 2,
+      "pdfFirst": 18,
+      "pdfLast": 19,
+      "stepEn": "De-hairing, de-hiding, gambrelling, singeing, polishing, knife trimming",
+      "stepZh": "脱毛、去皮、上架、燎毛与修整（猪）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "Does the establishment have procedures for cleaning and disinfecting de-hairing/de-hiding equipment?",
+        "Does the establishment have procedures to prevent cross-contamination during de-hiding?",
+        "Does the establishment pasteurize hog carcasses using hot water (185 °F or higher) after de- hairing? For hand shaving, does the establishment use a sharp knife to prevent cutting through the skin and introducing bacteria into the interior of the carcass?",
+        "Does the establishment assure that carcasses are not contaminated on the gambrel table by hogs that evacuate bowels post de-hairing?",
+        "Does the establishment apply steam vacuuming to carcasses after de-hairing, singeing, polishing, or de-hiding? If so, do they monitor equipment temperature, pressure, and nozzle?",
+        "Does the establishment use an antimicrobial treatment during vacuuming? If so, have they validated this process?",
+        "Is the carcass surface temperature during singeing reaching an appropriate temperature to reduce microbial contamination? Does the establishment monitor carcass surface temperature?",
+        "Does the polishing step use high pressure water jets, flair or whip wet polisher? Is the polishing equipment thoroughly and frequently cleaned?",
+        "Does the establishment use knife trimming before treating carcasses with a pre-evisceration rinse or spray to address visibly contaminated carcasses?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-20",
+      "section": "swine",
+      "sectionZh": "猪屠宰与分割",
+      "sectionEn": "Pork (slaughter)",
+      "sectionOrder": 2,
+      "pdfFirst": 20,
+      "pdfLast": 20,
+      "stepEn": "Pre-evisceration wash (and antimicrobial intervention)",
+      "stepZh": "开膛前清洗及抗菌干预（猪）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "How does the establishment incorporate its pre-evisceration wash into the HACCP system (HACCP plan, Sanitation SOP or prerequisite or other program)?",
+        "Does the establishment have supporting documentation that identifies critical operating parameters such as contact time, pH, temperature, and concentration of the intervention?",
+        "Does the establishment monitor critical operating parameters during production?",
+        "Does the establishment monitor visible contamination on carcasses entering the wash to prevent cross-contamination and spreading of pathogens?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-21",
+      "section": "swine",
+      "sectionZh": "猪屠宰与分割",
+      "sectionEn": "Pork (slaughter)",
+      "sectionOrder": 2,
+      "pdfFirst": 21,
+      "pdfLast": 21,
+      "stepEn": "Evisceration Note: Evisceration includes multiple processes e.g., head dropping and bung isolation, etc. through evisceration and up until the final wash.",
+      "stepZh": "开膛去内脏（猪）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "Does the establishment have procedures or controls that address incidental and cross- contamination throughout the evisceration process?",
+        "Do establishment personnel sanitize knives, gloves, and other equipment as frequently as necessary to prevent cross-contamination?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-22",
+      "section": "swine",
+      "sectionZh": "猪屠宰与分割",
+      "sectionEn": "Pork (slaughter)",
+      "sectionOrder": 2,
+      "pdfFirst": 22,
+      "pdfLast": 22,
+      "stepEn": "Variety meats or edible offal processing.",
+      "stepZh": "内脏与可食副产物处理（猪）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "Does the establishment have procedures or controls that address incidental and cross- contamination during the harvesting of edible offal?",
+        "Does the establishment monitor time/temperature to ensure adequate cooling of offal products to prevent outgrowth of pathogenic bacteria?",
+        "If the establishment does not follow Appendix B or other validation data for cooling of scalded offal products, is there data to indicate products remain in the danger zone for growth (120 to 80°F) for greater than 1 hour?",
+        "Does the establishment conduct microbiological testing of offal products?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-23",
+      "section": "swine",
+      "sectionZh": "猪屠宰与分割",
+      "sectionEn": "Pork (slaughter)",
+      "sectionOrder": 2,
+      "pdfFirst": 23,
+      "pdfLast": 23,
+      "stepEn": "Final wash (and antimicrobial intervention)",
+      "stepZh": "终洗及抗菌干预（猪）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "How does the establishment incorporate its final wash and antimicrobial intervention in the HACCP system (HACCP plan, Sanitation SOP or prerequisite or other program)?",
+        "Does the establishment have validation support that identifies critical operating parameters such as adequate coverage, contact time, pH, temperature, and concentration of the intervention?",
+        "Does the establishment monitor critical operating parameters during production?",
+        "Does the establishment have procedures to monitor and remove visible contamination prior to carcasses entering the wash?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-24",
+      "section": "swine",
+      "sectionZh": "猪屠宰与分割",
+      "sectionEn": "Pork (slaughter)",
+      "sectionOrder": 2,
+      "pdfFirst": 24,
+      "pdfLast": 24,
+      "stepEn": "Chilling",
+      "stepZh": "胴体冷却（猪）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "How does the establishment incorporate its chilling procedures in the HACCP system (HACCP plan, Sanitation SOP or prerequisite or other program)?",
+        "Does the establishment have validation support for the time and temperature parameters?",
+        "Does the establishment monitor time and temperature during chilling?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-25",
+      "section": "poultry",
+      "sectionZh": "禽屠宰",
+      "sectionEn": "Poultry (slaughter)",
+      "sectionOrder": 3,
+      "pdfFirst": 25,
+      "pdfLast": 26,
+      "stepEn": "Receiving live birds and live bird hanging",
+      "stepZh": "活禽接收与挂鸡",
+      "scopeEntries": [],
+      "questionsEn": [
+        "Does the establishment keep records of the sample result for each grower to determine which growers produce birds with higher incoming bacterial loads? If so, does the establishment stage slaughter based on bacterial loads (e.g., flocks with higher bacterial loads slaughtered at the end of the day or shift) or adjust line speed or interventions when slaughtering flocks with high bacterial loads?",
+        "Does the establishment have procedures and training (e.g., Standard Operating Procedures or Employee Hygiene Procedures) that include separate facilities for employees that work in dirty (e.g., live hang, stunning, bleeding) vs. clean areas and restrict employee movement from dirty to clean areas of the establishment?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-27",
+      "section": "poultry",
+      "sectionZh": "禽屠宰",
+      "sectionEn": "Poultry (slaughter)",
+      "sectionOrder": 3,
+      "pdfFirst": 27,
+      "pdfLast": 27,
+      "stepEn": "Stunning and bleeding",
+      "stepZh": "致昏与放血（禽）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "Does the establishment verify that the growers maintain effective feed withdrawal practices to reduce fecal contamination?",
+        "Is the stunner operated in a manner to minimize wing flapping and movement during stunning?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-28",
+      "section": "poultry",
+      "sectionZh": "禽屠宰",
+      "sectionEn": "Poultry (slaughter)",
+      "sectionOrder": 3,
+      "pdfFirst": 28,
+      "pdfLast": 28,
+      "stepEn": "Scalding",
+      "stepZh": "浸烫（禽）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "Is the immersion scalder water flow moving counter current (opposite direction) to carcasses?",
+        "Are the water flow rates and water agitation adequate to dilute dry matter and bacteria?",
+        "Does the scalder medium include an antimicrobial? If so, does the establishment maintain adequate scientific or technological support for its use?",
+        "Is the scalder water maintained at a pH that reduces the Salmonella growth rate (e.g., either above or below pH 6.5 – 7.5)?",
+        "Does the establishment reuse water from the evisceration process or the chiller in the scalder (9 CFR 416.2(g)(3))? If so, do they take measures to reduce physical, chemical, and microbiological contamination, and maintain adequate scientific or technological support for such reuse? Does the establishment perform any water sampling (APC, coliforms etc.)?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-29",
+      "section": "poultry",
+      "sectionZh": "禽屠宰",
+      "sectionEn": "Poultry (slaughter)",
+      "sectionOrder": 3,
+      "pdfFirst": 29,
+      "pdfLast": 29,
+      "stepEn": "Picking",
+      "stepZh": "拔羽/脱毛（禽）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "Does the establishment maintain adequate sanitation in the picking room during operations?",
+        "Does the establishment reuse water from the evisceration process or chiller in the picking room (9 CFR 416.2(g)(3)? If so, do they take measures to reduce physical, chemical, and microbiological contamination, and maintain adequate scientific or technological support for such reuse?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-30",
+      "section": "poultry",
+      "sectionZh": "禽屠宰",
+      "sectionEn": "Poultry (slaughter)",
+      "sectionOrder": 3,
+      "pdfFirst": 30,
+      "pdfLast": 31,
+      "stepEn": "Evisceration Note: Evisceration includes multiple processes and begins at rehang and ends when the carcass enters the chiller. This also includes giblet harvest.",
+      "stepZh": "开膛去内脏（禽，含内脏采收）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "How does the establishment incorporate its procedures to prevent carcasses and parts contamination by enteric pathogens and fecal contamination throughout the entire slaughter and dressing operation (9 CFR 381.65(g)) into its HACCP system (HACCP plan or Sanitation SOP or other prerequisite program)?",
+        "Does the establishment implement a program to monitor and adjust evisceration equipment to accommodate different bird sizes to prevent intestinal rupture and prevent viscera from being caught in machinery?",
+        "Does the establishment have adequate rinses or sprays for evisceration machinery and hand- held equipment, employees, and utensils with adequate pressure to remove contamination?",
+        "How does the establishment use antimicrobial compounds (e.g., carcass washes, interventions, machinery sprays or rinses, reprocessing and salvage programs)?",
+        "Does the establishment use the antimicrobials in accordance with the scientific and technical documents that it uses to validate the HACCP plan?",
+        "Does the establishment have a supportable microbiological sampling plan to assess process control, which includes sampling frequency, microbes for analysis, acceptable microbiological levels, and action levels?",
+        "Does the establishment periodically include Salmonella and Campylobacter testing in its sampling plan?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-32",
+      "section": "poultry",
+      "sectionZh": "禽屠宰",
+      "sectionEn": "Poultry (slaughter)",
+      "sectionOrder": 3,
+      "pdfFirst": 32,
+      "pdfLast": 32,
+      "stepEn": "Reprocessing and salvage",
+      "stepZh": "再加工与挽救处理（禽）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "How does the establishment incorporate its online and offline reprocessing system into its HACCP system (HACCP plan or Sanitation SOP or other prerequisite program (9 CFR 381.91(b))?",
+        "Does the establishment use only approved online and offline reprocessing systems and monitor all the parameters (e.g., antimicrobial application method, concentration, pH, contact time, temperature, pressure, volume) described in FSIS Directive 7120.1?",
+        "Is the establishment implementing and monitoring the online and offline reprocessing systems?",
+        "Do the monitoring procedures include examination of carcasses after exiting the systems to ensure that all visible contamination was removed?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-33",
+      "section": "poultry",
+      "sectionZh": "禽屠宰",
+      "sectionEn": "Poultry (slaughter)",
+      "sectionOrder": 3,
+      "pdfFirst": 33,
+      "pdfLast": 33,
+      "stepEn": "Chilling",
+      "stepZh": "冷却（禽）",
+      "scopeEntries": [],
+      "questionsEn": [
+        "How did the establishment incorporate its chilling procedures into its HACCP system (HACCP plan, Sanitation SOP or prerequisite or other program)?",
+        "How does the establishment incorporate its procedures to ensure that poultry carcasses contaminated with visible fecal material do not enter the chiller into its HACCP system (HACCP plan or Sanitation SOP or other prerequisite program)?",
+        "How does the establishment incorporate its procedures to ensure that poultry carcasses with septicemic and toxemic conditions do not enter the chiller (HACCP plan or Sanitation SOP or other prerequisite program)?",
+        "How does the establishment support the time and temperature chilling parameters?",
+        "Does the establishment monitor carcasses and giblets for foreign material contamination after they exit the chilling systems?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-34",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 34,
+      "pdfLast": 35,
+      "stepEn": "Receiving raw meat/poultry materials",
+      "stepZh": "接收生肉/禽原料",
+      "scopeEntries": [
+        {
+          "pdfPage": 34,
+          "labelEn": null,
+          "categoriesEn": [
+            "Raw Intact",
+            "Raw Non-Intact",
+            "Fully Cooked, Not Shelf-Stable",
+            "Heat Treated, Not Fully Cooked",
+            "Heat Treated Shelf-Stable",
+            "Not Heat Treated Shelf-Stable",
+            "Secondary Inhibitors",
+            "Thermally Processed, Commercially Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Are products received held under refrigeration to preclude the growth of pathogens?",
+        "Does the establishment have a program to check incoming product?",
+        "Are products protected from environmental contamination such as dust, moisture, or other physical contaminants?",
+        "Are the products received from an approved supplier?",
+        "If the product contains allergens, does the final product label declare all ingredients?",
+        "Does the list of ingredients include all sub-ingredients on incoming packaged product?",
+        "Does the establishment maintain communication with its suppliers concerning formulation changes or its supplier’s allergen control programs?",
+        "Does the establishment follow the specified intended use from the supplier for beef and veal products?",
+        "If the product contains SRMs, does the establishment have procedures for the removal, segregation, and disposition of SRMs in their HACCP plans, Sanitation SOPs or other prerequisite programs per 9 CFR 310.22?"
+      ],
+      "notes": [
+        {
+          "pdfPage": 35,
+          "textEn": "* See FSIS Rule and Directive for additional information on STEC in certain raw beef products. ** See FSIS Rule and Directive for additional information on SRMs from cattle."
+        }
+      ]
+    },
+    {
+      "id": "FS-36",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 36,
+      "pdfLast": 36,
+      "stepEn": "Storage of raw meat/poultry ingredients prior to use",
+      "stepZh": "使用前生肉/禽配料储存",
+      "scopeEntries": [
+        {
+          "pdfPage": 36,
+          "labelEn": null,
+          "categoriesEn": [
+            "Raw Intact",
+            "Raw Non-Intact",
+            "Fully Cooked, Not Shelf-Stable",
+            "Heat Treated, Not Fully Cooked",
+            "Heat Treated Shelf-Stable",
+            "Not Heat Treated Shelf-Stable",
+            "Secondary Inhibitors",
+            "Thermally Processed, Commercially Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Are products protected from environmental contaminations such as moisture, or other physical contaminants?",
+        "Does the establishment segregate allergen-containing products from allergen-free products?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-37",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 37,
+      "pdfLast": 37,
+      "stepEn": "Receiving and storage of packaging materials and non- meat ingredients",
+      "stepZh": "包装材料与非肉类配料接收与储存",
+      "scopeEntries": [
+        {
+          "pdfPage": 37,
+          "labelEn": null,
+          "categoriesEn": [
+            "Raw Intact",
+            "Raw Non-Intact",
+            "Fully Cooked, Not Shelf-Stable",
+            "Heat Treated, Not Fully Cooked",
+            "Heat Treated Shelf-Stable",
+            "Not Heat Treated Shelf-Stable",
+            "Secondary Inhibitors",
+            "Thermally Processed, Commercially Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Are materials guaranteed by the manufacturer?",
+        "Does the establishment maintain communication with its suppliers concerning formulation changes or its suppliers’ allergen control programs?",
+        "Are materials protected from environmental contamination (e.g., are containers kept closed and properly stored in acceptable storage areas)?",
+        "For non-meat ingredients added post-lethality, can the establishment support the safety of each lot through Certificate of Analysis, intervention, or validated control measure?",
+        "If the product contains allergens, does the final product label declare all ingredients?",
+        "Does the list of ingredients include all sub-ingredients on incoming packaged product?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-38",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 38,
+      "pdfLast": 38,
+      "stepEn": "Thawing/tempering frozen raw meat/poultry",
+      "stepZh": "冷冻生肉/禽解冻与回温",
+      "scopeEntries": [
+        {
+          "pdfPage": 38,
+          "labelEn": null,
+          "categoriesEn": [
+            "Raw Intact",
+            "Raw Non-Intact",
+            "Fully Cooked, Not Shelf-Stable",
+            "Heat Treated, Not Fully Cooked",
+            "Heat Treated Shelf-Stable",
+            "Not Heat Treated Shelf-Stable",
+            "Secondary Inhibitors",
+            "Thermally Processed, Commercially Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Is the process performed at temperatures that preclude pathogen growth?",
+        "Is the process performed under clean, sanitary conditions?",
+        "Is package integrity or product identity maintained throughout the process?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-39",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 39,
+      "pdfLast": 39,
+      "stepEn": "Weighing/formulation",
+      "stepZh": "称重与配料",
+      "scopeEntries": [
+        {
+          "pdfPage": 39,
+          "labelEn": null,
+          "categoriesEn": [
+            "Raw Intact",
+            "Raw Non-Intact",
+            "Fully Cooked, Not Shelf-Stable",
+            "Heat Treated, Not Fully Cooked",
+            "Heat Treated Shelf-Stable",
+            "Not Heat Treated Shelf-Stable",
+            "Secondary Inhibitors",
+            "Thermally Processed, Commercially Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Are all ingredients being used in the actual formulation in amounts that agree with the establishment’s documented formulation for the particular product?",
+        "Are amounts of restricted ingredients used in compliance with regulations for restricted ingredients?",
+        "Are the ingredients that the establishment uses listed in Directive 7120.1 or 9 CFR 424.21(c)?",
+        "For RTE product, has the antimicrobial agent or process been validated as effective to control outgrowth of Listeria monocytogenes throughout the shelf life of the product?",
+        "Is rework included in product formulations? If yes, see rework process step.",
+        "Are all ingredients being used in actual formulation included in product formula and listed in descending order of predominance that agrees with the ingredient statement on the approved label for the product?",
+        "Is this a new product formulation? If so, is the final product label declaring all ingredients?",
+        "Has the product formulation been changed? If so, has the final product label been updated accordingly?"
+      ],
+      "notes": [
+        {
+          "pdfPage": 39,
+          "textEn": "* See FSIS Compliance Guideline: Controlling Listeria monocytogenes in Post-lethality Exposed Ready-to-Eat Meat and Poultry Products for more information regarding the use of antimicrobial agents for controlling outgrowth of Listeria monocytogenes."
+        }
+      ]
+    },
+    {
+      "id": "FS-40",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 40,
+      "pdfLast": 40,
+      "stepEn": "Curing",
+      "stepZh": "腌制（curing）",
+      "scopeEntries": [
+        {
+          "pdfPage": 40,
+          "labelEn": null,
+          "categoriesEn": [
+            "Fully Cooked, Not Shelf-Stable",
+            "Heat Treated, Not Fully Cooked",
+            "Heat Treated Shelf-Stable",
+            "Not Heat Treated Shelf-Stable",
+            "Secondary Inhibitors",
+            "Thermally Processed, Commercially Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Are all meat or poultry ingredients thoroughly thawed before curing?",
+        "Does the establishment properly control the curing temperature and time and follow the established curing procedure?",
+        "For dry and immersion curing, are ingredient pieces prepared to uniform sizes to ensure uniform cure penetration?",
+        "If tumbling or massaging is used as an aid to hasten curing, does the establishment take proper sanitation to prevent contamination during this operation?",
+        "If the pork products are from feral or non-confinement raised swine, does the establishment have a validated curing process, or other validated processes, to eliminate parasites such as Trichinella spiralis and Toxoplasma gondii?"
+      ],
+      "notes": [
+        {
+          "pdfPage": 40,
+          "textEn": "* See FSIS Compliance Guideline for the Prevention and Control of Trichinella and Other Parasitic Hazards in Pork and Products Containing Pork for additional information on parasitic controls in swine."
+        }
+      ]
+    },
+    {
+      "id": "FS-41",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 41,
+      "pdfLast": 41,
+      "stepEn": "Mixing Grinding Boning Fabrication Preblending Patty formation Stuffing Injection Tumbling Mechanical tenderization",
+      "stepZh": "混合/绞碎/去骨/分割/预拌/成型/灌肠/注射/滚揉/嫩化",
+      "scopeEntries": [
+        {
+          "pdfPage": 41,
+          "labelEn": "Mixing/grinding/boning/fabrication/preblending/injection/tumbling/needle tenderizing",
+          "categoriesEn": [
+            "Raw Non-Intact",
+            "Fully Cooked, Not Shelf-Stable",
+            "Heat Treated, Not Fully Cooked",
+            "Heat Treated Shelf-Stable",
+            "Not Heat Treated Shelf-Stable",
+            "Secondary Inhibitors",
+            "Thermally Processed, Commercially Stable"
+          ]
+        },
+        {
+          "pdfPage": 41,
+          "labelEn": "Patty formation",
+          "categoriesEn": [
+            "Raw Non-Intact",
+            "Fully Cooked, Not Shelf-Stable",
+            "Heat Treated, Not Fully Cooked",
+            "Heat Treated Shelf-Stable",
+            "Not Heat Treated Shelf-Stable",
+            "Thermally Processed, Commercially Stable"
+          ]
+        },
+        {
+          "pdfPage": 41,
+          "labelEn": "Stuffing",
+          "categoriesEn": [
+            "Raw Intact",
+            "Raw Non-Intact",
+            "Fully Cooked, Not Shelf-Stable",
+            "Heat Treated, Not Fully Cooked",
+            "Heat Treated Shelf-Stable",
+            "Not Heat Treated Shelf-Stable",
+            "Secondary Inhibitors",
+            "Thermally Processed, Commercially Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Is ingoing product wholesome and free of physical contaminants?",
+        "Is rework included in the process? If yes, see rework process step.",
+        "Are ingredients included in product formulas in amounts that agree with the establishment’s documented formula for the particular product?",
+        "When marinade is used in injection and tumbling, is the establishment using any provisions to prevent cross-contamination from marinade, such as avoiding reuse of marinade or validated treatment to decontaminate marinade before reuse?",
+        "Is the product properly labeled if it is a mechanically tenderized beef product per 9 CFR 317.2(e)(3)?"
+      ],
+      "notes": [
+        {
+          "pdfPage": 41,
+          "textEn": "* See FSIS Rule and Directive for additional information on STEC in certain raw beef products. ** See FSIS Directive 6100.4 for additional information on SRMs from cattle."
+        }
+      ]
+    },
+    {
+      "id": "FS-42",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 42,
+      "pdfLast": 42,
+      "stepEn": "Rework",
+      "stepZh": "返工料（rework）",
+      "scopeEntries": [
+        {
+          "pdfPage": 42,
+          "labelEn": null,
+          "categoriesEn": [
+            "Raw Intact",
+            "Raw Non-Intact",
+            "Fully Cooked, Not Shelf-Stable",
+            "Heat Treated, Not Fully Cooked",
+            "Heat Treated Shelf-Stable",
+            "Not Heat Treated Shelf-Stable",
+            "Secondary Inhibitors",
+            "Thermally Processed, Commercially Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Have products to be used for rework been properly stored to preclude pathogen growth and contamination?",
+        "Does the reworked product include returned product, and if so, does the establishment have a procedure for ensuring the safety of the product?",
+        "Are there any hazards associated with rework that are different from hazards associated with the product it is being added to?",
+        "Does the establishment have any additional controls for rework product (e.g., length of time in storage, re-inspection results)?",
+        "Does the establishment conduct microbiological testing of rework product?",
+        "Are all ingredients of the rework declared on the label of the finished product, and are they listed in the correct order of predominance?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-43",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 43,
+      "pdfLast": 43,
+      "stepEn": "Fermentation/ acidulation",
+      "stepZh": "发酵/酸化",
+      "scopeEntries": [
+        {
+          "pdfPage": 43,
+          "labelEn": null,
+          "categoriesEn": [
+            "Fully Cooked, Not Shelf-Stable",
+            "Heat Treated, Not Fully Cooked",
+            "Heat Treated Shelf-Stable",
+            "Not Heat Treated Shelf-Stable",
+            "Secondary Inhibitors"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "How does the establishment control the microbiological quality of ingredients?",
+        "Does the establishment conduct microbiological testing of ingredients?",
+        "Does the establishment conduct microbiological testing of finished products?",
+        "Are starter cultures and encapsulated acids used at the manufacturer’s recommended levels and not in excess of the amount permitted by regulation?",
+        "Are times, temperatures, pH, water activity monitored throughout the process?",
+        "Does the process result in a shelf-stable finished product?",
+        "If the finished product is not shelf-stable, are other methods, such as low pH, drying, freezing and refrigeration, used to prevent pathogen growth?"
+      ],
+      "notes": [
+        {
+          "pdfPage": 43,
+          "textEn": "* See Degree-hour concept: Good Manufacturing Practices for Fermented Dry and Semi-dry Sausage Products, American Meat Institute ** See FSIS compliance Guideline: Lebanon bologna"
+        }
+      ]
+    },
+    {
+      "id": "FS-44",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 44,
+      "pdfLast": 44,
+      "stepEn": "Cooking/smoking (fully cooked)",
+      "stepZh": "蒸煮/熏制（全熟）",
+      "scopeEntries": [
+        {
+          "pdfPage": 44,
+          "labelEn": null,
+          "categoriesEn": [
+            "Fully Cooked, Not Shelf-Stable",
+            "Heat Treated Shelf-Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Does the establishment use a validated process for destruction of relevant pathogens, such as Salmonella, STEC, Listeria monocytogenes and Trichinella spiralis?",
+        "Are time-temperature combinations monitored throughout the process?",
+        "Does the validated lethality method require monitoring of the humidity throughout the process?"
+      ],
+      "notes": [
+        {
+          "pdfPage": 44,
+          "textEn": "* See FSIS Compliance Guideline for the Prevention and Control of Trichinella and Other Parasitic Hazards in Pork and Products Containing Pork for additional information on parasitic controls in swine. **See FSIS Salmonella Compliance Guidelines for Small and Very Small Meat and Poultry Establishments that Produce Ready-to-Eat (RTE) Products and Revised Appendix A. *** See FSIS Compliance Guideline for Meat and Poultry Jerky Produced by Small and Very Small Establishments."
+        }
+      ]
+    },
+    {
+      "id": "FS-45",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 45,
+      "pdfLast": 45,
+      "stepEn": "Heating/smoking/charring/ breaded and pre-browned (not fully cooked)",
+      "stepZh": "加热/熏制/烘烤/裹粉预炸（未全熟）",
+      "scopeEntries": [
+        {
+          "pdfPage": 45,
+          "labelEn": null,
+          "categoriesEn": [
+            "Heat Treated, Not Fully Cooked",
+            "Heat Treated Shelf-Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Is the heating/smoking one component of a multi-hurdle lethality process? If so, the association with the entire lethality process is also critical.",
+        "Does the finished product exhibit a “cooked” appearance without being fully cooked?",
+        "Is the product labeled with validated cooking instructions and safe food handling statement if the finished product is NRTE?",
+        "Does the establishment conduct microbiological testing of products?",
+        "Are time, temperature and humidity, if applicable, monitored and controlled throughout the process?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-46",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 46,
+      "pdfLast": 46,
+      "stepEn": "Drying",
+      "stepZh": "干燥",
+      "scopeEntries": [
+        {
+          "pdfPage": 46,
+          "labelEn": null,
+          "categoriesEn": [
+            "Raw Intact",
+            "Heat Treated Shelf-Stable",
+            "Not Heat Treated Shelf-Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Does the establishment measure water activity to verify the adequacy of the process or shelf stability?",
+        "Are temperature, relative humidity, and airflow controlled throughout the process so that drying proceeds properly?",
+        "Are times, temperatures, pH, water activity, and drying conditions monitored throughout the process?",
+        "Can the establishment support that these times and temperatures are effective to achieve a safe product?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-47",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 47,
+      "pdfLast": 47,
+      "stepEn": "Cooling/chilling/ stabilization/brine chilling for cooked products",
+      "stepZh": "熟制品冷却/稳定化/盐水冷却",
+      "scopeEntries": [
+        {
+          "pdfPage": 47,
+          "labelEn": null,
+          "categoriesEn": [
+            "Fully Cooked, Not Shelf-Stable",
+            "Heat Treated, Not Fully Cooked",
+            "Heat Treated Shelf-Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Is the establishment using a cooling process validated to meet FSIS’s stabilization performance standards for preventing the growth of spore-forming bacteria? How does the establishment monitor the cooling process?",
+        "Is the chilling solution maintained at the proper concentration and temperature?",
+        "If the chilling solution is reused, is it properly filtered and maintained free of contaminants?",
+        "Does the establishment sample the brine for Listeria monocytogenes or indicator organism if it is used to cool post-lethality exposed RTE products?",
+        "Does the stabilization validated method consider the product composition, such as curing agent or salt content?"
+      ],
+      "notes": [
+        {
+          "pdfPage": 47,
+          "textEn": "*See FSIS Compliance Guideline for Stabilization (Cooling and Hot-Holding) of Fully and Partially Heat-Treated RTE and NRTE Meat and Poultry Products Produced by Small and Very Small Establishments and Revised Appendix B."
+        }
+      ]
+    },
+    {
+      "id": "FS-48",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 48,
+      "pdfLast": 48,
+      "stepEn": "RTE product handling after cooking, including: Peeling Slicing Dicing Chopping Mincing Surface rub Repackaging",
+      "stepZh": "即食产品熟制后处理（剥皮/切片/切碎/拌料/再包装）",
+      "scopeEntries": [
+        {
+          "pdfPage": 48,
+          "labelEn": null,
+          "categoriesEn": [
+            "Fully Cooked, Not Shelf-Stable",
+            "Heat Treated Shelf-Stable",
+            "Secondary Inhibitors"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Has the establishment selected one of the three alternatives per 9 CFR 430.4(b)?",
+        "Is the post-lethality treatment included in the establishment’s HACCP plan?",
+        "Has the establishment validated the effectiveness of the treatment?",
+        "Is the antimicrobial agent or process included in the establishment’s HACCP plan, Sanitation SOP, or prerequisite program?",
+        "Is RTE product separation maintained to prevent contamination from uncooked product?",
+        "Does the establishment sequester raw and cooked product areas and regulate the flow of personnel, carts, and equipment between those areas?",
+        "Does the establishment perform microbiological testing of ingredients such as spices, sauces and coatings that are added to the product post-lethality?",
+        "Does the establishment sample and test food contact surfaces and other environmental surfaces for Listeria spp. to provide information on potential sources for Listeria monocytogenes contamination?"
+      ],
+      "notes": [
+        {
+          "pdfPage": 48,
+          "textEn": "*See FSIS Listeria Rule, Directive and Compliance Guidelines for additional information on L. monocytogenes control in RTE establishments."
+        }
+      ]
+    },
+    {
+      "id": "FS-49",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 49,
+      "pdfLast": 49,
+      "stepEn": "RTE post-lethality treatment",
+      "stepZh": "即食产品后杀菌处理",
+      "scopeEntries": [
+        {
+          "pdfPage": 49,
+          "labelEn": null,
+          "categoriesEn": [
+            "Fully Cooked, Not Shelf-Stable",
+            "Heat Treated Shelf-Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Is this step designated as a CCP to meet the requirements of Alternative 1 or Alternative 2, Choice 1 described in 9 CFR 430?",
+        "Is package integrity maintained throughout the process?",
+        "If there is separation between the treatment and packaging, can the establishment show that the potential contamination between the treatment and the packaging is eliminated?",
+        "Does the process achieve the required lethality reduction levels?",
+        "Does the establishment conduct microbiological testing of products?",
+        "If a PLT is used to reprocess L. monocytogenes positive product, is the process validated to achieve at least a 5-log reduction of L. monocytogenes or an indicator organism?",
+        "Does the validation study parallel the product composition and critical limits?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-50",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 50,
+      "pdfLast": 50,
+      "stepEn": "Filling (can or retortable pouch)",
+      "stepZh": "灌装（罐或耐蒸煮袋）",
+      "scopeEntries": [
+        {
+          "pdfPage": 50,
+          "labelEn": null,
+          "categoriesEn": [
+            "Thermally Processed, Commercially Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Does the establishment have a statistical sampling plan for evaluating incoming containers and the rejection actions, if needed?",
+        "Are empty containers, closures, and flexible pouch stock evaluated by the establishment to ensure that they are clean and free of structural defects and damage per 9 CFR 318.301(a)(1) and 318.301(a)(1)?",
+        "Are rigid containers used?",
+        "Are rigid containers cleaned just before filling per 9 CFR 318.301(a)(3) and 381.301(a)(3)?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-51",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 51,
+      "pdfLast": 51,
+      "stepEn": "Sealing/closing/capping (can or retortable pouch)",
+      "stepZh": "封口/封罐/压盖",
+      "scopeEntries": [
+        {
+          "pdfPage": 51,
+          "labelEn": null,
+          "categoriesEn": [
+            "Thermally Processed, Commercially Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Does a closure technician examine the double seams formed by each closing machine head?",
+        "Is the entire container examined for product leakage or obvious defects?",
+        "Is a visual inspection performed on at least one container from each closing machine head, and were the observations along with any corrective actions recorded?",
+        "Are visual examinations conducted with sufficient frequency to ensure proper closure?",
+        "Are visual examinations conducted at least every 30 minutes of continuous closing machine operation?",
+        "Are closure examinations and physical tests carried out in accordance with 9 CFR 318.301 and 381.301?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-52",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 52,
+      "pdfLast": 52,
+      "stepEn": "Retorting",
+      "stepZh": "高温杀菌（retort）",
+      "scopeEntries": [
+        {
+          "pdfPage": 52,
+          "labelEn": null,
+          "categoriesEn": [
+            "Thermally Processed, Commercially Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Does the establishment have a process schedule from their processing authority on file for each product?",
+        "Has there been a change in product formula and, if so, has the schedule been updated by a processing authority?",
+        "Are appropriate letters/written communications from the processing authority on file?",
+        "Are the critical factors specified in the process schedule measured, controlled, and recorded by the establishment to ensure that these factors remain within the limits used to establish the process schedule?",
+        "Are the types of ingredients prepared or utilized in the product formulation as specified in the process schedule?",
+        "If there is any change to the retort and pipe configuration, are those changes reviewed by a processing authority?",
+        "Is each retort equipped with at least one temperature device measuring the actual temperature within the retort?",
+        "Is each thermal processing system equipped with at least one temperature/time recording device to provide a permanent record of temperature within the system?",
+        "Is each retort equipped with an automatic steam controller?",
+        "Do air and water valves comply with 9 CFR 318.305 and 381.305?",
+        "Are the requirements of 9 CFR 318.305(5)(b)(c)(d)(e) and (f) and 381.305(5)(b)(c)(d)(e) and (f) met?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-53",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 53,
+      "pdfLast": 53,
+      "stepEn": "Can cooling",
+      "stepZh": "罐头冷却",
+      "scopeEntries": [
+        {
+          "pdfPage": 53,
+          "labelEn": null,
+          "categoriesEn": [
+            "Thermally Processed, Commercially Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Is potable water used for cooling, except as provided for in 9CFR 318.305(h) and 381.305(h)?",
+        "Is the residual level of free chlorine or other sanitizer used to sanitize the cooling water measured and monitored by the establishment?",
+        "Is cooling canal cleaned and replenished with portable water to prevent the buildup of organic matter and other materials?",
+        "Is cooling water that is recycled or reused (e.g., hydrostatic retort) handled in systems so designed for such use?",
+        "Is system equipment such as pipelines, cooling towers, and holding tanks constructed and installed so they may be easily cleaned and inspected?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-54",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 54,
+      "pdfLast": 54,
+      "stepEn": "Packaging/labeling",
+      "stepZh": "包装/贴标",
+      "scopeEntries": [
+        {
+          "pdfPage": 54,
+          "labelEn": null,
+          "categoriesEn": [
+            "Raw Intact",
+            "Raw Non-Intact",
+            "Fully Cooked, Not Shelf-Stable",
+            "Heat Treated, Not Fully Cooked",
+            "Heat Treated Shelf-Stable",
+            "Not Heat Treated Shelf-Stable",
+            "Secondary Inhibitors",
+            "Thermally Processed, Commercially Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Are packaging materials covered by letters of guarantee or statements of assurance from the suppliers?",
+        "If packaging material for RTE products contains antimicrobial agents, how does the establishment ensure the levels of restricted ingredients/additives are safe and suitable?",
+        "Are packaging materials properly stored and protected from environmental contamination?",
+        "Does the establishment verify that the metal detector is functioning as intended?",
+        "Is the packaging clearly labeled “Keep Refrigerated” or “Keep Frozen” if this is required for safety?",
+        "Does the package include validated cooking instruction (i.e., cooking instruction for mechanically tenderized beef and uncooked, breaded, boneless poultry products) by the end users?",
+        "If the product contains allergens, does the final product label declare all ingredients?",
+        "Does each package contain the correct label?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-55",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 55,
+      "pdfLast": 55,
+      "stepEn": "High pressure processing (HPP)",
+      "stepZh": "超高压处理（HPP）",
+      "scopeEntries": [
+        {
+          "pdfPage": 55,
+          "labelEn": null,
+          "categoriesEn": [
+            "Raw Intact",
+            "Raw Non-Intact",
+            "Fully Cooked, Not Shelf-Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Has the establishment validated the effectiveness of the treatment for the specified product for the destruction of relevant pathogens, such as Salmonella, STEC, Listeria monocytogenes and Trichinella spiralis?",
+        "Does the process achieve the required critical operational parameters such as pressure level, dwell time, temperature, etc.?",
+        "Does the establishment refrigerate the products after treatment, if the product bears a “Keep Refrigerated” statement?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-56",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 56,
+      "pdfLast": 56,
+      "stepEn": "Irradiation of raw products",
+      "stepZh": "生制品辐照",
+      "scopeEntries": [
+        {
+          "pdfPage": 56,
+          "labelEn": null,
+          "categoriesEn": [
+            "Raw Intact",
+            "Raw Non-Intact"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Does the establishment have all procedures in place to comply with the requirements of 9 CFR 424.22(c) and 21 CFR 179.26?",
+        "Does the establishment have validated laboratory procedures for determining absorbed dose value?",
+        "Does the establishment have validated calibration criteria verifying the accuracy and consistency of any means of measurement?",
+        "Does the establishment have validated procedures for mapping regions of minimum and maximum product unit absorbed dose?",
+        "Does the establishment have validated accounting procedures for total absorbed dose?",
+        "Does the establishment have validated procedures for verifying routine dosimetry (i.e., assuring each production lot receives the total absorbed dose)?",
+        "Does the establishment have validated procedures for verifying the relationship of absorbed dose to time exposure of the product unit to the radiation source?",
+        "Does the establishment have validated procedures for verifying the integrity of the radiation source and processing procedure?",
+        "Are packaging materials used suitable for exposure to radiation?",
+        "Are segregation procedures implemented for irradiated and non-irradiated product?"
+      ],
+      "notes": []
+    },
+    {
+      "id": "FS-57",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 57,
+      "pdfLast": 57,
+      "stepEn": "Finished product storage",
+      "stepZh": "成品储存",
+      "scopeEntries": [
+        {
+          "pdfPage": 57,
+          "labelEn": null,
+          "categoriesEn": [
+            "Raw Intact",
+            "Raw Non-Intact",
+            "Fully Cooked, Not Shelf-Stable",
+            "Heat Treated, Not Fully Cooked",
+            "Heat Treated Shelf-Stable",
+            "Not Heat Treated Shelf-Stable",
+            "Secondary Inhibitors",
+            "Thermally Processed, Commercially Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Are products properly maintained at refrigerated temperatures after chilling?",
+        "Does the establishment use methods other than refrigeration, such as low pH, low water activity, and freezing, to prevent pathogen growth? If so, are the methods validated as effective and monitored?"
+      ],
+      "notes": [
+        {
+          "pdfPage": 57,
+          "textEn": "*See FSIS Compliance Guideline for Stabilization (Cooling and Hot-Holding) of Fully and Partially Heat-Treated RTE and NRTE Meat and Poultry Products Produced by Small and Very Small Establishments and Revised Appendix B."
+        }
+      ]
+    },
+    {
+      "id": "FS-58",
+      "section": "processing",
+      "sectionZh": "肉禽加工（非屠宰）",
+      "sectionEn": "Meat and poultry processing",
+      "sectionOrder": 4,
+      "pdfFirst": 58,
+      "pdfLast": 58,
+      "stepEn": "Shipping",
+      "stepZh": "运输发运",
+      "scopeEntries": [
+        {
+          "pdfPage": 58,
+          "labelEn": null,
+          "categoriesEn": [
+            "Raw Intact",
+            "Raw Non-Intact",
+            "Fully Cooked, Not Shelf-Stable",
+            "Heat Treated, Not Fully Cooked",
+            "Heat Treated Shelf-Stable",
+            "Not Heat Treated Shelf-Stable",
+            "Secondary Inhibitors",
+            "Thermally Processed, Commercially Stable"
+          ]
+        }
+      ],
+      "questionsEn": [
+        "Are products properly refrigerated and not held in areas without refrigeration for extended periods of time?",
+        "Are products protected from environmental contamination such as dust, moisture, or other physical contaminants?"
+      ],
+      "notes": [
+        {
+          "pdfPage": 58,
+          "textEn": "*See FSIS Compliance Guideline for Stabilization (Cooling and Hot-Holding) of Fully and Partially Heat-Treated RTE and NRTE Meat and Poultry Products Produced by Small and Very Small Establishments and Revised Appendix B."
+        }
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "id": "FS-7-7-1",
+      "group": "FS-7",
+      "section": "beef",
+      "pdfPage": 7,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Pathogens (Salmonella and STEC) on carcasses; Note: Bacterial load depends on herd or farm management practices, transport and holding practices, and feedlot conditions and controls. Additionally, the season of the year, the age and the type of cattle are other factors that will influence the microbial load. Parasitic: Taenia saginata (Cysticercosis) or tapeworm cysts; SRMs",
+      "hazardCoreEn": "Pathogens (Salmonella and STEC) on carcasses; Note: Bacterial load depends on herd or farm management practices, transport and holding practices, and feedlot conditions and controls. Additionally, the season of the year, the age and the type of cattle are other factors that will influence the microbial load. Parasitic: Taenia saginata (Cysticercosis) or tapeworm cysts; SRMs",
+      "controlsBulletsEn": [
+        "Pre-harvest: Farm/feedlot management practices to reduce fecal shedding during transport and handling.",
+        "Purchase specification programs: cattle are obtained from producers that employ one or more production systems or controls to reduce the carriage of STEC and Salmonella.",
+        "Mud/fecal material scoring systems.",
+        "Holding pens, ramps, unloading chutes, curbs, and runways are of such construction, materials, and finish that they can be readily and thoroughly cleaned and provide adequate spacing.",
+        "Cattle washes that reduce pathogen loads from hides and hooves of incoming cattle.",
+        "Retention in cold storage or heat treatment per 9 CFR 311.23 to control parasites.",
+        "Procedures to identify animals 30 months of age and older."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        127,
+        570,
+        489.5
+      ],
+      "controlBox": [
+        374.28,
+        127,
+        570,
+        489.5
+      ]
+    },
+    {
+      "id": "FS-7-7-2",
+      "group": "FS-7",
+      "section": "beef",
+      "pdfPage": 7,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—Residues-antibiotics",
+      "hazardCoreEn": "Residues-antibiotics",
+      "controlsBulletsEn": [
+        "Residue certification presented for live animals.",
+        "Residue control program designed to control residue violations."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        489.5,
+        570,
+        569
+      ],
+      "controlBox": [
+        374.28,
+        489.5,
+        570,
+        569
+      ]
+    },
+    {
+      "id": "FS-7-7-3",
+      "group": "FS-7",
+      "section": "beef",
+      "pdfPage": 7,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—Sharp objects or foreign materials (e.g., needles, hardware in intestinal tract)",
+      "hazardCoreEn": "Sharp objects or foreign materials (e.g., needles, hardware in intestinal tract)",
+      "controlsBulletsEn": [
+        "Visual examination of carcass, parts, and viscera."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        569,
+        570,
+        625.8
+      ],
+      "controlBox": [
+        374.28,
+        569,
+        570,
+        625.8
+      ]
+    },
+    {
+      "id": "FS-9-9-1",
+      "group": "FS-9",
+      "section": "beef",
+      "pdfPage": 9,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Pathogens (Salmonella and STEC) from the following sources: • contaminated outside hide surface • contamination of carcass from floor • cross-contamination by equipment or utensils • contamination by employee handling • contamination from esophageal contents • contamination from udder",
+      "hazardCoreEn": "Pathogens (Salmonella and STEC) from the following sources: • contaminated outside hide surface • contamination of carcass from floor • cross-contamination by equipment or utensils • contamination by employee handling • contamination from esophageal contents • contamination from udder",
+      "controlsBulletsEn": [
+        "Minimize cross-contamination through sanitary dressing procedures; Sanitation SOPs.",
+        "Bleeding and skinning procedures to prevent hair or visible fecal material contamination of the carcass.",
+        "Careful employee practices included in sanitary dressing procedures or operational sanitation procedures.",
+        "Udder and pizzle removal procedures to prevent contamination of edible product."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        96.7,
+        570,
+        298.1
+      ],
+      "controlBox": [
+        374.28,
+        96.7,
+        570,
+        298.1
+      ]
+    },
+    {
+      "id": "FS-9-9-2",
+      "group": "FS-9",
+      "section": "beef",
+      "pdfPage": 9,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        298.1,
+        570,
+        337.4
+      ],
+      "controlBox": [
+        374.28,
+        298.1,
+        570,
+        337.4
+      ]
+    },
+    {
+      "id": "FS-9-9-3",
+      "group": "FS-9",
+      "section": "beef",
+      "pdfPage": 9,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—Bullet fragments if firearm is used",
+      "hazardCoreEn": "Bullet fragments if firearm is used",
+      "controlsBulletsEn": [
+        "Dispose of head, brain and cheek meat if firearm is used (9 CFR 310.18(b))."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        337.4,
+        570,
+        388.3
+      ],
+      "controlBox": [
+        374.28,
+        337.4,
+        570,
+        388.3
+      ]
+    },
+    {
+      "id": "FS-10-10-1",
+      "group": "FS-10",
+      "section": "beef",
+      "pdfPage": 10,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Pathogens (Salmonella and STEC), SRMs",
+      "hazardCoreEn": "Pathogens (Salmonella and STEC), SRMs",
+      "controlsBulletsEn": [
+        "Minimize contamination and cross- contamination through sanitary dressing procedures; Sanitation SOPs.",
+        "Esophagus is tied to prevent escape of stomach contents.",
+        "Procedures for the removal, segregation and disposition of SRMs."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        96.7,
+        570,
+        254.4
+      ],
+      "controlBox": [
+        374.28,
+        96.7,
+        570,
+        254.4
+      ]
+    },
+    {
+      "id": "FS-10-10-2",
+      "group": "FS-10",
+      "section": "beef",
+      "pdfPage": 10,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—Inappropriate use of antimicrobial",
+      "hazardCoreEn": "Inappropriate use of antimicrobial",
+      "controlsBulletsEn": [
+        "Procedures to address the preparation, application and monitoring of antimicrobial use to ensure appropriate use."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        254.4,
+        570,
+        322.3
+      ],
+      "controlBox": [
+        374.28,
+        254.4,
+        570,
+        322.3
+      ]
+    },
+    {
+      "id": "FS-10-10-3",
+      "group": "FS-10",
+      "section": "beef",
+      "pdfPage": 10,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—Bullet fragments, if firearm is used",
+      "hazardCoreEn": "Bullet fragments, if firearm is used",
+      "controlsBulletsEn": [
+        "Dispose of head, brain and cheek meat if firearm is used; only tongue meat is saved (9 CFR 310.18(b))."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        322.3,
+        570,
+        376
+      ],
+      "controlBox": [
+        374.28,
+        322.3,
+        570,
+        376
+      ]
+    },
+    {
+      "id": "FS-11-11-1",
+      "group": "FS-11",
+      "section": "beef",
+      "pdfPage": 11,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Pathogens (Salmonella and STEC), from cross- contamination from broken viscera SRMs",
+      "hazardCoreEn": "Pathogens (Salmonella and STEC), from cross- contamination from broken viscera SRMs",
+      "controlsBulletsEn": [
+        "Minimize cross-contamination through sanitary dressing procedures; Sanitation SOPs.",
+        "Bung is dropped with sanitized knife and bagged and tied to prevent escape of feces.",
+        "Viscera are removed intact.",
+        "Procedures for the removal, segregation, and disposition of SRMs."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        111.1,
+        570,
+        283.1
+      ],
+      "controlBox": [
+        374.28,
+        111.1,
+        570,
+        283.1
+      ]
+    },
+    {
+      "id": "FS-11-11-2",
+      "group": "FS-11",
+      "section": "beef",
+      "pdfPage": 11,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        283.1,
+        570,
+        314.9
+      ],
+      "controlBox": [
+        374.28,
+        283.1,
+        570,
+        314.9
+      ]
+    },
+    {
+      "id": "FS-11-11-3",
+      "group": "FS-11",
+      "section": "beef",
+      "pdfPage": 11,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        314.9,
+        570,
+        346.1
+      ],
+      "controlBox": [
+        374.28,
+        314.9,
+        570,
+        346.1
+      ]
+    },
+    {
+      "id": "FS-12-12-1",
+      "group": "FS-12",
+      "section": "beef",
+      "pdfPage": 12,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Pathogens (Salmonella and STEC) from cross- contamination or outgrowth; outgrowth of Clostridium spp. during cooling of offal that receives a heat treatment (e.g., scalding of tripe) SRMs",
+      "hazardCoreEn": "Pathogens (Salmonella and STEC) from cross- contamination or outgrowth; outgrowth of Clostridium spp. during cooling of offal that receives a heat treatment (e.g., scalding of tripe) SRMs",
+      "controlsBulletsEn": [
+        "Minimize cross-contamination through sanitary dressing procedures; Sanitation SOPs.",
+        "Cooling times should be sufficient to prevent outgrowth of pathogens.",
+        "Procedures for the removal, segregation and disposition of SRMs"
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        96.7,
+        570,
+        238.6
+      ],
+      "controlBox": [
+        374.28,
+        96.7,
+        570,
+        238.6
+      ]
+    },
+    {
+      "id": "FS-12-12-2",
+      "group": "FS-12",
+      "section": "beef",
+      "pdfPage": 12,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—Inappropriate use of antimicrobial if used",
+      "hazardCoreEn": "Inappropriate use of antimicrobial if used",
+      "controlsBulletsEn": [
+        "Procedures to address the preparation, application and monitoring of antimicrobial use to ensure appropriate use."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        238.6,
+        570,
+        315.8
+      ],
+      "controlBox": [
+        374.28,
+        238.6,
+        570,
+        315.8
+      ]
+    },
+    {
+      "id": "FS-12-12-3",
+      "group": "FS-12",
+      "section": "beef",
+      "pdfPage": 12,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—Metal (e.g., hardware in intestinal tract)",
+      "hazardCoreEn": "Metal (e.g., hardware in intestinal tract)",
+      "controlsBulletsEn": [
+        "Visual examination of parts."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        315.8,
+        570,
+        360.5
+      ],
+      "controlBox": [
+        374.28,
+        315.8,
+        570,
+        360.5
+      ]
+    },
+    {
+      "id": "FS-13-13-1",
+      "group": "FS-13",
+      "section": "beef",
+      "pdfPage": 13,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Outgrowth of pathogens (Salmonella and STEC) through insufficient wash or spreading of pathogens",
+      "hazardCoreEn": "Outgrowth of pathogens (Salmonella and STEC) through insufficient wash or spreading of pathogens",
+      "controlsBulletsEn": [
+        "Appropriate use of antimicrobial by adherence to validated parameters (e.g., temperature, pressure, etc.)",
+        "Monitor antimicrobial concentrations, temperatures, nozzles condition and pressure level regularly to verify effectiveness and to prevent driving contamination into the tissues.",
+        "Minimize overspray of water or solution from the cabinet.",
+        "Remove contamination and visible dressing defects prior to wash."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        96.7,
+        570,
+        313.1
+      ],
+      "controlBox": [
+        374.28,
+        96.7,
+        570,
+        313.1
+      ]
+    },
+    {
+      "id": "FS-13-13-2",
+      "group": "FS-13",
+      "section": "beef",
+      "pdfPage": 13,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—Inappropriate use of antimicrobial",
+      "hazardCoreEn": "Inappropriate use of antimicrobial",
+      "controlsBulletsEn": [
+        "Documentation supporting the application of the antimicrobial",
+        "Procedures to address the preparation and monitoring of antimicrobial use to ensure appropriate use."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        313.1,
+        570,
+        419.3
+      ],
+      "controlBox": [
+        374.28,
+        313.1,
+        570,
+        419.3
+      ]
+    },
+    {
+      "id": "FS-13-13-3",
+      "group": "FS-13",
+      "section": "beef",
+      "pdfPage": 13,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        419.3,
+        570,
+        453.1
+      ],
+      "controlBox": [
+        374.28,
+        419.3,
+        570,
+        453.1
+      ]
+    },
+    {
+      "id": "FS-14-14-1",
+      "group": "FS-14",
+      "section": "beef",
+      "pdfPage": 14,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Outgrowth of pathogens (Salmonella and STEC)",
+      "hazardCoreEn": "Outgrowth of pathogens (Salmonella and STEC)",
+      "controlsBulletsEn": [
+        "Monitoring of carcass or ambient temperature and time.",
+        "Adequate carcass spacing.",
+        "SSOPs, sanitary procedures to prevent contamination when moving carcasses in cooler."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        110.5,
+        570,
+        233.4
+      ],
+      "controlBox": [
+        374.28,
+        110.5,
+        570,
+        233.4
+      ]
+    },
+    {
+      "id": "FS-14-14-2",
+      "group": "FS-14",
+      "section": "beef",
+      "pdfPage": 14,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        233.4,
+        570,
+        266.6
+      ],
+      "controlBox": [
+        374.28,
+        233.4,
+        570,
+        266.6
+      ]
+    },
+    {
+      "id": "FS-14-14-3",
+      "group": "FS-14",
+      "section": "beef",
+      "pdfPage": 14,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        266.6,
+        570,
+        297.7
+      ],
+      "controlBox": [
+        374.28,
+        266.6,
+        570,
+        297.7
+      ]
+    },
+    {
+      "id": "FS-15-15-1",
+      "group": "FS-15",
+      "section": "swine",
+      "pdfPage": 15,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Salmonella and other pathogens Parasitic*: Trichinella spiralis and Toxoplasma gondii (especially in feral or non-confinement raised swine)",
+      "hazardCoreEn": "Salmonella and other pathogens Parasitic*: Trichinella spiralis and Toxoplasma gondii (especially in feral or non-confinement raised swine)",
+      "controlsBulletsEn": [
+        "Pre-harvest: Farm management measures to reduce Salmonella; transportation controls to reduce stress and fecal shedding, as well as cross-contamination.",
+        "Trichinae Certification Program or another APHIS approved validated Trichinella pre-harvest safety program that complies with the World Organization for Animal Health’s (OIE’s) guidance for Trichinella.",
+        "Maintain adequate sanitation in pens; this could be covered as part of a plant's Good Manufacturing Practices (GMPs).",
+        "Adequate treatment of carcass and parts (e.g., freezing, cooking, etc.) to destroy parasites."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        122,
+        570,
+        405.1
+      ],
+      "controlBox": [
+        374.28,
+        122,
+        570,
+        405.1
+      ]
+    },
+    {
+      "id": "FS-15-15-2",
+      "group": "FS-15",
+      "section": "swine",
+      "pdfPage": 15,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—Residues-antibiotics",
+      "hazardCoreEn": "Residues-antibiotics",
+      "controlsBulletsEn": [
+        "Certification for live animals; residue control program."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        405.1,
+        570,
+        454.6
+      ],
+      "controlBox": [
+        374.28,
+        405.1,
+        570,
+        454.6
+      ]
+    },
+    {
+      "id": "FS-15-15-3",
+      "group": "FS-15",
+      "section": "swine",
+      "pdfPage": 15,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—Foreign material-needles, buckshot, etc.",
+      "hazardCoreEn": "Foreign material-needles, buckshot, etc.",
+      "controlsBulletsEn": [
+        "Visual examination of carcass for foreign material during slaughter."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        454.6,
+        570,
+        503.8
+      ],
+      "controlBox": [
+        374.28,
+        454.6,
+        570,
+        503.8
+      ]
+    },
+    {
+      "id": "FS-16-16-1",
+      "group": "FS-16",
+      "section": "swine",
+      "pdfPage": 16,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Salmonella and other pathogens from cross-contamination",
+      "hazardCoreEn": "Salmonella and other pathogens from cross-contamination",
+      "controlsBulletsEn": [
+        "Sanitation SOPs; sanitary dressing procedures to minimize cross-contamination."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        96.7,
+        570,
+        161.5
+      ],
+      "controlBox": [
+        374.28,
+        96.7,
+        570,
+        161.5
+      ]
+    },
+    {
+      "id": "FS-16-16-2",
+      "group": "FS-16",
+      "section": "swine",
+      "pdfPage": 16,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        161.5,
+        570,
+        189.6
+      ],
+      "controlBox": [
+        374.28,
+        161.5,
+        570,
+        189.6
+      ]
+    },
+    {
+      "id": "FS-16-16-3",
+      "group": "FS-16",
+      "section": "swine",
+      "pdfPage": 16,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        189.6,
+        570,
+        220.6
+      ],
+      "controlBox": [
+        374.28,
+        189.6,
+        570,
+        220.6
+      ]
+    },
+    {
+      "id": "FS-17-17-1",
+      "group": "FS-17",
+      "section": "swine",
+      "pdfPage": 17,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Salmonella and other pathogens due to contamination from scalding medium",
+      "hazardCoreEn": "Salmonella and other pathogens due to contamination from scalding medium",
+      "controlsBulletsEn": [
+        "Plant time/temperature limits for scalding.",
+        "Equipment design and proper adjustment (e.g., counter current application to increase heating efficiency and water cleanliness).",
+        "Vertical steam scald allows for a constant supply of clean steam and prevents the organic load that would accumulate if a water system was used.",
+        "Prompt or immediate trimming of stick wound after scalding."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        96.7,
+        570,
+        306
+      ],
+      "controlBox": [
+        374.28,
+        96.7,
+        570,
+        306
+      ]
+    },
+    {
+      "id": "FS-17-17-2",
+      "group": "FS-17",
+      "section": "swine",
+      "pdfPage": 17,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—Contamination with chemicals via stick wound",
+      "hazardCoreEn": "Contamination with chemicals via stick wound",
+      "controlsBulletsEn": [
+        "Chemical concentration not to exceed manufacturer's recommendations."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        306,
+        570,
+        364.4
+      ],
+      "controlBox": [
+        374.28,
+        306,
+        570,
+        364.4
+      ]
+    },
+    {
+      "id": "FS-17-17-3",
+      "group": "FS-17",
+      "section": "swine",
+      "pdfPage": 17,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        364.4,
+        570,
+        396
+      ],
+      "controlBox": [
+        374.28,
+        364.4,
+        570,
+        396
+      ]
+    },
+    {
+      "id": "FS-18-18-1",
+      "group": "FS-18",
+      "section": "swine",
+      "pdfPage": 18,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Salmonella and other pathogen contaminations from equipment, medium, or outside surface of hide",
+      "hazardCoreEn": "Salmonella and other pathogen contaminations from equipment, medium, or outside surface of hide",
+      "controlsBulletsEn": [
+        "Cleaning/disinfection of equipment.",
+        "Remove visible hair to an acceptable level without breaking skin; chemically treated water.",
+        "Pasteurization after de-hairing.",
+        "Full (multiple heat sources) singe process to reach adequate surface carcass temperatures.",
+        "Steam or hot water vacuuming; knife trimming to remove fecal contamination and other dressing defects.",
+        "Equipment design and proper adjustment.",
+        "Monitor parameters such as time and temperature, pressure, and nozzle.",
+        "Minimize cross-contamination through sanitary dressing procedures; Sanitation SOPs."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        96.7,
+        570,
+        422
+      ],
+      "controlBox": [
+        374.28,
+        96.7,
+        570,
+        422
+      ]
+    },
+    {
+      "id": "FS-18-18-2",
+      "group": "FS-18",
+      "section": "swine",
+      "pdfPage": 18,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        422,
+        570,
+        455
+      ],
+      "controlBox": [
+        374.28,
+        422,
+        570,
+        455
+      ]
+    },
+    {
+      "id": "FS-18-18-3",
+      "group": "FS-18",
+      "section": "swine",
+      "pdfPage": 18,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        455,
+        570,
+        487.8
+      ],
+      "controlBox": [
+        374.28,
+        455,
+        570,
+        487.8
+      ]
+    },
+    {
+      "id": "FS-20-20-1",
+      "group": "FS-20",
+      "section": "swine",
+      "pdfPage": 20,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Outgrowth of Salmonella and other pathogens through insufficient wash or spreading of pathogens",
+      "hazardCoreEn": "Outgrowth of Salmonella and other pathogens through insufficient wash or spreading of pathogens",
+      "controlsBulletsEn": [
+        "Hot water, organic rinse, steam, or other approved antimicrobial intervention.",
+        "Monitor concentrations, temperatures, nozzles and psi regularly to verify effectiveness and to prevent driving contamination into the tissues.",
+        "Minimize overspray of water or solution from the cabinet."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        96.7,
+        570,
+        265.3
+      ],
+      "controlBox": [
+        374.28,
+        96.7,
+        570,
+        265.3
+      ]
+    },
+    {
+      "id": "FS-20-20-2",
+      "group": "FS-20",
+      "section": "swine",
+      "pdfPage": 20,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—Inappropriate antimicrobial use",
+      "hazardCoreEn": "Inappropriate antimicrobial use",
+      "controlsBulletsEn": [
+        "Proper control and use of approved antimicrobial."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        265.3,
+        570,
+        308.5
+      ],
+      "controlBox": [
+        374.28,
+        265.3,
+        570,
+        308.5
+      ]
+    },
+    {
+      "id": "FS-20-20-3",
+      "group": "FS-20",
+      "section": "swine",
+      "pdfPage": 20,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        308.5,
+        570,
+        341.3
+      ],
+      "controlBox": [
+        374.28,
+        308.5,
+        570,
+        341.3
+      ]
+    },
+    {
+      "id": "FS-21-21-1",
+      "group": "FS-21",
+      "section": "swine",
+      "pdfPage": 21,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological— Salmonella and other pathogen contaminations from: • Equipment/utensils • Stomach, intestines or bladder contents • Employee handling",
+      "hazardCoreEn": "Salmonella and other pathogen contaminations from: • Equipment/utensils • Stomach, intestines or bladder contents • Employee handling",
+      "controlsBulletsEn": [
+        "Hot water, organic rinse, steam, or other approved antimicrobial intervention (see “Final Wash” step).",
+        "Sanitary dressing procedures; Sanitation SOPs and other GMPs.",
+        "Sanitary dressing guidelines for beef may be applied to swine."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        96.7,
+        570,
+        229.6
+      ],
+      "controlBox": [
+        374.28,
+        96.7,
+        570,
+        229.6
+      ]
+    },
+    {
+      "id": "FS-21-21-2",
+      "group": "FS-21",
+      "section": "swine",
+      "pdfPage": 21,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        229.6,
+        570,
+        262.6
+      ],
+      "controlBox": [
+        374.28,
+        229.6,
+        570,
+        262.6
+      ]
+    },
+    {
+      "id": "FS-21-21-3",
+      "group": "FS-21",
+      "section": "swine",
+      "pdfPage": 21,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        262.6,
+        570,
+        295.3
+      ],
+      "controlBox": [
+        374.28,
+        262.6,
+        570,
+        295.3
+      ]
+    },
+    {
+      "id": "FS-22-22-1",
+      "group": "FS-22",
+      "section": "swine",
+      "pdfPage": 22,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Salmonella and other pathogens from cross-contamination or outgrowth; outgrowth of Clostridium spp. during cooling of offal that receives a heat treatment (e.g., pork stomachs)",
+      "hazardCoreEn": "Salmonella and other pathogens from cross-contamination or outgrowth; outgrowth of Clostridium spp. during cooling of offal that receives a heat treatment (e.g., pork stomachs)",
+      "controlsBulletsEn": [
+        "Minimize cross-contamination through sanitary dressing procedures; Sanitation SOPs.",
+        "Cooling times should be sufficient to prevent outgrowth of pathogens."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        96.7,
+        570,
+        238.6
+      ],
+      "controlBox": [
+        374.28,
+        96.7,
+        570,
+        238.6
+      ]
+    },
+    {
+      "id": "FS-22-22-2",
+      "group": "FS-22",
+      "section": "swine",
+      "pdfPage": 22,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        238.6,
+        570,
+        272.6
+      ],
+      "controlBox": [
+        374.28,
+        238.6,
+        570,
+        272.6
+      ]
+    },
+    {
+      "id": "FS-22-22-3",
+      "group": "FS-22",
+      "section": "swine",
+      "pdfPage": 22,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        272.6,
+        570,
+        307.8
+      ],
+      "controlBox": [
+        374.28,
+        272.6,
+        570,
+        307.8
+      ]
+    },
+    {
+      "id": "FS-23-23-1",
+      "group": "FS-23",
+      "section": "swine",
+      "pdfPage": 23,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Outgrowth of Salmonella and other pathogens through insufficient wash or spreading of pathogens",
+      "hazardCoreEn": "Outgrowth of Salmonella and other pathogens through insufficient wash or spreading of pathogens",
+      "controlsBulletsEn": [
+        "Hot water, organic rinse, steam, or other approved antimicrobial intervention.",
+        "Monitor concentrations, temperatures, nozzles and psi regularly to verify effectiveness and to prevent driving contamination into the tissues.",
+        "Minimize overspray of water or solution from the cabinet.",
+        "Remove contamination and visible dressing defects prior to wash."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        96.7,
+        570,
+        299
+      ],
+      "controlBox": [
+        374.28,
+        96.7,
+        570,
+        299
+      ]
+    },
+    {
+      "id": "FS-23-23-2",
+      "group": "FS-23",
+      "section": "swine",
+      "pdfPage": 23,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—Inappropriate antimicrobial use",
+      "hazardCoreEn": "Inappropriate antimicrobial use",
+      "controlsBulletsEn": [
+        "Proper control and use of approved antimicrobials."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        299,
+        570,
+        339.2
+      ],
+      "controlBox": [
+        374.28,
+        299,
+        570,
+        339.2
+      ]
+    },
+    {
+      "id": "FS-23-23-3",
+      "group": "FS-23",
+      "section": "swine",
+      "pdfPage": 23,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        339.2,
+        570,
+        372
+      ],
+      "controlBox": [
+        374.28,
+        339.2,
+        570,
+        372
+      ]
+    },
+    {
+      "id": "FS-24-24-1",
+      "group": "FS-24",
+      "section": "swine",
+      "pdfPage": 24,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Outgrowth of Salmonella and other pathogens",
+      "hazardCoreEn": "Outgrowth of Salmonella and other pathogens",
+      "controlsBulletsEn": [
+        "Monitoring of carcass or ambient temperature and time.",
+        "Sanitation procedures during cooler holding/movement"
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        96.7,
+        570,
+        175.6
+      ],
+      "controlBox": [
+        374.28,
+        96.7,
+        570,
+        175.6
+      ]
+    },
+    {
+      "id": "FS-24-24-2",
+      "group": "FS-24",
+      "section": "swine",
+      "pdfPage": 24,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        175.6,
+        570,
+        208.6
+      ],
+      "controlBox": [
+        374.28,
+        175.6,
+        570,
+        208.6
+      ]
+    },
+    {
+      "id": "FS-24-24-3",
+      "group": "FS-24",
+      "section": "swine",
+      "pdfPage": 24,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        208.6,
+        570,
+        241.3
+      ],
+      "controlBox": [
+        374.28,
+        208.6,
+        570,
+        241.3
+      ]
+    },
+    {
+      "id": "FS-25-25-1",
+      "group": "FS-25",
+      "section": "poultry",
+      "pdfPage": 25,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Salmonella and Campylobacter on birds Note: Salmonella and Campylobacter spp. are usually present on incoming live birds. Therefore, establishments should use multiple steps in the process to reduce these hazards to acceptable levels. For example, the pre-harvest and transport practices reduce pathogen loads, so that later controls (e.g., sanitary dressing procedures and antimicrobial) function as intended to effectively control the hazards.",
+      "hazardCoreEn": "Salmonella and Campylobacter on birds Note: Salmonella and Campylobacter spp. are usually present on incoming live birds. Therefore, establishments should use multiple steps in the process to reduce these hazards to acceptable levels. For example, the pre-harvest and transport practices reduce pathogen loads, so that later controls (e.g., sanitary dressing procedures and antimicrobial) function as intended to effectively control the hazards.",
+      "controlsBulletsEn": [
+        "Birds raised and transported in a manner that reduces the risk of pathogen contamination.",
+        "Obtain birds produced from a system of breeder flocks, hatcheries, and grow out houses that use best pre-harvest practices to reduce exposure and colonization of Salmonella and Campylobacter.",
+        "Determine pathogen status, prior to collecting birds for harvest (e.g., boot swab, drag swab, cloacal swab, and litter sampling).",
+        "Transport and slaughter birds from negative Salmonella and Campylobacter farms or houses separately from birds from positive farms or houses.",
+        "Routinely clean and disinfect transport cages between loads.",
+        "Routinely clean and disinfect the live bird areas (e.g., dump cage, conveyor belt, live hang area).",
+        "Control employee traffic patterns and air flow to prevent cross contamination and reduce Salmonella and Campylobacter levels. Maintain positive air flow from the inside to the outside of the establishment.",
+        "Employee hygiene standard operating procedures and training to restrict employee movement from the live hang area to cleaner areas, and separate facilities for employees in live hang and dirty areas."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        189.24,
+        131.2,
+        570,
+        570.8
+      ],
+      "controlBox": [
+        337.8,
+        131.2,
+        570,
+        570.8
+      ]
+    },
+    {
+      "id": "FS-25-25-2",
+      "group": "FS-25",
+      "section": "poultry",
+      "pdfPage": 25,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—Antibiotic residue contamination",
+      "hazardCoreEn": "Antibiotic residue contamination",
+      "controlsBulletsEn": [
+        "Obtain birds produced from a system of grow out houses that use best pre-harvest practices to prevent antimicrobial residue contamination."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        189.24,
+        570.8,
+        570,
+        635.8
+      ],
+      "controlBox": [
+        337.8,
+        570.8,
+        570,
+        635.8
+      ]
+    },
+    {
+      "id": "FS-25-25-3",
+      "group": "FS-25",
+      "section": "poultry",
+      "pdfPage": 25,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        189.24,
+        635.8,
+        570,
+        679.9
+      ],
+      "controlBox": [
+        337.8,
+        635.8,
+        570,
+        679.9
+      ]
+    },
+    {
+      "id": "FS-27-27-1",
+      "group": "FS-27",
+      "section": "poultry",
+      "pdfPage": 27,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Salmonella and Campylobacter cross- contamination from: • Wing flapping and movement during stunning • Birds voiding feces during stunning",
+      "hazardCoreEn": "Salmonella and Campylobacter cross- contamination from: • Wing flapping and movement during stunning • Birds voiding feces during stunning",
+      "controlsBulletsEn": [
+        "Proper application of stunning methods and maintenance of stunning equipment.",
+        "Well-timed feed withdrawal practices to reduce feces release during stunning.",
+        "Employee hygiene standard operating procedures.",
+        "Airflow."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        96.7,
+        570,
+        264.6
+      ],
+      "controlBox": [
+        364.8,
+        96.7,
+        570,
+        264.6
+      ]
+    },
+    {
+      "id": "FS-27-27-2",
+      "group": "FS-27",
+      "section": "poultry",
+      "pdfPage": 27,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        264.6,
+        570,
+        297.1
+      ],
+      "controlBox": [
+        364.8,
+        264.6,
+        570,
+        297.1
+      ]
+    },
+    {
+      "id": "FS-27-27-3",
+      "group": "FS-27",
+      "section": "poultry",
+      "pdfPage": 27,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        297.1,
+        570,
+        324.1
+      ],
+      "controlBox": [
+        364.8,
+        297.1,
+        570,
+        324.1
+      ]
+    },
+    {
+      "id": "FS-28-28-1",
+      "group": "FS-28",
+      "section": "poultry",
+      "pdfPage": 28,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Salmonella and Campylobacter contamination from pathogens in scalding medium",
+      "hazardCoreEn": "Salmonella and Campylobacter contamination from pathogens in scalding medium",
+      "controlsBulletsEn": [
+        "Pre-scald brush system to clean bird prior to the scalder.",
+        "High water flow rates with adequate agitation to dilute dry matter and bacteria.",
+        "Water moves counter current to carcasses (e.g., opposite direction) to result in lower bacteria levels where the birds exit the scalder compared to the where the birds enter the scalder.",
+        "Multi-staged tanks for immersion scalding.",
+        "Water pH maintained either above or below optimum pH for Salmonella and Campylobacter growth.",
+        "Antimicrobials in scald water (e.g., inorganic or organic acids).",
+        "Post-scald rinse."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        96.7,
+        570,
+        395.5
+      ],
+      "controlBox": [
+        355.8,
+        96.7,
+        570,
+        395.5
+      ]
+    },
+    {
+      "id": "FS-28-28-2",
+      "group": "FS-28",
+      "section": "poultry",
+      "pdfPage": 28,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—Inappropriate antimicrobial use",
+      "hazardCoreEn": "Inappropriate antimicrobial use",
+      "controlsBulletsEn": [
+        "Proper control and use of antimicrobials, defoamers, feather looseners, acidifiers."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        395.5,
+        570,
+        437
+      ],
+      "controlBox": [
+        355.8,
+        395.5,
+        570,
+        437
+      ]
+    },
+    {
+      "id": "FS-28-28-3",
+      "group": "FS-28",
+      "section": "poultry",
+      "pdfPage": 28,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        437,
+        570,
+        468.1
+      ],
+      "controlBox": [
+        355.8,
+        437,
+        570,
+        468.1
+      ]
+    },
+    {
+      "id": "FS-29-29-1",
+      "group": "FS-29",
+      "section": "poultry",
+      "pdfPage": 29,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Salmonella and Campylobacter cross-contamination from equipment and adjacent birds",
+      "hazardCoreEn": "Salmonella and Campylobacter cross-contamination from equipment and adjacent birds",
+      "controlsBulletsEn": [
+        "Regular equipment maintenance.",
+        "Pre-operational and operational sanitation to prevent accumulation of feathers or other debris on equipment.",
+        "Post-picking antimicrobial intervention."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        96.7,
+        570,
+        220.9
+      ],
+      "controlBox": [
+        374.28,
+        96.7,
+        570,
+        220.9
+      ]
+    },
+    {
+      "id": "FS-29-29-2",
+      "group": "FS-29",
+      "section": "poultry",
+      "pdfPage": 29,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        220.9,
+        570,
+        252.6
+      ],
+      "controlBox": [
+        374.28,
+        220.9,
+        570,
+        252.6
+      ]
+    },
+    {
+      "id": "FS-29-29-3",
+      "group": "FS-29",
+      "section": "poultry",
+      "pdfPage": 29,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        252.6,
+        570,
+        283.7
+      ],
+      "controlBox": [
+        374.28,
+        252.6,
+        570,
+        283.7
+      ]
+    },
+    {
+      "id": "FS-30-30-1",
+      "group": "FS-30",
+      "section": "poultry",
+      "pdfPage": 30,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Salmonella and Campylobacter contamination from the gastrointestinal systems.",
+      "hazardCoreEn": "Salmonella and Campylobacter contamination from the gastrointestinal systems.",
+      "controlsBulletsEn": [
+        "Multiple Salmonella and Campylobacter controls throughout the evisceration process to include: - Sanitary dressing procedures. - Ongoing machinery adjustments to accommodate bird size. - Employee training and hygiene practices. - Antimicrobial rinses or sprays for machinery. - Antimicrobial interventions for carcasses and parts.",
+        "Procedures to prevent carcasses and parts contamination by enteric pathogens and fecal contamination throughout the entire slaughter and dressing operation (9 CFR 381.65(g)).",
+        "Microbiological sampling programs (9 CFR 381.65(g))."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        96.7,
+        570,
+        369
+      ],
+      "controlBox": [
+        369.24,
+        96.7,
+        570,
+        369
+      ]
+    },
+    {
+      "id": "FS-30-30-2",
+      "group": "FS-30",
+      "section": "poultry",
+      "pdfPage": 30,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—Inappropriate antimicrobial use",
+      "hazardCoreEn": "Inappropriate antimicrobial use",
+      "controlsBulletsEn": [
+        "Proper control and use of approved antimicrobials."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        369,
+        570,
+        414.1
+      ],
+      "controlBox": [
+        369.24,
+        369,
+        570,
+        414.1
+      ]
+    },
+    {
+      "id": "FS-30-30-3",
+      "group": "FS-30",
+      "section": "poultry",
+      "pdfPage": 30,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—Sharp objects or foreign material in gizzards; broken machinery or shackle parts",
+      "hazardCoreEn": "Sharp objects or foreign material in gizzards; broken machinery or shackle parts",
+      "controlsBulletsEn": [
+        "Monitor giblets for foreign materials.",
+        "Metal detection at a later step."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        414.1,
+        570,
+        472.7
+      ],
+      "controlBox": [
+        369.24,
+        414.1,
+        570,
+        472.7
+      ]
+    },
+    {
+      "id": "FS-32-32-1",
+      "group": "FS-32",
+      "section": "poultry",
+      "pdfPage": 32,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Salmonella and Campylobacter cross contamination and outgrowth",
+      "hazardCoreEn": "Salmonella and Campylobacter cross contamination and outgrowth",
+      "controlsBulletsEn": [
+        "Online and offline reprocessing procedures to remove accidental digestive tract contamination (e.g., ingesta and feces) in a sanitary manner and apply approved antimicrobials.",
+        "Approved online and offline reprocessing systems and antimicrobial applications.",
+        "Written salvage procedures to remove localized pathologic lesions (e.g., airsacculitis, inflammatory processes) in a sanitary and timely manner.",
+        "Chilling procedures for carcasses held for rework."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        96.7,
+        570,
+        344.6
+      ],
+      "controlBox": [
+        374.28,
+        96.7,
+        570,
+        344.6
+      ]
+    },
+    {
+      "id": "FS-32-32-2",
+      "group": "FS-32",
+      "section": "poultry",
+      "pdfPage": 32,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—Inappropriate antimicrobial use",
+      "hazardCoreEn": "Inappropriate antimicrobial use",
+      "controlsBulletsEn": [
+        "Proper control and use of approved antimicrobials."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        344.6,
+        570,
+        392
+      ],
+      "controlBox": [
+        374.28,
+        344.6,
+        570,
+        392
+      ]
+    },
+    {
+      "id": "FS-32-32-3",
+      "group": "FS-32",
+      "section": "poultry",
+      "pdfPage": 32,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        392,
+        570,
+        423.1
+      ],
+      "controlBox": [
+        374.28,
+        392,
+        570,
+        423.1
+      ]
+    },
+    {
+      "id": "FS-33-33-1",
+      "group": "FS-33",
+      "section": "poultry",
+      "pdfPage": 33,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Salmonella and Campylobacter outgrowth and cross contamination",
+      "hazardCoreEn": "Salmonella and Campylobacter outgrowth and cross contamination",
+      "controlsBulletsEn": [
+        "To prevent pathogen outgrowth, establishments meet the chilling parameters (e.g., product temperature achieved with a specific time) in the HACCP plan.",
+        "Antimicrobials in immersion chiller water.",
+        "Maintain effective water flow rates (e.g., input and overflow) in immersion chillers.",
+        "Written procedures to prevent carcasses with visible fecal contamination from entering the chiller (9 CFR 381.65(f)).",
+        "In establishments under the New Poultry Inspection System (NPIS), written procedures to prevent carcasses affected with septicemic and toxemic conditions from entering the chiller (9 CFR 381.76(b)(6)(ii)(C))."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        96.7,
+        570,
+        404.5
+      ],
+      "controlBox": [
+        374.28,
+        96.7,
+        570,
+        404.5
+      ]
+    },
+    {
+      "id": "FS-33-33-2",
+      "group": "FS-33",
+      "section": "poultry",
+      "pdfPage": 33,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—Inappropriate antimicrobial use",
+      "hazardCoreEn": "Inappropriate antimicrobial use",
+      "controlsBulletsEn": [
+        "Proper control and use of approved antimicrobials and CO . 2"
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        404.5,
+        570,
+        445.6
+      ],
+      "controlBox": [
+        374.28,
+        404.5,
+        570,
+        445.6
+      ]
+    },
+    {
+      "id": "FS-33-33-3",
+      "group": "FS-33",
+      "section": "poultry",
+      "pdfPage": 33,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—Foreign material contamination",
+      "hazardCoreEn": "Foreign material contamination",
+      "controlsBulletsEn": [
+        "Post chill Poultry Finished Product Standards (FPS) monitoring.",
+        "Monitoring giblets for quality standards and foreign material."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        445.6,
+        570,
+        526.7
+      ],
+      "controlBox": [
+        374.28,
+        445.6,
+        570,
+        526.7
+      ]
+    },
+    {
+      "id": "FS-34-34-1",
+      "group": "FS-34",
+      "section": "processing",
+      "pdfPage": 34,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Presence and outgrowth of pathogens: • Raw beef and veal products— Salmonella and STEC* • Raw chicken, turkey and other poultry—Salmonella and Campylobacter • Raw pork, sheep, goat and other products—Salmonella Survival of parasites: • Raw pork—Trichinella spiralis and Toxoplasma gondii (especially in feral or non- confinement raised swine)",
+      "hazardCoreEn": "Presence and outgrowth of pathogens: • Raw beef and veal products— Salmonella and STEC* • Raw chicken, turkey and other poultry—Salmonella and Campylobacter • Raw pork, sheep, goat and other products—Salmonella Survival of parasites: • Raw pork—Trichinella spiralis and Toxoplasma gondii (especially in feral or non- confinement raised swine)",
+      "controlsBulletsEn": [
+        "Monitor temperature when a shipment is received.",
+        "Inspect products for package integrity.",
+        "Ensure product has been prepared and handled by the supplying establishment (including self- supplier) in a manner that minimizes or eliminates the possibility of pathogen contamination: - Letters of guarantee - Certificates of Analysis Note: Both letters of guarantee and Certificates of Analysis are necessary at receiving to support that STEC is NRLTO in non-intact beef product or beef products intended for non-intact use in the absence of additional interventions.",
+        "Antimicrobial intervention to reduce pathogen contamination.",
+        "Pork from swine producer participating in the Trichinae Certification Program or another APHIS approved validated Trichinella pre-harvest safety program that complies with the World Organization for Animal Health’s (OIE’s) guidance for Trichinella."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        127.6,
+        570,
+        540.6
+      ],
+      "controlBox": [
+        369.24,
+        127.6,
+        570,
+        540.6
+      ]
+    },
+    {
+      "id": "FS-34-34-2",
+      "group": "FS-34",
+      "section": "processing",
+      "pdfPage": 34,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—SRMs from cattle**",
+      "hazardCoreEn": "SRMs from cattle**",
+      "controlsBulletsEn": [
+        "Documented procedures to segregate, remove, and dispose of SRMs.",
+        "Control with purchasing program."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        540.6,
+        570,
+        608.5
+      ],
+      "controlBox": [
+        369.24,
+        540.6,
+        570,
+        608.5
+      ]
+    },
+    {
+      "id": "FS-34-34-3",
+      "group": "FS-34",
+      "section": "processing",
+      "pdfPage": 34,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—Allergens",
+      "hazardCoreEn": "Allergens",
+      "controlsBulletsEn": [
+        "Ensure product received does not contain any undeclared allergens that is not included on finished product label by: - Letters of guarantee - Certificates of Analysis - Approved supplier program"
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        608.5,
+        570,
+        707
+      ],
+      "controlBox": [
+        369.24,
+        608.5,
+        570,
+        707
+      ]
+    },
+    {
+      "id": "FS-34-35-1",
+      "group": "FS-34",
+      "section": "processing",
+      "pdfPage": 35,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—Metal, rubber, plastic, wood, etc.",
+      "hazardCoreEn": "Metal, rubber, plastic, wood, etc.",
+      "controlsBulletsEn": [
+        "Control with purchasing program or letters of guarantee.",
+        "Inspect products for package integrity.",
+        "Visual inspection for foreign material."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        72,
+        570,
+        171.1
+      ],
+      "controlBox": [
+        369.24,
+        72,
+        570,
+        171.1
+      ]
+    },
+    {
+      "id": "FS-36-36-1",
+      "group": "FS-36",
+      "section": "processing",
+      "pdfPage": 36,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Outgrowth of pathogens: • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey and other poultry—Salmonella and Campylobacter • Raw pork, sheep, goat and other products—Salmonella",
+      "hazardCoreEn": "Outgrowth of pathogens: • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey and other poultry—Salmonella and Campylobacter • Raw pork, sheep, goat and other products—Salmonella",
+      "controlsBulletsEn": [
+        "Monitor environmental and product temperatures and holding time.",
+        "Routinely calibrate thermometers.",
+        "Maintain protection from environment."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        96.7,
+        570,
+        225.4
+      ],
+      "controlBox": [
+        374.28,
+        96.7,
+        570,
+        225.4
+      ]
+    },
+    {
+      "id": "FS-36-36-2",
+      "group": "FS-36",
+      "section": "processing",
+      "pdfPage": 36,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—Allergens",
+      "hazardCoreEn": "Allergens",
+      "controlsBulletsEn": [
+        "Ensure allergen-containing products are segregated to prevent contamination of allergen-free products."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        225.4,
+        570,
+        292.4
+      ],
+      "controlBox": [
+        374.28,
+        225.4,
+        570,
+        292.4
+      ]
+    },
+    {
+      "id": "FS-36-36-3",
+      "group": "FS-36",
+      "section": "processing",
+      "pdfPage": 36,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Proper storage of product to protect from foreign materials."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.72,
+        292.4,
+        570,
+        337.1
+      ],
+      "controlBox": [
+        374.28,
+        292.4,
+        570,
+        337.1
+      ]
+    },
+    {
+      "id": "FS-37-37-1",
+      "group": "FS-37",
+      "section": "processing",
+      "pdfPage": 37,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Contamination with pathogens. Examples: • Frozen fruit and vegetables—Listeria monocytogenes • Spices and herbs— Salmonella • Leafy greens—STEC",
+      "hazardCoreEn": "Contamination with pathogens. Examples: • Frozen fruit and vegetables—Listeria monocytogenes • Spices and herbs— Salmonella • Leafy greens—STEC",
+      "controlsBulletsEn": [
+        "Letters of guarantee.",
+        "Certificates of Analysis.",
+        "Antimicrobial treatments.",
+        "Examination of products for package integrity.",
+        "Proper storage of non-meat ingredients under temperature control if needed.",
+        "Procedure to protect non-meat ingredients from pests and environmental contamination."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.24,
+        99.7,
+        570,
+        301
+      ],
+      "controlBox": [
+        355.8,
+        99.7,
+        570,
+        301
+      ]
+    },
+    {
+      "id": "FS-37-37-2",
+      "group": "FS-37",
+      "section": "processing",
+      "pdfPage": 37,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—Allergens, pesticides.",
+      "hazardCoreEn": "Allergens, pesticides.",
+      "controlsBulletsEn": [
+        "Letters of guarantee.",
+        "Certificates of Analysis.",
+        "Approved supplier program.",
+        "Proper storage to prevent contamination of allergen-free products."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.24,
+        301,
+        570,
+        433.2
+      ],
+      "controlBox": [
+        355.8,
+        301,
+        570,
+        433.2
+      ]
+    },
+    {
+      "id": "FS-37-37-3",
+      "group": "FS-37",
+      "section": "processing",
+      "pdfPage": 37,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical— Metal, rubber, plastic, wood, etc.",
+      "hazardCoreEn": "Metal, rubber, plastic, wood, etc.",
+      "controlsBulletsEn": [
+        "Visual inspection for foreign material.",
+        "Metal detector.",
+        "Protect packaging materials from environment."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.24,
+        433.2,
+        570,
+        524.6
+      ],
+      "controlBox": [
+        355.8,
+        433.2,
+        570,
+        524.6
+      ]
+    },
+    {
+      "id": "FS-38-38-1",
+      "group": "FS-38",
+      "section": "processing",
+      "pdfPage": 38,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Cross-contamination and outgrowth of pathogens: • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey and other poultry—Salmonella and Campylobacter • Raw pork and other products— Salmonella",
+      "hazardCoreEn": "Cross-contamination and outgrowth of pathogens: • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey and other poultry—Salmonella and Campylobacter • Raw pork and other products— Salmonella",
+      "controlsBulletsEn": [
+        "Monitor surface temperature and time to ensure no pathogen growth occurs.",
+        "Maintain package integrity."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        198.24,
+        99.7,
+        570,
+        225.7
+      ],
+      "controlBox": [
+        373.8,
+        99.7,
+        570,
+        225.7
+      ]
+    },
+    {
+      "id": "FS-38-38-2",
+      "group": "FS-38",
+      "section": "processing",
+      "pdfPage": 38,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Maintain package integrity."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        198.24,
+        225.7,
+        570,
+        256.2
+      ],
+      "controlBox": [
+        373.8,
+        225.7,
+        570,
+        289.1
+      ]
+    },
+    {
+      "id": "FS-38-38-3",
+      "group": "FS-38",
+      "section": "processing",
+      "pdfPage": 38,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Maintain package integrity."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        198.24,
+        256.2,
+        570,
+        289.1
+      ],
+      "controlBox": [
+        373.8,
+        225.7,
+        570,
+        289.1
+      ]
+    },
+    {
+      "id": "FS-39-39-1",
+      "group": "FS-39",
+      "section": "processing",
+      "pdfPage": 39,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Proper formulation to ensure effectiveness of antimicrobial additives in preventing outgrowth of certain pathogens in the final product (e.g., nitrate/nitrite for Clostridium botulinum, lactate and diacetates for Listeria monocytogenes*)."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        202.56,
+        99.7,
+        570,
+        229.8
+      ],
+      "controlBox": [
+        364.68,
+        99.7,
+        570,
+        229.8
+      ]
+    },
+    {
+      "id": "FS-39-39-2",
+      "group": "FS-39",
+      "section": "processing",
+      "pdfPage": 39,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—Cross-contamination of allergens and excessive addition of restricted ingredients/additives, such as: • antioxidants • antimicrobial agents • curing agents/accelerators • flavoring agents (protectors and developers) • tenderizing agents",
+      "hazardCoreEn": "Cross-contamination of allergens and excessive addition of restricted ingredients/additives, such as: • antioxidants • antimicrobial agents • curing agents/accelerators • flavoring agents (protectors and developers) • tenderizing agents",
+      "controlsBulletsEn": [
+        "Allergen control program to include designated equipment that is clearly labeled for allergen-containing ingredients use.",
+        "Ensure all allergens are included on finished product label.",
+        "Proper formulations to ensure levels of restricted ingredients/additives are safe and suitable."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        202.56,
+        229.8,
+        570,
+        380.2
+      ],
+      "controlBox": [
+        364.68,
+        229.8,
+        570,
+        380.2
+      ]
+    },
+    {
+      "id": "FS-39-39-3",
+      "group": "FS-39",
+      "section": "processing",
+      "pdfPage": 39,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical— No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        202.56,
+        380.2,
+        570,
+        414
+      ],
+      "controlBox": [
+        364.68,
+        380.2,
+        570,
+        414
+      ]
+    },
+    {
+      "id": "FS-40-40-1",
+      "group": "FS-40",
+      "section": "processing",
+      "pdfPage": 40,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Outgrowth of pathogens: • Meat and poultry products— Clostridium botulinum and Clostridium perfringens Survival of parasites: • Raw Pork— Trichinella spiralis and Toxoplasma gondii (especially in feral or non- confinement raised swine)",
+      "hazardCoreEn": "Outgrowth of pathogens: • Meat and poultry products— Clostridium botulinum and Clostridium perfringens Survival of parasites: • Raw Pork— Trichinella spiralis and Toxoplasma gondii (especially in feral or non- confinement raised swine)",
+      "controlsBulletsEn": [
+        "Validated curing process to provide adequate microbial inhibition in product.",
+        "Proper control of holding temperature and time."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        202.68,
+        109.6,
+        570,
+        261.7
+      ],
+      "controlBox": [
+        364.8,
+        109.6,
+        570,
+        261.7
+      ]
+    },
+    {
+      "id": "FS-40-40-2",
+      "group": "FS-40",
+      "section": "processing",
+      "pdfPage": 40,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical— Excessive curing agents",
+      "hazardCoreEn": "Excessive curing agents",
+      "controlsBulletsEn": [
+        "Proper weighing and formulation."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        202.68,
+        261.7,
+        570,
+        301.3
+      ],
+      "controlBox": [
+        364.8,
+        261.7,
+        570,
+        301.3
+      ]
+    },
+    {
+      "id": "FS-40-40-3",
+      "group": "FS-40",
+      "section": "processing",
+      "pdfPage": 40,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical— No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        202.68,
+        301.3,
+        570,
+        333.8
+      ],
+      "controlBox": [
+        364.8,
+        301.3,
+        570,
+        333.8
+      ]
+    },
+    {
+      "id": "FS-41-41-1",
+      "group": "FS-41",
+      "section": "processing",
+      "pdfPage": 41,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Presence and outgrowth of pathogens in raw products: • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey, and other poultry— Salmonella and Campylobacter • Raw pork and other products— Salmonella",
+      "hazardCoreEn": "Presence and outgrowth of pathogens in raw products: • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey, and other poultry— Salmonella and Campylobacter • Raw pork and other products— Salmonella",
+      "controlsBulletsEn": [
+        "Maintain product at an acceptable temperature.",
+        "Proper employee handling through Sanitation SOPs and GMPs.",
+        "Ensure that STEC is below detectable levels in raw non-intact beef products*: - antimicrobial intervention - purchasing program"
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        193.8,
+        99.7,
+        570,
+        238.9
+      ],
+      "controlBox": [
+        373.8,
+        99.7,
+        570,
+        238.9
+      ]
+    },
+    {
+      "id": "FS-41-41-2",
+      "group": "FS-41",
+      "section": "processing",
+      "pdfPage": 41,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—SRMs from cattle",
+      "hazardCoreEn": "SRMs from cattle",
+      "controlsBulletsEn": [
+        "Documented procedures to segregate, remove, and dispose of SRMs**."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        193.8,
+        238.9,
+        570,
+        291
+      ],
+      "controlBox": [
+        373.8,
+        238.9,
+        570,
+        291
+      ]
+    },
+    {
+      "id": "FS-41-41-3",
+      "group": "FS-41",
+      "section": "processing",
+      "pdfPage": 41,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Contamination from unclean equipment and employees",
+      "hazardCoreEn": "Contamination from unclean equipment and employees",
+      "controlsBulletsEn": [
+        "Proper cleaning procedures, visual inspection, GMPs, and effective Sanitation SOPs."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        193.8,
+        291,
+        570,
+        345
+      ],
+      "controlBox": [
+        373.8,
+        291,
+        570,
+        345
+      ]
+    },
+    {
+      "id": "FS-41-41-4",
+      "group": "FS-41",
+      "section": "processing",
+      "pdfPage": 41,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—Cross-contamination of allergens",
+      "hazardCoreEn": "Cross-contamination of allergens",
+      "controlsBulletsEn": [
+        "Ensure that equipment used for processing allergen-containing ingredients are properly labeled or cleaned prior to use in allergen-free ingredients/products."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        193.8,
+        345,
+        570,
+        427.7
+      ],
+      "controlBox": [
+        373.8,
+        345,
+        570,
+        427.7
+      ]
+    },
+    {
+      "id": "FS-41-41-5",
+      "group": "FS-41",
+      "section": "processing",
+      "pdfPage": 41,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—Metal, bone, rubber, plastic, wood, etc.",
+      "hazardCoreEn": "Metal, bone, rubber, plastic, wood, etc.",
+      "controlsBulletsEn": [
+        "Appropriate screening procedure for monitoring equipment or product such as metal detector, screens or X-ray detector."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        193.8,
+        427.7,
+        570,
+        512.2
+      ],
+      "controlBox": [
+        373.8,
+        427.7,
+        570,
+        512.2
+      ]
+    },
+    {
+      "id": "FS-42-42-1",
+      "group": "FS-42",
+      "section": "processing",
+      "pdfPage": 42,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Outgrowth of pathogens: • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey, and other poultry— Salmonella and Campylobacter • Raw pork and other products— Salmonella • RTE products —Cross- contamination from raw products and outgrowth of Listeria monocytogenes",
+      "hazardCoreEn": "Outgrowth of pathogens: • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey, and other poultry— Salmonella and Campylobacter • Raw pork and other products— Salmonella • RTE products —Cross- contamination from raw products and outgrowth of Listeria monocytogenes",
+      "controlsBulletsEn": [
+        "Maintain product at an acceptable temperature and time.",
+        "Proper employee handling through Sanitation SOPs and GMPs.",
+        "Lotting program"
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        175.8,
+        99.7,
+        570,
+        262.6
+      ],
+      "controlBox": [
+        355.8,
+        99.7,
+        570,
+        262.6
+      ]
+    },
+    {
+      "id": "FS-42-42-2",
+      "group": "FS-42",
+      "section": "processing",
+      "pdfPage": 42,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical— Allergens and excessive addition of restricted and non-restricted ingredients/additives",
+      "hazardCoreEn": "Allergens and excessive addition of restricted and non-restricted ingredients/additives",
+      "controlsBulletsEn": [
+        "Ensure proper formulation is used.",
+        "Ensure amounts of restricted and non- restricted ingredients/additives are safe and suitable.",
+        "Lotting program",
+        "Ensure all allergens are included on finished product label."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        175.8,
+        262.6,
+        570,
+        401.2
+      ],
+      "controlBox": [
+        355.8,
+        262.6,
+        570,
+        401.2
+      ]
+    },
+    {
+      "id": "FS-42-42-3",
+      "group": "FS-42",
+      "section": "processing",
+      "pdfPage": 42,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—Metal and other physical contamination from grinder, mixer, chub clips, etc.",
+      "hazardCoreEn": "Metal and other physical contamination from grinder, mixer, chub clips, etc.",
+      "controlsBulletsEn": [
+        "Appropriate screening procedure for monitoring equipment or product such as an inline metal detector or X-ray detection system."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        175.8,
+        401.2,
+        570,
+        467.6
+      ],
+      "controlBox": [
+        355.8,
+        401.2,
+        570,
+        467.6
+      ]
+    },
+    {
+      "id": "FS-43-43-1",
+      "group": "FS-43",
+      "section": "processing",
+      "pdfPage": 43,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Survival of pathogens from raw products, including: • All meat and poultry products— Staphylococcus aureus and Listeria monocytogenes • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey, and other poultry— Salmonella and Campylobacter • Raw pork and other products— Salmonella",
+      "hazardCoreEn": "Survival of pathogens from raw products, including: • All meat and poultry products— Staphylococcus aureus and Listeria monocytogenes • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey, and other poultry— Salmonella and Campylobacter • Raw pork and other products— Salmonella",
+      "controlsBulletsEn": [
+        "Reduce product pH to 5.3 within a defined number of hours at defined temperatures (degree-hour concept*) to control outgrowth and toxin production of Staphylococcus aureus.",
+        "Use properly validated fermentation/acidulation process to ensure expected levels of pathogen reductions.",
+        "Monitor and control critical operational parameters, as described in scientific support (e.g., journal article or challenge study), such as fermentation temperature, relative humidity, product characteristics, come up time/hold time, equipment, pH and time to reach target pH, etc.**"
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        166.8,
+        100.4,
+        570,
+        326.4
+      ],
+      "controlBox": [
+        342.24,
+        100.4,
+        570,
+        326.4
+      ]
+    },
+    {
+      "id": "FS-43-43-2",
+      "group": "FS-43",
+      "section": "processing",
+      "pdfPage": 43,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Maintain protection from environment.",
+        "Possible chemical hazard controlled by following manufacturer’s instructions."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        166.8,
+        326.4,
+        570,
+        397
+      ],
+      "controlBox": [
+        342.24,
+        326.4,
+        570,
+        397
+      ]
+    },
+    {
+      "id": "FS-43-43-3",
+      "group": "FS-43",
+      "section": "processing",
+      "pdfPage": 43,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        166.8,
+        397,
+        570,
+        428.4
+      ],
+      "controlBox": [
+        342.24,
+        397,
+        570,
+        428.4
+      ]
+    },
+    {
+      "id": "FS-44-44-1",
+      "group": "FS-44",
+      "section": "processing",
+      "pdfPage": 44,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Raw product pathogens and parasites including • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey, and other poultry—Salmonella and Campylobacter • Raw pork— Salmonella, Trichinella spiralis and Toxoplasma gondii (especially in feral or non-confinement raised swine*)",
+      "hazardCoreEn": "Raw product pathogens and parasites including • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey, and other poultry—Salmonella and Campylobacter • Raw pork— Salmonella, Trichinella spiralis and Toxoplasma gondii (especially in feral or non-confinement raised swine*)",
+      "controlsBulletsEn": [
+        "Use a temperature-time-humidity combination adequate to achieve a recommended 6.5-log reduction of Salmonella in beef and other red meat products and 7.0-log reduction in poultry**.",
+        "Achieve a 5.0-log reduction of Salmonella for dried, cured and fermented meat and poultry products such as jerky***.",
+        "Use temperature-time combinations in 9 CFR 318.23(b) for cooked meat patties."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        202.44,
+        99.7,
+        570,
+        298.1
+      ],
+      "controlBox": [
+        369,
+        99.7,
+        570,
+        298.1
+      ]
+    },
+    {
+      "id": "FS-44-44-2",
+      "group": "FS-44",
+      "section": "processing",
+      "pdfPage": 44,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Maintain protection from environment."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        202.44,
+        298.1,
+        570,
+        329.52
+      ],
+      "controlBox": [
+        369,
+        298.1,
+        570,
+        355.2
+      ]
+    },
+    {
+      "id": "FS-44-44-3",
+      "group": "FS-44",
+      "section": "processing",
+      "pdfPage": 44,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Maintain protection from environment."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        202.44,
+        329.52,
+        570,
+        355.2
+      ],
+      "controlBox": [
+        369,
+        298.1,
+        570,
+        355.2
+      ]
+    },
+    {
+      "id": "FS-45-45-1",
+      "group": "FS-45",
+      "section": "processing",
+      "pdfPage": 45,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Outgrowth of pathogens because of improper time and temperature: • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey, and other poultry—Salmonella and Campylobacter • Raw pork and other products— Salmonella • All raw meat and poultry products— Outgrowth of Staphylococcus aureus, Clostridium botulinum and Clostridium perfringens • Hydrated batter mixes — Staphylococcus aureus toxin formation",
+      "hazardCoreEn": "Outgrowth of pathogens because of improper time and temperature: • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey, and other poultry—Salmonella and Campylobacter • Raw pork and other products— Salmonella • All raw meat and poultry products— Outgrowth of Staphylococcus aureus, Clostridium botulinum and Clostridium perfringens • Hydrated batter mixes — Staphylococcus aureus toxin formation",
+      "controlsBulletsEn": [
+        "Minimized the time for product to be at the temperatures allowing pathogen growth.",
+        "Validated cooking instruction and other labeling features for NRTE product that appears RTE.",
+        "Control holding time and temperature of batter mix."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        202.8,
+        100.3,
+        570,
+        334.1
+      ],
+      "controlBox": [
+        387.24,
+        100.3,
+        570,
+        334.1
+      ]
+    },
+    {
+      "id": "FS-45-45-2",
+      "group": "FS-45",
+      "section": "processing",
+      "pdfPage": 45,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Maintain protection from environment."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        202.8,
+        334.1,
+        570,
+        365.04
+      ],
+      "controlBox": [
+        387.24,
+        334.1,
+        570,
+        396.5
+      ]
+    },
+    {
+      "id": "FS-45-45-3",
+      "group": "FS-45",
+      "section": "processing",
+      "pdfPage": 45,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Maintain protection from environment."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        202.8,
+        365.04,
+        570,
+        396.5
+      ],
+      "controlBox": [
+        387.24,
+        334.1,
+        570,
+        396.5
+      ]
+    },
+    {
+      "id": "FS-46-46-1",
+      "group": "FS-46",
+      "section": "processing",
+      "pdfPage": 46,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological— Outgrowth of pathogens: • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey, and other poultry—Salmonella and Campylobacter • Raw pork and other products— Salmonella • All products—Staphylococcus aureus, Listeria monocytogenes, Clostridium botulinum, Clostridium perfringens and molds",
+      "hazardCoreEn": "Outgrowth of pathogens: • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey, and other poultry—Salmonella and Campylobacter • Raw pork and other products— Salmonella • All products—Staphylococcus aureus, Listeria monocytogenes, Clostridium botulinum, Clostridium perfringens and molds",
+      "controlsBulletsEn": [
+        "Ensure the water activity, pH and temperature of a product is sufficient to prelude pathogen growth.",
+        "Adequate control over time, temperature, relative humidity, air flow during drying.",
+        "Use short inventory pull dates, antimycotics, coatings, packaging, or any combination of these measures to control molds."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        180.24,
+        100.4,
+        570,
+        266
+      ],
+      "controlBox": [
+        374.4,
+        100.4,
+        570,
+        266
+      ]
+    },
+    {
+      "id": "FS-46-46-2",
+      "group": "FS-46",
+      "section": "processing",
+      "pdfPage": 46,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Maintain protection from environment."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        180.24,
+        266,
+        570,
+        297.48
+      ],
+      "controlBox": [
+        374.4,
+        266,
+        570,
+        324.5
+      ]
+    },
+    {
+      "id": "FS-46-46-3",
+      "group": "FS-46",
+      "section": "processing",
+      "pdfPage": 46,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Maintain protection from environment."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        180.24,
+        297.48,
+        570,
+        324.5
+      ],
+      "controlBox": [
+        374.4,
+        266,
+        570,
+        324.5
+      ]
+    },
+    {
+      "id": "FS-47-47-1",
+      "group": "FS-47",
+      "section": "processing",
+      "pdfPage": 47,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Outgrowth of Clostridium perfringens and Clostridium botulinum due to time or temperature abuse",
+      "hazardCoreEn": "Outgrowth of Clostridium perfringens and Clostridium botulinum due to time or temperature abuse",
+      "controlsBulletsEn": [
+        "Cool product within supportable time and temperature parameters*."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        198.24,
+        103,
+        570,
+        167.3
+      ],
+      "controlBox": [
+        369.24,
+        103,
+        570,
+        167.3
+      ]
+    },
+    {
+      "id": "FS-47-47-2",
+      "group": "FS-47",
+      "section": "processing",
+      "pdfPage": 47,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Cross-contamination of Listeria monocytogenes from chilling solution",
+      "hazardCoreEn": "Cross-contamination of Listeria monocytogenes from chilling solution",
+      "controlsBulletsEn": [
+        "Sanitation of chilling solution.",
+        "Keep NaCl concentration and temperature of the brine solution at levels that destroy or prevent growth of pathogens.",
+        "Adequate sampling plan for Listeria monocytogenes."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        198.24,
+        167.3,
+        570,
+        297.7
+      ],
+      "controlBox": [
+        369.24,
+        167.3,
+        570,
+        297.7
+      ]
+    },
+    {
+      "id": "FS-47-47-3",
+      "group": "FS-47",
+      "section": "processing",
+      "pdfPage": 47,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Maintain protection from environment."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        198.24,
+        297.7,
+        570,
+        331.56
+      ],
+      "controlBox": [
+        369.24,
+        297.7,
+        570,
+        362.8
+      ]
+    },
+    {
+      "id": "FS-47-47-4",
+      "group": "FS-47",
+      "section": "processing",
+      "pdfPage": 47,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Maintain protection from environment."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        198.24,
+        331.56,
+        570,
+        362.8
+      ],
+      "controlBox": [
+        369.24,
+        297.7,
+        570,
+        362.8
+      ]
+    },
+    {
+      "id": "FS-48-48-1",
+      "group": "FS-48",
+      "section": "processing",
+      "pdfPage": 48,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Contamination and outgrowth of pathogens: • Listeria monocytogenes from food contact surfaces and other environmental sources • Contamination by ingredients, sauce and raw product— Salmonella",
+      "hazardCoreEn": "Contamination and outgrowth of pathogens: • Listeria monocytogenes from food contact surfaces and other environmental sources • Contamination by ingredients, sauce and raw product— Salmonella",
+      "controlsBulletsEn": [
+        "Prevent cross-contamination from uncooked product, environment and food handlers*.",
+        "Maintain proper product temperature and time limits.",
+        "Ensure the microbiological quality of ingredients and sauces added to cooked product as a surface rub by microbiological testing, Certificates of Analysis, or treatments (i.e., irradiation of spices).",
+        "Prevent outgrowth of pathogens by controlling pH or water activity level or antimicrobial agents.",
+        "Reduce pathogens with post lethality treatment."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        199.8,
+        100.4,
+        570,
+        359.5
+      ],
+      "controlBox": [
+        361.8,
+        100.4,
+        570,
+        359.5
+      ]
+    },
+    {
+      "id": "FS-48-48-2",
+      "group": "FS-48",
+      "section": "processing",
+      "pdfPage": 48,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Maintain protection from environment.",
+        "Ensure no foreign material from spices: - Letters of guarantee - Certificates of Analysis",
+        "In-line metal detector",
+        "X-ray detection system"
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        199.8,
+        359.5,
+        570,
+        394.08
+      ],
+      "controlBox": [
+        361.8,
+        359.5,
+        570,
+        448.1
+      ]
+    },
+    {
+      "id": "FS-48-48-3",
+      "group": "FS-48",
+      "section": "processing",
+      "pdfPage": 48,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—Metal and other physical contamination from grinder, mixer, chub clips, etc.",
+      "hazardCoreEn": "Metal and other physical contamination from grinder, mixer, chub clips, etc.",
+      "controlsBulletsEn": [
+        "Maintain protection from environment.",
+        "Ensure no foreign material from spices: - Letters of guarantee - Certificates of Analysis",
+        "In-line metal detector",
+        "X-ray detection system"
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": false,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        199.8,
+        394.08,
+        570,
+        448.1
+      ],
+      "controlBox": [
+        361.8,
+        359.5,
+        570,
+        448.1
+      ]
+    },
+    {
+      "id": "FS-49-49-1",
+      "group": "FS-49",
+      "section": "processing",
+      "pdfPage": 49,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Listeria monocytogenes that may have contaminated product after cooking or other processing",
+      "hazardCoreEn": "Listeria monocytogenes that may have contaminated product after cooking or other processing",
+      "controlsBulletsEn": [
+        "Treatment to reduce Listeria monocytogenes by a minimum of 1 log (i.e., 90%) is recommended.",
+        "Examples of critical limit parameters: - Post-process heat treatment—dwell time and temperature. - High pressure—temperature, dwell time and pressure. - Ultraviolet (UV) treatment—fluence (dose)."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.84,
+        100.1,
+        570,
+        257.5
+      ],
+      "controlBox": [
+        352.8,
+        100.1,
+        570,
+        257.5
+      ]
+    },
+    {
+      "id": "FS-49-49-2",
+      "group": "FS-49",
+      "section": "processing",
+      "pdfPage": 49,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Maintain package integrity."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        207.84,
+        257.5,
+        570,
+        282.36
+      ],
+      "controlBox": [
+        352.8,
+        257.5,
+        570,
+        307.6
+      ]
+    },
+    {
+      "id": "FS-49-49-3",
+      "group": "FS-49",
+      "section": "processing",
+      "pdfPage": 49,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Maintain package integrity."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        207.84,
+        282.36,
+        570,
+        307.6
+      ],
+      "controlBox": [
+        352.8,
+        257.5,
+        570,
+        307.6
+      ]
+    },
+    {
+      "id": "FS-50-50-1",
+      "group": "FS-50",
+      "section": "processing",
+      "pdfPage": 50,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Clostridium botulinum spores",
+      "hazardCoreEn": "Clostridium botulinum spores",
+      "controlsBulletsEn": [
+        "Follow the process schedule established by a qualified processing authority.",
+        "Control proper filling level."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        198.24,
+        96.8,
+        570,
+        175.9
+      ],
+      "controlBox": [
+        352.92,
+        96.8,
+        570,
+        175.9
+      ]
+    },
+    {
+      "id": "FS-50-50-2",
+      "group": "FS-50",
+      "section": "processing",
+      "pdfPage": 50,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Letters of guarantee from vendor.",
+        "Maintain protection from environment.",
+        "Exam and clean containers procedures prior to use."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        198.24,
+        175.9,
+        570,
+        218.16
+      ],
+      "controlBox": [
+        352.92,
+        175.9,
+        570,
+        265.9
+      ]
+    },
+    {
+      "id": "FS-50-50-3",
+      "group": "FS-50",
+      "section": "processing",
+      "pdfPage": 50,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Letters of guarantee from vendor.",
+        "Maintain protection from environment.",
+        "Exam and clean containers procedures prior to use."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        198.24,
+        218.16,
+        570,
+        265.9
+      ],
+      "controlBox": [
+        352.92,
+        175.9,
+        570,
+        265.9
+      ]
+    },
+    {
+      "id": "FS-51-51-1",
+      "group": "FS-51",
+      "section": "processing",
+      "pdfPage": 51,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Closure examinations at a sufficient frequency to ensure proper sealing and vacuum level.",
+        "Maintain protection from environment."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        211.8,
+        94.2,
+        570,
+        184.8
+      ],
+      "controlBox": [
+        364.8,
+        94.2,
+        570,
+        184.8
+      ]
+    },
+    {
+      "id": "FS-51-51-2",
+      "group": "FS-51",
+      "section": "processing",
+      "pdfPage": 51,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Letters of guarantee from vendor."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        211.8,
+        184.8,
+        570,
+        220.2
+      ],
+      "controlBox": [
+        364.8,
+        184.8,
+        570,
+        255.7
+      ]
+    },
+    {
+      "id": "FS-51-51-3",
+      "group": "FS-51",
+      "section": "processing",
+      "pdfPage": 51,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Letters of guarantee from vendor."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        211.8,
+        220.2,
+        570,
+        255.7
+      ],
+      "controlBox": [
+        364.8,
+        184.8,
+        570,
+        255.7
+      ]
+    },
+    {
+      "id": "FS-52-52-1",
+      "group": "FS-52",
+      "section": "processing",
+      "pdfPage": 52,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Clostridium botulinum spores",
+      "hazardCoreEn": "Clostridium botulinum spores",
+      "controlsBulletsEn": [
+        "Follow the process schedule specific to each product, container type and size, and retorting system as established by a processing authority.",
+        "Monitor and control the product initial temperature and other critical factors.",
+        "Maintain can/package integrity with overpressure during process if needed."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.84,
+        99.4,
+        570,
+        275.3
+      ],
+      "controlBox": [
+        374.4,
+        99.4,
+        570,
+        275.3
+      ]
+    },
+    {
+      "id": "FS-52-52-2",
+      "group": "FS-52",
+      "section": "processing",
+      "pdfPage": 52,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.84,
+        275.3,
+        570,
+        306.5
+      ],
+      "controlBox": [
+        374.4,
+        275.3,
+        570,
+        306.5
+      ]
+    },
+    {
+      "id": "FS-52-52-3",
+      "group": "FS-52",
+      "section": "processing",
+      "pdfPage": 52,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": false,
+      "noCommonHazard": true,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        207.84,
+        306.5,
+        570,
+        333.5
+      ],
+      "controlBox": [
+        374.4,
+        306.5,
+        570,
+        333.5
+      ]
+    },
+    {
+      "id": "FS-53-53-1",
+      "group": "FS-53",
+      "section": "processing",
+      "pdfPage": 53,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Microbial contamination of product",
+      "hazardCoreEn": "Microbial contamination of product",
+      "controlsBulletsEn": [
+        "Minimize bacterial contamination of cooling water as described in 9 CFR 318.305(h).",
+        "Maintain can/package integrity with overpressure during process if needed."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        177.84,
+        99.8,
+        570,
+        193.9
+      ],
+      "controlBox": [
+        348.84,
+        99.8,
+        570,
+        193.9
+      ]
+    },
+    {
+      "id": "FS-53-53-2",
+      "group": "FS-53",
+      "section": "processing",
+      "pdfPage": 53,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        177.84,
+        193.9,
+        570,
+        225.72
+      ],
+      "controlBox": [
+        348.84,
+        193.9,
+        570,
+        257.3
+      ]
+    },
+    {
+      "id": "FS-53-53-3",
+      "group": "FS-53",
+      "section": "processing",
+      "pdfPage": 53,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        177.84,
+        225.72,
+        570,
+        257.3
+      ],
+      "controlBox": [
+        348.84,
+        193.9,
+        570,
+        257.3
+      ]
+    },
+    {
+      "id": "FS-54-54-1",
+      "group": "FS-54",
+      "section": "processing",
+      "pdfPage": 54,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Pathogens in product. Examples: • RTE product— Listeria monocytogenes • Mechanically tenderized beef products—STEC",
+      "hazardCoreEn": "Pathogens in product. Examples: • RTE product— Listeria monocytogenes • Mechanically tenderized beef products—STEC",
+      "controlsBulletsEn": [
+        "Minimize post-cook handling.",
+        "Ensure sanitary condition of food contact surfaces.",
+        "Proper material and sealing to ensure adequate barrier formation.",
+        "Labels including proper safe handling/validated cooking instructions."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        181.92,
+        103.3,
+        570,
+        239.6
+      ],
+      "controlBox": [
+        351.24,
+        103.3,
+        570,
+        239.6
+      ]
+    },
+    {
+      "id": "FS-54-54-2",
+      "group": "FS-54",
+      "section": "processing",
+      "pdfPage": 54,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—Allergens",
+      "hazardCoreEn": "Allergens",
+      "controlsBulletsEn": [
+        "Declare all allergens on the label.",
+        "Ensure correct label application to product."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        181.92,
+        239.6,
+        570,
+        307.1
+      ],
+      "controlBox": [
+        351.24,
+        239.6,
+        570,
+        307.1
+      ]
+    },
+    {
+      "id": "FS-54-54-3",
+      "group": "FS-54",
+      "section": "processing",
+      "pdfPage": 54,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—Packaging material, metal contamination",
+      "hazardCoreEn": "Packaging material, metal contamination",
+      "controlsBulletsEn": [
+        "Maintain package integrity.",
+        "Metal detector."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        181.92,
+        307.1,
+        570,
+        360.5
+      ],
+      "controlBox": [
+        351.24,
+        307.1,
+        570,
+        360.5
+      ]
+    },
+    {
+      "id": "FS-55-55-1",
+      "group": "FS-55",
+      "section": "processing",
+      "pdfPage": 55,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Pathogens in product: • RTE products—Listeria monocytogenes • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey, and other poultry—Salmonella and Campylobacter • Raw pork— Salmonella, Trichinella spiralis and Toxoplasma gondii (especially in feral or non-confinement raised swine)",
+      "hazardCoreEn": "Pathogens in product: • RTE products—Listeria monocytogenes • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey, and other poultry—Salmonella and Campylobacter • Raw pork— Salmonella, Trichinella spiralis and Toxoplasma gondii (especially in feral or non-confinement raised swine)",
+      "controlsBulletsEn": [
+        "Provide supporting documentation that is consistent with the actual process and product characteristics.",
+        "Monitor and control critical operational parameters such as pressure, dwell time, temperature, and water activity, etc.",
+        "Ensure package integrity to prevent post-treatment contamination."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        193.8,
+        111,
+        570,
+        293.2
+      ],
+      "controlBox": [
+        364.8,
+        111,
+        570,
+        293.2
+      ]
+    },
+    {
+      "id": "FS-55-55-2",
+      "group": "FS-55",
+      "section": "processing",
+      "pdfPage": 55,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        193.8,
+        293.2,
+        570,
+        324.6
+      ],
+      "controlBox": [
+        364.8,
+        293.2,
+        570,
+        356.2
+      ]
+    },
+    {
+      "id": "FS-55-55-3",
+      "group": "FS-55",
+      "section": "processing",
+      "pdfPage": 55,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [],
+      "hasControlsText": false,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        193.8,
+        324.6,
+        570,
+        356.2
+      ],
+      "controlBox": [
+        364.8,
+        293.2,
+        570,
+        356.2
+      ]
+    },
+    {
+      "id": "FS-56-56-1",
+      "group": "FS-56",
+      "section": "processing",
+      "pdfPage": 56,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Bacterial and parasitic pathogens: • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey, and other poultry—Salmonella and Campylobacter • Raw pork— Salmonella, Trichinella spiralis and Toxoplasma gondii (especially in feral or non- confinement raised swine)",
+      "hazardCoreEn": "Bacterial and parasitic pathogens: • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey, and other poultry—Salmonella and Campylobacter • Raw pork— Salmonella, Trichinella spiralis and Toxoplasma gondii (especially in feral or non- confinement raised swine)",
+      "controlsBulletsEn": [
+        "Reduce pathogens at irradiation doses that do not exceed the regulatory limits. Note: The current maximum allowed limits are 4.5 kGy for refrigerated raw meat/poultry and 7.0 kGy for frozen meat/poultry per 21 CFR 179.26(b).",
+        "Laboratory procedures for dosimetry in accordance with 9 CFR 424.22(c)(2)."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        202.44,
+        100,
+        570,
+        265.9
+      ],
+      "controlBox": [
+        356.4,
+        100,
+        570,
+        265.9
+      ]
+    },
+    {
+      "id": "FS-56-56-2",
+      "group": "FS-56",
+      "section": "processing",
+      "pdfPage": 56,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Ensure package integrity."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        202.44,
+        265.9,
+        570,
+        297.36
+      ],
+      "controlBox": [
+        356.4,
+        265.9,
+        570,
+        328.4
+      ]
+    },
+    {
+      "id": "FS-56-56-3",
+      "group": "FS-56",
+      "section": "processing",
+      "pdfPage": 56,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Ensure package integrity."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        202.44,
+        297.36,
+        570,
+        328.4
+      ],
+      "controlBox": [
+        356.4,
+        265.9,
+        570,
+        328.4
+      ]
+    },
+    {
+      "id": "FS-57-57-1",
+      "group": "FS-57",
+      "section": "processing",
+      "pdfPage": 57,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Outgrowth of pathogens: • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey, and other poultry—Salmonella and Campylobacter • Raw pork and other products— Salmonella • RTE products— Staphylococcus aureus, Listeria monocytogenes, Clostridium botulinum, and Clostridium perfringens",
+      "hazardCoreEn": "Outgrowth of pathogens: • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey, and other poultry—Salmonella and Campylobacter • Raw pork and other products— Salmonella • RTE products— Staphylococcus aureus, Listeria monocytogenes, Clostridium botulinum, and Clostridium perfringens",
+      "controlsBulletsEn": [
+        "Monitor and maintain temperature at storage room.",
+        "Ensure product temperature above or below a level sufficient to preclude pathogen growth*.",
+        "Sanitation SOPs and GMP."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        193.8,
+        97.2,
+        570,
+        270.4
+      ],
+      "controlBox": [
+        369.24,
+        97.2,
+        570,
+        270.4
+      ]
+    },
+    {
+      "id": "FS-57-57-2",
+      "group": "FS-57",
+      "section": "processing",
+      "pdfPage": 57,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Maintain package integrity."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        193.8,
+        270.4,
+        570,
+        301.8
+      ],
+      "controlBox": [
+        369.24,
+        270.4,
+        570,
+        333.4
+      ]
+    },
+    {
+      "id": "FS-57-57-3",
+      "group": "FS-57",
+      "section": "processing",
+      "pdfPage": 57,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Maintain package integrity."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        193.8,
+        301.8,
+        570,
+        333.4
+      ],
+      "controlBox": [
+        369.24,
+        270.4,
+        570,
+        333.4
+      ]
+    },
+    {
+      "id": "FS-58-58-1",
+      "group": "FS-58",
+      "section": "processing",
+      "pdfPage": 58,
+      "hazardType": "Biological",
+      "hazardTypeZh": "生物性危害",
+      "hazardEn": "Biological—Outgrowth of pathogens, including: • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey, and other poultry—Salmonella and Campylobacter • Raw pork and other products— Salmonella • RTE products—Listeria monocytogenes • RTE Product hold hot— Clostridium botulinum and Clostridium perfringens",
+      "hazardCoreEn": "Outgrowth of pathogens, including: • Raw beef and veal products— Salmonella and STEC • Raw chicken, turkey, and other poultry—Salmonella and Campylobacter • Raw pork and other products— Salmonella • RTE products—Listeria monocytogenes • RTE Product hold hot— Clostridium botulinum and Clostridium perfringens",
+      "controlsBulletsEn": [
+        "Ensure transportation refrigeration unit functioning properly if product requires refrigerated storage.",
+        "Keep product above 140°F if product requires to be shipped hot*.",
+        "Monitor temperature during transportation."
+      ],
+      "hasControlsText": true,
+      "sharedRow": false,
+      "noCommonHazard": false,
+      "controlsSharedSpan": false,
+      "hazardBox": [
+        203.52,
+        99.7,
+        570,
+        296.3
+      ],
+      "controlBox": [
+        369.96,
+        99.7,
+        570,
+        296.3
+      ]
+    },
+    {
+      "id": "FS-58-58-2",
+      "group": "FS-58",
+      "section": "processing",
+      "pdfPage": 58,
+      "hazardType": "Chemical",
+      "hazardTypeZh": "化学性危害",
+      "hazardEn": "Chemical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Maintain package integrity."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        203.52,
+        296.3,
+        570,
+        328.2
+      ],
+      "controlBox": [
+        369.96,
+        296.3,
+        570,
+        359.6
+      ]
+    },
+    {
+      "id": "FS-58-58-3",
+      "group": "FS-58",
+      "section": "processing",
+      "pdfPage": 58,
+      "hazardType": "Physical",
+      "hazardTypeZh": "物理性危害",
+      "hazardEn": "Physical—No common hazard",
+      "hazardCoreEn": "No common hazard",
+      "controlsBulletsEn": [
+        "Maintain package integrity."
+      ],
+      "hasControlsText": true,
+      "sharedRow": true,
+      "noCommonHazard": true,
+      "controlsSharedSpan": true,
+      "hazardBox": [
+        203.52,
+        328.2,
+        570,
+        359.6
+      ],
+      "controlBox": [
+        369.96,
+        296.3,
+        570,
+        359.6
+      ]
+    }
+  ]
+}
