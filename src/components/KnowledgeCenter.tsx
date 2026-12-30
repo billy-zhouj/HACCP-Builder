@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import { PchfBrowseView } from './PchfGuideViews';
 import {
   knowledgeCategoryLabels,
   shortScopeLabel,
@@ -10,6 +11,7 @@ import {
   type KnowledgeListItem,
   type KnowledgeRegime,
   type RegulationTreeNode,
+  type PchfGuideTreePayload,
 } from '@/domain/knowledge/knowledgeCatalog';
 
 type RegulationPartMeta = {
@@ -38,6 +40,7 @@ type BrowseView =
   | { kind: 'STANDARD'; itemId: string; title: string; rulePrefix?: string }
   | { kind: 'LIST'; title: string; note: string; category: KnowledgeCategory; kindParam?: string }
   | { kind: 'MATRIX' }
+  | { kind: 'PCHF'; unitKey: string; sectionId: string | null }
   | { kind: 'CONTROLS' };
 
 const REGIME_OPTIONS: { value: KnowledgeRegime | 'ALL'; label: string }[] = [
@@ -83,6 +86,7 @@ export default function KnowledgeCenter({
 
   const [tree, setTree] = useState<RegulationTreeNode[]>([]);
   const [partsMeta, setPartsMeta] = useState<RegulationPartMeta[]>([]);
+  const [pchfTree, setPchfTree] = useState<PchfGuideTreePayload | null>(null);
   const [openParts, setOpenParts] = useState<Record<string, boolean>>({ [validPart]: true });
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
@@ -143,6 +147,20 @@ export default function KnowledgeCenter({
     return () => clearTimeout(t);
   }, [input]);
 
+  // Load FDA PCHF official-snapshot guide tree once on mount.
+  useEffect(() => {
+    fetch('/api/knowledge/catalog?pchfTree=1', { cache: 'no-store' })
+      .then(async (res) => {
+        if (res.status === 401) return null;
+        if (!res.ok) throw new Error(String(res.status));
+        return (await res.json()) as PchfGuideTreePayload;
+      })
+      .then((json) => {
+        if (json) setPchfTree(json);
+      })
+      .catch(() => {});
+  }, []);
+
   // Auto-select first numeric section of a regulation when view has no sectionId yet.
   useEffect(() => {
     if (view.kind !== 'REG' || view.sectionId || tree.length === 0) return;
@@ -151,7 +169,20 @@ export default function KnowledgeCenter({
     if (first) setView({ kind: 'REG', part: view.part, sectionId: first.id });
   }, [view, tree]);
 
+  // Auto-select first subsection when a PCHF unit view has no sectionId yet.
+  useEffect(() => {
+    if (view.kind !== 'PCHF' || view.sectionId || !pchfTree) return;
+    const unit = pchfTree.units.find((u) => u.key === view.unitKey);
+    const first = unit?.sections[0];
+    if (first) setView({ kind: 'PCHF', unitKey: view.unitKey, sectionId: first.id });
+  }, [view, pchfTree]);
+
   const currentSectionId = view.kind === 'REG' ? view.sectionId : null;
+  const currentPchfSectionId = view.kind === 'PCHF' ? view.sectionId : null;
+
+  useEffect(() => {
+    if (currentPchfSectionId) ensureDetail(currentPchfSectionId);
+  }, [currentPchfSectionId, ensureDetail]);
   const currentPart = view.kind === 'REG' ? view.part : null;
   const currentPartNode = useMemo(
     () => tree.find((n) => n.part === currentPart) ?? null,
@@ -254,7 +285,8 @@ export default function KnowledgeCenter({
     if (v.kind === 'REG' && view.kind === 'REG') return v.part === view.part;
     if (v.kind === 'STANDARD' && view.kind === 'STANDARD') return v.itemId === view.itemId;
     if (v.kind === 'LIST' && view.kind === 'LIST') return v.title === view.title;
-    return v.kind === view.kind && v.kind !== 'REG' && v.kind !== 'LIST';
+    if (v.kind === 'PCHF' && view.kind === 'PCHF') return v.unitKey === view.unitKey;
+    return v.kind === view.kind && v.kind !== 'REG' && v.kind !== 'LIST' && v.kind !== 'PCHF';
   };
 
   return (
@@ -410,6 +442,38 @@ export default function KnowledgeCenter({
               </div>
             </div>
 
+            {/* PCHF official snapshot full text */}
+            <NavGroup title="FDA PCHF 指南全文（官方快照）">
+              <div className="mb-1.5 rounded-md bg-amber-50 px-2 py-1.5 text-[11px] leading-snug text-amber-900">
+                15 个官方单元 · {pchfTree ? pchfTree.totalSections : '…'} 小节。全部为 FDA 草案指南（非约束性建议），复制日期 2026-12-30。
+              </div>
+              <NavItem
+                label="PCHF 全文总览与使用边界"
+                active={!isSearchMode && isNavActive({ kind: 'PCHF', unitKey: 'OVERVIEW', sectionId: null })}
+                onClick={() => goBrowse({ kind: 'PCHF', unitKey: 'OVERVIEW', sectionId: null })}
+              />
+              {(pchfTree?.units ?? []).map((u) => (
+                <button
+                  key={u.key}
+                  type="button"
+                  onClick={() => goBrowse({ kind: 'PCHF', unitKey: u.key, sectionId: null })}
+                  className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs ${
+                    !isSearchMode && view.kind === 'PCHF' && view.unitKey === u.key
+                      ? 'bg-brand-50 font-semibold text-brand-900'
+                      : 'text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <span className="truncate">{u.shortLabelZh}</span>
+                  <span className="shrink-0 text-[10px] font-normal text-slate-400">{u.sectionCount}</span>
+                </button>
+              ))}
+              <NavItem
+                label="未发布章节说明（6 章 Coming Soon）"
+                active={!isSearchMode && isNavActive({ kind: 'PCHF', unitKey: '__COMING_SOON__', sectionId: null })}
+                onClick={() => goBrowse({ kind: 'PCHF', unitKey: '__COMING_SOON__', sectionId: null })}
+              />
+            </NavGroup>
+
             {/* 2. GB Standards */}
             <NavGroup title="中国国家标准（GB）">
               <NavItem label="GB 14881-2025 卫生规范" active={!isSearchMode && isNavActive({ kind: 'STANDARD', itemId: 'std-gb-14881-overview', title: '' })} onClick={() => goBrowse({ kind: 'STANDARD', itemId: 'std-gb-14881-overview', title: 'GB 14881-2025 食品生产通用卫生规范', rulePrefix: 'GB 14881' })} />
@@ -469,7 +533,13 @@ export default function KnowledgeCenter({
               }}
               onPage={(nextOffset) => setSearchOffset(nextOffset)}
               onEnsureDetail={ensureDetail}
-              onOpenInReader={(part, id) => openRegSection(part, id)}
+              onOpenInReader={(item) => {
+                if (item.meta?.kind === 'FDA_PCHF_SECTION') {
+                  goBrowse({ kind: 'PCHF', unitKey: String(item.meta?.unitKey ?? 'ch1'), sectionId: item.id });
+                } else if (item.part) {
+                  openRegSection(item.part, item.id);
+                }
+              }}
             />
           ) : view.kind === 'REG' ? (
             <RegulationReader
@@ -486,6 +556,16 @@ export default function KnowledgeCenter({
             <ListBrowseView view={view} />
           ) : view.kind === 'MATRIX' ? (
             <MatrixTableView />
+          ) : view.kind === 'PCHF' ? (
+            <PchfBrowseView
+              view={view}
+              tree={pchfTree}
+              detail={view.sectionId ? details[view.sectionId] : undefined}
+              loading={view.sectionId ? Boolean(loadingDetailIds[view.sectionId]) : false}
+              onOpenUnit={(unitKey, sectionId = null) => goBrowse({ kind: 'PCHF', unitKey, sectionId })}
+              onSelectSection={(unitKey, sectionId) => setView({ kind: 'PCHF', unitKey, sectionId })}
+              onOpenRegSection={(part, id) => openRegSection(part, id)}
+            />
           ) : (
             <ControlsGridView />
           )}
@@ -689,7 +769,7 @@ function SearchResultsPane({
   onRegime: (r: KnowledgeRegime | 'ALL') => void;
   onPage: (offset: number) => void;
   onEnsureDetail: (id: string) => void;
-  onOpenInReader: (part: string, id: string) => void;
+  onOpenInReader: (item: KnowledgeListItem) => void;
 }) {
   const [openIds, setOpenIds] = useState<Record<string, boolean>>({});
   const catOrder: (KnowledgeCategory | 'ALL')[] = [
@@ -771,10 +851,10 @@ function SearchResultsPane({
                 )}
               </div>
               <div className="flex items-center gap-2">
-                {item.hasFullText && item.part && (
+                {((item.hasFullText && item.part) || item.meta?.kind === 'FDA_PCHF_SECTION') && (
                   <button
                     type="button"
-                    onClick={() => onOpenInReader(item.part!, item.id)}
+                    onClick={() => onOpenInReader(item)}
                     className="rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 hover:bg-brand-100"
                   >
                     在阅读视图中打开 →
@@ -798,6 +878,7 @@ function SearchResultsPane({
               <div className="mt-3 border-t border-slate-100 pt-3">
                 {item.hasFullText && (
                   <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-800">
+                    {item.meta?.kind === 'FDA_PCHF_SECTION' && <ReadableMeta meta={item.meta} />}
                     {loadingDetailIds[item.id] && !detail && <p className="text-slate-500">正在加载英文原文…</p>}
                     {(detail?.paragraphs ?? []).map((p, i) => (
                       <p key={i}>{p}</p>
@@ -1264,6 +1345,20 @@ function ControlsGridView() {
 
 function ReadableMeta({ meta }: { meta: Record<string, unknown> }) {
   if (!meta || Object.keys(meta).length === 0) return null;
+
+  if (meta.kind === 'FDA_PCHF_SECTION') {
+    const anchors = Array.isArray(meta.cfrAnchors) ? (meta.cfrAnchors as string[]) : [];
+    return (
+      <div className="mb-2 space-y-1 rounded-lg bg-amber-50/70 p-3 text-xs leading-relaxed text-amber-950">
+        <p><strong>所属章节：</strong>{String(meta.unitTitleZh || '')} · <strong>小节号：</strong>{String(meta.secNum || '')}</p>
+        <p><strong>状态与来源：</strong>{String(meta.statusLabel || 'FDA 草案指南（非约束性建议）')} · 快照复制日期 {String(meta.capturedOn || '')}</p>
+        <p><strong>21 CFR 强制条款对照（建议核对）：</strong>{anchors.length ? anchors.map((a) => `§${a}`).join('、') : '—'}</p>
+        {typeof meta.sourceUrl === 'string' && (
+          <a href={meta.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-block text-brand-700 underline">下载该章 FDA 官方 PDF ↗</a>
+        )}
+      </div>
+    );
+  }
 
   if (meta.kind === 'METHOD_RULE') {
     const when = Object.entries((meta.when as Record<string, boolean>) || {});

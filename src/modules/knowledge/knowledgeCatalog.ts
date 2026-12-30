@@ -7,6 +7,7 @@ import {
   cfrSections,
 } from '@/modules/screening/cfrHaccpRules';
 import extraCfrData from './data/cfrExtraKnowledge.json';
+import fdaPchfGuideData from './data/fdaPchfGuideKnowledge.json';
 import seafoodMatrixData from '@/modules/screening/data/seafoodGuideMatrix.json';
 import { checks as m0bChecks, sources as m0bSourcesMeta } from '@/lib/m0b';
 import { gbEffects, snapshots as m0bSnapshots } from '@/lib/m0bSources';
@@ -28,6 +29,7 @@ import {
   searchKnowledgeCatalog,
   buildRegulationSectionTree,
   type RegulationTreeNode,
+  type PchfGuideTreePayload,
 } from '@/domain/knowledge/knowledgeCatalog';
 
 export interface RegulationPartCardMeta {
@@ -559,24 +561,26 @@ function buildGuideItems(): KnowledgeItem[] {
       title: 'FDA 人类食品危害分析与基于风险的预防控制指南（PCHF）参考出处卡',
       subtitle: fdaFull.origin,
       authority: 'FDA（非约束性指南参考；与 21 CFR Part 117 法规正文区分）',
-      scopeNote: '非约束性指南参考：不得与 21 CFR Part 117（法规正文全文见“法规原文全文”分类）混同。本仓库登记的参考文件来源为：' + fdaFull.origin + '；正式办理请通过 FDA 官方链接核对现行发布版本与状态。',
+      scopeNote: '非约束性草案指南参考：不得与 21 CFR Part 117 法规正文混同。知识库已提供 FDA 官网逐章官方 PDF 快照全文阅读（左侧目录“PCHF 指南官方快照全文”，复制日期 2026-12-30，全部为草案，含 2026-10 发布的第 12 章）；早期用户提供的 2024-01 合订稿仅作为部分历史候选危害参考条目的溯源来源。',
       contentNature: 'NON_BINDING_GUIDE',
       isRegulationText: false,
-      summary: `项目危害知识条目引用了 PCHF 指南的 Appendix 1（潜在危害识别参考）与第 3 章（§3.4–§3.5 等危害特征与控制考虑），下面“原料/工艺—候选危害参考条目”保留了对应页码和段落定位。引用参考页：${references.A1.locator}；Ch.3 参考：${references.C3.locator}。`,
-      sourceUrl: references.C3.url,
-      sourceLabel: 'FDA 官方文件入口（同时请在 FDA 官网核对现行正式版本）',
-      locator: `Appendix 1 ${references.A1.locator}；Ch.3 ${references.C3.locator}`,
-      sha256: fdaFull.sha256,
-      version: 'PCHF 参考合订稿登记（含草案来源说明）',
+      summary: `FDA PCHF 指南当前官方版本性质为 Draft Guidance（非约束性建议，Not for Implementation）。本知识库已收录 FDA 官网 15 个已发布单元（导言、第 1–6、11、12、14–16 章及附录 1–3，共 528 个小节）的英文全文快照供直接阅读与跨章全文检索；第 7、8、9、10、13、17 章官网仍标注 Coming Soon。历史“原料/工艺—候选危害参考条目”引用自 2024-01 用户合订稿（${references.A1.locator}；${references.C3.locator}），保留页码供对照。`,
+      sourceUrl: fdaPchfGuideData.landingUrl,
+      sourceLabel: 'FDA 官方 PCHF 指南汇总页 ↗',
+      locator: 'FDA 官方 PCHF 指南汇总页（各章独立 PDF 官方链接见全文阅读器）',
+      sha256: fdaPchfGuideData.units[0]?.sha256 ?? fdaFull.sha256,
+      version: 'FDA 官网章节快照（复制日期 2026-12-30）',
       hasFullText: false,
-      keywords: ['PCHF', 'PCHF 指南', '21 CFR 117 指南', '预防控制指南', 'Appendix 1', 'Appendix 1 附录', '人类食品预防控制', '非约束性'],
+      keywords: ['PCHF', 'PCHF 指南', '21 CFR 117 指南', '预防控制指南', 'Appendix 1', '人类食品预防控制', '非约束性', '草案指南'],
       meta: {
         kind: 'GUIDE_OVERVIEW',
+        pchfGuideReader: true,
         originNote: fdaFull.origin,
         localArchiveVerified: safeGuideIntact(fdaFull),
         links: [
-          { label: 'PCHF 指南 Ch.3 参考链接', url: references.C3.url },
-          { label: 'Appendix 1 参考链接', url: references.A1.url },
+          { label: 'FDA 官方 PCHF 指南汇总页（核对最新版本与评论期）', url: fdaPchfGuideData.landingUrl },
+          { label: 'Ch.3 官方 PDF（草案）', url: references.C3.url },
+          { label: 'Appendix 1 官方 PDF（草案）', url: references.A1.url },
         ],
       },
     }),
@@ -725,6 +729,54 @@ function makeItem(input: {
   };
 }
 
+function buildPchfGuideSectionItems(): KnowledgeItem[] {
+  const unitMap = new Map(fdaPchfGuideData.units.map((u) => [u.code, u]));
+  return fdaPchfGuideData.sections.map((sec) => {
+    const u = unitMap.get(sec.unitCode);
+    if (!u) throw new Error(`PCHF section ${sec.id} has unknown unit ${sec.unitCode}`);
+    return makeItem({
+      id: sec.id,
+      category: 'GUIDE_HAZARD',
+      regimes: ['FDA'],
+      citation: sec.citation,
+      title: sec.headingEn,
+      subtitle: `${u.titleZh} · PDF 第 ${sec.pdfPageStart}–${sec.pdfPageEnd} 页`,
+      authority: 'FDA（草案指南 · 非约束性建议，非实施依据）',
+      scopeNote: `FDA 草案指南全文（非约束性参考，Not for Implementation）：来源为 FDA 官网该章官方 PDF，复制日期 ${fdaPchfGuideData.snapshotDate}。英文原文逐字提取并标注 PDF 页码；不构成强制法规义务，正式判断以 21 CFR Part 117 eCFR 现行正文为准。`,
+      contentNature: 'NON_BINDING_GUIDE',
+      isRegulationText: false,
+      summary: sec.summaryExcerpt,
+      locator: `${u.titleEn} — PDF pp. ${sec.pdfPageStart}–${sec.pdfPageEnd}`,
+      sourceUrl: u.url,
+      sourceLabel: '该章 FDA 官方 PDF 原文 ↗',
+      version: `FDA 官网快照复制日期 ${fdaPchfGuideData.snapshotDate}（草案）`,
+      sha256: u.sha256,
+      snapshotDates: [fdaPchfGuideData.snapshotDate],
+      hasFullText: true,
+      paragraphsCount: sec.paragraphs.length,
+      keywords: [...u.keywordsZh, sec.secNum, u.titleEn],
+      paragraphs: sec.paragraphs,
+      meta: {
+        kind: 'FDA_PCHF_SECTION',
+        unitCode: u.code,
+        unitKey: u.key,
+        unitOrder: u.order,
+        sectionOrder: sec.sectionOrder,
+        secNum: sec.secNum,
+        unitTitleZh: u.titleZh,
+        isDraft: true,
+        statusLabel: u.statusLabel,
+        capturedOn: fdaPchfGuideData.snapshotDate,
+        sourceUrl: u.url,
+        frNoticeUrl: u.frNoticeUrl,
+        sourceSha256: u.sha256,
+        cfrAnchors: u.cfrAnchors,
+        fullTextSearch: true,
+      },
+    });
+  });
+}
+
 let cachedCatalog: { items: KnowledgeItem[]; partsMeta: RegulationPartCardMeta[] } | null = null;
 
 export function getKnowledgeCatalog(): { items: KnowledgeItem[]; partsMeta: RegulationPartCardMeta[] } {
@@ -735,6 +787,7 @@ export function getKnowledgeCatalog(): { items: KnowledgeItem[]; partsMeta: Regu
       ...buildStandardMethodItems(),
       ...buildPrpItems(),
       ...buildGuideItems(),
+      ...buildPchfGuideSectionItems(),
       ...buildControlBasisItems(),
     ];
     cachedCatalog = { items, partsMeta: reg.partsMeta };
@@ -760,6 +813,70 @@ export function getKnowledgeItemDetail(id: string): KnowledgeItem | null {
   const found = items.find((i) => i.id === id);
   if (!found) return null;
   return found;
+}
+
+const PCHF_SHORT_LABEL_ZH: Record<string, string> = {
+  INTRO: '导言与术语 Introduction',
+  CH1: '第 1 章 食品安全计划',
+  CH2: '第 2 章 危害分析',
+  CH3: '第 3 章 潜在危害',
+  CH4: '第 4 章 预防控制',
+  CH5: '第 5 章 管理组件',
+  CH6: '第 6 章 热处理控制',
+  CH11: '第 11 章 过敏原方案',
+  CH12: '第 12 章 化学危害（新）',
+  CH14: '第 14 章 召回计划',
+  CH15: '第 15 章 供应链计划',
+  CH16: '第 16 章 酸化食品',
+  APP1: '附录 1 潜在危害表',
+  APP2: '附录 2 计划表单模板',
+  APP3: '附录 3 致病菌生长灭活',
+};
+
+let cachedPchfTree: PchfGuideTreePayload | null = null;
+
+export function getPchfGuideTree(): PchfGuideTreePayload {
+  if (!cachedPchfTree) {
+    cachedPchfTree = {
+      version: fdaPchfGuideData.version,
+      snapshotDate: fdaPchfGuideData.snapshotDate,
+      docketNumber: fdaPchfGuideData.docketNumber,
+      landingUrl: fdaPchfGuideData.landingUrl,
+      overallDraftNotice: fdaPchfGuideData.overallDraftNotice,
+      units: fdaPchfGuideData.units.map((u) => ({
+        code: u.code,
+        key: u.key,
+        order: u.order,
+        num: u.num,
+        titleEn: u.titleEn,
+        titleZh: u.titleZh,
+        shortLabelZh: PCHF_SHORT_LABEL_ZH[u.code] ?? u.titleZh,
+        url: u.url,
+        frNoticeUrl: u.frNoticeUrl,
+        sha256: u.sha256,
+        bytes: u.bytes,
+        pageCount: u.pageCount,
+        isDraft: u.isDraft,
+        statusLabel: u.statusLabel,
+        methodNoteZh: u.methodNoteZh,
+        cfrAnchors: u.cfrAnchors,
+        sectionCount: u.sectionCount,
+        sections: fdaPchfGuideData.sections
+          .filter((s) => s.unitCode === u.code)
+          .map((s) => ({
+            id: s.id,
+            secNum: s.secNum,
+            headingEn: s.headingEn,
+            pdfPageStart: s.pdfPageStart,
+            pdfPageEnd: s.pdfPageEnd,
+          })),
+      })),
+      comingSoon: fdaPchfGuideData.comingSoon,
+      totalSections: fdaPchfGuideData.sections.length,
+      totalPdfPages: fdaPchfGuideData.units.reduce((a, u) => a + u.pageCount, 0),
+    };
+  }
+  return cachedPchfTree;
 }
 
 let cachedTree: { regulationTree: RegulationTreeNode[]; partsMeta: RegulationPartCardMeta[] } | null = null;

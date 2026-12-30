@@ -3,6 +3,7 @@ import { getCurrentUser } from '@/infra/session';
 import { apiHandler } from '@/infra/apiHandler';
 import {
   getKnowledgeItemDetail,
+  getPchfGuideTree,
   getRegulationSectionTree,
   queryKnowledgeCenter,
 } from '@/modules/knowledge/knowledgeCatalog';
@@ -21,6 +22,9 @@ export const GET = apiHandler(async (req: Request) => {
   const url = new URL(req.url);
   if (url.searchParams.get('sectionTree') === '1') {
     return NextResponse.json(getRegulationSectionTree());
+  }
+  if (url.searchParams.get('pchfTree') === '1') {
+    return NextResponse.json(getPchfGuideTree());
   }
   const detailId = (url.searchParams.get('detail') ?? '').trim();
   if (detailId) {

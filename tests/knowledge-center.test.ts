@@ -6,6 +6,7 @@ import crypto from 'node:crypto';
 import {
   getKnowledgeCatalog,
   getKnowledgeItemDetail,
+  getPchfGuideTree,
   getRegulationSectionTree,
   queryKnowledgeCenter,
 } from '../src/modules/knowledge/knowledgeCatalog';
@@ -58,7 +59,7 @@ test('KC-01：五部法规部元数据与 110 个全文条款数量正确，XML 
     }
   }
   const { items } = getKnowledgeCatalog();
-  const sections = items.filter((i) => i.hasFullText);
+  const sections = items.filter((i) => i.hasFullText && i.isRegulationText);
   assert.equal(sections.length, 110);
   assert.equal(sections.reduce((n, s) => n + (s.paragraphs?.length ?? 0), 0) > 800, true);
 });
@@ -187,10 +188,22 @@ test('KC-08：单条详情按需返回英文全文段落，并关联正确的候
 test('KC-09：受版权保护标准无全文；指南均标非约束且非法规正文；ISO 版本卡含关键边界提示', () => {
   const { items } = getKnowledgeCatalog();
   for (const i of items) {
-    if (i.category === 'STANDARD_METHOD' || i.category === 'PRP_REVIEW' || i.category === 'GUIDE_HAZARD') {
+    if (i.category === 'STANDARD_METHOD' || i.category === 'PRP_REVIEW') {
       assert.equal(i.hasFullText, false, i.id);
       assert.equal(i.isRegulationText, false, i.id);
       assert.equal(i.paragraphs, undefined, i.id);
+    }
+    if (i.category === 'GUIDE_HAZARD') {
+      assert.equal(i.isRegulationText, false, i.id);
+      if (i.meta?.kind === 'FDA_PCHF_SECTION') {
+        // FDA website content is public domain; full-text snapshot is allowed ONLY with non-binding draft status flagged.
+        assert.equal(i.hasFullText, true, i.id);
+        assert.ok(Array.isArray(i.paragraphs) && i.paragraphs.length > 0, i.id);
+        assert.ok(i.authority.includes('非约束'), i.id);
+      } else {
+        assert.equal(i.hasFullText, false, i.id);
+        assert.equal(i.paragraphs, undefined, i.id);
+      }
     }
     if (i.category === 'GUIDE_HAZARD') {
       assert.equal(i.contentNature, 'NON_BINDING_GUIDE');
@@ -308,4 +321,93 @@ test('KC-16：短适用范围标签简洁非空，前端工作台用可读视图
   assert.ok(comp.includes('ReadableMeta'));
   const page = fs.readFileSync(path.join(process.cwd(), 'src/app/knowledge/page.tsx'), 'utf8');
   assert.ok(page.includes('<details'), 'boundary notes should be collapsed by default');
+});
+
+test('KC-17：PCHF 官方快照 JSON 来源真实锁定（15 个已发布草案单元 + 6 章官网 Coming Soon）', () => {
+  const raw = fs.readFileSync(path.join(process.cwd(), 'src/modules/knowledge/data/fdaPchfGuideKnowledge.json'), 'utf8');
+  const data = JSON.parse(raw) as {
+    snapshotDate: string;
+    landingUrl: string;
+    units: { code: string; url: string; sha256: string; isDraft: boolean; pageCount: number; sectionCount: number }[];
+    comingSoon: { num: number }[];
+    sections: { unitCode: string; pdfPageStart: number; pdfPageEnd: number; paragraphs: string[] }[];
+  };
+  assert.equal(data.snapshotDate, '2026-12-30');
+  assert.ok(data.landingUrl.startsWith('https://www.fda.gov/'), 'landing URL must be official fda.gov');
+  assert.equal(data.units.length, 15);
+  assert.equal(data.comingSoon.length, 6);
+  assert.deepEqual(data.comingSoon.map((c) => c.num), [7, 8, 9, 10, 13, 17]);
+  for (const u of data.units) {
+    assert.ok(u.url.startsWith('https://www.fda.gov/media/'), `unit ${u.code} url not official media URL`);
+    assert.match(u.sha256, /^[0-9a-f]{64}$/);
+    assert.equal(u.isDraft, true, `${u.code} must be marked draft per official header`);
+  }
+  assert.equal(data.units.reduce((a, u) => a + u.pageCount, 0), 652);
+  assert.equal(data.sections.length, 528);
+  for (const s of data.sections) {
+    assert.ok(s.paragraphs.length > 0, `empty paragraphs in ${s.unitCode}`);
+    assert.ok(s.paragraphs.every((p) => p.startsWith('[PDF p.')), 'every paragraph block must carry PDF page tag');
+    assert.ok(s.pdfPageStart >= 1 && s.pdfPageEnd >= s.pdfPageStart);
+  }
+  const script = fs.readFileSync(path.join(process.cwd(), 'scripts/build-pchf-guide-knowledge.mjs'), 'utf8');
+  assert.ok(script.includes('expectedSha256'));
+  assert.ok(script.includes('SHA-256 mismatch'));
+});
+
+test('KC-18：PCHF 全文条目接入主目录且列表剥离正文、详情单条返回带页码全文', () => {
+  const tree = getPchfGuideTree();
+  assert.equal(tree.units.length, 15);
+  assert.equal(tree.totalSections, 528);
+  assert.equal(tree.totalPdfPages, 652);
+
+  const list = queryKnowledgeCenter({ kind: 'FDA_PCHF_SECTION', limit: 50, offset: 0 });
+  assert.equal(list.total, 528);
+  assert.equal(list.items.length, 50);
+  assert.ok(list.items.every((i) => !('paragraphs' in i)));
+  assert.ok(list.items.every((i) => i.hasFullText && i.contentNature === 'NON_BINDING_GUIDE' && !i.isRegulationText));
+  // Default tie-break order: unitOrder then sectionOrder
+  assert.equal(list.items[0].meta?.unitOrder, 1);
+  assert.ok(Number(list.items[0].meta?.sectionOrder) <= Number(list.items[1].meta?.sectionOrder) || Number(list.items[0].meta?.unitOrder) < Number(list.items[1].meta?.unitOrder));
+
+  const firstId = list.items[0].id;
+  const det = getKnowledgeItemDetail(firstId);
+  assert.ok(det && det.paragraphs && det.paragraphs.length > 0);
+  assert.ok(det!.paragraphs![0].startsWith('[PDF p.'));
+});
+
+test('KC-19：PCHF 跨章正文全文检索可命中仅出现在英文正文深处的小节', () => {
+  const ch12 = getPchfGuideTree().units.find((u) => u.key === 'ch12')!;
+  const navSec = ch12.sections.find((s) => s.secNum.includes('.')) ?? ch12.sections[5];
+  const full = getKnowledgeItemDetail(navSec.id)!;
+  assert.ok(full, 'CH12 detail exists');
+  const secMeta = full!;
+  const joined = full.paragraphs!.map((p) => p.replace(/^\[PDF p\.\d+\]\s*/, '')).join(' ').toLowerCase();
+  const candidates = joined.match(/[a-z][a-z-]{4,}(?: [a-z][a-z-]{4,}){3}/g) ?? [];
+  assert.ok(candidates.length > 0, 'expected body phrase candidates');
+  let foundByBodyOnly = false;
+  for (const phrase of candidates.slice(0, 60)) {
+    if (secMeta!.title.toLowerCase().includes(phrase)) continue;
+    const hits = queryKnowledgeCenter({ q: phrase, kind: 'FDA_PCHF_SECTION', limit: 50, offset: 0 });
+    if (hits.total > 0 && hits.items.some((i) => i.id === full.id)) {
+      foundByBodyOnly = true;
+      break;
+    }
+  }
+  assert.ok(foundByBodyOnly, 'expected at least one body-only phrase to retrieve this exact PCHF section via full-text search');
+});
+
+test('KC-20：PCHF 草案指南与 21 CFR 强制法规严格隔离，计数与既有参考卡口径清晰', () => {
+  const r117 = queryKnowledgeCenter({ part: '117', category: 'REGULATION_TEXT', limit: 50, offset: 0 });
+  assert.equal(r117.total, 61, 'PCHF guide must not leak into 21 CFR 117 part filter');
+  const refs = queryKnowledgeCenter({ kind: 'GUIDE_HAZARD_REF', limit: 50, offset: 0 });
+  assert.equal(refs.total, 27);
+  const ov = queryKnowledgeCenter({ kind: 'GUIDE_OVERVIEW', limit: 10, offset: 0 });
+  assert.equal(ov.total, 4);
+  const pchfCard = getKnowledgeItemDetail('guide-pchf-overview');
+  assert.equal(pchfCard?.meta?.pchfGuideReader, true);
+  assert.ok(pchfCard?.sourceUrl?.startsWith('https://www.fda.gov/'));
+
+  const comp = fs.readFileSync(path.join(process.cwd(), 'src/components/PchfGuideViews.tsx'), 'utf8');
+  assert.ok(comp.includes('复制日期') && comp.includes('Coming Soon') && comp.includes('非约束'));
+  assert.ok(!comp.includes('JSON.stringify(meta'));
 });

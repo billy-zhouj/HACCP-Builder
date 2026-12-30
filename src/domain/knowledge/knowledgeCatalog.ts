@@ -149,6 +149,7 @@ function tokenGroupsOf(tokens: string[]): string[][] {
 }
 
 function itemHaystack(item: KnowledgeItem): string {
+  const fullText = item.meta?.fullTextSearch === true && item.paragraphs ? item.paragraphs.join(' ') : '';
   return [
     item.citation,
     item.part ?? '',
@@ -159,6 +160,7 @@ function itemHaystack(item: KnowledgeItem): string {
     item.locator ?? '',
     item.regimeLabel,
     item.keywords.join(' '),
+    fullText,
   ]
     .join(' ')
     .toLowerCase();
@@ -215,6 +217,12 @@ export function sectionNumOf(item: Pick<KnowledgeItem, 'citation'>): string {
 
 /** Natural default ordering: regulations by numeric section number, everything else numeric-aware by id. */
 export function compareCatalogDefault(a: KnowledgeItem, b: KnowledgeItem): number {
+  if (a.meta?.kind === 'FDA_PCHF_SECTION' && b.meta?.kind === 'FDA_PCHF_SECTION') {
+    const uo = Number(a.meta.unitOrder ?? 0) - Number(b.meta.unitOrder ?? 0);
+    if (uo !== 0) return uo;
+    const so = Number(a.meta.sectionOrder ?? 0) - Number(b.meta.sectionOrder ?? 0);
+    if (so !== 0) return so;
+  }
   const na = sectionNumOf(a);
   const nb = sectionNumOf(b);
   if (na && nb) {
@@ -247,6 +255,47 @@ export interface RegulationTreeNode {
   authority: string;
   groups: SectionTreeGroup[];
   totalCount: number;
+}
+
+export interface PchfSectionNavItem {
+  id: string;
+  secNum: string;
+  headingEn: string;
+  pdfPageStart: number;
+  pdfPageEnd: number;
+}
+
+export interface PchfUnitSummary {
+  code: string;
+  key: string;
+  order: number;
+  num: number | null;
+  titleEn: string;
+  titleZh: string;
+  shortLabelZh: string;
+  url: string;
+  frNoticeUrl: string | null;
+  sha256: string;
+  bytes: number;
+  pageCount: number;
+  isDraft: boolean;
+  statusLabel: string;
+  methodNoteZh: string;
+  cfrAnchors: string[];
+  sectionCount: number;
+  sections: PchfSectionNavItem[];
+}
+
+export interface PchfGuideTreePayload {
+  version: string;
+  snapshotDate: string;
+  docketNumber: string;
+  landingUrl: string;
+  overallDraftNotice: string;
+  units: PchfUnitSummary[];
+  comingSoon: { num: number; titleEn: string; titleZh: string }[];
+  totalSections: number;
+  totalPdfPages: number;
 }
 
 /** Build left-sidebar regulation tree grouped by Subpart and sorted numerically by section number. */
@@ -305,6 +354,7 @@ export function buildRegulationSectionTree(
 
 /** Short applicability label shown inline on list cards (full scopeNote is only shown on expand/reader). */
 export function shortScopeLabel(item: Pick<KnowledgeItem, 'part' | 'citation' | 'title' | 'regimes' | 'contentNature' | 'scopeNote'>): string {
+  if (item.citation.startsWith('PCHF ') && item.citation.includes('·')) return 'FDA 草案指南（非约束全文）';
   if (item.part === '117') return '人类食品（FDA，豁免情形须核对）';
   if (item.part === '120') return '果汁加工（FDA）';
   if (item.part === '123') return '水产品加工（FDA）';

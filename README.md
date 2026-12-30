@@ -121,6 +121,7 @@
   英文标题与逐段正文取自官方 eCFR API 时点快照（`2026-09-02` 与 `2026-12-16` 两个时点一致，文件 SHA-256 锁定）；
   中文标题与要点为辅助摘译，不替代英文原文。全文 JSON 随代码提交（`src/modules/screening/data/cfrHaccpKnowledge.json` 与
   `src/modules/knowledge/data/cfrExtraKnowledge.json`），由 `scripts/build-cfr-haccp-knowledge.mjs` 与 `scripts/build-cfr-extra-knowledge.mjs` 生成。
+- 另设 **FDA PCHF 草案指南官方快照全文库**（`/knowledge` 左侧目录独立分组，与法规原文分区展示）：从 FDA 官网指南汇总页逐章获取 15 个已发布单元的官方 PDF，按 SHA-256 锁定字节并提取 528 个小节英文全文（共 652 PDF 页，页码标记保留）。依据 FDA 官网站点政策（官网内容原则属公共领域；FDA 建议复制时标注复制日期并回链出处链接），逐章记录复制日期 `2026-12-30`、SHA-256、官方 PDF 链接与联邦公报通知链接。这 15 个单元当前均为草案（Draft – Not for Implementation，非约束性建议），其中第 12 章为 2026-10-22 发布版本；第 7、8、9、10、13、17 章官网仍标 Coming Soon，未伪造正文。生成脚本为 `scripts/build-pchf-guide-knowledge.mjs`（重跑字节一致）。
 - 规则评估遵循 `m0b` 同一证据原则：未核实版本/日期/适用性或 `verified=false` 的事实一律返回 `UNKNOWN`
   或 `NOT_APPLICABLE`，不作 `PASS` / `FAIL` 结论；所有结果 `previewOnly=true`。
 - `/knowledge` 除法规全文外还收录（严格区分内容性质与适用边界）：
