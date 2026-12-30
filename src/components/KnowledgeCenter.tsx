@@ -163,6 +163,19 @@ export default function KnowledgeCenter({
     if (currentSectionId) ensureDetail(currentSectionId);
   }, [currentSectionId, ensureDetail]);
 
+  // Single-open regulation accordion: keep left tree in sync with the regulation being read.
+  const activeRegPart = view.kind === 'REG' ? view.part : null;
+  useEffect(() => {
+    if (activeRegPart) setOpenParts({ [activeRegPart]: true });
+  }, [activeRegPart]);
+
+  // Scroll the active leaf into the sidebar's visible area when reading from search or prev/next.
+  useEffect(() => {
+    if (!currentSectionId || typeof document === 'undefined') return;
+    const btn = document.querySelector(`aside button[data-section-leaf="${currentSectionId}"]`);
+    if (btn) btn.scrollIntoView({ block: 'nearest' });
+  }, [currentSectionId]);
+
   // Search mode results
   const [searchRes, setSearchRes] = useState<CatalogResponse | null>(null);
   const [searchLoading, setSearchLoading] = useState(false);
@@ -216,7 +229,7 @@ export default function KnowledgeCenter({
     clearSearch();
     setView(next);
     if (partToOpen) {
-      setOpenParts((prev) => ({ ...prev, [partToOpen]: true }));
+      setOpenParts({ [partToOpen]: true });
     }
     setMobileNavOpen(false);
   }
@@ -262,8 +275,31 @@ export default function KnowledgeCenter({
         </div>
       )}
 
-      {/* Mobile directory toggle */}
-      <div className="mb-3 lg:hidden">
+      {/* Mobile search box always visible on first screen + directory toggle */}
+      <div className="mb-3 space-y-2 lg:hidden">
+        <div className="rounded-xl border border-slate-200 bg-white p-3">
+          <div className="relative">
+            <input
+              type="search"
+              aria-label="全库搜索"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              placeholder="搜索法规条款号（如 117.130）或危害关键词…"
+              maxLength={160}
+              className="w-full rounded-lg border border-slate-300 bg-slate-50 py-2 pl-3 pr-8 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none"
+            />
+            {input && (
+              <button
+                type="button"
+                aria-label="清空搜索"
+                onClick={clearSearch}
+                className="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-slate-400 hover:text-slate-700"
+              >
+                ×
+              </button>
+            )}
+          </div>
+        </div>
         <button
           type="button"
           onClick={() => setMobileNavOpen((v) => !v)}
@@ -276,7 +312,7 @@ export default function KnowledgeCenter({
       <div className="grid items-start gap-5 lg:grid-cols-[290px_minmax(0,1fr)]">
         {/* LEFT SIDEBAR */}
         <aside className={`${mobileNavOpen ? 'block' : 'hidden'} rounded-xl border border-slate-200 bg-white lg:block lg:sticky lg:top-4`}>
-          <div className="border-b border-slate-100 p-3">
+          <div className="hidden border-b border-slate-100 p-3 lg:block">
             <div className="relative">
               <input
                 type="search"
@@ -319,9 +355,14 @@ export default function KnowledgeCenter({
                       <button
                         type="button"
                         onClick={() => {
-                          setOpenParts((prev) => ({ ...prev, [node.part]: !prev[node.part] }));
-                          if (!open && view.kind === 'REG' && view.part !== node.part) {
-                            goBrowse({ kind: 'REG', part: node.part, sectionId: null }, node.part);
+                          if (open) {
+                            setOpenParts({});
+                          } else {
+                            setOpenParts({ [node.part]: true });
+                            if (!(view.kind === 'REG' && view.part === node.part)) {
+                              clearSearch();
+                              setView({ kind: 'REG', part: node.part, sectionId: null });
+                            }
                           }
                         }}
                         className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-xs ${
@@ -348,6 +389,7 @@ export default function KnowledgeCenter({
                                   <button
                                     key={leaf.id}
                                     type="button"
+                                    data-section-leaf={leaf.id}
                                     title={`${leaf.citation} ${leaf.headingZh}（${leaf.headingEn}）`}
                                     onClick={() => openRegSection(node.part, leaf.id)}
                                     className={`block w-full truncate rounded px-1.5 py-1 text-left text-xs leading-snug ${
@@ -572,7 +614,7 @@ function RegulationReader({
           {Array.isArray(detail.meta?.relatedRules) && (detail.meta.relatedRules as unknown[]).length > 0 && (
             <details className="mt-5 rounded-lg border border-slate-200 bg-slate-50/60 p-3 text-xs">
               <summary className="cursor-pointer font-medium text-slate-800">
-                关联候选核查规则提示（{(detail.meta.relatedRules as unknown[]).length} 项 · previewOnly，须现场证据核实，不自动判合规）
+                关联候选核查规则提示（{(detail.meta.relatedRules as unknown[]).length} 项 · 仅供参考，须现场证据核实，不自动判定合规）
               </summary>
               <div className="mt-2.5 space-y-2">
                 {(detail.meta.relatedRules as { id: string; clause: string; title: string; need: string[]; hit?: string; exception?: string }[]).map((r) => (

@@ -17,7 +17,7 @@ export default function KnowledgePage({
           <div className="min-w-0">
             <h1 className="text-xl font-bold text-slate-900 sm:text-2xl">知识库与法规资料中心</h1>
             <p className="mt-1 text-xs leading-relaxed text-slate-600 sm:text-sm">
-              左侧选目录直接阅读法规全文，或在上方搜索框跨库检索；资料仅供核对参考，不自动写入计划草稿。
+              在目录树中选节直接阅读法规全文，或用搜索框跨库检索；资料仅供核对参考，不自动写入计划草稿。
             </p>
           </div>
           <details className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-700 lg:w-auto lg:max-w-md">
