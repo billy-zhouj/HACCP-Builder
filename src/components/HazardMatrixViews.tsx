@@ -255,7 +255,7 @@ export function App1HazardMatrixView({
                       : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
                   }`}
                 >
-                  <span className="mr-1 font-bold">{g.code}</span>
+                  <span className="mr-1 font-bold">{g.code}</span>{' '}
                   {g.foodGroupZh}
                   <span className={`mt-0.5 block text-[10px] font-normal ${active ? 'text-brand-700' : 'text-slate-400'}`}>
                     {g.mode === 'matrix' ? `${g.rowCount} 行 · ${g.markCount} 标记` : '叙述说明（无独立 X 表）'}
@@ -393,14 +393,14 @@ function App1SelectedGroup({
                   <th className="sticky z-10 w-64 min-w-64 max-w-64 border-b border-r border-slate-200 bg-slate-50 px-2 py-2 font-semibold" style={{ left: '8rem' }}>
                     Subcategory 亚类
                   </th>
-                  <th className="min-w-28 border-b border-r border-slate-200 px-2 py-2 font-semibold">储藏条件</th>
-                  <th className="min-w-40 border-b border-r border-slate-200 px-2 py-2 font-semibold">原表备注 Comments</th>
                   {group.columns.map((col) => (
-                    <th key={col} title={col} className="min-w-20 max-w-24 border-b border-r border-slate-100 px-2 py-2 align-bottom font-semibold text-slate-800">
+                    <th key={col} title={col} className="min-w-20 max-w-24 border-b border-r border-slate-100 bg-slate-50 px-2 py-2 align-bottom font-semibold text-slate-800">
                       <span className="block">{group.columnZh[col] ?? col}</span>
                       <span className="mt-0.5 block break-words text-[10px] font-normal leading-tight text-slate-500">{col}</span>
                     </th>
                   ))}
+                  <th className="min-w-28 border-b border-r border-slate-200 px-2 py-2 font-semibold">储藏条件</th>
+                  <th className="min-w-40 border-b border-r border-slate-200 px-2 py-2 font-semibold">原表备注 Comments</th>
                 </tr>
               </thead>
               <tbody>
@@ -417,8 +417,6 @@ function App1SelectedGroup({
                         {subClean}
                         <span className="ml-1 block text-[10px] font-normal text-slate-400">PDF p.{r.pdfPage} · {r.id}</span>
                       </td>
-                      <td className="max-w-36 border-b border-r border-slate-100 px-2 py-2 align-top text-[11px] text-slate-600">{r.storageEn || '—'}</td>
-                      <td className="max-w-64 border-b border-r border-slate-100 px-2 py-2 align-top text-[11px] leading-relaxed text-slate-600">{r.commentsEn || '—'}</td>
                       {group.columns.map((col) => {
                         const tok = r.marks[col];
                         if (!tok) {
@@ -446,6 +444,8 @@ function App1SelectedGroup({
                           </td>
                         );
                       })}
+                      <td className="max-w-36 border-b border-r border-slate-100 px-2 py-2 align-top text-[11px] text-slate-600">{r.storageEn || '—'}</td>
+                      <td className="max-w-64 border-b border-r border-slate-100 px-2 py-2 align-top text-[11px] leading-relaxed text-slate-600">{r.commentsEn || '—'}</td>
                     </tr>
                   );
                 })}
