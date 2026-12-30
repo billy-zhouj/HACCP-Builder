@@ -1,29 +1,25 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import {
-  CONTENT_NATURE_LABELS,
-  KNOWLEDGE_CATEGORIES,
-  KNOWLEDGE_REGIMES,
   knowledgeCategoryLabels,
-  knowledgeRegimeLabels,
+  shortScopeLabel,
   type KnowledgeCategory,
   type KnowledgeItem,
   type KnowledgeListItem,
   type KnowledgeRegime,
+  type RegulationTreeNode,
 } from '@/domain/knowledge/knowledgeCatalog';
 
 type RegulationPartMeta = {
   part: string;
   cfrTitle: string;
-  titleEn: string;
   titleZh: string;
   authority: string;
   scopeZh: string;
   url: string;
   sha256: string;
-  snapshotDates: string[];
   sectionCount: number;
 };
 
@@ -35,25 +31,36 @@ type CatalogResponse = {
   hasNext: boolean;
   byCategory: Record<KnowledgeCategory, number>;
   regulationParts: RegulationPartMeta[];
-  categoryLabels: Record<KnowledgeCategory, string>;
 };
 
-const PAGE_SIZE = 15;
+type BrowseView =
+  | { kind: 'REG'; part: string; sectionId: string | null }
+  | { kind: 'STANDARD'; itemId: string; title: string; rulePrefix?: string }
+  | { kind: 'LIST'; title: string; note: string; category: KnowledgeCategory; kindParam?: string }
+  | { kind: 'MATRIX' }
+  | { kind: 'CONTROLS' };
 
-const natureBadgeStyle: Record<string, string> = {
-  OFFICIAL_ECFR_TEXT: 'bg-sky-100 text-sky-900 border-sky-200',
-  CLAUSE_LOCATOR_METHOD: 'bg-emerald-50 text-emerald-900 border-emerald-200',
-  AUDIT_PROMPT_CARD: 'bg-violet-50 text-violet-900 border-violet-200',
-  NON_BINDING_GUIDE: 'bg-amber-50 text-amber-950 border-amber-200',
-  CONTROL_BASIS_CARD: 'bg-slate-100 text-slate-800 border-slate-200',
+const REGIME_OPTIONS: { value: KnowledgeRegime | 'ALL'; label: string }[] = [
+  { value: 'ALL', label: '全部法域/体系' },
+  { value: 'FDA', label: '美国 FDA' },
+  { value: 'FSIS', label: '美国 USDA FSIS' },
+  { value: 'CN_GB', label: '中国 GB 标准' },
+  { value: 'CODEX_ISO', label: 'Codex / ISO / FSSC' },
+  { value: 'INTERNAL', label: '方法与控制工具卡' },
+];
+
+const NATURE_SHORT: Record<string, { label: string; cls: string }> = {
+  OFFICIAL_ECFR_TEXT: { label: '法规原文', cls: 'bg-sky-100 text-sky-900' },
+  CLAUSE_LOCATOR_METHOD: { label: '标准/方法定位', cls: 'bg-emerald-50 text-emerald-900' },
+  AUDIT_PROMPT_CARD: { label: '审核提示', cls: 'bg-violet-50 text-violet-900' },
+  NON_BINDING_GUIDE: { label: '非约束指南', cls: 'bg-amber-100 text-amber-900' },
+  CONTROL_BASIS_CARD: { label: '控制依据卡', cls: 'bg-slate-100 text-slate-700' },
 };
 
-function sortParts(parts: RegulationPartMeta[]): RegulationPartMeta[] {
-  return [...parts].sort((a, b) => Number(a.part) - Number(b.part));
-}
+const SEARCH_PAGE_SIZE = 12;
+const MATRIX_PAGE_SIZE = 20;
 
 export default function KnowledgeCenter({
-  initialCategory = 'ALL',
   initialPart = '',
   initialQuery = '',
 }: {
@@ -61,530 +68,1248 @@ export default function KnowledgeCenter({
   initialPart?: string;
   initialQuery?: string;
 }) {
-  const validInitialCategory = KNOWLEDGE_CATEGORIES.includes(initialCategory as KnowledgeCategory)
-    ? (initialCategory as KnowledgeCategory)
-    : 'ALL';
-
-  const [category, setCategory] = useState<KnowledgeCategory | 'ALL'>(validInitialCategory);
-  const [regime, setRegime] = useState<KnowledgeRegime | 'ALL'>('ALL');
-  const [part, setPart] = useState<string>(initialPart);
+  const validPart = ['117', '120', '123', '416', '417'].includes(initialPart) ? initialPart : '117';
   const [input, setInput] = useState(initialQuery);
-  const [q, setQ] = useState(initialQuery);
-  const [offset, setOffset] = useState(0);
+  const [q, setQ] = useState(initialQuery.trim());
+  const [searchCategory, setSearchCategory] = useState<KnowledgeCategory | 'ALL'>('ALL');
+  const [searchRegime, setSearchRegime] = useState<KnowledgeRegime | 'ALL'>('ALL');
+  const [searchOffset, setSearchOffset] = useState(0);
 
-  const [data, setData] = useState<CatalogResponse | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState('');
+  const [view, setView] = useState<BrowseView>(() =>
+    !initialQuery.trim() && ['117', '120', '123', '416', '417'].includes(initialPart)
+      ? { kind: 'REG', part: initialPart, sectionId: null }
+      : { kind: 'REG', part: validPart, sectionId: null },
+  );
+
+  const [tree, setTree] = useState<RegulationTreeNode[]>([]);
+  const [partsMeta, setPartsMeta] = useState<RegulationPartMeta[]>([]);
+  const [openParts, setOpenParts] = useState<Record<string, boolean>>({ [validPart]: true });
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
   const [needLogin, setNeedLogin] = useState(false);
+  const [error, setError] = useState('');
 
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+  // Detail cache shared by reader and expanded cards
   const [details, setDetails] = useState<Record<string, KnowledgeItem>>({});
-  const [detailLoading, setDetailLoading] = useState<Record<string, boolean>>({});
+  const detailsRef = useRef<Record<string, KnowledgeItem>>({});
+  const inflightDetails = useRef<Set<string>>(new Set());
+  const [loadingDetailIds, setLoadingDetailIds] = useState<Record<string, boolean>>({});
 
-  const parts = useMemo(() => sortParts(data?.regulationParts ?? []), [data]);
+  const ensureDetail = useCallback((id: string) => {
+    if (!id || detailsRef.current[id] || inflightDetails.current.has(id)) return;
+    inflightDetails.current.add(id);
+    setLoadingDetailIds((prev) => ({ ...prev, [id]: true }));
+    fetch(`/api/knowledge/catalog?detail=${encodeURIComponent(id)}`, { cache: 'no-store' })
+      .then(async (res) => {
+        if (!res.ok) throw new Error(String(res.status));
+        const json = (await res.json()) as { detail: KnowledgeItem };
+        detailsRef.current[id] = json.detail;
+        setDetails((prev) => ({ ...prev, [id]: json.detail }));
+      })
+      .catch(() => {
+        setError('部分原文内容加载失败，请稍后重试。');
+      })
+      .finally(() => {
+        inflightDetails.current.delete(id);
+        setLoadingDetailIds((prev) => ({ ...prev, [id]: false }));
+      });
+  }, []);
 
-  const load = useCallback(() => {
+  // Load section tree once on mount (auth-gated like other knowledge endpoints).
+  useEffect(() => {
+    fetch('/api/knowledge/catalog?sectionTree=1', { cache: 'no-store' })
+      .then(async (res) => {
+        if (res.status === 401) {
+          setNeedLogin(true);
+          return null;
+        }
+        if (!res.ok) throw new Error(String(res.status));
+        return (await res.json()) as { regulationTree: RegulationTreeNode[]; partsMeta: RegulationPartMeta[] };
+      })
+      .then((json) => {
+        if (!json) return;
+        setTree(json.regulationTree);
+        setPartsMeta(json.partsMeta);
+      })
+      .catch(() => setError('法规目录加载失败，请刷新重试。'));
+  }, []);
+
+  // Debounce search box -> enter search mode; empty input -> stay in current browse view.
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setQ(input.trim());
+      setSearchOffset(0);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [input]);
+
+  // Auto-select first numeric section of a regulation when view has no sectionId yet.
+  useEffect(() => {
+    if (view.kind !== 'REG' || view.sectionId || tree.length === 0) return;
+    const node = tree.find((n) => n.part === view.part);
+    const first = node?.groups[0]?.items[0];
+    if (first) setView({ kind: 'REG', part: view.part, sectionId: first.id });
+  }, [view, tree]);
+
+  const currentSectionId = view.kind === 'REG' ? view.sectionId : null;
+  const currentPart = view.kind === 'REG' ? view.part : null;
+  const currentPartNode = useMemo(
+    () => tree.find((n) => n.part === currentPart) ?? null,
+    [tree, currentPart],
+  );
+
+  // Preload current reader section detail as soon as selected.
+  useEffect(() => {
+    if (currentSectionId) ensureDetail(currentSectionId);
+  }, [currentSectionId, ensureDetail]);
+
+  // Search mode results
+  const [searchRes, setSearchRes] = useState<CatalogResponse | null>(null);
+  const [searchLoading, setSearchLoading] = useState(false);
+  const isSearchMode = q.trim().length > 0;
+
+  useEffect(() => {
+    if (!isSearchMode || needLogin) return;
     let cancelled = false;
-    setLoading(true);
+    setSearchLoading(true);
     setError('');
     const qs = new URLSearchParams();
-    if (category !== 'ALL') qs.set('category', category);
-    if (regime !== 'ALL') qs.set('regime', regime);
-    if (part) qs.set('part', part);
-    if (q) qs.set('q', q);
-    qs.set('limit', String(PAGE_SIZE));
-    qs.set('offset', String(offset));
-
+    qs.set('q', q);
+    if (searchCategory !== 'ALL') qs.set('category', searchCategory);
+    if (searchRegime !== 'ALL') qs.set('regime', searchRegime);
+    qs.set('limit', String(SEARCH_PAGE_SIZE));
+    qs.set('offset', String(searchOffset));
     fetch(`/api/knowledge/catalog?${qs.toString()}`, { cache: 'no-store' })
       .then(async (res) => {
         if (res.status === 401) {
-          if (!cancelled) {
-            setNeedLogin(true);
-            setData(null);
-          }
-          return;
+          if (!cancelled) setNeedLogin(true);
+          return null;
         }
         if (!res.ok) throw new Error(String(res.status));
-        const json = (await res.json()) as CatalogResponse;
-        if (!cancelled) {
-          setData(json);
-          setNeedLogin(false);
-          // If current page offset went past total after narrowing filters, clamp back to 0.
-          if (json.total > 0 && json.items.length === 0 && offset > 0) setOffset(0);
-        }
+        return (await res.json()) as CatalogResponse;
+      })
+      .then((json) => {
+        if (!json || cancelled) return;
+        setSearchRes(json);
+        if (json.total > 0 && json.items.length === 0 && searchOffset > 0) setSearchOffset(0);
       })
       .catch(() => {
-        if (!cancelled) setError('知识库检索请求失败，请稍后重试。');
+        if (!cancelled) setError('检索请求失败，请稍后重试。');
       })
+      .finally(() => {
+        if (!cancelled) setSearchLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isSearchMode, q, searchCategory, searchRegime, searchOffset, needLogin]);
+
+  function clearSearch() {
+    setInput('');
+    setQ('');
+    setSearchCategory('ALL');
+    setSearchRegime('ALL');
+    setSearchOffset(0);
+  }
+
+  function goBrowse(next: BrowseView, partToOpen?: string) {
+    clearSearch();
+    setView(next);
+    if (partToOpen) {
+      setOpenParts((prev) => ({ ...prev, [partToOpen]: true }));
+    }
+    setMobileNavOpen(false);
+  }
+
+  function openRegSection(part: string, sectionId: string) {
+    goBrowse({ kind: 'REG', part, sectionId }, part);
+  }
+
+  function stepSection(delta: number) {
+    if (view.kind !== 'REG' || !currentPartNode || !view.sectionId) return;
+    const all = currentPartNode.groups.flatMap((g) => g.items);
+    const idx = all.findIndex((s) => s.id === view.sectionId);
+    const next = all[idx + delta];
+    if (next) {
+      setView({ kind: 'REG', part: view.part, sectionId: next.id });
+      setMobileNavOpen(false);
+    }
+  }
+
+  const isNavActive = (v: BrowseView): boolean => {
+    if (isSearchMode) return false;
+    if (v.kind === 'REG' && view.kind === 'REG') return v.part === view.part;
+    if (v.kind === 'STANDARD' && view.kind === 'STANDARD') return v.itemId === view.itemId;
+    if (v.kind === 'LIST' && view.kind === 'LIST') return v.title === view.title;
+    return v.kind === view.kind && v.kind !== 'REG' && v.kind !== 'LIST';
+  };
+
+  return (
+    <div>
+      {needLogin && (
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-950">
+          <span>检索法规全文与知识目录需登录后使用；登录完成后会自动回到本页。</span>
+          <Link href="/login?callbackUrl=/knowledge" className="rounded-lg bg-brand-600 px-4 py-1.5 text-xs font-semibold text-white hover:bg-brand-700">
+            登录后使用知识库
+          </Link>
+        </div>
+      )}
+
+      {error && (
+        <div role="alert" className="mb-3 flex items-center justify-between rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-xs text-red-700">
+          <span>{error}</span>
+          <button type="button" onClick={() => setError('')} className="font-medium underline">知道了</button>
+        </div>
+      )}
+
+      {/* Mobile directory toggle */}
+      <div className="mb-3 lg:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileNavOpen((v) => !v)}
+          className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-left text-sm font-medium text-slate-800"
+        >
+          {mobileNavOpen ? '收起目录导航 ▲' : '展开目录导航（法规树 / 标准 / 指南 / PRP）▼'}
+        </button>
+      </div>
+
+      <div className="grid items-start gap-5 lg:grid-cols-[290px_minmax(0,1fr)]">
+        {/* LEFT SIDEBAR */}
+        <aside className={`${mobileNavOpen ? 'block' : 'hidden'} rounded-xl border border-slate-200 bg-white lg:block lg:sticky lg:top-4`}>
+          <div className="border-b border-slate-100 p-3">
+            <div className="relative">
+              <input
+                type="search"
+                value={input}
+                onChange={(e) => setInput(e.target.value)}
+                placeholder="输入关键词实时检索全库…"
+                maxLength={160}
+                className="w-full rounded-lg border border-slate-300 bg-slate-50 py-2 pl-3 pr-8 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none"
+              />
+              {input && (
+                <button
+                  type="button"
+                  aria-label="清空搜索"
+                  onClick={clearSearch}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-sm text-slate-400 hover:text-slate-700"
+                >
+                  ×
+                </button>
+              )}
+            </div>
+            <p className="mt-1.5 px-0.5 text-[11px] leading-relaxed text-slate-500">
+              输入即搜（支持条款号如 <code className="text-slate-600">117.130</code>、中英文关键词）。清空搜索即回到左侧目录阅读。
+            </p>
+          </div>
+
+          <nav className="max-h-[70vh] overflow-y-auto p-2.5" aria-label="知识库目录">
+            {/* 1. Regulations */}
+            <div className="mb-2">
+              <div className="flex items-center justify-between px-2 py-1.5 text-xs font-semibold text-slate-900">
+                <span>法规原文（eCFR 全文）</span>
+                <span className="font-normal text-slate-500">110 节</span>
+              </div>
+              <div className="mt-1 space-y-1">
+                {tree.length === 0 && !needLogin && <p className="px-2 py-2 text-xs text-slate-400">正在加载法规目录…</p>}
+                {tree.map((node) => {
+                  const open = Boolean(openParts[node.part]);
+                  const partActive = !isSearchMode && view.kind === 'REG' && view.part === node.part;
+                  return (
+                    <div key={node.part}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setOpenParts((prev) => ({ ...prev, [node.part]: !prev[node.part] }));
+                          if (!open && view.kind === 'REG' && view.part !== node.part) {
+                            goBrowse({ kind: 'REG', part: node.part, sectionId: null }, node.part);
+                          }
+                        }}
+                        className={`flex w-full items-center justify-between rounded-md px-2 py-1.5 text-left text-xs ${
+                          partActive ? 'bg-brand-50 font-semibold text-brand-900' : 'text-slate-800 hover:bg-slate-50'
+                        }`}
+                      >
+                        <span className="flex items-center gap-1.5 truncate">
+                          <span className="w-3 text-slate-400">{open ? '▾' : '▸'}</span>
+                          <span className="truncate">
+                            {node.part === '416' || node.part === '417' ? `9 CFR Part ${node.part}` : `21 CFR Part ${node.part}`}
+                          </span>
+                        </span>
+                        <span className="ml-1 shrink-0 text-[11px] font-normal text-slate-500">{node.totalCount}</span>
+                      </button>
+                      {open && (
+                        <div className="mb-1 ml-3 border-l border-slate-200 pl-1.5">
+                          <p className="px-1.5 py-1 text-[11px] text-slate-500">{node.shortLabel}</p>
+                          {node.groups.map((g) => (
+                            <div key={g.groupLabel} className="mb-1">
+                              <p className="px-1.5 py-1 text-[10px] font-medium leading-snug text-slate-400">{g.groupLabel}</p>
+                              {g.items.map((leaf) => {
+                                const active = !isSearchMode && view.kind === 'REG' && view.sectionId === leaf.id;
+                                return (
+                                  <button
+                                    key={leaf.id}
+                                    type="button"
+                                    title={`${leaf.citation} ${leaf.headingZh}（${leaf.headingEn}）`}
+                                    onClick={() => openRegSection(node.part, leaf.id)}
+                                    className={`block w-full truncate rounded px-1.5 py-1 text-left text-xs leading-snug ${
+                                      active ? 'bg-brand-600 font-medium text-white' : 'text-slate-700 hover:bg-slate-100'
+                                    }`}
+                                  >
+                                    {leaf.citation} {leaf.headingZh}
+                                  </button>
+                                );
+                              })}
+                            </div>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 2. GB Standards */}
+            <NavGroup title="中国国家标准（GB）">
+              <NavItem label="GB 14881-2025 卫生规范" active={!isSearchMode && isNavActive({ kind: 'STANDARD', itemId: 'std-gb-14881-overview', title: '' })} onClick={() => goBrowse({ kind: 'STANDARD', itemId: 'std-gb-14881-overview', title: 'GB 14881-2025 食品生产通用卫生规范', rulePrefix: 'GB 14881' })} />
+              <NavItem label="GB 2760-2024 食品添加剂" active={!isSearchMode && isNavActive({ kind: 'STANDARD', itemId: 'std-gb-2760-2024', title: '' })} onClick={() => goBrowse({ kind: 'STANDARD', itemId: 'std-gb-2760-2024', title: 'GB 2760-2024 食品添加剂使用标准' })} />
+              <NavItem label="GB 7718-2025 致敏标示" active={!isSearchMode && isNavActive({ kind: 'STANDARD', itemId: 'std-gb-7718-2025', title: '' })} onClick={() => goBrowse({ kind: 'STANDARD', itemId: 'std-gb-7718-2025', title: 'GB 7718-2025 标签与致敏物质' })} />
+              <NavItem label="GB 5749-2022 饮用水" active={!isSearchMode && isNavActive({ kind: 'STANDARD', itemId: 'std-gb-5749-2022', title: '' })} onClick={() => goBrowse({ kind: 'STANDARD', itemId: 'std-gb-5749-2022', title: 'GB 5749-2022 生活饮用水' })} />
+            </NavGroup>
+
+            {/* 3. International */}
+            <NavGroup title="国际方法（Codex / ISO / FSSC）">
+              <NavItem label="CXC 1-1969 (2022) 卫生总则" active={!isSearchMode && isNavActive({ kind: 'STANDARD', itemId: 'std-cxc-1-overview', title: '' })} onClick={() => goBrowse({ kind: 'STANDARD', itemId: 'std-cxc-1-overview', title: 'CXC 1-1969 (2022) Codex 卫生总则', rulePrefix: 'CXC 1-1969' })} />
+              <NavItem label="ISO 22000 / FSSC V7 版本导航" active={!isSearchMode && isNavActive({ kind: 'STANDARD', itemId: 'std-iso-22000-fssc-roadmap', title: '' })} onClick={() => goBrowse({ kind: 'STANDARD', itemId: 'std-iso-22000-fssc-roadmap', title: 'ISO 22000 / FSSC 22000 版本导航' })} />
+            </NavGroup>
+
+            {/* 4. PRP */}
+            <NavGroup title="前提方案审核要点">
+              <NavItem label="ISO 22002-1:2025（食品生产 PRP）" active={!isSearchMode && isNavActive({ kind: 'LIST', title: 'ISO 22002-1:2025 前提方案审核要点', note: '', category: 'PRP_REVIEW' })} onClick={() => goBrowse({ kind: 'LIST', title: 'ISO 22002-1:2025 前提方案审核要点', note: '内部审核提示卡（非标准原文翻译），按条款号排列。', category: 'PRP_REVIEW', kindParam: 'PRP_PROMPT' })} />
+              <NavItem label="ISO 22002-100:2025（通用前提方案）" active={!isSearchMode && isNavActive({ kind: 'LIST', title: 'ISO 22002-100:2025 通用前提方案要点', note: '', category: 'PRP_REVIEW' })} onClick={() => goBrowse({ kind: 'LIST', title: 'ISO 22002-100:2025 通用前提方案要点', note: '内部审核提示卡（非标准原文翻译），按条款号排列。', category: 'PRP_REVIEW', kindParam: 'PRP_PROMPT' })} />
+            </NavGroup>
+
+            {/* 5. Guides */}
+            <NavGroup title="指南危害参考（非约束）">
+              <NavItem label="水产品指南物种矩阵（1028 行）" active={!isSearchMode && isNavActive({ kind: 'MATRIX' })} onClick={() => goBrowse({ kind: 'MATRIX' })} />
+              <NavItem label="指南出处与章节导航（4 份指南）" active={!isSearchMode && isNavActive({ kind: 'LIST', title: '指南出处与章节导航', note: '', category: 'GUIDE_HAZARD' })} onClick={() => goBrowse({ kind: 'LIST', title: '指南出处与章节导航', note: '各参考指南的来源性质、章节页码定位与官方链接（均非法规正文）。', category: 'GUIDE_HAZARD', kindParam: 'GUIDE_OVERVIEW' })} />
+              <NavItem label="原料—危害参考条目" active={!isSearchMode && isNavActive({ kind: 'LIST', title: '原料与工艺危害参考条目', note: '', category: 'GUIDE_HAZARD' })} onClick={() => goBrowse({ kind: 'LIST', title: '原料与工艺危害参考条目', note: '基于特定原料/工艺条件的非约束性危害识别参考，引用出处见各条目定位。', category: 'GUIDE_HAZARD', kindParam: 'GUIDE_HAZARD_REF' })} />
+            </NavGroup>
+
+            {/* 6. Controls */}
+            <NavGroup title="控制措施方法">
+              <NavItem label="控制措施与依据卡（28 项）" active={!isSearchMode && isNavActive({ kind: 'CONTROLS' })} onClick={() => goBrowse({ kind: 'CONTROLS' })} />
+            </NavGroup>
+          </nav>
+        </aside>
+
+        {/* RIGHT MAIN AREA */}
+        <div className="min-w-0">
+          {needLogin ? (
+            <div className="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500">
+              登录后即可浏览完整目录树、阅读法规原文和检索全部资料。
+            </div>
+          ) : isSearchMode ? (
+            <SearchResultsPane
+              q={q}
+              res={searchRes}
+              loading={searchLoading}
+              category={searchCategory}
+              regime={searchRegime}
+              details={details}
+              loadingDetailIds={loadingDetailIds}
+              onCategory={(c) => {
+                setSearchCategory(c);
+                setSearchOffset(0);
+              }}
+              onRegime={(r) => {
+                setSearchRegime(r);
+                setSearchOffset(0);
+              }}
+              onPage={(nextOffset) => setSearchOffset(nextOffset)}
+              onEnsureDetail={ensureDetail}
+              onOpenInReader={(part, id) => openRegSection(part, id)}
+            />
+          ) : view.kind === 'REG' ? (
+            <RegulationReader
+              view={view}
+              partMeta={partsMeta.find((p) => p.part === view.part)}
+              treeNode={currentPartNode}
+              detail={view.sectionId ? details[view.sectionId] : undefined}
+              loading={view.sectionId ? Boolean(loadingDetailIds[view.sectionId]) : false}
+              onStep={stepSection}
+            />
+          ) : view.kind === 'STANDARD' ? (
+            <StandardBrowseView view={view} detail={details[view.itemId]} loading={Boolean(loadingDetailIds[view.itemId])} onEnsureDetail={ensureDetail} />
+          ) : view.kind === 'LIST' ? (
+            <ListBrowseView view={view} />
+          ) : view.kind === 'MATRIX' ? (
+            <MatrixTableView />
+          ) : (
+            <ControlsGridView />
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function NavGroup({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="mb-2 border-t border-slate-100 pt-2">
+      <p className="px-2 py-1 text-xs font-semibold text-slate-900">{title}</p>
+      <div className="mt-0.5 space-y-0.5">{children}</div>
+    </div>
+  );
+}
+
+function NavItem({ label, active, onClick }: { label: string; active: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`block w-full rounded-md px-2.5 py-1.5 text-left text-xs leading-snug transition-colors ${
+        active ? 'bg-brand-50 font-semibold text-brand-900' : 'text-slate-700 hover:bg-slate-50'
+      }`}
+    >
+      {label}
+    </button>
+  );
+}
+
+/* ---------------- Regulation Reader ---------------- */
+
+function RegulationReader({
+  view,
+  partMeta,
+  treeNode,
+  detail,
+  loading,
+  onStep,
+}: {
+  view: Extract<BrowseView, { kind: 'REG' }>;
+  partMeta?: RegulationPartMeta;
+  treeNode: RegulationTreeNode | null;
+  detail?: KnowledgeItem;
+  loading: boolean;
+  onStep: (delta: number) => void;
+}) {
+  const [copied, setCopied] = useState(false);
+  const flatLeaves = useMemo(() => treeNode?.groups.flatMap((g) => g.items) ?? [], [treeNode]);
+  const idx = detail ? flatLeaves.findIndex((l) => l.id === detail.id) : -1;
+
+  async function copyCitation() {
+    if (!detail) return;
+    const text = `${partMeta?.cfrTitle ?? ''} ${detail.citation} ${detail.title.replace(/^§\d+\.\d+\s*/, '')}\n中文要点（辅助摘译）：${detail.summary}\n官方来源：${detail.sourceUrl ?? ''}`;
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Part header */}
+      <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <p className="text-[11px] font-semibold tracking-wide text-sky-700">法规原文 · {partMeta?.authority}</p>
+            <h2 className="mt-0.5 text-base font-bold text-slate-900">{partMeta?.cfrTitle} · {partMeta?.titleZh}</h2>
+          </div>
+          {partMeta?.url && (
+            <a href={partMeta.url} target="_blank" rel="noopener noreferrer" className="text-xs font-medium text-brand-700 underline">
+              官方 eCFR 现行文本 ↗
+            </a>
+          )}
+        </div>
+        <p className="mt-2 text-xs leading-relaxed text-slate-600"><strong>适用范围：</strong>{partMeta?.scopeZh}</p>
+      </div>
+
+      {/* Section content */}
+      {!detail && loading && (
+        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">正在加载条文原文…</div>
+      )}
+      {!detail && !loading && (
+        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+          请从左侧目录选择一个条款阅读（例如 §117.130 危害分析）。
+        </div>
+      )}
+      {detail && (
+        <article className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+          <div className="flex flex-wrap items-start justify-between gap-2">
+            <div className="min-w-0">
+              <h3 className="text-lg font-bold text-slate-900">{detail.title}</h3>
+              <p className="mt-1 text-xs leading-relaxed text-slate-500">{detail.subtitle}（英文标题）</p>
+            </div>
+            <button
+              type="button"
+              onClick={copyCitation}
+              className="shrink-0 rounded-md border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50"
+            >
+              {copied ? '已复制引用 ✓' : '复制条文引用'}
+            </button>
+          </div>
+
+          <div className="mt-4 rounded-lg bg-amber-50/70 p-3.5 text-sm leading-relaxed text-slate-800">
+            <p className="mb-1 text-xs font-semibold text-amber-900">中文要点（辅助摘译，法律解释以英文原文为准）</p>
+            <p>{detail.summary}</p>
+          </div>
+
+          <div className="mt-5">
+            <h4 className="text-xs font-semibold text-slate-700">
+              官方英文条文原文（共 {detail.paragraphsCount ?? detail.paragraphs?.length ?? 0} 段）
+            </h4>
+            <div className="mt-2 space-y-2.5 border-l-2 border-brand-200 pl-4 text-[13px] leading-relaxed text-slate-800">
+              {(detail.paragraphs ?? []).map((p, i) => (
+                <p key={i} className="break-words">{p}</p>
+              ))}
+            </div>
+          </div>
+
+          {/* Related rules */}
+          {Array.isArray(detail.meta?.relatedRules) && (detail.meta.relatedRules as unknown[]).length > 0 && (
+            <details className="mt-5 rounded-lg border border-slate-200 bg-slate-50/60 p-3 text-xs">
+              <summary className="cursor-pointer font-medium text-slate-800">
+                关联候选核查规则提示（{(detail.meta.relatedRules as unknown[]).length} 项 · previewOnly，须现场证据核实，不自动判合规）
+              </summary>
+              <div className="mt-2.5 space-y-2">
+                {(detail.meta.relatedRules as { id: string; clause: string; title: string; need: string[]; hit?: string; exception?: string }[]).map((r) => (
+                  <RuleBlock key={r.id} r={r} />
+                ))}
+              </div>
+            </details>
+          )}
+
+          <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3 text-[11px] text-slate-500">
+            <span>快照：{detail.snapshotDates?.join(' / ')} · SHA-256：{detail.sha256?.slice(0, 16)}…</span>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                disabled={idx <= 0}
+                onClick={() => onStep(-1)}
+                className="rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 enabled:hover:bg-slate-50 disabled:opacity-40"
+              >
+                ← 上一节
+              </button>
+              <button
+                type="button"
+                disabled={idx < 0 || idx >= flatLeaves.length - 1}
+                onClick={() => onStep(1)}
+                className="rounded border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-700 enabled:hover:bg-slate-50 disabled:opacity-40"
+              >
+                下一节 →
+              </button>
+            </div>
+          </div>
+        </article>
+      )}
+    </div>
+  );
+}
+
+function RuleBlock({ r }: { r: { id: string; clause: string; title: string; need: string[]; hit?: string; exception?: string } }) {
+  return (
+    <div className="rounded-md bg-white p-3">
+      <p className="font-semibold text-slate-900">{r.id} · {r.clause} {r.title}</p>
+      <p className="mt-1 text-slate-700"><span className="font-medium">需核对：</span>{(r.need || []).join('、')}</p>
+      {r.hit && <p className="mt-0.5 text-slate-600"><span className="font-medium">典型缺口：</span>{r.hit}</p>}
+      {r.exception && <p className="mt-0.5 text-slate-500"><span className="font-medium">例外/替代：</span>{r.exception}</p>}
+    </div>
+  );
+}
+
+/* ---------------- Search Results ---------------- */
+
+function SearchResultsPane({
+  q,
+  res,
+  loading,
+  category,
+  regime,
+  details,
+  loadingDetailIds,
+  onCategory,
+  onRegime,
+  onPage,
+  onEnsureDetail,
+  onOpenInReader,
+}: {
+  q: string;
+  res: CatalogResponse | null;
+  loading: boolean;
+  category: KnowledgeCategory | 'ALL';
+  regime: KnowledgeRegime | 'ALL';
+  details: Record<string, KnowledgeItem>;
+  loadingDetailIds: Record<string, boolean>;
+  onCategory: (c: KnowledgeCategory | 'ALL') => void;
+  onRegime: (r: KnowledgeRegime | 'ALL') => void;
+  onPage: (offset: number) => void;
+  onEnsureDetail: (id: string) => void;
+  onOpenInReader: (part: string, id: string) => void;
+}) {
+  const [openIds, setOpenIds] = useState<Record<string, boolean>>({});
+  const catOrder: (KnowledgeCategory | 'ALL')[] = [
+    'ALL',
+    'REGULATION_TEXT',
+    'STANDARD_METHOD',
+    'PRP_REVIEW',
+    'GUIDE_HAZARD',
+    'CONTROL_BASIS',
+  ];
+  const sumCount = res ? Object.values(res.byCategory).reduce((a, b) => a + b, 0) : 0;
+
+  return (
+    <div className="space-y-3">
+      <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-sm font-bold text-slate-900">
+            “{q}” 检索结果 <span className="ml-1 font-normal text-slate-500">（共 {res ? res.total : '…'} 条）</span>
+          </h2>
+          <select
+            value={regime}
+            onChange={(e) => onRegime(e.target.value as KnowledgeRegime | 'ALL')}
+            className="rounded-md border border-slate-300 bg-white px-2.5 py-1 text-xs text-slate-700"
+          >
+            {REGIME_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>{o.label}</option>
+            ))}
+          </select>
+        </div>
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {catOrder.map((c) => {
+            const count = res ? (c === 'ALL' ? sumCount : res.byCategory[c]) : 0;
+            return (
+              <button
+                key={c}
+                type="button"
+                onClick={() => onCategory(c)}
+                className={`rounded-md px-2.5 py-1 text-xs font-medium ${
+                  category === c ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
+                }`}
+              >
+                {c === 'ALL' ? '全部类别' : knowledgeCategoryLabels[c]}（{count}）
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {loading && <p className="px-1 text-xs text-slate-500">正在检索…</p>}
+      {!loading && res && res.items.length === 0 && (
+        <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
+          未找到匹配条目。试试减少关键词、去掉法规部限制或切换“全部法域”。
+        </div>
+      )}
+
+      {res?.items.map((item) => {
+        const open = Boolean(openIds[item.id]);
+        const detail = details[item.id];
+        const ns = NATURE_SHORT[item.contentNature] ?? { label: item.natureLabel, cls: 'bg-slate-100 text-slate-700' };
+        return (
+          <article key={item.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              <span className={`rounded px-2 py-0.5 font-medium ${ns.cls}`}>{ns.label}</span>
+              <span className="text-slate-500">{shortScopeLabel(item)}</span>
+            </div>
+            <h3 className="mt-1.5 text-sm font-semibold text-slate-900 sm:text-base">{item.title}</h3>
+            {item.contentNature !== 'OFFICIAL_ECFR_TEXT' && item.subtitle && item.subtitle !== item.title && (
+              <p className="mt-0.5 text-xs text-slate-500">{item.subtitle}</p>
+            )}
+            <p className={`mt-2 text-xs leading-relaxed text-slate-700 ${open ? '' : 'line-clamp-2'}`}>{item.summary}</p>
+
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center gap-2 text-[11px] text-slate-500">
+                {item.locator && <span>{item.locator}</span>}
+                {item.sourceUrl && (
+                  <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-brand-700 underline">
+                    官方出处 ↗
+                  </a>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                {item.hasFullText && item.part && (
+                  <button
+                    type="button"
+                    onClick={() => onOpenInReader(item.part!, item.id)}
+                    className="rounded-md border border-brand-200 bg-brand-50 px-2.5 py-1 text-xs font-medium text-brand-700 hover:bg-brand-100"
+                  >
+                    在阅读视图中打开 →
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    const next = !open;
+                    setOpenIds((prev) => ({ ...prev, [item.id]: next }));
+                    if (next) onEnsureDetail(item.id);
+                  }}
+                  className="rounded-md border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                >
+                  {item.hasFullText ? (open ? '收起英文原文' : '展开英文原文') : (open ? '收起明细' : '查看明细')}
+                </button>
+              </div>
+            </div>
+
+            {open && (
+              <div className="mt-3 border-t border-slate-100 pt-3">
+                {item.hasFullText && (
+                  <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-800">
+                    {loadingDetailIds[item.id] && !detail && <p className="text-slate-500">正在加载英文原文…</p>}
+                    {(detail?.paragraphs ?? []).map((p, i) => (
+                      <p key={i}>{p}</p>
+                    ))}
+                    <p className="pt-1 text-[11px] text-slate-500">
+                      <span className="font-medium">适用范围提示：</span>{item.scopeNote}
+                    </p>
+                  </div>
+                )}
+                {!item.hasFullText && (
+                  <div className="text-xs">
+                    <p className="mb-2 rounded bg-amber-50/70 p-2 leading-relaxed text-amber-950">
+                      <span className="font-medium">适用边界：</span>{item.scopeNote}
+                    </p>
+                    <ReadableMeta meta={item.meta} />
+                  </div>
+                )}
+              </div>
+            )}
+          </article>
+        );
+      })}
+
+      {res && res.total > SEARCH_PAGE_SIZE && (
+        <div className="flex items-center justify-center gap-3 py-2 text-xs text-slate-600">
+          <button
+            type="button"
+            disabled={res.offset === 0 || loading}
+            onClick={() => onPage(Math.max(0, res.offset - SEARCH_PAGE_SIZE))}
+            className="rounded border border-slate-300 bg-white px-3 py-1.5 font-medium disabled:opacity-40"
+          >
+            上一页
+          </button>
+          <span>第 {Math.floor(res.offset / SEARCH_PAGE_SIZE) + 1} / {Math.ceil(res.total / SEARCH_PAGE_SIZE)} 页</span>
+          <button
+            type="button"
+            disabled={!res.hasNext || loading}
+            onClick={() => onPage(res.offset + SEARCH_PAGE_SIZE)}
+            className="rounded border border-slate-300 bg-white px-3 py-1.5 font-medium disabled:opacity-40"
+          >
+            下一页
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Standard Browse ---------------- */
+
+function StandardBrowseView({
+  view,
+  detail,
+  loading,
+  onEnsureDetail,
+}: {
+  view: Extract<BrowseView, { kind: 'STANDARD' }>;
+  detail?: KnowledgeItem;
+  loading: boolean;
+  onEnsureDetail: (id: string) => void;
+}) {
+  const [rules, setRules] = useState<KnowledgeListItem[]>([]);
+  const [openRuleIds, setOpenRuleIds] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    onEnsureDetail(view.itemId);
+    if (!view.rulePrefix) {
+      setRules([]);
+      return;
+    }
+    let cancelled = false;
+    fetch('/api/knowledge/catalog?category=STANDARD_METHOD&limit=50', { cache: 'no-store' })
+      .then((r) => r.json() as Promise<CatalogResponse>)
+      .then((j) => {
+        if (!cancelled) setRules(j.items.filter((i) => i.citation.startsWith(view.rulePrefix!)));
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [view.itemId, view.rulePrefix, onEnsureDetail]);
+
+  return (
+    <div className="space-y-4">
+      <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+        {loading && !detail && <p className="text-xs text-slate-500">正在加载标准概览…</p>}
+        {detail && (
+          <>
+            <div className="flex flex-wrap items-center gap-2 text-[11px]">
+              <span className={`rounded px-2 py-0.5 font-medium ${NATURE_SHORT[detail.contentNature]?.cls ?? ''}`}>
+                {NATURE_SHORT[detail.contentNature]?.label ?? '方法定位'}
+              </span>
+              <span className="text-slate-500">{detail.version}</span>
+            </div>
+            <h2 className="mt-2 text-lg font-bold text-slate-900">{detail.title}</h2>
+            <p className="mt-1 text-xs text-slate-500">{detail.subtitle}</p>
+            <p className="mt-3 text-sm leading-relaxed text-slate-700">{detail.summary}</p>
+            <p className="mt-3 rounded-lg bg-amber-50/70 p-3 text-xs leading-relaxed text-amber-950">
+              <span className="font-medium">适用边界：</span>{detail.scopeNote}
+            </p>
+
+            {detail.meta?.gbEffects && typeof detail.meta.gbEffects === 'object' && (
+              <div className="mt-4 overflow-hidden rounded-lg border border-slate-200">
+                <p className="bg-slate-50 px-3 py-2 text-xs font-semibold text-slate-800">GB 14881-2025 重点条款效力要点（摘要提示，措辞以官方原文为准）</p>
+                <table className="w-full text-left text-xs">
+                  <tbody>
+                    {Object.entries(detail.meta.gbEffects as Record<string, string>).map(([clause, effect]) => (
+                      <tr key={clause} className="border-t border-slate-100">
+                        <td className="w-24 shrink-0 bg-slate-50/50 px-3 py-2 font-medium text-slate-700">{clause}</td>
+                        <td className="px-3 py-2 text-slate-700">{effect}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+
+            {Array.isArray(detail.meta?.links) && (
+              <div className="mt-3 flex flex-wrap gap-3 text-xs">
+                {(detail.meta.links as { label: string; url: string }[]).map((l) => (
+                  <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="text-brand-700 underline">
+                    {l.label} ↗
+                  </a>
+                ))}
+              </div>
+            )}
+            {detail.sourceUrl && (
+              <div className="mt-3 text-xs">
+                <a href={detail.sourceUrl} target="_blank" rel="noopener noreferrer" className="font-medium text-brand-700 underline">
+                  {detail.sourceLabel || '官方来源入口'} ↗
+                </a>
+              </div>
+            )}
+          </>
+        )}
+      </div>
+
+      {view.rulePrefix && rules.length > 0 && (
+        <div className="rounded-xl border border-slate-200 bg-white p-4">
+          <h3 className="text-sm font-semibold text-slate-900">关联候选核查规则（{rules.length} 条 · 内部方法提示卡）</h3>
+          <p className="mt-1 text-xs text-slate-500">点击“展开”查看触发条件与例外说明。规则为候选提示，不替代原文条文。</p>
+          <div className="mt-3 space-y-2">
+            {rules.map((r) => {
+              const open = Boolean(openRuleIds[r.id]);
+              return (
+                <div key={r.id} className="rounded-lg border border-slate-200 p-3 text-xs">
+                  <div className="flex items-start justify-between gap-2">
+                    <p className="font-medium text-slate-900">{r.title}</p>
+                    <button
+                      type="button"
+                      onClick={() => setOpenRuleIds((prev) => ({ ...prev, [r.id]: !prev[r.id] }))}
+                      className="shrink-0 text-brand-700 underline"
+                    >
+                      {open ? '收起' : '展开'}
+                    </button>
+                  </div>
+                  <p className="mt-1 text-slate-500">{r.citation}</p>
+                  {open && <div className="mt-2"><ReadableMeta meta={r.meta} /></div>}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ---------------- Generic List Browse (PRP / Guides / Refs) ---------------- */
+
+function ListBrowseView({ view }: { view: Extract<BrowseView, { kind: 'LIST' }> }) {
+  const [items, setItems] = useState<KnowledgeListItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [openIds, setOpenIds] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    const qs = new URLSearchParams({ category: view.category, limit: '50' });
+    if (view.kindParam) qs.set('kind', view.kindParam);
+    fetch(`/api/knowledge/catalog?${qs.toString()}`, { cache: 'no-store' })
+      .then((r) => r.json() as Promise<CatalogResponse>)
+      .then((j) => {
+        if (cancelled) return;
+        let filtered = j.items;
+        if (view.title.startsWith('ISO 22002-1:')) {
+          filtered = j.items.filter((i) => i.citation.startsWith('ISO 22002-1:'));
+        } else if (view.title.startsWith('ISO 22002-100:')) {
+          filtered = j.items.filter((i) => i.citation.startsWith('ISO 22002-100:'));
+        }
+        setItems(filtered);
+      })
+      .catch(() => {})
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
     return () => {
       cancelled = true;
     };
-  }, [category, regime, part, q, offset]);
-
-  useEffect(() => load(), [load]);
-
-  function toggleDetail(item: KnowledgeListItem) {
-    const next = !expanded[item.id];
-    setExpanded((prev) => ({ ...prev, [item.id]: next }));
-    if (next && item.hasFullText && !details[item.id] && !detailLoading[item.id]) {
-      setDetailLoading((prev) => ({ ...prev, [item.id]: true }));
-      fetch(`/api/knowledge/catalog?detail=${encodeURIComponent(item.id)}`, { cache: 'no-store' })
-        .then(async (res) => {
-          if (!res.ok) throw new Error(String(res.status));
-          const json = (await res.json()) as { detail: KnowledgeItem };
-          setDetails((prev) => ({ ...prev, [item.id]: json.detail }));
-        })
-        .catch(() => {
-          setError('原文全文加载失败，请重试展开。');
-        })
-        .finally(() => {
-          setDetailLoading((prev) => ({ ...prev, [item.id]: false }));
-        });
-    }
-  }
-
-  const from = data && data.total > 0 ? data.offset + 1 : 0;
-  const to = data ? Math.min(data.total, data.offset + data.limit) : 0;
+  }, [view.category, view.kindParam, view.title]);
 
   return (
-    <div className="space-y-5">
-      {/* Legend of content nature — helps users never confuse regulation text with guidance or prompts. */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4">
-        <h2 className="text-sm font-semibold text-slate-900">五类资料的来源性质与适用边界（请先看这里）</h2>
-        <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
-          <div className="rounded-lg border border-sky-200 bg-sky-50/60 p-3 text-xs">
-            <span className="font-semibold text-sky-950">{CONTENT_NATURE_LABELS.OFFICIAL_ECFR_TEXT}</span>
-            <p className="mt-1 leading-relaxed text-sky-900/90">
-              21 CFR Part 117/120/123、9 CFR Part 416/417 共 5 部法规的英文条文全文（官方 XML 快照 SHA-256 锁定）；中文标题/要点为辅助摘译，法律解释以英文原文为准。
-            </p>
-          </div>
-          <div className="rounded-lg border border-emerald-200 bg-emerald-50/40 p-3 text-xs">
-            <span className="font-semibold text-emerald-950">{CONTENT_NATURE_LABELS.CLAUSE_LOCATOR_METHOD}</span>
-            <p className="mt-1 leading-relaxed text-slate-700">
-              GB 14881-2025、GB 2760-2024、GB 7718-2025、GB 5749-2022、CXC 1-1969 (2022) 等的条款定位与候选核查规则。受版权保护的标准不复制全文，请通过官方链接获取正版。
-            </p>
-          </div>
-          <div className="rounded-lg border border-violet-200 bg-violet-50/40 p-3 text-xs">
-            <span className="font-semibold text-violet-950">{CONTENT_NATURE_LABELS.AUDIT_PROMPT_CARD}</span>
-            <p className="mt-1 leading-relaxed text-slate-700">
-              ISO 22002-1/100:2025 相关前提方案审核提示与 ISO 22000/FSSC V7 换版导航。属于审核提示卡而非标准原文翻译；现行 ISO 22000 本体仍为 2018 版，DIS 草案不作审核依据。
-            </p>
-          </div>
-          <div className="rounded-lg border border-amber-200 bg-amber-50/50 p-3 text-xs">
-            <span className="font-semibold text-amber-950">{CONTENT_NATURE_LABELS.NON_BINDING_GUIDE}</span>
-            <p className="mt-1 leading-relaxed text-slate-700">
-              FDA 水产品指南（2022）、PCHF 指南参考出处（含草案登记说明）、FSIS 指南与 Codex 规范参考。指南不具法规强制力，矩阵空白标记不等于排除危害。
-            </p>
-          </div>
-          <div className="rounded-lg border border-slate-200 bg-slate-50 p-3 text-xs">
-            <span className="font-semibold text-slate-900">{CONTENT_NATURE_LABELS.CONTROL_BASIS_CARD}</span>
-            <p className="mt-1 leading-relaxed text-slate-700">
-              控制措施的作用目标、适用条件、确认与持续验证思路和能力边界。定位码是复核提示，不代表标准强制要求该措施，也不代表已在企业验证。
-            </p>
-          </div>
-        </div>
-      </section>
-
-      {/* Filters */}
-      <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-        <form
-          className="flex flex-col gap-2 sm:flex-row"
-          onSubmit={(e) => {
-            e.preventDefault();
-            setOffset(0);
-            setQ(input.trim());
-          }}
-        >
-          <input
-            type="search"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            placeholder="跨库检索：条款号（117.130）、关键词（寄生虫 / 5-log / SSOP）、物种（三文鱼 或 salmon）、标准号（GB 14881-2025）"
-            maxLength={160}
-            className="flex-1 rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:outline-none"
-          />
-          <button
-            type="submit"
-            className="rounded-lg bg-brand-600 px-5 py-2 text-sm font-medium text-white hover:bg-brand-700"
-          >
-            检索知识库
-          </button>
-          {(q || input) && (
-            <button
-              type="button"
-              onClick={() => {
-                setInput('');
-                setQ('');
-                setOffset(0);
-              }}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-xs font-medium text-slate-600 hover:bg-slate-50"
-            >
-              清空
-            </button>
-          )}
-        </form>
-
-        {/* Category tabs */}
-        <div className="mt-4 flex flex-wrap gap-2 border-b border-slate-100 pb-3">
-          <button
-            type="button"
-            onClick={() => {
-              setCategory('ALL');
-              setPart('');
-              setOffset(0);
-            }}
-            className={`rounded-md px-3 py-1.5 text-xs font-medium ${
-              category === 'ALL' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-            }`}
-          >
-            全部类别{data ? `（${data.byCategory ? Object.values(data.byCategory).reduce((a, b) => a + b, 0) : 0}）` : ''}
-          </button>
-          {KNOWLEDGE_CATEGORIES.map((c) => (
-            <button
-              key={c}
-              type="button"
-              onClick={() => {
-                setCategory(c);
-                if (c !== 'REGULATION_TEXT') setPart('');
-                setOffset(0);
-              }}
-              className={`rounded-md px-3 py-1.5 text-xs font-medium ${
-                category === c ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
-              }`}
-            >
-              {knowledgeCategoryLabels[c]}
-              {data ? `（${data.byCategory[c] ?? 0}）` : ''}
-            </button>
-          ))}
-        </div>
-
-        {/* Regime filter */}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          <span className="text-xs font-medium text-slate-600">法域 / 体系：</span>
-          <button
-            type="button"
-            onClick={() => {
-              setRegime('ALL');
-              setOffset(0);
-            }}
-            className={`rounded-full border px-2.5 py-1 text-xs ${
-              regime === 'ALL' ? 'border-slate-800 bg-slate-800 text-white' : 'border-slate-300 text-slate-600 hover:bg-slate-50'
-            }`}
-          >
-            全部
-          </button>
-          {KNOWLEDGE_REGIMES.map((r) => (
-            <button
-              key={r}
-              type="button"
-              onClick={() => {
-                setRegime(r);
-                setOffset(0);
-              }}
-              className={`rounded-full border px-2.5 py-1 text-xs ${
-                regime === r ? 'border-slate-800 bg-slate-800 text-white' : 'border-slate-300 text-slate-600 hover:bg-slate-50'
-              }`}
-            >
-              {knowledgeRegimeLabels[r]}
-            </button>
-          ))}
-        </div>
-
-        {/* Regulation part quick filter */}
-        {parts.length > 0 && (category === 'REGULATION_TEXT' || category === 'ALL') && (
-          <div className="mt-3 flex flex-wrap items-center gap-2 rounded-lg bg-sky-50/60 p-2.5">
-            <span className="text-xs font-medium text-sky-950">法规部速选（全文）：</span>
-            <button
-              type="button"
-              onClick={() => {
-                setPart('');
-                setOffset(0);
-              }}
-              className={`rounded border px-2.5 py-1 text-xs font-medium ${
-                part === '' ? 'border-sky-700 bg-sky-700 text-white' : 'border-sky-200 bg-white text-sky-900 hover:bg-sky-100'
-              }`}
-            >
-              全部 5 部
-            </button>
-            {parts.map((p) => (
-              <button
-                key={p.part}
-                type="button"
-                title={`${p.titleZh}｜${p.scopeZh}`}
-                onClick={() => {
-                  setCategory('REGULATION_TEXT');
-                  setPart(p.part);
-                  setOffset(0);
-                }}
-                className={`rounded border px-2.5 py-1 text-xs font-medium ${
-                  part === p.part ? 'border-sky-700 bg-sky-700 text-white' : 'border-sky-200 bg-white text-sky-900 hover:bg-sky-100'
-                }`}
-              >
-                {p.cfrTitle}（{p.sectionCount}）
-              </button>
-            ))}
-          </div>
-        )}
-      </section>
-
-      {/* Result list */}
-      {needLogin && (
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-center">
-          <p className="text-sm font-medium text-amber-950">知识库检索需登录后使用，以保护访问并记录来源版本。</p>
-          <Link
-            href="/login?callbackUrl=/knowledge"
-            className="mt-4 inline-block rounded-lg bg-brand-600 px-5 py-2 text-sm font-semibold text-white hover:bg-brand-700"
-          >
-            登录后进入知识库
-          </Link>
-        </div>
-      )}
-
-      {error && <div role="alert" className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">{error}</div>}
-
-      {data && !needLogin && (
-        <>
-          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-            <span>
-              匹配 <strong className="text-slate-900">{data.total}</strong> 条
-              {data.total > 0 ? `，当前显示第 ${from}–${to} 条` : ''}
-              {q ? `（关键词：${q}）` : ''}
-            </span>
-            <div className="flex items-center gap-2">
+    <div className="space-y-3">
+      <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <h2 className="text-base font-bold text-slate-900">{view.title} <span className="ml-1 text-xs font-normal text-slate-500">（{items.length || '…'} 条）</span></h2>
+        <p className="mt-1 text-xs leading-relaxed text-slate-600">{view.note}</p>
+      </div>
+      {loading && <p className="text-xs text-slate-500">正在加载…</p>}
+      {items.map((item) => {
+        const open = Boolean(openIds[item.id]);
+        return (
+          <article key={item.id} className="rounded-xl border border-slate-200 bg-white p-4">
+            <p className="text-[11px] font-medium text-brand-700">{item.citation}</p>
+            <h3 className="mt-1 text-sm font-semibold text-slate-900">{item.title}</h3>
+            <p className={`mt-2 text-xs leading-relaxed text-slate-700 ${open ? '' : 'line-clamp-2'}`}>{item.summary}</p>
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+              {item.sourceUrl ? (
+                <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-xs text-brand-700 underline">
+                  {item.sourceLabel || '官方入口'} ↗
+                </a>
+              ) : <span />}
               <button
                 type="button"
-                disabled={data.offset === 0 || loading}
-                onClick={() => setOffset(Math.max(0, data.offset - PAGE_SIZE))}
-                className="rounded border border-slate-300 px-3 py-1 text-xs font-medium disabled:opacity-40"
+                onClick={() => setOpenIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))}
+                className="rounded border border-slate-300 px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50"
               >
-                上一页
-              </button>
-              <button
-                type="button"
-                disabled={!data.hasNext || loading}
-                onClick={() => setOffset(data.offset + PAGE_SIZE)}
-                className="rounded border border-slate-300 px-3 py-1 text-xs font-medium disabled:opacity-40"
-              >
-                下一页
+                {open ? '收起明细' : '查看明细'}
               </button>
             </div>
-          </div>
-
-          {loading && <p className="text-xs text-slate-500">正在检索知识库…</p>}
-          {!loading && data.items.length === 0 && (
-            <div className="rounded-xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">
-              未找到匹配条目。试试放宽法域/类别筛选，或改用英文市售名、条款号检索。
-            </div>
-          )}
-
-          <div className="space-y-3">
-            {data.items.map((item) => (
-              <KnowledgeCard
-                key={item.id}
-                item={item}
-                expanded={Boolean(expanded[item.id])}
-                detail={details[item.id]}
-                detailLoading={Boolean(detailLoading[item.id])}
-                onToggle={() => toggleDetail(item)}
-              />
-            ))}
-          </div>
-
-          {data.total > PAGE_SIZE && (
-            <div className="flex justify-center gap-3 pt-2">
-              <button
-                type="button"
-                disabled={data.offset === 0 || loading}
-                onClick={() => setOffset(Math.max(0, data.offset - PAGE_SIZE))}
-                className="rounded border border-slate-300 bg-white px-4 py-1.5 text-xs font-medium disabled:opacity-40"
-              >
-                上一页
-              </button>
-              <span className="self-center text-xs text-slate-500">
-                第 {Math.floor(data.offset / PAGE_SIZE) + 1} / {Math.max(1, Math.ceil(data.total / PAGE_SIZE))} 页
-              </span>
-              <button
-                type="button"
-                disabled={!data.hasNext || loading}
-                onClick={() => setOffset(data.offset + PAGE_SIZE)}
-                className="rounded border border-slate-300 bg-white px-4 py-1.5 text-xs font-medium disabled:opacity-40"
-              >
-                下一页
-              </button>
-            </div>
-          )}
-        </>
-      )}
+            {open && (
+              <div className="mt-3 border-t border-slate-100 pt-3">
+                <p className="mb-2 text-[11px] leading-relaxed text-slate-500">适用边界：{item.scopeNote}</p>
+                <ReadableMeta meta={item.meta} />
+              </div>
+            )}
+          </article>
+        );
+      })}
     </div>
   );
 }
 
-type RuleBrief = { id: string; clause: string; title: string; need: string[]; hit?: string; exception?: string };
+/* ---------------- Seafood Matrix Table ---------------- */
 
-function KnowledgeCard({
-  item,
-  expanded,
-  detail,
-  detailLoading,
-  onToggle,
-}: {
-  item: KnowledgeListItem;
-  expanded: boolean;
-  detail?: KnowledgeItem;
-  detailLoading: boolean;
-  onToggle: () => void;
-}) {
-  const paragraphs = detail?.paragraphs ?? [];
-  const meta = item.meta || {};
-  const relatedRules = Array.isArray(meta.relatedRules) ? (meta.relatedRules as RuleBrief[]) : [];
+const SPECIES_CHIPS = [
+  { label: '三文鱼', q: '三文鱼' },
+  { label: '金枪鱼', q: '金枪鱼' },
+  { label: '鳕鱼', q: '鳕鱼' },
+  { label: '虾', q: '虾' },
+  { label: '蟹', q: '蟹' },
+  { label: '牡蛎', q: '牡蛎' },
+  { label: '扇贝', q: '扇贝' },
+  { label: '蛤蜊', q: '蛤蜊' },
+];
+
+function MatrixTableView() {
+  const [input, setInput] = useState('');
+  const [q, setQ] = useState('');
+  const [table, setTable] = useState('');
+  const [offset, setOffset] = useState(0);
+  const [rows, setRows] = useState<KnowledgeListItem[]>([]);
+  const [total, setTotal] = useState(0);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const t = setTimeout(() => {
+      setQ(input.trim());
+      setOffset(0);
+    }, 300);
+    return () => clearTimeout(t);
+  }, [input]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setLoading(true);
+    const qs = new URLSearchParams({
+      category: 'GUIDE_HAZARD',
+      kind: 'SEAFOOD_MATRIX_ROW',
+      limit: String(MATRIX_PAGE_SIZE),
+      offset: String(offset),
+    });
+    const combinedQ = [q, table].filter(Boolean).join(' ');
+    if (combinedQ) qs.set('q', combinedQ);
+    fetch(`/api/knowledge/catalog?${qs.toString()}`, { cache: 'no-store' })
+      .then((r) => r.json() as Promise<CatalogResponse>)
+      .then((j) => {
+        if (cancelled) return;
+        setRows(j.items);
+        setTotal(j.total);
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [q, table, offset]);
+
+  const from = total > 0 ? offset + 1 : 0;
+  const to = Math.min(total, offset + MATRIX_PAGE_SIZE);
 
   return (
-    <article className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-      <div className="flex flex-wrap items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className={`inline-flex items-center rounded border px-2 py-0.5 text-[11px] font-medium ${natureBadgeStyle[item.contentNature] ?? 'bg-slate-100 text-slate-700'}`}>
-              {item.natureLabel}
-            </span>
-            <span className="rounded bg-slate-100 px-2 py-0.5 text-[11px] text-slate-600">{item.regimeLabel}</span>
-            <span className="text-[11px] font-medium text-brand-700">{item.citation}</span>
-          </div>
-          <h3 className="mt-2 text-sm font-semibold text-slate-900 sm:text-base">{item.title}</h3>
-          {item.subtitle && <p className="mt-0.5 text-xs text-slate-500">{item.subtitle}</p>}
+    <div className="space-y-3">
+      <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-base font-bold text-slate-900">FDA 水产品指南 · 物种与加工危害矩阵</h2>
+          <select
+            value={table}
+            onChange={(e) => {
+              setTable(e.target.value);
+              setOffset(0);
+            }}
+            className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-slate-700"
+          >
+            <option value="">全部表（3-2 / 3-3 / 3-4）</option>
+            <option value="3-2">表 3-2 脊椎动物物种</option>
+            <option value="3-3">表 3-3 无脊椎动物物种</option>
+            <option value="3-4">表 3-4 加工/包装危害</option>
+          </select>
+        </div>
+        <p className="mt-1.5 text-xs leading-relaxed text-amber-900">
+          非约束性参考指南（非 21 CFR 123 法规正文）；空白格不等于排除危害，标记项也不等于自动判定显著危害或 CCP。页码对应 2022 年 6 月版官方 PDF。
+        </p>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+          <input
+            type="search"
+            value={input}
+            onChange={(e) => setInput(e.target.value)}
+            placeholder="本矩阵内检索：市售名 / 拉丁名 / 章节代码（如 salmon、tuna、C7）"
+            className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-xs focus:border-brand-500 focus:outline-none"
+          />
+        </div>
+        <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+          <span className="text-[11px] text-slate-500">常用物种：</span>
+          {SPECIES_CHIPS.map((c) => (
+            <button
+              key={c.label}
+              type="button"
+              onClick={() => setInput(c.q)}
+              className={`rounded-full border px-2.5 py-0.5 text-xs ${
+                input === c.q ? 'border-brand-600 bg-brand-600 text-white' : 'border-slate-200 text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              {c.label}
+            </button>
+          ))}
+          {input && (
+            <button type="button" onClick={() => setInput('')} className="ml-1 text-xs text-brand-700 underline">
+              清除物种筛选
+            </button>
+          )}
         </div>
       </div>
 
-      <p className="mt-2.5 text-xs leading-relaxed text-slate-700">{item.summary}</p>
-
-      <p className="mt-2 rounded-md bg-amber-50/60 px-2.5 py-1.5 text-xs leading-relaxed text-amber-950">
-        <span className="font-medium">适用对象与边界：</span>
-        {item.scopeNote}
-      </p>
-
-      {meta.kind === 'PRP_PROMPT' && Array.isArray(meta.names) && (
-        <div className="mt-2 text-xs text-slate-600">
-          <span className="font-medium text-slate-700">复核对象提示：</span>
-          {(meta.names as string[]).join('、')}
+      <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
+        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5 text-xs text-slate-600">
+          <span>共 {total} 行{total > 0 ? `，显示第 ${from}–${to} 行` : ''}{loading ? '（加载中…）' : ''}</span>
+          <div className="flex items-center gap-2">
+            <button type="button" disabled={offset === 0 || loading} onClick={() => setOffset(Math.max(0, offset - MATRIX_PAGE_SIZE))} className="rounded border border-slate-300 px-2.5 py-1 disabled:opacity-40">上一页</button>
+            <button type="button" disabled={offset + MATRIX_PAGE_SIZE >= total || loading} onClick={() => setOffset(offset + MATRIX_PAGE_SIZE)} className="rounded border border-slate-300 px-2.5 py-1 disabled:opacity-40">下一页</button>
+          </div>
         </div>
-      )}
-
-      {(item.locator || item.version || item.sourceUrl) && (
-        <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-500">
-          {item.locator && <span>定位：{item.locator}</span>}
-          {item.version && <span>版本：{item.version}</span>}
-          {item.snapshotDates && item.snapshotDates.length > 0 && (
-            <span>快照时点：{item.snapshotDates.join(' / ')}</span>
-          )}
-          {item.sourceUrl && (
-            <a href={item.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-brand-700 underline hover:text-brand-800">
-              {item.sourceLabel || '官方出处入口'} ↗
-            </a>
-          )}
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] text-left text-xs">
+            <thead className="bg-slate-50 text-slate-600">
+              <tr>
+                <th className="px-3 py-2.5 font-semibold">市售名（英文）</th>
+                <th className="px-3 py-2.5 font-semibold">拉丁学名</th>
+                <th className="px-3 py-2.5 font-semibold">定位</th>
+                <th className="px-3 py-2.5 font-semibold">指南标记危害主题</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-100">
+              {rows.map((r) => {
+                const marks = Array.isArray(r.meta.markLabels) ? (r.meta.markLabels as string[]) : [];
+                return (
+                  <tr key={r.id} className="align-top hover:bg-slate-50/70">
+                    <td className="max-w-[240px] px-3 py-2.5 font-medium text-slate-900">{String(r.meta.market ?? r.title)}</td>
+                    <td className="max-w-[200px] px-3 py-2.5 italic text-slate-600">{String(r.meta.latin ?? '')}</td>
+                    <td className="whitespace-nowrap px-3 py-2.5 text-slate-600">
+                      <div>表 {String(r.meta.table)}</div>
+                      <div className="text-[11px] text-slate-400">PDF p.{String(r.meta.pdfPage)}</div>
+                    </td>
+                    <td className="px-3 py-2.5">
+                      {marks.length > 0 ? (
+                        <div className="flex flex-wrap gap-1">
+                          {marks.map((m, idx) => (
+                            <span key={idx} className="rounded bg-amber-50 px-1.5 py-0.5 text-[11px] text-amber-950">{m}</span>
+                          ))}
+                        </div>
+                      ) : (
+                        <span className="text-[11px] text-slate-400">本行未标记特定章节（不等于排除危害）</span>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
         </div>
-      )}
-
-      {item.hasFullText && (
-        <div className="mt-3">
-          <button
-            type="button"
-            onClick={onToggle}
-            className="rounded-md bg-brand-50 px-3 py-1.5 text-xs font-medium text-brand-700 hover:bg-brand-100"
-          >
-            {expanded ? '收起官方英文条文原文' : `查看官方英文条文原文（${item.paragraphsCount ?? 0} 段）`}
-          </button>
-          {expanded && (
-            <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50/60 p-3">
-              <p className="mb-2 text-[11px] text-slate-500">
-                官方 XML SHA-256：{item.sha256}
-                <span className="ml-2">（中文标题与要点为辅助摘译；法律解释以以下英文原文为准）</span>
-              </p>
-              {detailLoading && <p className="text-xs text-slate-500">正在加载英文原文…</p>}
-              {!detailLoading && paragraphs.length === 0 && (
-                <p className="text-xs text-slate-500">未读取到段落内容，请收起后重新展开。</p>
-              )}
-              <div className="max-h-[480px] space-y-2 overflow-y-auto border-l-2 border-brand-200 pl-3 text-xs leading-relaxed text-slate-800">
-                {paragraphs.map((p, idx) => (
-                  <p key={idx} className="whitespace-pre-wrap break-words">
-                    {p}
-                  </p>
-                ))}
-              </div>
-
-              {relatedRules.length > 0 && (
-                <details className="mt-3 rounded bg-white p-2.5 text-xs">
-                  <summary className="cursor-pointer font-medium text-slate-800">
-                    关联候选核查规则提示（{relatedRules.length} 项 · previewOnly，不自动判定合规）
-                  </summary>
-                  <ul className="mt-2 list-disc space-y-1.5 pl-5 text-slate-700">
-                    {relatedRules.map((r) => (
-                      <li key={r.id}>
-                        <strong>{r.id}（{r.clause}）</strong> {r.title}
-                        <span className="block text-slate-600">需核：{(r.need || []).join('、')}</span>
-                        {r.exception && <span className="block text-slate-500">例外/替代说明：{r.exception}</span>}
-                      </li>
-                    ))}
-                  </ul>
-                </details>
-              )}
-            </div>
-          )}
-        </div>
-      )}
-
-      {!item.hasFullText && item.meta && Object.keys(item.meta).length > 0 && (
-        <details className="mt-2.5 text-xs">
-          <summary className="cursor-pointer text-brand-700 hover:underline">展开该卡片的结构化明细（条款/章节/复核字段）</summary>
-          <MetaDetail meta={item.meta} />
-        </details>
-      )}
-    </article>
+        {!loading && rows.length === 0 && <p className="p-6 text-center text-xs text-slate-500">该条件下未找到匹配物种，请更换英文名或清除筛选。</p>}
+      </div>
+    </div>
   );
 }
 
-function MetaDetail({ meta }: { meta: Record<string, unknown> }) {
+/* ---------------- Controls Grid ---------------- */
+
+function ControlsGridView() {
+  const [items, setItems] = useState<KnowledgeListItem[]>([]);
+  const [openIds, setOpenIds] = useState<Record<string, boolean>>({});
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch('/api/knowledge/catalog?category=CONTROL_BASIS&limit=50', { cache: 'no-store' })
+      .then((r) => r.json() as Promise<CatalogResponse>)
+      .then((j) => setItems(j.items))
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }, []);
+
+  return (
+    <div className="space-y-3">
+      <div className="rounded-xl border border-slate-200 bg-white p-4">
+        <h2 className="text-base font-bold text-slate-900">控制措施与依据卡 <span className="ml-1 text-xs font-normal text-slate-500">（{items.length || '…'} 项）</span></h2>
+        <p className="mt-1 text-xs text-slate-600">每项给出控制目标、适用条件、确认与持续验证思路和能力边界；定位码是复核提示，不代表标准强制要求该措施。</p>
+      </div>
+      {loading && <p className="text-xs text-slate-500">正在加载…</p>}
+      <div className="grid gap-3 sm:grid-cols-2">
+        {items.map((item) => {
+          const open = Boolean(openIds[item.id]);
+          const meta = item.meta;
+          return (
+            <article key={item.id} className="flex flex-col rounded-xl border border-slate-200 bg-white p-4">
+              <p className="text-[11px] font-medium text-brand-700">{String(meta.code ?? '')} · {String(meta.group ?? '')}</p>
+              <h3 className="mt-1 text-sm font-semibold text-slate-900">{String(meta.name ?? item.title)}</h3>
+              <p className="mt-1.5 text-xs text-slate-700"><span className="font-medium">目标：</span>{String(meta.goal ?? '')}</p>
+              <p className="mt-1 text-xs text-slate-500 line-clamp-2"><span className="font-medium">局限：</span>{String(meta.limit ?? '')}</p>
+              {open && (
+                <div className="mt-2 border-t border-slate-100 pt-2 text-xs leading-relaxed text-slate-600">
+                  <p><strong>适用条件：</strong>{String(meta.scope ?? '')}</p>
+                  <p className="mt-1"><strong>确认思路：</strong>{String(meta.validation ?? '')}</p>
+                  <p className="mt-1"><strong>持续验证：</strong>{String(meta.verification ?? '')}</p>
+                  <p className="mt-1 text-slate-400">{item.locator}</p>
+                </div>
+              )}
+              <button
+                type="button"
+                onClick={() => setOpenIds((prev) => ({ ...prev, [item.id]: !prev[item.id] }))}
+                className="mt-3 self-start text-xs font-medium text-brand-700 hover:underline"
+              >
+                {open ? '收起详情' : '查看确认/验证与边界'}
+              </button>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+/* ---------------- Readable Meta Details (never raw JSON dump) ---------------- */
+
+function ReadableMeta({ meta }: { meta: Record<string, unknown> }) {
+  if (!meta || Object.keys(meta).length === 0) return null;
+
   if (meta.kind === 'METHOD_RULE') {
+    const when = Object.entries((meta.when as Record<string, boolean>) || {});
     return (
-      <div className="mt-2 space-y-1 rounded bg-slate-50 p-3 text-slate-700">
-        <p>触发前提条件键：{Object.entries((meta.when as Record<string, boolean>) || {}).map(([k, v]) => `${k}=${v ? '是' : '否'}`).join('；') || '通用核对（无特殊触发前提）'}</p>
-        <p>需核对要素：{((meta.need as string[]) || []).join('；')}</p>
-        <p>典型缺口提示：{String(meta.hit || '')}</p>
-        <p>允许的例外/替代说明：{String(meta.exception || '')}</p>
+      <div className="space-y-1.5 rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
+        <p><strong>触发前提：</strong>{when.length ? when.map(([k, v]) => `${k}=${v ? '成立' : '不成立'}`).join('；') : '通用核对项（无特殊触发前提）'}</p>
+        <p><strong>需核对要点：</strong>{((meta.need as string[]) || []).join('、')}</p>
+        <p><strong>典型缺口提示：</strong>{String(meta.hit || '')}</p>
+        <p><strong>例外与替代说明：</strong>{String(meta.exception || '')}</p>
       </div>
     );
   }
-  if (meta.kind === 'STANDARD_OVERVIEW' && meta.gbEffects) {
-    const entries = Object.entries(meta.gbEffects as Record<string, string>);
+
+  if (meta.kind === 'PRP_PROMPT') {
+    const ev = (meta.evidenceExamples || {}) as { document?: string; execution?: string; effectiveness?: string };
     return (
-      <ul className="mt-2 list-disc space-y-1 rounded bg-slate-50 p-3 pl-7 text-slate-700">
-        {entries.map(([k, v]) => (
-          <li key={k}>条款 {k}：{v}（页码/措辞请以官方 PDF 为准）</li>
-        ))}
-      </ul>
+      <div className="space-y-1.5 rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
+        <p><strong>适用场景：</strong>{String(meta.scope || '')}</p>
+        <p><strong>文件/制度证据示例：</strong>{ev.document || '—'}</p>
+        <p><strong>现场执行证据示例：</strong>{ev.execution || '—'}</p>
+        <p><strong>效果验证证据示例：</strong>{ev.effectiveness || '—'}</p>
+        <p><strong>复核对象提示：</strong>{((meta.names as string[]) || []).join('、')}</p>
+      </div>
     );
   }
-  if (meta.kind === 'GUIDE_OVERVIEW' && Array.isArray(meta.sections)) {
+
+  if (meta.kind === 'GUIDE_OVERVIEW') {
     return (
-      <div className="mt-2 rounded bg-slate-50 p-3 text-slate-700">
-        <p className="mb-1 font-medium">指南章节页码导航（官方 PDF 物理页码，封面为第 1 页）：</p>
-        <div className="grid max-h-56 gap-1 overflow-y-auto sm:grid-cols-2">
-          {(meta.sections as { id: string; first: number; last: number; label: string }[]).map((s) => (
-            <span key={s.id}>[{s.id}] {s.label}（PDF p.{s.first}–{s.last}）</span>
-          ))}
-        </div>
+      <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
+        {typeof meta.originNote === 'string' && <p><strong>来源登记说明：</strong>{meta.originNote}</p>}
         {typeof meta.localArchiveVerified === 'boolean' && (
-          <p className="mt-2 text-slate-500">
-            本地受控 PDF 原件状态：{meta.localArchiveVerified ? '当前运行环境已核验本地原件 SHA-256' : '当前运行环境未附本地 PDF 原件（不影响上方结构化参考条目与官方链接使用）'}
-          </p>
+          <p><strong>本地 PDF 原件状态：</strong>{meta.localArchiveVerified ? '当前环境已核验本地原件 SHA-256' : '当前运行环境未附本地 PDF 原件（结构化参考条目与官方链接仍可正常使用）'}</p>
+        )}
+        {Array.isArray(meta.links) && (
+          <div className="flex flex-wrap gap-3">
+            {(meta.links as { label: string; url: string }[]).map((l) => (
+              <a key={l.url} href={l.url} target="_blank" rel="noopener noreferrer" className="text-brand-700 underline">{l.label} ↗</a>
+            ))}
+          </div>
+        )}
+        {Array.isArray(meta.sections) && (
+          <div>
+            <p className="mb-1 font-medium">章节页码导航（封面计为第 1 页）：</p>
+            <div className="grid max-h-56 gap-1 overflow-y-auto rounded bg-white p-2 text-[11px] sm:grid-cols-2">
+              {(meta.sections as { id: string; first: number; last: number; label: string }[]).map((s) => (
+                <span key={s.id}>[{s.id}] {s.label}（p.{s.first}–{s.last}）</span>
+              ))}
+            </div>
+          </div>
         )}
       </div>
     );
   }
+
+  if (meta.kind === 'GUIDE_HAZARD_REF') {
+    return (
+      <div className="space-y-1.5 rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-700">
+        <p><strong>条件与理由：</strong>{String(meta.reason || '')}（触发条件：{Object.keys((meta.when as Record<string, boolean>) || {}).join('、')}）</p>
+        <div className="space-y-1">
+          <strong>引用指南出处：</strong>
+          {((meta.refs as { title: string; locator: string; url: string }[]) || []).map((r, i) => (
+            <p key={i} className="pl-2">
+              · <a href={r.url} target="_blank" rel="noopener noreferrer" className="text-brand-700 underline">{r.title}</a>（{r.locator}）
+            </p>
+          ))}
+        </div>
+      </div>
+    );
+  }
+
+  if (meta.kind === 'STANDARD_OVERVIEW') {
+    return (
+      <div className="space-y-1 rounded-lg bg-slate-50 p-3 text-xs text-slate-600">
+        {typeof meta.published === 'string' && meta.published ? <p>发布日期：{meta.published}</p> : null}
+        {typeof meta.effectiveFrom === 'string' && meta.effectiveFrom ? <p>实施日期：{meta.effectiveFrom}</p> : null}
+        {meta.ruleCount !== undefined && <p>内置候选核查规则数：{String(meta.ruleCount)}</p>}
+      </div>
+    );
+  }
+
+  // Safe human-readable key/value list for any remaining card meta (no raw JSON).
+  const entries = Object.entries(meta).filter(([k, v]) => k !== 'kind' && typeof v !== 'object');
+  if (entries.length === 0) return null;
   return (
-    <pre className="mt-2 max-h-64 overflow-auto rounded bg-slate-50 p-3 text-[11px] text-slate-700">
-      {JSON.stringify(meta, null, 2)}
-    </pre>
+    <dl className="grid gap-1 rounded-lg bg-slate-50 p-3 text-xs text-slate-700 sm:grid-cols-2">
+      {entries.map(([k, v]) => (
+        <div key={k}><dt className="inline font-medium text-slate-500">{k}：</dt><dd className="inline">{String(v)}</dd></div>
+      ))}
+    </dl>
   );
 }

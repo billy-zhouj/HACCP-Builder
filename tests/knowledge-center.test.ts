@@ -6,11 +6,14 @@ import crypto from 'node:crypto';
 import {
   getKnowledgeCatalog,
   getKnowledgeItemDetail,
+  getRegulationSectionTree,
   queryKnowledgeCenter,
 } from '../src/modules/knowledge/knowledgeCatalog';
 import {
   searchKnowledgeCatalog,
   knowledgeCategoryLabels,
+  compareRegulationNums,
+  shortScopeLabel,
   type KnowledgeItem,
 } from '../src/domain/knowledge/knowledgeCatalog';
 import { findForbiddenFieldsDeep } from '../src/domain/plan/knowledgeVersion';
@@ -235,4 +238,74 @@ test('KC-12：知识构建脚本确定性可复现（脚本包含哈希断言与
   const parsed = JSON.parse(raw) as { version: string; sections: unknown[] };
   assert.equal(parsed.version, '2026-12-30.1');
   assert.equal(parsed.sections.length, 74);
+});
+
+test('KC-13：无关键词浏览与默认排序按节号数值排列，字典序倒挂已修复', () => {
+  assert.ok(compareRegulationNums('117.1', '117.2') < 0);
+  assert.ok(compareRegulationNums('117.2', '117.10') < 0);
+  assert.ok(compareRegulationNums('117.10', '117.110') < 0);
+  const { items } = getKnowledgeCatalog();
+  const r1 = searchKnowledgeCatalog(items, { part: '117', category: 'REGULATION_TEXT', limit: 50, offset: 0 });
+  const r2 = searchKnowledgeCatalog(items, { part: '117', category: 'REGULATION_TEXT', limit: 50, offset: 50 });
+  const all = [...r1.items, ...r2.items];
+  const nums = all.map((i) => i.citation.match(/§\s*([\d.]+)/)?.[1] || '');
+  assert.equal(r1.total, 61);
+  assert.equal(nums.length, 61);
+  assert.equal(nums[0], '117.1');
+  assert.ok(nums.indexOf('117.3') < nums.indexOf('117.10'), `unexpected order: ${nums.join(',')}`);
+  assert.ok(nums.indexOf('117.10') < nums.indexOf('117.110'), `unexpected order: ${nums.join(',')}`);
+  // 列表接口不携带大段 paragraphs 全文
+  assert.ok(all.every((i) => !('paragraphs' in i)));
+});
+
+test('KC-14：法规目录树覆盖 5 部共 110 节，Subpart 分组完整且组内按节号数值升序', () => {
+  const { regulationTree } = getRegulationSectionTree();
+  assert.deepEqual(regulationTree.map((n) => n.part), ['117', '120', '123', '416', '417']);
+  const counts: Record<string, number> = { '117': 61, '120': 15, '123': 13, '416': 13, '417': 8 };
+  let total = 0;
+  for (const node of regulationTree) {
+    assert.equal(node.totalCount, counts[node.part]);
+    total += node.totalCount;
+    const leafNums: string[] = [];
+    for (const g of node.groups) {
+      assert.ok(!g.groupLabel.includes('（（') && !g.groupLabel.endsWith('））'), `broken group label: ${g.groupLabel}`);
+      assert.ok(g.items.length > 0);
+      for (let k = 0; k < g.items.length; k++) {
+        const cur = g.items[k].num;
+        leafNums.push(cur);
+        if (k > 0) assert.ok(compareRegulationNums(g.items[k - 1].num, cur) < 0, `${g.items[k - 1].num} !< ${cur}`);
+      }
+    }
+    assert.equal(leafNums.length, counts[node.part]);
+  }
+  assert.equal(total, 110);
+});
+
+test('KC-15：kind 过滤支持精确拆分水产品矩阵与参考卡，逗号多 kind 与计数口径一致', () => {
+  const matrix = queryKnowledgeCenter({ kind: 'SEAFOOD_MATRIX_ROW', limit: 20, offset: 0 });
+  assert.equal(matrix.total, 1028);
+  assert.equal(matrix.items.length, 20);
+  assert.ok(matrix.items.every((i) => i.meta?.kind === 'SEAFOOD_MATRIX_ROW'));
+  const m0 = matrix.items[0];
+  assert.ok(Array.isArray(m0.meta?.markLabels), 'matrix row should carry Chinese markLabels');
+
+  const refs = queryKnowledgeCenter({ kind: 'GUIDE_HAZARD_REF', limit: 50, offset: 0 });
+  assert.equal(refs.total, 27);
+
+  const multi = queryKnowledgeCenter({ kind: 'SEAFOOD_MATRIX_ROW,GUIDE_HAZARD_REF', limit: 1, offset: 0 });
+  assert.equal(multi.total, 1028 + 27);
+  assert.equal(multi.byCategory.GUIDE_HAZARD, 1028 + 27);
+});
+
+test('KC-16：短适用范围标签简洁非空，前端工作台用可读视图替代原始 JSON dump', () => {
+  const { items } = getKnowledgeCatalog();
+  for (const sample of items.filter((_, idx) => idx % 97 === 0)) {
+    const label = shortScopeLabel(sample);
+    assert.ok(label.length > 0 && label.length <= 20, `bad short label: ${label}`);
+  }
+  const comp = fs.readFileSync(path.join(process.cwd(), 'src/components/KnowledgeCenter.tsx'), 'utf8');
+  assert.ok(!comp.includes('JSON.stringify(meta'), 'must not render raw meta JSON dump');
+  assert.ok(comp.includes('ReadableMeta'));
+  const page = fs.readFileSync(path.join(process.cwd(), 'src/app/knowledge/page.tsx'), 'utf8');
+  assert.ok(page.includes('<details'), 'boundary notes should be collapsed by default');
 });

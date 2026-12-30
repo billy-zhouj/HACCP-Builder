@@ -75,6 +75,8 @@ export interface KnowledgeQuery {
   category?: string | null;
   regime?: string | null;
   part?: string | null;
+  /** Comma-separated meta.kind values (e.g. 'SEAFOOD_MATRIX_ROW' or 'GUIDE_OVERVIEW'). */
+  kind?: string | null;
   q?: string | null;
   offset?: number;
   limit?: number;
@@ -191,6 +193,128 @@ function toListItem(item: KnowledgeItem): KnowledgeListItem {
   return rest;
 }
 
+function compareNumStrings(a: string, b: string): number {
+  const pa = a.split('.').map((x) => Number(x) || 0);
+  const pb = b.split('.').map((x) => Number(x) || 0);
+  const len = Math.max(pa.length, pb.length);
+  for (let i = 0; i < len; i++) {
+    const d = (pa[i] || 0) - (pb[i] || 0);
+    if (d !== 0) return d;
+  }
+  return a.localeCompare(b);
+}
+
+export function compareRegulationNums(a: string, b: string): number {
+  return compareNumStrings(a, b);
+}
+
+export function sectionNumOf(item: Pick<KnowledgeItem, 'citation'>): string {
+  const m = item.citation.match(/^§(\d+\.\d+)/);
+  return m ? m[1] : '';
+}
+
+/** Natural default ordering: regulations by numeric section number, everything else numeric-aware by id. */
+export function compareCatalogDefault(a: KnowledgeItem, b: KnowledgeItem): number {
+  const na = sectionNumOf(a);
+  const nb = sectionNumOf(b);
+  if (na && nb) {
+    const partA = Number(a.part || 0);
+    const partB = Number(b.part || 0);
+    if (partA !== partB) return partA - partB;
+    const d = compareNumStrings(na, nb);
+    if (d !== 0) return d;
+  }
+  return a.id.localeCompare(b.id, 'zh-CN', { numeric: true });
+}
+
+export interface SectionTreeLeaf {
+  id: string;
+  num: string;
+  citation: string;
+  headingZh: string;
+  headingEn: string;
+}
+
+export interface SectionTreeGroup {
+  groupLabel: string;
+  items: SectionTreeLeaf[];
+}
+
+export interface RegulationTreeNode {
+  part: string;
+  titleZh: string;
+  shortLabel: string;
+  authority: string;
+  groups: SectionTreeGroup[];
+  totalCount: number;
+}
+
+/** Build left-sidebar regulation tree grouped by Subpart and sorted numerically by section number. */
+export function buildRegulationSectionTree(
+  items: Pick<KnowledgeItem, 'id' | 'part' | 'citation' | 'title' | 'subtitle' | 'meta' | 'locator'>[],
+  partsMeta: { part: string; titleZh: string }[],
+): RegulationTreeNode[] {
+  const shortLabels: Record<string, string> = {
+    '117': '人类食品 PCHF / cGMP',
+    '120': '果汁 HACCP',
+    '123': '水产品 HACCP',
+    '416': '肉禽卫生 SSOP',
+    '417': '肉禽 HACCP',
+  };
+  const order = ['117', '120', '123', '416', '417'];
+  const nodes: RegulationTreeNode[] = [];
+  for (const part of order) {
+    const secs = items
+      .filter((i) => i.part === part)
+      .sort((a, b) => compareNumStrings(sectionNumOf(a), sectionNumOf(b)));
+    const groupMap = new Map<string, SectionTreeLeaf[]>();
+    for (const s of secs) {
+      const num = sectionNumOf(s);
+      const groupLabel =
+        (typeof s.meta?.subpart === 'string' && s.meta.subpart
+          ? (s.locator?.match(/（([\s\S]+)）$/)?.[1] || `Subpart ${s.meta.subpart}`)
+          : s.part === '416'
+            ? Number(num) < 416.11
+              ? '卫生基本要求（§§416.1–416.6）'
+              : '卫生标准操作程序 SSOP（§§416.11–416.17）'
+            : '正文条款');
+      const headingZh = s.title.replace(/^§\d+\.\d+[a-z]?\s*/, '').trim();
+      const leaf: SectionTreeLeaf = {
+        id: s.id,
+        num,
+        citation: s.citation,
+        headingZh,
+        headingEn: s.subtitle,
+      };
+      const arr = groupMap.get(groupLabel) ?? [];
+      arr.push(leaf);
+      groupMap.set(groupLabel, arr);
+    }
+    const meta = partsMeta.find((p) => p.part === part);
+    nodes.push({
+      part,
+      titleZh: meta?.titleZh ?? `Part ${part}`,
+      shortLabel: shortLabels[part] ?? '',
+      authority: part === '117' || part === '120' || part === '123' ? 'FDA' : 'FSIS',
+      groups: [...groupMap.entries()].map(([groupLabel, gItems]) => ({ groupLabel, items: gItems })),
+      totalCount: secs.length,
+    });
+  }
+  return nodes;
+}
+
+/** Short applicability label shown inline on list cards (full scopeNote is only shown on expand/reader). */
+export function shortScopeLabel(item: Pick<KnowledgeItem, 'part' | 'citation' | 'title' | 'regimes' | 'contentNature' | 'scopeNote'>): string {
+  if (item.part === '117') return '人类食品（FDA，豁免情形须核对）';
+  if (item.part === '120') return '果汁加工（FDA）';
+  if (item.part === '123') return '水产品加工（FDA）';
+  if (item.part === '416' || item.part === '417') return 'FSIS 官方肉禽企业';
+  if (item.regimes.includes('CN_GB')) return '中国食品生产（GB 标准）';
+  if (item.contentNature === 'NON_BINDING_GUIDE') return '非约束性指南参考';
+  if (item.regimes.includes('CODEX_ISO')) return '国际方法参考（非强制条文原文）';
+  return '控制方法复核提示';
+}
+
 export function searchKnowledgeCatalog(items: KnowledgeItem[], query: KnowledgeQuery): KnowledgeSearchResult {
   const rawQ = (query.q ?? '').trim().toLowerCase();
   const tokens = parseKnowledgeTokens(rawQ);
@@ -201,13 +325,18 @@ export function searchKnowledgeCatalog(items: KnowledgeItem[], query: KnowledgeQ
     ? (query.regime as KnowledgeRegime)
     : 'ALL';
   const partFilter = (query.part ?? '').trim();
+  const kinds = (query.kind ?? '')
+    .split(',')
+    .map((k) => k.trim())
+    .filter(Boolean);
 
   const groups = tokenGroupsOf(tokens);
-  // Base filter applies query + regime + part (so category tabs show counts consistent with current search).
+  // Base filter applies query + regime + part + kind (so category tabs show counts consistent with current search).
   const baseFiltered: { item: KnowledgeItem; score: number }[] = [];
   for (const item of items) {
     if (effectiveRegime !== 'ALL' && !item.regimes.includes(effectiveRegime)) continue;
     if (partFilter && item.part !== partFilter) continue;
+    if (kinds.length > 0 && !kinds.includes(String(item.meta?.kind ?? ''))) continue;
     const haystack = itemHaystack(item);
     const matches = groups.every((g) => g.some((alt) => haystack.includes(alt)));
     if (!matches) continue;
@@ -228,7 +357,7 @@ export function searchKnowledgeCatalog(items: KnowledgeItem[], query: KnowledgeQ
   );
   categoryFiltered.sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
-    return a.item.id.localeCompare(b.item.id);
+    return compareCatalogDefault(a.item, b.item);
   });
 
   const rawOffset = Number.isFinite(query.offset) ? Number(query.offset) : 0;

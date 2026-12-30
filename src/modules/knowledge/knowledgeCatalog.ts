@@ -26,6 +26,8 @@ import {
   type KnowledgeQuery,
   type KnowledgeSearchResult,
   searchKnowledgeCatalog,
+  buildRegulationSectionTree,
+  type RegulationTreeNode,
 } from '@/domain/knowledge/knowledgeCatalog';
 
 export interface RegulationPartCardMeta {
@@ -533,7 +535,16 @@ function buildGuideItems(): KnowledgeItem[] {
         version: `matrix ${seafoodMatrixData.version}`,
         hasFullText: false,
         keywords: [r.market, r.latin, r.table, `C${r.table}`, ...markKeywords, r.fieldNotes ? '' : ''].filter(Boolean),
-        meta: { kind: 'SEAFOOD_MATRIX_ROW', table: r.table, pdfPage: r.pdf, market: r.market, latin: r.latin, marks: r.marks, fieldNotes: r.fieldNotes },
+        meta: {
+          kind: 'SEAFOOD_MATRIX_ROW',
+          table: r.table,
+          pdfPage: r.pdf,
+          market: r.market,
+          latin: r.latin,
+          marks: r.marks,
+          markLabels: r.marks.map((m) => `${SECTION_LABEL_BY_ID.get(m.chapter) ?? m.chapter}${m.token ? `·${m.token}` : ''}`),
+          fieldNotes: r.fieldNotes,
+        },
       }),
     );
   }
@@ -749,4 +760,20 @@ export function getKnowledgeItemDetail(id: string): KnowledgeItem | null {
   const found = items.find((i) => i.id === id);
   if (!found) return null;
   return found;
+}
+
+let cachedTree: { regulationTree: RegulationTreeNode[]; partsMeta: RegulationPartCardMeta[] } | null = null;
+
+export function getRegulationSectionTree(): { regulationTree: RegulationTreeNode[]; partsMeta: RegulationPartCardMeta[] } {
+  if (!cachedTree) {
+    const { items, partsMeta } = getKnowledgeCatalog();
+    cachedTree = {
+      regulationTree: buildRegulationSectionTree(
+        items.filter((i) => i.hasFullText && i.part),
+        partsMeta,
+      ),
+      partsMeta,
+    };
+  }
+  return cachedTree;
 }

@@ -3,6 +3,7 @@ import { getCurrentUser } from '@/infra/session';
 import { apiHandler } from '@/infra/apiHandler';
 import {
   getKnowledgeItemDetail,
+  getRegulationSectionTree,
   queryKnowledgeCenter,
 } from '@/modules/knowledge/knowledgeCatalog';
 
@@ -18,6 +19,9 @@ export const GET = apiHandler(async (req: Request) => {
   if (!user) return NextResponse.json({ error: '未授权' }, { status: 401 });
 
   const url = new URL(req.url);
+  if (url.searchParams.get('sectionTree') === '1') {
+    return NextResponse.json(getRegulationSectionTree());
+  }
   const detailId = (url.searchParams.get('detail') ?? '').trim();
   if (detailId) {
     const detail = getKnowledgeItemDetail(detailId);
@@ -32,6 +36,7 @@ export const GET = apiHandler(async (req: Request) => {
     category: url.searchParams.get('category'),
     regime: url.searchParams.get('regime'),
     part: url.searchParams.get('part'),
+    kind: url.searchParams.get('kind'),
     q: (url.searchParams.get('q') ?? '').slice(0, 160),
     limit: Number.isFinite(rawLimit) ? rawLimit : 20,
     offset: Number.isFinite(rawOffset) ? rawOffset : 0,
