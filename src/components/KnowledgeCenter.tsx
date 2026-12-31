@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { PchfBrowseView } from './PchfGuideViews';
 import { App1HazardMatrixView, FsisProcessHazardView } from './HazardMatrixViews';
@@ -14,6 +14,8 @@ import {
   type RegulationTreeNode,
   type PchfGuideTreePayload,
 } from '@/domain/knowledge/knowledgeCatalog';
+
+import type { PracticeChain } from '@/domain/knowledge/knowledgeCatalog';
 
 type RegulationPartMeta = {
   part: string;
@@ -1388,16 +1390,37 @@ function ControlsGridView() {
 /* ---------------- Readable Meta Details (never raw JSON dump) ---------------- */
 
 function ReadableMeta({ meta }: { meta: Record<string, unknown> }) {
+  const anchorPrefix = useId();
   if (!meta || Object.keys(meta).length === 0) return null;
 
   if (meta.kind === 'PRACTICE_RELATION') {
     const sources = meta.relatedItems as { id: string; title: string; locator?: string; natureLabel: string; sourceUrl?: string }[];
+    const externalBasis = meta.externalBasis as { title: string; locator: string; natureLabel: string; url: string }[] | undefined;
+    const chain = meta.practiceChain as PracticeChain | undefined;
+    const basis = (ids: string[]) => sources.filter((source) => ids.includes(source.id)).map((source) => (
+      <a key={source.id} href={`#practice-basis-${anchorPrefix}-${source.id}`} className="mr-2 underline">{source.title}</a>
+    ));
     return (
       <div className="space-y-1 text-xs">
+        {chain && (
+          <section className="mb-3 space-y-2 rounded-md border p-3" aria-label="产品与危害控制证据链">
+            <p><strong>关联链</strong> · {chain.scope.kind === 'FDA_REFERENCE' ? 'FDA 资料适用场景参考' : '项目核查方法'}</p>
+            <p><strong>对象：</strong>{chain.subject.label} → <strong>工序：</strong>{chain.process.label} → <strong>危害：</strong>{chain.hazard.label}</p>
+            <p><strong>使用前核实：</strong>{chain.process.precondition}</p>
+            <p><strong>危害依据：</strong>{basis(chain.hazard.basisIds)}</p>
+            <ul className="list-disc space-y-1 pl-4">
+              {chain.links.map((link) => (
+                <li key={link.id}><strong>{link.control}：</strong>{link.evidence}<div>依据：{basis(link.basisIds)}</div></li>
+              ))}
+            </ul>
+            <p><strong>适用边界：</strong>{chain.scope.exclusions.join(' ')}</p>
+            <p>以上是应核查的证据，不代表已取得企业记录或已确认控制有效。</p>
+          </section>
+        )}
         <strong>关联依据（复用现有目录）</strong>
         <ul className="list-disc space-y-1 pl-4">
           {sources.map((source) => (
-            <li key={source.id}>
+            <li key={source.id} id={chain ? `practice-basis-${anchorPrefix}-${source.id}` : undefined}>
               {source.sourceUrl ? (
                 <a href={source.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-brand-700 underline">{source.title}</a>
               ) : source.title}
@@ -1405,6 +1428,19 @@ function ReadableMeta({ meta }: { meta: Record<string, unknown> }) {
             </li>
           ))}
         </ul>
+        {externalBasis?.length ? (
+          <div className="space-y-1 pt-2">
+            <strong>补充外部依据（不收录正文）</strong>
+            <ul className="list-disc space-y-1 pl-4">
+              {externalBasis.map((source) => (
+                <li key={source.url}>
+                  <a href={source.url} target="_blank" rel="noopener noreferrer" className="text-brand-700 underline">{source.title}</a>
+                  <span> · {source.natureLabel} · {source.locator}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
       </div>
     );
   }

@@ -7,6 +7,7 @@ import {
   cfrSections,
 } from '@/modules/screening/cfrHaccpRules';
 import extraCfrData from './data/cfrExtraKnowledge.json';
+import { foodMaterialVariants } from './foodMaterialTaxonomy';
 import fdaPchfGuideData from './data/fdaPchfGuideKnowledge.json';
 import app1MatrixJson from './data/app1HazardMatrix.json';
 import fsisMatrixJson from './data/fsisHazardMatrix.json';
@@ -23,6 +24,7 @@ import {
   knowledgeCategoryLabels,
   knowledgeRegimeLabels,
   type ContentNature,
+  type PracticeChain,
   type KnowledgeCategory,
   type KnowledgeItem,
   type KnowledgeRegime,
@@ -1125,13 +1127,34 @@ function buildHazardMatrixItems(): KnowledgeItem[] {
 
 function buildPracticeRelations(existing: KnowledgeItem[]): KnowledgeItem[] {
   const byId = new Map(existing.map((item) => [item.id, item]));
-  const definitions = [
+  type ExternalBasis = { title: string; locator: string; natureLabel: string; url: string };
+  const fdaCfrBasis = (section: string, locator: string): ExternalBasis => ({
+    title: `21 CFR §${section}`,
+    locator,
+    natureLabel: '法规条款定位 · 外链，未收录正文',
+    url: `https://www.ecfr.gov/current/title-21/section-${section}`,
+  });
+  const rawPeanut = foodMaterialVariants.find((variant) => variant.id === 'peanut.raw-kernel');
+  if (!rawPeanut) throw new Error('Missing KC-00B material variant: peanut.raw-kernel');
+  const definitions: {
+    id: string; title: string; subtitle: string; scopeNote: string; summary: string;
+    keywords: string[]; sources: string[]; regime?: KnowledgeRegime; decisionId?: string;
+    chain?: PracticeChain;
+    externalBasis?: ExternalBasis[];
+  }[] = [
     {
       id: 'kc-r01', title: '花生接收：如何核查黄曲霉毒素', subtitle: '物料状态 → 潜在危害 → 接收资料',
       scopeNote: '用于核对与 FDA 草案表 2K 描述相符的花生及其接收场景；不能从草案推出每批必检、固定限值或现场显著性。其他花生制品须先核实物料状态和适用范围。',
       summary: '先确认物料名称、加工及储存状态，再核对产地、收获和储存资料及已有供应商或批次证据。表 2K 脚注 1 将该行真菌毒素指向黄曲霉毒素；资料不足时标记待核实。',
       keywords: ['花生', '花生接收', '原料验收', '黄曲霉毒素', '真菌毒素', 'peanuts', 'aflatoxin'],
       sources: ['app1-row-fda-2k-91-1', 'guide-haz-AF-1', 'pchf-ch3-28-3.4.1.5'],
+      chain: {
+        subject: { kind: 'MATERIAL_VARIANT', id: rawPeanut.id, label: rawPeanut.label },
+        process: { id: 'ingredient-receiving', label: '原料接收', precondition: '确认交付为生花生仁、常温储存且厂内确有此接收步骤；名称不是现场证据。' },
+        hazard: { id: 'aflatoxin', label: '黄曲霉毒素（潜在化学危害）', basisIds: ['app1-row-fda-2k-91-1', 'pchf-ch3-28-3.4.1.5'] },
+        scope: { kind: 'FDA_REFERENCE', exclusions: ['不自动套用花生粉、花生酱或其他加工储存状态。', '不推定该危害在本厂需要预防控制，也不推定每批必检或固定限值。'] },
+        links: [{ id: 'supplier-lot-review', control: '按实际控制责任核对供方／接收安排', evidence: '核对交付规格、产地与储存资料、供方控制资料及批次对应关系；检测资料如适用须匹配对象和批次。缺证则待核。', basisIds: ['guide-haz-AF-1', 'pchf-ch3-28-3.4.1.5'] }],
+      },
     },
     {
       id: 'kc-r02', title: '设备磨损金属碎片：检测、剔除与隔离证据', subtitle: '危害路径 → 控制机理 → 证据',
@@ -1139,6 +1162,17 @@ function buildPracticeRelations(existing: KnowledgeItem[]): KnowledgeItem[] {
       summary: '分别核实：目标材质、尺寸与形状能否在实际产品和包装条件下检出；检出后剔除或停线能否可靠执行；异常品能否隔离并追溯。区分能力确认与日常监控、验证，另核变更后原证据是否仍适用。',
       keywords: ['金属碎片', '金属检测', '金检', '设备磨损', '剔除', '隔离', '验证', 'metal detection'],
       sources: ['ctrl-basis-METAL', 'ctrl-basis-REJECT', 'ctrl-basis-HOLD', 'pchf-ch3-43-3.5'],
+      chain: {
+        subject: { kind: 'CONDITIONAL_PRODUCT', label: '有设备磨损暴露路径、拟以金检控制的产品' },
+        process: { id: 'metal-detection', label: '金属检测及异常品处置', precondition: '确认磨损来源、金属材质及该批产品实际经过的检测点；串联设备按各点作用核查，不按先后推定。' },
+        hazard: { id: 'metal-fragment', label: '设备磨损引入的金属碎片（潜在物理危害）', basisIds: ['pchf-ch3-43-3.5'] },
+        scope: { kind: 'PROJECT_METHOD', exclusions: ['玻璃、非金属或材质不明异物不按金检能力判定。', '不由报警、设备数量或位置推定控制有效、合规或 CCP／OPRP。'] },
+        links: [
+          { id: 'detection', control: '检测能力', evidence: '核对目标材质、尺寸和形状与实际产品及包装条件下的能力证据。', basisIds: ['ctrl-basis-METAL'] },
+          { id: 'reject-or-stop', control: '可靠剔除或停线', evidence: '核对检出后实际执行剔除或停线的记录；仅有报警记录不够。', basisIds: ['ctrl-basis-REJECT'] },
+          { id: 'hold-and-trace', control: '异常品隔离与追溯', evidence: '核对受影响批次范围、隔离、追溯和处置记录；不能用剔除记录替代。', basisIds: ['ctrl-basis-HOLD'] },
+        ],
+      },
     },
     {
       id: 'kc-r03', title: '工艺或设备变更：再分析对象与记录', subtitle: '变更事件 → 复评范围 → 记录',
@@ -1147,17 +1181,124 @@ function buildPracticeRelations(existing: KnowledgeItem[]): KnowledgeItem[] {
       keywords: ['设备变更', '工艺变更', '再分析', '复评', '磨损', '维护记录', 'reanalysis'],
       sources: ['cfr-117-117.170'],
     },
+    {
+      id: 'kc-a6-01b', decisionId: 'A6-01b', regime: 'FDA',
+      title: '接收设施与 FSVP 进口商：供应链验证职责怎么分',
+      subtitle: '进口食品 → 主体与适用性 → 供应链和入境证据',
+      scopeNote: '仅用于美国 FDA 人类食品场景。按具体进口食品核实 §1.500 的进口商身份与 §1.501 的适用范围；境外供应商提供资料，不因此成为 FSVP 进口商。身份、食品或控制责任未明时，不能判定适用或视同合规。',
+      summary: '接收设施按 §117.405 核对是否存在需由供应链施加控制的原辅料危害；进口商另按 Part 1 Subpart L 核对义务。同一主体可兼具两种身份。对该进口食品，接收设施符合 §1.502(c) 所列适用条件之一（自己实施相应预防控制、符合 §117.136 的不实施条件，或已建立并实施合规的风险型供应链程序）才可视同符合该分部，§1.509 的入境身份申报仍适用。分别核对货权或签署同意、危害与控制责任、适用的供方评估和进口申报证据。',
+      keywords: ['FSVP', '进口商', '接收设施', '供应商验证', '供应链验证', '入境申报', '视同合规', '1.500', '1.501', '1.502', '1.505', '1.509', '117.405'],
+      sources: ['cfr-117-117.405'],
+      externalBasis: [
+        fdaCfrBasis('1.500', '进口商身份定义'),
+        fdaCfrBasis('1.501', '适用范围和例外'),
+        fdaCfrBasis('1.502', '(c)(1)–(3)：接收设施视同合规条件'),
+        fdaCfrBasis('1.505', '供方批准与验证的评估，非适用性判据'),
+        fdaCfrBasis('1.509', '入境时识别进口商'),
+      ],
+    },
+    {
+      id: 'kc-a6-03a', decisionId: 'A6-03a', regime: 'FSIS',
+      title: 'FSIS HACCP 初始验证：科学或技术支撑与厂内执行证据',
+      subtitle: '设计能够控制危害 → 本厂能够按设计执行',
+      scopeNote: '限于适用 9 CFR Part 417 的 FSIS 企业及其实际产品和工艺。不把该指南当作法规正文；不套用到 FDA PCHF，不代替持续验证，也不直接判定验证通过。',
+      summary: '法规依据：按 §417.4(a)(1) 核对 HACCP 计划初始验证，按 §417.5(a)(1)–(2) 核对危害分析、计划及其支持文件。指南方法：先查科学或技术依据能否覆盖本厂产品、目标危害、工艺和关键操作参数；再查本厂初始运行记录能否证明关键参数可按设计达到。只有论文、指南或供商资料而无本厂执行证据时，标记厂内证据待补；不能仅凭一类证据判定通过。',
+      keywords: ['FSIS', 'HACCP', '初始验证', '厂内数据', '厂内证据', '执行证据', '科学依据', '技术依据', '417.4', '417.5', 'initial validation'],
+      sources: ['cfr-417-417.4', 'cfr-417-417.5'],
+      externalBasis: [{
+        title: 'FSIS-GD-2015-0011 · HACCP Systems Validation',
+        locator: '2015-04 最终指南 · Element 1 / Element 2（设计依据／厂内执行）',
+        natureLabel: '非约束性指南 · 非法规正文',
+        url: 'https://www.fsis.usda.gov/guidelines/2015-0011',
+      }],
+    },
+    {
+      id: 'kc-a6-04b', decisionId: 'A6-04b', regime: 'FSIS',
+      title: 'FSIS 开工前卫生自查：哪些设备和区域优先复核',
+      subtitle: '企业 SSOP 法规要求与检查员风险选点方法分开看',
+      scopeNote: '用于适用 9 CFR Part 416 的 FSIS 卫生 SOP 自查。选点是企业可借鉴的方法，不是新增企业义务、固定抽查数量或频次，也不能替代既有 SSOP 实施和监控。',
+      summary: '法规要求：按 §416.13(a)、(c) 分别核对开工前程序是否在开工前执行，以及各程序的执行是否每日监控。自查方法：在履行上述要求之外，可优先复核暴露产品接触面、致死工序后即食产品接触面、难清洁设备或反复异常的区域；结合现场观察、卫生监控和异常记录调整优先级。缺记录时标记待核实，不凭选点或一次检查断定合规。',
+      keywords: ['FSIS', 'SSOP', '开工前卫生', '开工前清洁', '自查', '选点', '食品接触面', '难清洁', '416.13', 'pre-op'],
+      sources: ['cfr-416-416.13'],
+      externalBasis: [{
+        title: 'FSIS Directive 5000.4 Rev.3 · 开工前卫生 SOP 检查任务',
+        locator: '2021-10-14 · Chapter II, I–II（一般原则／信息收集）',
+        natureLabel: '检查员工作指令 · 企业自查方法借鉴，非新增义务',
+        url: 'https://www.fsis.usda.gov/policy/fsis-directives/5000.4',
+      }],
+    },
+    {
+      id: 'kc-a6-02b', decisionId: 'A6-02b', regime: 'FDA',
+      title: '低酸罐头、酸化食品与 PCHF：按活动和危害核对适用范围',
+      subtitle: '先确认产品分类，再核对活动、合规条件及危害范围',
+      scopeNote: '仅限美国 FDA 人类食品。§117.5(d) 不是整厂、整个 Part 117 或所有生物危害的豁免。Part 114 本身不触发该例外。',
+      summary: '§117.5(d) 只对受 Part 113 约束且符合其要求的活动，就 Part 113 管辖的微生物危害排除 Part 117 Subparts C/G。酸化食品按 §114.3 单独分类。对仍适用 Subpart C 的活动和危害，按 §117.130 进行书面危害分析。强致死工艺或指南表格未标记均非法定豁免，也不能仅凭拟采用的杀灭措施判定无需预防控制。产品分类或工艺证据不足时先核实。',
+      keywords: ['低酸罐头', '酸化食品', 'PCHF', 'Part 113', 'Part 114', '豁免', '致死工艺'],
+      sources: ['cfr-117-117.5', 'cfr-117-117.130'],
+      externalBasis: [fdaCfrBasis('113.3', '低酸食品等定义'), fdaCfrBasis('114.3', '酸化食品定义及排除范围')],
+    },
+    {
+      id: 'kc-a6-05', decisionId: 'A6-05', regime: 'FDA',
+      title: 'PCHF 危害分析：区分危害识别和是否需要预防控制',
+      subtitle: '先识别 → 再评价 → 记录判断与依据',
+      scopeNote: '限适用 Part 117 Subpart C 的食品及活动。指南表格和内部评分只作辅助，不自动判定是否需要预防控制或设 CCP。',
+      summary: '按 §117.130(a)–(c) 对每类食品识别已知或可合理预见的危害，再评价一旦发生所致疾病或伤害的严重性，以及无预防控制时的发生概率；无论结论如何均须形成书面分析。即食食品在包装前暴露于环境，且包装后无可显著降低相关病原体的处理或其他控制时，应评价环境病原体。识别到危害不等于需要预防控制；按 §117.135(a)(2)，需要预防控制也不等于必须设 CCP。',
+      keywords: ['PCHF', '危害识别', '危害评价', '显著性', '发生概率', '严重性', '环境病原体', '预防控制'],
+      sources: ['cfr-117-117.130', 'cfr-117-117.135'],
+    },
+    {
+      id: 'kc-a6-06', decisionId: 'A6-06', regime: 'FDA',
+      title: 'PCHF 化学危害：按引入路径与预期消费者选择控制',
+      subtitle: '法规要求、草案指南建议和企业采用的方法分开',
+      scopeNote: '限适用 Part 117 的活动及相应分部。不能只凭危害名称判定控制类型，也不把草案示例限值或检测频次作为通用义务。',
+      summary: '依 §§117.130、117.135，从具体原料、引入路径、工艺、用途及预期消费者识别和评价危害；需要预防控制时，确定、实施并书面记录适当的控制。设施相关化学危害不一律只走 CGMP；婴幼儿食品的毒性元素也不一律归为供应链控制。按 §117.405(a)(1) 核实是否是需要由供应链施加控制的原辅料危害。证据不足时列为待核。',
+      keywords: ['化学危害', '引入路径', '婴幼儿食品', '毒性元素', '重金属', '供应链控制', 'CGMP'],
+      sources: ['cfr-117-117.130', 'cfr-117-117.135', 'cfr-117-117.405', 'pchf-ch12-7-12.3.5', 'pchf-ch12-20-12.3.13'],
+    },
+    {
+      id: 'kc-a6-07', decisionId: 'A6-07', regime: 'FDA',
+      title: 'PCHF 过敏原事件：及时纠正还是正式纠正措施',
+      subtitle: '分别核对防交叉接触、标签控制和产品安全影响',
+      scopeNote: '限适用 21 CFR Part 117 的相关预防控制。不得仅凭错标或交叉接触的事件名称、或在事实不明时认定可只做纠正。',
+      summary: '§117.150(c)(1) 对应及时识别并纠正所列防交叉接触或卫生控制的不一致，不含 §117.135(c)(2)(ii) 标签控制；(c)(2) 是另一分支，要求问题轻微、孤立、不直接影响产品安全，并及时识别和纠正。不符合 (c) 且触发 (a)/(b) 时，应采取正式纠正措施，评价所有受影响食品，不能确保其未掺假且未构成 §403(w) 错误标示时阻止进入商业流通。按 (d) 记录所有纠正措施及适用时的纠正。',
+      keywords: ['过敏原', '错标', '交叉接触', '标签控制', '纠正措施', '及时纠正', '受影响批次'],
+      sources: ['cfr-117-117.150', 'cfr-117-117.135'],
+    },
+    {
+      id: 'kc-a6-08', decisionId: 'A6-08', regime: 'FSIS',
+      title: 'FSIS HACCP：体系不充分与产品掺假是两项判断',
+      subtitle: '§417.6 核查体系；§417.2(e) 说明可能的产品后果',
+      scopeNote: '限适用 9 CFR Part 417 的 FSIS 场景。不能把某项 HACCP 不符合直接等同于产品已被认定掺假。',
+      summary: '§417.6 列出体系可能被认定为不充分的五种情形：运行中的计划不符合 Part 417、人员未执行计划任务、未按 §417.3 采取纠正措施、未按 §417.5 保存记录、或已生产或发运掺假产品。§417.2(e) 才是 may render 的出处：未制定并实施符合该条的计划，或未按 Part 417 运行，可能使在这些条件下生产的产品构成掺假。§417.6(e) 不可反向推定每项体系不符合都自动导致掺假。',
+      keywords: ['FSIS', 'HACCP', '体系不充分', '掺假', '417.6', '417.2', 'may render'],
+      sources: ['cfr-417-417.6', 'cfr-417-417.2'],
+    },
   ];
-  return definitions.map(({ sources, ...definition }) => makeItem({
-    ...definition,
-    category: 'STANDARD_METHOD', regimes: ['INTERNAL'], citation: definition.id.toUpperCase(),
-    authority: '项目专业核查指引', contentNature: 'PRACTICE_RELATION', isRegulationText: false, hasFullText: false,
-    meta: { kind: 'PRACTICE_RELATION', relatedItems: sources.map((id) => {
-      const item = byId.get(id);
-      if (!item) throw new Error(`Missing knowledge relation source: ${id}`);
-      return { id, title: item.title, locator: item.locator, nature: item.contentNature, natureLabel: item.natureLabel, sourceUrl: item.sourceUrl };
-    }) },
-  }));
+  return definitions.map(({ sources, regime, decisionId, externalBasis, chain, ...definition }) => {
+    if (chain) {
+      const basisIds = [...chain.hazard.basisIds, ...chain.links.flatMap((link) => link.basisIds)];
+      if (basisIds.some((id) => !sources.includes(id))) {
+        throw new Error(`Unregistered evidence basis in ${definition.id}`);
+      }
+    }
+    return makeItem({
+      ...definition,
+      category: 'STANDARD_METHOD', regimes: regime ? [regime] : ['INTERNAL'],
+      citation: decisionId ?? definition.id.toUpperCase(),
+      authority: '项目专业核查指引', contentNature: 'PRACTICE_RELATION', isRegulationText: false, hasFullText: false,
+      meta: {
+        kind: 'PRACTICE_RELATION',
+        ...(decisionId ? { decisionId } : {}),
+        ...(externalBasis ? { externalBasis } : {}),
+        ...(chain ? { practiceChain: chain } : {}),
+        relatedItems: sources.map((id) => {
+          const item = byId.get(id);
+          if (!item) throw new Error(`Missing knowledge relation source: ${id}`);
+          return { id, title: item.title, locator: item.locator, nature: item.contentNature, natureLabel: item.natureLabel, sourceUrl: item.sourceUrl };
+        }),
+      },
+    });
+  });
 }
 
 let cachedCatalog: { items: KnowledgeItem[]; partsMeta: RegulationPartCardMeta[] } | null = null;
