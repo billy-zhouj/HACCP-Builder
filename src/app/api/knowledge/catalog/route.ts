@@ -7,6 +7,7 @@ import {
   getKnowledgeItemDetail,
   getPchfGuideTree,
   getSeafoodGuideTree,
+  getFsisGuideTree,
   getRegulationSectionTree,
   queryKnowledgeCenter,
   getKnowledgeCatalog,
@@ -34,6 +35,9 @@ export const GET = apiHandler(async (req: Request) => {
   }
   if (url.searchParams.get('seafoodTree') === '1') {
     return NextResponse.json(getSeafoodGuideTree());
+  }
+  if (url.searchParams.get('fsisTree') === '1') {
+    return NextResponse.json(getFsisGuideTree());
   }
   if (url.searchParams.get('app1Matrix') === '1') {
     return NextResponse.json(getApp1HazardMatrix());

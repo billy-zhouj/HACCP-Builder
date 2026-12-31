@@ -309,6 +309,10 @@ export function compareCatalogDefault(a: KnowledgeItem, b: KnowledgeItem): numbe
     const uo = Number(a.meta.unitOrder ?? 0) - Number(b.meta.unitOrder ?? 0);
     if (uo !== 0) return uo;
   }
+  if (a.meta?.kind === 'FSIS_GUIDE_SECTION' && b.meta?.kind === 'FSIS_GUIDE_SECTION') {
+    const uo = Number(a.meta.unitOrder ?? 0) - Number(b.meta.unitOrder ?? 0);
+    if (uo !== 0) return uo;
+  }
   const na = sectionNumOf(a);
   const nb = sectionNumOf(b);
   if (na && nb) {
@@ -435,6 +439,57 @@ export interface SeafoodGuideTreePayload {
   copyrightPolicy: string;
   noticeZh: string;
   units: SeafoodUnitSummary[];
+  totalSections: number;
+  totalPdfPages: number;
+  totalParagraphs: number;
+}
+
+/* -------- USDA FSIS Meat and Poultry Hazards and Controls Guide (2018-03) full-text navigation -------- */
+
+export interface FsisGuideSectionNavItem {
+  id: string;
+  secNum: string;
+  headingEn: string;
+  headingZh: string;
+  pdfPageStart: number;
+  pdfPageEnd: number;
+}
+
+export interface FsisGuideUnitSummary {
+  unitId: string;
+  code: string;
+  order: number;
+  kind: string;
+  num: number | null;
+  titleEn: string;
+  titleZh: string;
+  shortLabelZh: string;
+  firstPage: number;
+  lastPage: number;
+  pageCount: number;
+  paragraphCount: number;
+  methodNoteZh: string;
+  keywordsZh: string[];
+  cfrAnchors: string[];
+  itemId: string;
+  citation: string;
+  sections: FsisGuideSectionNavItem[];
+}
+
+export interface FsisGuideTreePayload {
+  version: string;
+  snapshotDate: string;
+  sourceTitle: string;
+  originalPdfName: string;
+  pdfFile: string;
+  pdfSha256: string;
+  textSha256: string;
+  indexSha256: string;
+  pageCount: number;
+  guideUrl: string;
+  copyrightPolicy: string;
+  noticeZh: string;
+  units: FsisGuideUnitSummary[];
   totalSections: number;
   totalPdfPages: number;
   totalParagraphs: number;
@@ -620,6 +675,7 @@ export function buildRegulationSectionTree(
 export function shortScopeLabel(item: Pick<KnowledgeItem, 'part' | 'citation' | 'title' | 'regimes' | 'contentNature' | 'scopeNote'>): string {
   if (item.citation.startsWith('PCHF ') && item.citation.includes('·')) return 'FDA 草案指南（非约束全文）';
   if (item.citation.startsWith('FDA 水产品指南 2022 · ')) return 'FDA 水产品指南（非约束）';
+  if (item.citation.startsWith('FSIS 肉禽指南 2018 · ')) return 'FSIS 肉禽指南（非约束）';
   if (item.part === '117') return '人类食品（FDA，豁免情形须核对）';
   if (item.part === '120') return '果汁加工（FDA）';
   if (item.part === '123') return '水产品加工（FDA）';

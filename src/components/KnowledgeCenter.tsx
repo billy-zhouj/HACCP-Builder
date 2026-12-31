@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import Link from 'next/link';
 import { PchfBrowseView } from './PchfGuideViews';
 import { SeafoodGuideBrowseView } from './SeafoodGuideViews';
+import { FsisGuideBrowseView } from './FsisGuideViews';
 import { App1HazardMatrixView, FsisProcessHazardView } from './HazardMatrixViews';
 import {
   knowledgeCategoryLabels,
@@ -15,6 +16,7 @@ import {
   type RegulationTreeNode,
   type PchfGuideTreePayload,
   type SeafoodGuideTreePayload,
+  type FsisGuideTreePayload,
 } from '@/domain/knowledge/knowledgeCatalog';
 
 import type { PracticeChain } from '@/domain/knowledge/knowledgeCatalog';
@@ -52,6 +54,7 @@ type BrowseView =
   | { kind: 'FSIS_HAZARD'; groupId?: string }
   | { kind: 'PCHF'; unitKey: string; sectionId: string | null }
   | { kind: 'SEAFOOD'; unitKey: string; sectionId: string | null }
+  | { kind: 'FSIS'; unitKey: string; sectionId: string | null }
   | { kind: 'CONTROLS' };
 
 const REGIME_OPTIONS: { value: KnowledgeRegime | 'ALL'; label: string }[] = [
@@ -99,6 +102,7 @@ export default function KnowledgeCenter({
   const [partsMeta, setPartsMeta] = useState<RegulationPartMeta[]>([]);
   const [pchfTree, setPchfTree] = useState<PchfGuideTreePayload | null>(null);
   const [seafoodTree, setSeafoodTree] = useState<SeafoodGuideTreePayload | null>(null);
+  const [fsisTree, setFsisTree] = useState<FsisGuideTreePayload | null>(null);
   const [openParts, setOpenParts] = useState<Record<string, boolean>>({ [validPart]: true });
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
@@ -187,6 +191,20 @@ export default function KnowledgeCenter({
       .catch(() => {});
   }, []);
 
+  // Load USDA FSIS Meat and Poultry Hazards and Controls Guide full-text tree once on mount.
+  useEffect(() => {
+    fetch('/api/knowledge/catalog?fsisTree=1', { cache: 'no-store' })
+      .then(async (res) => {
+        if (res.status === 401) return null;
+        if (!res.ok) throw new Error(String(res.status));
+        return (await res.json()) as FsisGuideTreePayload;
+      })
+      .then((json) => {
+        if (json) setFsisTree(json);
+      })
+      .catch(() => {});
+  }, []);
+
   // Auto-select first numeric section of a regulation when view has no sectionId yet.
   useEffect(() => {
     if (view.kind !== 'REG' || view.sectionId || tree.length === 0) return;
@@ -212,9 +230,19 @@ export default function KnowledgeCenter({
     if (first) setView({ kind: 'SEAFOOD', unitKey: view.unitKey, sectionId: first.id });
   }, [view, seafoodTree]);
 
+  // Auto-select the unit's single full-text section when an FSIS guide unit view has no sectionId yet.
+  useEffect(() => {
+    if (view.kind !== 'FSIS' || view.sectionId || !fsisTree) return;
+    if (view.unitKey === 'OVERVIEW') return;
+    const unit = fsisTree.units.find((u) => u.unitId === view.unitKey);
+    const first = unit?.sections[0] ?? (unit ? { id: unit.itemId } : undefined);
+    if (first) setView({ kind: 'FSIS', unitKey: view.unitKey, sectionId: first.id });
+  }, [view, fsisTree]);
+
   const currentSectionId = view.kind === 'REG' ? view.sectionId : null;
   const currentPchfSectionId = view.kind === 'PCHF' ? view.sectionId : null;
   const currentSeafoodSectionId = view.kind === 'SEAFOOD' ? view.sectionId : null;
+  const currentFsisSectionId = view.kind === 'FSIS' ? view.sectionId : null;
 
   useEffect(() => {
     if (currentPchfSectionId) ensureDetail(currentPchfSectionId);
@@ -222,6 +250,9 @@ export default function KnowledgeCenter({
   useEffect(() => {
     if (currentSeafoodSectionId) ensureDetail(currentSeafoodSectionId);
   }, [currentSeafoodSectionId, ensureDetail]);
+  useEffect(() => {
+    if (currentFsisSectionId) ensureDetail(currentFsisSectionId);
+  }, [currentFsisSectionId, ensureDetail]);
   const currentPart = view.kind === 'REG' ? view.part : null;
   const currentPartNode = useMemo(
     () => tree.find((n) => n.part === currentPart) ?? null,
@@ -327,7 +358,8 @@ export default function KnowledgeCenter({
     if (v.kind === 'LIST' && view.kind === 'LIST') return v.title === view.title;
     if (v.kind === 'PCHF' && view.kind === 'PCHF') return v.unitKey === view.unitKey;
     if (v.kind === 'SEAFOOD' && view.kind === 'SEAFOOD') return v.unitKey === view.unitKey;
-    return v.kind === view.kind && v.kind !== 'REG' && v.kind !== 'LIST' && v.kind !== 'PCHF' && v.kind !== 'SEAFOOD';
+    if (v.kind === 'FSIS' && view.kind === 'FSIS') return v.unitKey === view.unitKey;
+    return v.kind === view.kind && v.kind !== 'REG' && v.kind !== 'LIST' && v.kind !== 'PCHF' && v.kind !== 'SEAFOOD' && v.kind !== 'FSIS';
   };
 
   return (
@@ -542,6 +574,33 @@ export default function KnowledgeCenter({
               ))}
             </NavGroup>
 
+            {/* USDA FSIS guide official snapshot full text */}
+            <NavGroup title="FSIS 肉禽指南全文（2018-03）">
+              <div className="mb-1.5 rounded-md bg-amber-50 px-2 py-1.5 text-[11px] leading-snug text-amber-900">
+                {fsisTree ? fsisTree.units.length : 8} 个单元 · {fsisTree ? fsisTree.totalPdfPages : 66} 页 · {fsisTree ? fsisTree.totalParagraphs : 66} 段。非约束性指南，非 9 CFR 416/417 法规正文。
+              </div>
+              <NavItem
+                label="FSIS 指南全文总览与使用边界"
+                active={!isSearchMode && isNavActive({ kind: 'FSIS', unitKey: 'OVERVIEW', sectionId: null })}
+                onClick={() => goBrowse({ kind: 'FSIS', unitKey: 'OVERVIEW', sectionId: null })}
+              />
+              {(fsisTree?.units ?? []).map((u) => (
+                <button
+                  key={u.unitId}
+                  type="button"
+                  onClick={() => goBrowse({ kind: 'FSIS', unitKey: u.unitId, sectionId: null })}
+                  className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs ${
+                    !isSearchMode && view.kind === 'FSIS' && view.unitKey === u.unitId
+                      ? 'bg-brand-50 font-semibold text-brand-900'
+                      : 'text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <span className="truncate">{u.shortLabelZh}</span>
+                  <span className="shrink-0 text-[10px] font-normal text-slate-400">{u.paragraphCount}</span>
+                </button>
+              ))}
+            </NavGroup>
+
             {/* 2. GB Standards */}
             <NavGroup title="中国国家标准（GB）">
               <NavItem label="GB 14881-2025 卫生规范" active={!isSearchMode && isNavActive({ kind: 'STANDARD', itemId: 'std-gb-14881-overview', title: '' })} onClick={() => goBrowse({ kind: 'STANDARD', itemId: 'std-gb-14881-overview', title: 'GB 14881-2025 食品生产通用卫生规范', rulePrefix: 'GB 14881' })} />
@@ -630,6 +689,8 @@ export default function KnowledgeCenter({
                   goBrowse({ kind: 'PCHF', unitKey: String(item.meta?.unitKey ?? 'ch1'), sectionId: item.id });
                 } else if (k === 'FDA_SEAFOOD_GUIDE_SECTION') {
                   goBrowse({ kind: 'SEAFOOD', unitKey: String(item.meta?.unitKey ?? item.meta?.unitId ?? 'intro'), sectionId: item.id });
+                } else if (k === 'FSIS_GUIDE_SECTION') {
+                  goBrowse({ kind: 'FSIS', unitKey: String(item.meta?.unitKey ?? item.meta?.unitId ?? 'front'), sectionId: item.id });
                 } else if (k === 'APP1_MATRIX_ROW' || k === 'APP1_FOOD_GROUP') {
                   goBrowse({ kind: 'APP1_MATRIX', groupCode: String(item.meta?.groupCode ?? '1A') });
                 } else if (k === 'FSIS_HAZARD_ROW' || k === 'FSIS_STEP') {
@@ -684,6 +745,16 @@ export default function KnowledgeCenter({
               loading={view.sectionId ? Boolean(loadingDetailIds[view.sectionId]) : false}
               onOpenUnit={(unitKey, sectionId = null) => goBrowse({ kind: 'SEAFOOD', unitKey, sectionId })}
               onOpenRegSection={(part, id) => openRegSection(part, id)}
+            />
+          ) : view.kind === 'FSIS' ? (
+            <FsisGuideBrowseView
+              view={view}
+              tree={fsisTree}
+              detail={view.sectionId ? details[view.sectionId] : undefined}
+              loading={view.sectionId ? Boolean(loadingDetailIds[view.sectionId]) : false}
+              onOpenUnit={(unitKey, sectionId = null) => goBrowse({ kind: 'FSIS', unitKey, sectionId })}
+              onOpenRegSection={(part, id) => openRegSection(part, id)}
+              onOpenMatrix={() => goBrowse({ kind: 'FSIS_HAZARD' })}
             />
           ) : (
             <ControlsGridView />
@@ -954,7 +1025,7 @@ function SearchResultsPane({
         const open = Boolean(openIds[item.id]);
         const detail = details[item.id];
         const isMatrixKind = ['APP1_MATRIX_ROW', 'APP1_FOOD_GROUP', 'FSIS_HAZARD_ROW', 'FSIS_STEP'].includes(String(item.meta?.kind ?? ''));
-        const isGuideReaderKind = item.meta?.kind === 'FDA_PCHF_SECTION' || item.meta?.kind === 'FDA_SEAFOOD_GUIDE_SECTION';
+        const isGuideReaderKind = item.meta?.kind === 'FDA_PCHF_SECTION' || item.meta?.kind === 'FDA_SEAFOOD_GUIDE_SECTION' || item.meta?.kind === 'FSIS_GUIDE_SECTION';
         const ns = NATURE_SHORT[item.contentNature] ?? { label: item.natureLabel, cls: 'bg-slate-100 text-slate-700' };
         return (
           <article key={item.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -1575,6 +1646,20 @@ function ReadableMeta({ meta }: { meta: Record<string, unknown> }) {
             </ul>
           </div>
         ) : null}
+      </div>
+    );
+  }
+
+  if (meta.kind === 'FSIS_GUIDE_SECTION') {
+    const anchors = Array.isArray(meta.cfrAnchors) ? (meta.cfrAnchors as string[]) : [];
+    return (
+      <div className="mb-2 space-y-1 rounded-lg bg-amber-50/70 p-3 text-xs leading-relaxed text-amber-950">
+        <p><strong>所属单元：</strong>{String(meta.unitTitleZh || '')} · <strong>编号：</strong>{String(meta.secNum || '')} · <strong>PDF 页码：</strong>第 {String(meta.pdfPageStart || '')}–{String(meta.pdfPageEnd || '')} 页</p>
+        <p><strong>状态与来源：</strong>USDA FSIS 肉禽指南（非约束性参考，非 9 CFR 416/417 法规正文） · 快照日期 {String(meta.capturedOn || '')}</p>
+        <p><strong>9 CFR 416/417 对照条款（建议核对）：</strong>{anchors.length ? anchors.map((a) => `§${a}`).join('、') : '—'}</p>
+        {typeof meta.sourceUrl === 'string' && (
+          <a href={meta.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-block text-brand-700 underline">FSIS 官方指南链接 ↗</a>
+        )}
       </div>
     );
   }

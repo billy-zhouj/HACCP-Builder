@@ -10,6 +10,7 @@ import extraCfrData from './data/cfrExtraKnowledge.json';
 import { foodMaterialVariants } from './foodMaterialTaxonomy';
 import fdaPchfGuideData from './data/fdaPchfGuideKnowledge.json';
 import seafoodGuideData from './data/seafoodGuideKnowledge.json';
+import fsisGuideData from './data/fsisGuideKnowledge.json';
 import app1MatrixJson from './data/app1HazardMatrix.json';
 import fsisMatrixJson from './data/fsisHazardMatrix.json';
 import seafoodMatrixData from '@/modules/screening/data/seafoodGuideMatrix.json';
@@ -37,6 +38,7 @@ import {
   type RegulationTreeNode,
   type PchfGuideTreePayload,
   type SeafoodGuideTreePayload,
+  type FsisGuideTreePayload,
   type App1MatrixPayload,
   type FsisMatrixPayload,
 } from '@/domain/knowledge/knowledgeCatalog';
@@ -608,19 +610,34 @@ function buildGuideItems(): KnowledgeItem[] {
       citation: 'FSIS 2018-03 肉禽危害与控制指南',
       title: references.FS.title,
       subtitle: references.FS.origin,
-      authority: 'USDA FSIS（检查/参考指南，非企业法规义务本身）',
-      scopeNote: `非约束性参考指南：${references.FS.origin}；与 9 CFR 416/417 法规正文区分。`,
+      authority: 'USDA FSIS（指南为非约束性参考，非 9 CFR 416/417 法规正文）',
+      scopeNote: `非约束性参考指南（封面载明 guidance documents lack the force and effect of law）：${references.FS.origin}；与 9 CFR Part 416 / 417 法规正文严格区分，不自动决定危害显著性、CCP 或 OPRP。已提供指南全 ${fsisGuideData.pageCount} 页英文原文在线阅读与全文检索（${fsisGuideData.units.length} 个单元）；工序矩阵中 "No common hazard" 仅为原表措辞，不等于排除危害；纯文本提取的表格版式可能不完整，引用前请核对官方 PDF 原件。`,
       contentNature: 'NON_BINDING_GUIDE',
       isRegulationText: false,
-      summary: `项目危害知识库引用该指南的原料接收潜在危害参考（${references.FS.locator}），用于提示接收生牛/生禽/生猪肉等原料时需核对的生物性危害与上游来源证据。`,
+      summary: `已结构化收录指南 47 个工序组（牛 7、猪 9、禽 7、肉禽加工 24），共 145 行潜在危害与常用控制参考（生物性 51 / 化学性 47 / 物理性 47）、235 条建议核查问题（涵盖 PDF 第 7–58 页步骤 7–58），另含 11 条通用验证问题与 8 个产品加工类别；并以全文阅读器收录指南全 ${fsisGuideData.pageCount} 页英文原文（${fsisGuideData.units.length} 个单元：封面/目录/导言、通用验证问题、牛、猪、禽、加工、术语表、参考文献，共 ${fsisGuideData.sections.reduce((a, s) => a + s.paragraphs.length, 0)} 段，逐段标注 PDF 页码）。同时保留原料接收参考卡（${references.FS.locator}），用于生牛、生禽、生猪肉原料验收的生物性危害提示。`,
       sourceUrl: references.FS.url,
       sourceLabel: 'FSIS 官方指南链接',
-      locator: references.FS.locator,
+      locator: `PDF 全部 ${fsisGuideData.pageCount} 页（${fsisGuideData.units.length} 个单元全文阅读器）；工序矩阵与通用问题见 p.4–6、p.7–58；术语表 p.59–62；参考文献 p.63–66`,
       sha256: references.FS.sha256,
-      version: 'FSIS Guide 2018-03（登记参考版）',
+      version: `FSIS Guide 2018-03 / fulltext ${fsisGuideData.version}`,
       hasFullText: false,
-      keywords: ['FSIS', '肉禽指南', '危害与控制指南', '生牛肉', '生禽肉', '猪肉', '沙门氏菌', '非约束性'],
-      meta: { kind: 'GUIDE_OVERVIEW', originNote: references.FS.origin, localArchiveVerified: safeGuideIntact(references.FS) },
+      keywords: ['FSIS', '肉禽指南', '危害与控制指南', 'Meat and Poultry Hazards and Controls Guide', '全文', '47 个工序组', '145 行', '235 条问题', '术语表', '生牛肉', '生禽肉', '猪肉', '沙门氏菌', '非约束性'],
+      meta: {
+        kind: 'GUIDE_OVERVIEW',
+        fsisGuideReader: true,
+        originNote: references.FS.origin,
+        localArchiveVerified: safeGuideIntact(references.FS),
+        matrixGroups: fsisMatrixJson.groupCount,
+        matrixRows: fsisMatrixJson.rowCount,
+        verificationQuestions: fsisMatrixJson.questionCount,
+        generalQuestions: fsisMatrixJson.generalQuestionsEn.length,
+        productCategories: fsisMatrixJson.productCategoriesEn.length,
+        fullTextPages: fsisGuideData.pageCount,
+        fullTextUnits: fsisGuideData.units.length,
+        fullTextParagraphs: fsisGuideData.sections.reduce((a, s) => a + s.paragraphs.length, 0),
+        textSha256: fsisGuideData.textSha256,
+        indexSha256: fsisGuideData.indexSha256,
+      },
     }),
   );
 
@@ -836,6 +853,59 @@ function buildSeafoodGuideSectionItems(): KnowledgeItem[] {
         sourceUrl: seafoodGuideData.guideUrl,
         sourceSha256: seafoodGuideData.pdfSha256,
         textSha256: seafoodGuideData.textSha256,
+        cfrAnchors: u.cfrAnchors,
+        fullTextSearch: true,
+      },
+    });
+  });
+}
+
+const FSIS_SECTION_PAGE_COUNT = fsisGuideData.sections.reduce((a, s) => a + s.paragraphs.length, 0);
+
+function buildFsisGuideSectionItems(): KnowledgeItem[] {
+  const unitMap = new Map(fsisGuideData.units.map((u) => [u.id, u]));
+  return fsisGuideData.sections.map((sec) => {
+    const u = unitMap.get(sec.unitId);
+    if (!u) throw new Error(`FSIS guide section ${sec.id} has unknown unit ${sec.unitId}`);
+    return makeItem({
+      id: sec.id,
+      category: 'GUIDE_HAZARD',
+      regimes: ['FSIS'],
+      citation: sec.citation,
+      title: sec.titleZh,
+      subtitle: `${sec.titleEn} · PDF 第 ${sec.pdfPageStart}–${sec.pdfPageEnd} 页`,
+      authority: 'USDA FSIS（肉禽危害与控制指南 · 非约束性参考，非 9 CFR 416/417 法规正文）',
+      scopeNote: `USDA FSIS《Meat and Poultry Hazards and Controls Guide》（2018 年 3 月版）全文（非约束性参考，封面载明 guidance documents lack the force and effect of law）：来源为用户提供并经 SHA-256 锁定的本地 PDF 英文原文逐页提取，未与 fsis.usda.gov 逐字节比对，逐段标注 PDF 页码；不构成强制法规义务，正式判断以 9 CFR Part 416 / 417 eCFR 现行正文为准。原文表格、项目符号与换行在纯文本中版式可能不完整，请以官方 PDF 原件核对。`,
+      contentNature: 'NON_BINDING_GUIDE',
+      isRegulationText: false,
+      summary: sec.summaryExcerpt,
+      locator: `${sec.titleEn} — PDF pp. ${sec.pdfPageStart}–${sec.pdfPageEnd}`,
+      sourceUrl: fsisGuideData.guideUrl,
+      sourceLabel: 'FSIS 官方指南链接（本地副本未与官网逐字节比对）',
+      version: `FSIS 肉禽指南 2018-03 全文快照（复制日期 ${fsisGuideData.snapshotDate}）`,
+      sha256: fsisGuideData.pdfSha256,
+      snapshotDates: [fsisGuideData.snapshotDate],
+      hasFullText: true,
+      paragraphsCount: sec.paragraphs.length,
+      keywords: [...u.keywordsZh, sec.unitCode, sec.secNum, u.titleEn, 'FSIS 肉禽指南', 'FSIS 指南'],
+      paragraphs: sec.paragraphs,
+      meta: {
+        kind: 'FSIS_GUIDE_SECTION',
+        unitCode: u.code,
+        unitKey: u.id,
+        unitId: u.id,
+        unitOrder: u.order,
+        unitKind: u.kind,
+        secNum: sec.secNum,
+        unitTitleZh: u.titleZh,
+        unitTitleEn: u.titleEn,
+        pdfPageStart: sec.pdfPageStart,
+        pdfPageEnd: sec.pdfPageEnd,
+        capturedOn: fsisGuideData.snapshotDate,
+        sourceUrl: fsisGuideData.guideUrl,
+        sourceSha256: fsisGuideData.pdfSha256,
+        textSha256: fsisGuideData.textSha256,
+        indexSha256: fsisGuideData.indexSha256,
         cfrAnchors: u.cfrAnchors,
         fullTextSearch: true,
       },
@@ -1373,6 +1443,7 @@ export function getKnowledgeCatalog(): { items: KnowledgeItem[]; partsMeta: Regu
       ...buildGuideItems(),
       ...buildPchfGuideSectionItems(),
       ...buildSeafoodGuideSectionItems(),
+      ...buildFsisGuideSectionItems(),
       ...buildHazardMatrixItems(),
       ...buildControlBasisItems(),
     ];
@@ -1516,6 +1587,60 @@ export function getSeafoodGuideTree(): SeafoodGuideTreePayload {
     };
   }
   return cachedSeafoodTree;
+}
+
+let cachedFsisTree: FsisGuideTreePayload | null = null;
+
+export function getFsisGuideTree(): FsisGuideTreePayload {
+  if (!cachedFsisTree) {
+    cachedFsisTree = {
+      version: fsisGuideData.version,
+      snapshotDate: fsisGuideData.snapshotDate,
+      sourceTitle: fsisGuideData.sourceTitle,
+      originalPdfName: fsisGuideData.originalPdfName,
+      pdfFile: fsisGuideData.pdfFile,
+      pdfSha256: fsisGuideData.pdfSha256,
+      textSha256: fsisGuideData.textSha256,
+      indexSha256: fsisGuideData.indexSha256,
+      pageCount: fsisGuideData.pageCount,
+      guideUrl: fsisGuideData.guideUrl,
+      copyrightPolicy: fsisGuideData.copyrightPolicy,
+      noticeZh: fsisGuideData.noticeZh,
+      units: fsisGuideData.units.map((u) => ({
+        unitId: u.id,
+        code: u.code,
+        order: u.order,
+        kind: u.kind,
+        num: u.num,
+        titleEn: u.titleEn,
+        titleZh: u.titleZh,
+        shortLabelZh: u.shortLabelZh,
+        firstPage: u.firstPage,
+        lastPage: u.lastPage,
+        pageCount: u.pageCount,
+        paragraphCount: u.paragraphCount,
+        methodNoteZh: u.methodNoteZh,
+        keywordsZh: u.keywordsZh,
+        cfrAnchors: u.cfrAnchors,
+        itemId: u.itemId,
+        citation: u.citation,
+        sections: fsisGuideData.sections
+          .filter((s) => s.unitId === u.id)
+          .map((s) => ({
+            id: s.id,
+            secNum: s.secNum,
+            headingEn: s.titleEn,
+            headingZh: s.titleZh,
+            pdfPageStart: s.pdfPageStart,
+            pdfPageEnd: s.pdfPageEnd,
+          })),
+      })),
+      totalSections: fsisGuideData.sections.length,
+      totalPdfPages: fsisGuideData.pageCount,
+      totalParagraphs: FSIS_SECTION_PAGE_COUNT,
+    };
+  }
+  return cachedFsisTree;
 }
 
 let cachedTree: { regulationTree: RegulationTreeNode[]; partsMeta: RegulationPartCardMeta[] } | null = null;
