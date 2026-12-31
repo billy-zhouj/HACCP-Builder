@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { PchfBrowseView } from './PchfGuideViews';
+import { SeafoodGuideBrowseView } from './SeafoodGuideViews';
 import { App1HazardMatrixView, FsisProcessHazardView } from './HazardMatrixViews';
 import {
   knowledgeCategoryLabels,
@@ -13,6 +14,7 @@ import {
   type KnowledgeRegime,
   type RegulationTreeNode,
   type PchfGuideTreePayload,
+  type SeafoodGuideTreePayload,
 } from '@/domain/knowledge/knowledgeCatalog';
 
 import type { PracticeChain } from '@/domain/knowledge/knowledgeCatalog';
@@ -49,6 +51,7 @@ type BrowseView =
   | { kind: 'APP1_MATRIX'; groupCode?: string }
   | { kind: 'FSIS_HAZARD'; groupId?: string }
   | { kind: 'PCHF'; unitKey: string; sectionId: string | null }
+  | { kind: 'SEAFOOD'; unitKey: string; sectionId: string | null }
   | { kind: 'CONTROLS' };
 
 const REGIME_OPTIONS: { value: KnowledgeRegime | 'ALL'; label: string }[] = [
@@ -95,6 +98,7 @@ export default function KnowledgeCenter({
   const [tree, setTree] = useState<RegulationTreeNode[]>([]);
   const [partsMeta, setPartsMeta] = useState<RegulationPartMeta[]>([]);
   const [pchfTree, setPchfTree] = useState<PchfGuideTreePayload | null>(null);
+  const [seafoodTree, setSeafoodTree] = useState<SeafoodGuideTreePayload | null>(null);
   const [openParts, setOpenParts] = useState<Record<string, boolean>>({ [validPart]: true });
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
@@ -169,6 +173,20 @@ export default function KnowledgeCenter({
       .catch(() => {});
   }, []);
 
+  // Load FDA Seafood Guide official-snapshot full-text tree once on mount.
+  useEffect(() => {
+    fetch('/api/knowledge/catalog?seafoodTree=1', { cache: 'no-store' })
+      .then(async (res) => {
+        if (res.status === 401) return null;
+        if (!res.ok) throw new Error(String(res.status));
+        return (await res.json()) as SeafoodGuideTreePayload;
+      })
+      .then((json) => {
+        if (json) setSeafoodTree(json);
+      })
+      .catch(() => {});
+  }, []);
+
   // Auto-select first numeric section of a regulation when view has no sectionId yet.
   useEffect(() => {
     if (view.kind !== 'REG' || view.sectionId || tree.length === 0) return;
@@ -185,12 +203,25 @@ export default function KnowledgeCenter({
     if (first) setView({ kind: 'PCHF', unitKey: view.unitKey, sectionId: first.id });
   }, [view, pchfTree]);
 
+  // Auto-select the unit's single full-text section when a seafood guide unit view has no sectionId yet.
+  useEffect(() => {
+    if (view.kind !== 'SEAFOOD' || view.sectionId || !seafoodTree) return;
+    if (view.unitKey === 'OVERVIEW') return;
+    const unit = seafoodTree.units.find((u) => u.unitId === view.unitKey);
+    const first = unit?.sections[0] ?? (unit ? { id: unit.itemId } : undefined);
+    if (first) setView({ kind: 'SEAFOOD', unitKey: view.unitKey, sectionId: first.id });
+  }, [view, seafoodTree]);
+
   const currentSectionId = view.kind === 'REG' ? view.sectionId : null;
   const currentPchfSectionId = view.kind === 'PCHF' ? view.sectionId : null;
+  const currentSeafoodSectionId = view.kind === 'SEAFOOD' ? view.sectionId : null;
 
   useEffect(() => {
     if (currentPchfSectionId) ensureDetail(currentPchfSectionId);
   }, [currentPchfSectionId, ensureDetail]);
+  useEffect(() => {
+    if (currentSeafoodSectionId) ensureDetail(currentSeafoodSectionId);
+  }, [currentSeafoodSectionId, ensureDetail]);
   const currentPart = view.kind === 'REG' ? view.part : null;
   const currentPartNode = useMemo(
     () => tree.find((n) => n.part === currentPart) ?? null,
@@ -295,7 +326,8 @@ export default function KnowledgeCenter({
     if (v.kind === 'STANDARD' && view.kind === 'STANDARD') return v.itemId === view.itemId;
     if (v.kind === 'LIST' && view.kind === 'LIST') return v.title === view.title;
     if (v.kind === 'PCHF' && view.kind === 'PCHF') return v.unitKey === view.unitKey;
-    return v.kind === view.kind && v.kind !== 'REG' && v.kind !== 'LIST' && v.kind !== 'PCHF';
+    if (v.kind === 'SEAFOOD' && view.kind === 'SEAFOOD') return v.unitKey === view.unitKey;
+    return v.kind === view.kind && v.kind !== 'REG' && v.kind !== 'LIST' && v.kind !== 'PCHF' && v.kind !== 'SEAFOOD';
   };
 
   return (
@@ -483,6 +515,33 @@ export default function KnowledgeCenter({
               />
             </NavGroup>
 
+            {/* FDA Seafood Guide official snapshot full text */}
+            <NavGroup title="FDA 水产品指南全文（2022-06）">
+              <div className="mb-1.5 rounded-md bg-amber-50 px-2 py-1.5 text-[11px] leading-snug text-amber-900">
+                {seafoodTree ? seafoodTree.units.length : 36} 个单元 · {seafoodTree ? seafoodTree.totalPdfPages : 553} 页 · {seafoodTree ? seafoodTree.totalParagraphs : 528} 段。非约束性指南，非 21 CFR 123 法规正文。
+              </div>
+              <NavItem
+                label="水产品指南全文总览与使用边界"
+                active={!isSearchMode && isNavActive({ kind: 'SEAFOOD', unitKey: 'OVERVIEW', sectionId: null })}
+                onClick={() => goBrowse({ kind: 'SEAFOOD', unitKey: 'OVERVIEW', sectionId: null })}
+              />
+              {(seafoodTree?.units ?? []).map((u) => (
+                <button
+                  key={u.unitId}
+                  type="button"
+                  onClick={() => goBrowse({ kind: 'SEAFOOD', unitKey: u.unitId, sectionId: null })}
+                  className={`flex w-full items-center justify-between gap-2 rounded-md px-2 py-1.5 text-left text-xs ${
+                    !isSearchMode && view.kind === 'SEAFOOD' && view.unitKey === u.unitId
+                      ? 'bg-brand-50 font-semibold text-brand-900'
+                      : 'text-slate-700 hover:bg-slate-50'
+                  }`}
+                >
+                  <span className="truncate">{u.shortLabelZh}</span>
+                  <span className="shrink-0 text-[10px] font-normal text-slate-400">{u.paragraphCount}</span>
+                </button>
+              ))}
+            </NavGroup>
+
             {/* 2. GB Standards */}
             <NavGroup title="中国国家标准（GB）">
               <NavItem label="GB 14881-2025 卫生规范" active={!isSearchMode && isNavActive({ kind: 'STANDARD', itemId: 'std-gb-14881-overview', title: '' })} onClick={() => goBrowse({ kind: 'STANDARD', itemId: 'std-gb-14881-overview', title: 'GB 14881-2025 食品生产通用卫生规范', rulePrefix: 'GB 14881' })} />
@@ -569,6 +628,8 @@ export default function KnowledgeCenter({
                 const k = item.meta?.kind;
                 if (k === 'FDA_PCHF_SECTION') {
                   goBrowse({ kind: 'PCHF', unitKey: String(item.meta?.unitKey ?? 'ch1'), sectionId: item.id });
+                } else if (k === 'FDA_SEAFOOD_GUIDE_SECTION') {
+                  goBrowse({ kind: 'SEAFOOD', unitKey: String(item.meta?.unitKey ?? item.meta?.unitId ?? 'intro'), sectionId: item.id });
                 } else if (k === 'APP1_MATRIX_ROW' || k === 'APP1_FOOD_GROUP') {
                   goBrowse({ kind: 'APP1_MATRIX', groupCode: String(item.meta?.groupCode ?? '1A') });
                 } else if (k === 'FSIS_HAZARD_ROW' || k === 'FSIS_STEP') {
@@ -613,6 +674,15 @@ export default function KnowledgeCenter({
               loading={view.sectionId ? Boolean(loadingDetailIds[view.sectionId]) : false}
               onOpenUnit={(unitKey, sectionId = null) => goBrowse({ kind: 'PCHF', unitKey, sectionId })}
               onSelectSection={(unitKey, sectionId) => setView({ kind: 'PCHF', unitKey, sectionId })}
+              onOpenRegSection={(part, id) => openRegSection(part, id)}
+            />
+          ) : view.kind === 'SEAFOOD' ? (
+            <SeafoodGuideBrowseView
+              view={view}
+              tree={seafoodTree}
+              detail={view.sectionId ? details[view.sectionId] : undefined}
+              loading={view.sectionId ? Boolean(loadingDetailIds[view.sectionId]) : false}
+              onOpenUnit={(unitKey, sectionId = null) => goBrowse({ kind: 'SEAFOOD', unitKey, sectionId })}
               onOpenRegSection={(part, id) => openRegSection(part, id)}
             />
           ) : (
@@ -884,6 +954,7 @@ function SearchResultsPane({
         const open = Boolean(openIds[item.id]);
         const detail = details[item.id];
         const isMatrixKind = ['APP1_MATRIX_ROW', 'APP1_FOOD_GROUP', 'FSIS_HAZARD_ROW', 'FSIS_STEP'].includes(String(item.meta?.kind ?? ''));
+        const isGuideReaderKind = item.meta?.kind === 'FDA_PCHF_SECTION' || item.meta?.kind === 'FDA_SEAFOOD_GUIDE_SECTION';
         const ns = NATURE_SHORT[item.contentNature] ?? { label: item.natureLabel, cls: 'bg-slate-100 text-slate-700' };
         return (
           <article key={item.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
@@ -910,7 +981,7 @@ function SearchResultsPane({
                 )}
               </div>
               <div className="flex items-center gap-2">
-                {((item.hasFullText && item.part) || item.meta?.kind === 'FDA_PCHF_SECTION' || isMatrixKind) && (
+                {((item.hasFullText && item.part) || isGuideReaderKind || isMatrixKind) && (
                   <button
                     type="button"
                     onClick={() => onOpenInReader(item)}
@@ -937,7 +1008,7 @@ function SearchResultsPane({
               <div className="mt-3 border-t border-slate-100 pt-3">
                 {item.hasFullText && (
                   <div className="space-y-2 rounded-lg bg-slate-50 p-3 text-xs leading-relaxed text-slate-800">
-                    {item.meta?.kind === 'FDA_PCHF_SECTION' && <ReadableMeta meta={item.meta} />}
+                    {isGuideReaderKind && <ReadableMeta meta={item.meta} />}
                     {loadingDetailIds[item.id] && !detail && <p className="text-slate-500">正在加载英文原文…</p>}
                     {(detail?.paragraphs ?? []).map((p, i) => (
                       <p key={i}>{p}</p>
@@ -1504,6 +1575,20 @@ function ReadableMeta({ meta }: { meta: Record<string, unknown> }) {
             </ul>
           </div>
         ) : null}
+      </div>
+    );
+  }
+
+  if (meta.kind === 'FDA_SEAFOOD_GUIDE_SECTION') {
+    const anchors = Array.isArray(meta.cfrAnchors) ? (meta.cfrAnchors as string[]) : [];
+    return (
+      <div className="mb-2 space-y-1 rounded-lg bg-amber-50/70 p-3 text-xs leading-relaxed text-amber-950">
+        <p><strong>所属单元：</strong>{String(meta.unitTitleZh || '')} · <strong>编号：</strong>{String(meta.secNum || '')} · <strong>PDF 页码：</strong>第 {String(meta.pdfPageStart || '')}–{String(meta.pdfPageEnd || '')} 页</p>
+        <p><strong>状态与来源：</strong>FDA 水产品指南（非约束性参考，非 21 CFR 123 法规正文） · 快照复制日期 {String(meta.capturedOn || '')}</p>
+        <p><strong>21 CFR Part 123 对照条款（建议核对）：</strong>{anchors.length ? anchors.map((a) => `§${a}`).join('、') : '—'}</p>
+        {typeof meta.sourceUrl === 'string' && (
+          <a href={meta.sourceUrl} target="_blank" rel="noopener noreferrer" className="inline-block text-brand-700 underline">FDA 官方指南页面 ↗</a>
+        )}
       </div>
     );
   }

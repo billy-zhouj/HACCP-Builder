@@ -305,6 +305,10 @@ export function compareCatalogDefault(a: KnowledgeItem, b: KnowledgeItem): numbe
     const so = Number(a.meta.sectionOrder ?? 0) - Number(b.meta.sectionOrder ?? 0);
     if (so !== 0) return so;
   }
+  if (a.meta?.kind === 'FDA_SEAFOOD_GUIDE_SECTION' && b.meta?.kind === 'FDA_SEAFOOD_GUIDE_SECTION') {
+    const uo = Number(a.meta.unitOrder ?? 0) - Number(b.meta.unitOrder ?? 0);
+    if (uo !== 0) return uo;
+  }
   const na = sectionNumOf(a);
   const nb = sectionNumOf(b);
   if (na && nb) {
@@ -384,6 +388,56 @@ export interface PchfGuideTreePayload {
   comingSoon: { num: number; titleEn: string; titleZh: string }[];
   totalSections: number;
   totalPdfPages: number;
+}
+
+/* -------- FDA Seafood Guide (2022-06) full-text navigation payload -------- */
+
+export interface SeafoodSectionNavItem {
+  id: string;
+  secNum: string;
+  headingEn: string;
+  headingZh: string;
+  pdfPageStart: number;
+  pdfPageEnd: number;
+}
+
+export interface SeafoodUnitSummary {
+  unitId: string;
+  code: string;
+  order: number;
+  kind: string;
+  num: number | null;
+  titleEn: string;
+  titleZh: string;
+  shortLabelZh: string;
+  firstPage: number;
+  lastPage: number;
+  pageCount: number;
+  paragraphCount: number;
+  methodNoteZh: string;
+  keywordsZh: string[];
+  cfrAnchors: string[];
+  itemId: string;
+  citation: string;
+  sections: SeafoodSectionNavItem[];
+}
+
+export interface SeafoodGuideTreePayload {
+  version: string;
+  snapshotDate: string;
+  sourceTitle: string;
+  originalPdfName: string;
+  pdfFile: string;
+  pdfSha256: string;
+  textSha256: string;
+  pageCount: number;
+  guideUrl: string;
+  copyrightPolicy: string;
+  noticeZh: string;
+  units: SeafoodUnitSummary[];
+  totalSections: number;
+  totalPdfPages: number;
+  totalParagraphs: number;
 }
 
 /* -------- Structured hazard matrix payloads (non-binding guide snapshots) -------- */
@@ -565,6 +619,7 @@ export function buildRegulationSectionTree(
 /** Short applicability label shown inline on list cards (full scopeNote is only shown on expand/reader). */
 export function shortScopeLabel(item: Pick<KnowledgeItem, 'part' | 'citation' | 'title' | 'regimes' | 'contentNature' | 'scopeNote'>): string {
   if (item.citation.startsWith('PCHF ') && item.citation.includes('·')) return 'FDA 草案指南（非约束全文）';
+  if (item.citation.startsWith('FDA 水产品指南 2022 · ')) return 'FDA 水产品指南（非约束）';
   if (item.part === '117') return '人类食品（FDA，豁免情形须核对）';
   if (item.part === '120') return '果汁加工（FDA）';
   if (item.part === '123') return '水产品加工（FDA）';

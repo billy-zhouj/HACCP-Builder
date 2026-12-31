@@ -11,6 +11,7 @@ import {
   getKnowledgeCatalog,
   getKnowledgeItemDetail,
   getPchfGuideTree,
+  getSeafoodGuideTree,
   getRegulationSectionTree,
   queryKnowledgeCenter,
 } from '../src/modules/knowledge/knowledgeCatalog';
@@ -244,8 +245,8 @@ test('KC-09：受版权保护标准无全文；指南均标非约束且非法规
     }
     if (i.category === 'GUIDE_HAZARD') {
       assert.equal(i.isRegulationText, false, i.id);
-      if (i.meta?.kind === 'FDA_PCHF_SECTION') {
-        // FDA website content is public domain; full-text snapshot is allowed ONLY with non-binding draft status flagged.
+      if (i.meta?.kind === 'FDA_PCHF_SECTION' || i.meta?.kind === 'FDA_SEAFOOD_GUIDE_SECTION') {
+        // FDA website content is public domain; full-text snapshot is allowed ONLY with non-binding draft/guide status flagged.
         assert.equal(i.hasFullText, true, i.id);
         assert.ok(Array.isArray(i.paragraphs) && i.paragraphs.length > 0, i.id);
         assert.ok(i.authority.includes('非约束'), i.id);
@@ -926,4 +927,141 @@ test('KC-00G 专业查询回归集', async (t) => {
       }
     });
   }
+});
+
+test('KC-27：水产品指南全文快照 JSON 来源锁定（36 单元 / 553 页 / 528 段）', () => {
+  const raw = fs.readFileSync(path.join(process.cwd(), 'src/modules/knowledge/data/seafoodGuideKnowledge.json'), 'utf8');
+  const data = JSON.parse(raw) as {
+    version: string;
+    snapshotDate: string;
+    pdfFile: string;
+    pdfSha256: string;
+    textSha256: string;
+    pageCount: number;
+    guideUrl: string;
+    units: { id: string; code: string; order: number; kind: string; pageCount: number; firstPage: number; lastPage: number; paragraphCount: number; methodNoteZh: string; keywordsZh: string[]; cfrAnchors: string[]; itemId: string }[];
+    sections: { id: string; unitId: string; unitCode: string; pdfPageStart: number; pdfPageEnd: number; paragraphs: string[]; titleZh: string; titleEn: string }[];
+  };
+  assert.equal(data.pdfFile, 'guide-Seafood-202206.pdf');
+  assert.equal(data.pdfSha256, '28d166877548f821004ef76cdc5dcd139402c4ced9f9f1bd4407ba3dc301765c');
+  assert.equal(data.textSha256, '733ea4bc57bd504217799b3096fd37e7791656214f25d81d3ab3823f4dedc8b3');
+  assert.equal(data.pageCount, 553);
+  assert.ok(data.guideUrl.startsWith('https://www.fda.gov/'), 'guide URL must be official fda.gov');
+  assert.equal(data.units.length, 36);
+  assert.equal(data.sections.length, 36);
+  assert.deepEqual(
+    data.units.map((u) => u.code),
+    ['INTRO', 'C1', 'C2', 'C3', 'C4', 'C5', 'C6', 'C7', 'C8', 'C9', 'C10', 'C11', 'C12', 'C13', 'C14', 'C15', 'C16', 'C17', 'C18', 'C19', 'C20', 'C21', 'A1', 'A2', 'A3', 'A4', 'A5', 'A6', 'A7', 'A8', 'A9', 'A10', 'A11', 'A12', 'AD1', 'AD2'],
+  );
+  assert.equal(data.units.reduce((a, u) => a + u.pageCount, 0), 553);
+  assert.equal(data.sections.reduce((a, s) => a + s.paragraphs.length, 0), 528);
+  for (const u of data.units) {
+    assert.ok(u.methodNoteZh.length > 10, `unit ${u.code} missing zh method note`);
+    assert.ok(u.keywordsZh.length > 0, `unit ${u.code} missing keywords`);
+    assert.ok(u.cfrAnchors.length > 0, `unit ${u.code} missing cfr anchors`);
+    assert.ok(u.firstPage >= 1 && u.lastPage <= 553 && u.lastPage >= u.firstPage, `unit ${u.code} page span`);
+    assert.equal(u.itemId, `seafood-guide-${u.id.toLowerCase()}`);
+  }
+  for (const s of data.sections) {
+    assert.ok(s.titleZh.length > 2 && s.titleEn.length > 2);
+    assert.ok(s.paragraphs.length > 0, `empty paragraphs in ${s.id}`);
+    assert.ok(s.paragraphs.every((p) => p.startsWith('[PDF p.')), `every paragraph block must carry PDF page tag (${s.id})`);
+    assert.ok(s.pdfPageStart >= 1 && s.pdfPageEnd >= s.pdfPageStart && s.pdfPageEnd <= 553, `${s.id} page span`);
+    assert.ok(s.paragraphs.every((p) => p.trim().length > 0));
+  }
+  const script = fs.readFileSync(path.join(process.cwd(), 'scripts/build-seafood-guide-knowledge.ts'), 'utf8');
+  assert.ok(script.includes('SHA-256 mismatch'));
+  assert.ok(script.includes('seafood.textHash'));
+  assert.ok(!script.includes('Date.now'), 'reproducible build must not embed runtime clock');
+});
+
+test('KC-28：水产品指南全文条目接入主目录，列表剥离正文、详情返回带页码全文并与 21 CFR 123 隔离', () => {
+  const tree = getSeafoodGuideTree();
+  assert.equal(tree.units.length, 36);
+  assert.equal(tree.totalSections, 36);
+  assert.equal(tree.totalPdfPages, 553);
+  assert.equal(tree.totalParagraphs, 528);
+  assert.equal(tree.pageCount, 553);
+  assert.equal(tree.pdfSha256, '28d166877548f821004ef76cdc5dcd139402c4ced9f9f1bd4407ba3dc301765c');
+  assert.equal(tree.textSha256, '733ea4bc57bd504217799b3096fd37e7791656214f25d81d3ab3823f4dedc8b3');
+  for (const u of tree.units) {
+    assert.equal(u.sections.length, 1, `${u.code} should have exactly one full-text section`);
+    assert.equal(u.sections[0].id, u.itemId);
+  }
+
+  const list = queryKnowledgeCenter({ kind: 'FDA_SEAFOOD_GUIDE_SECTION', limit: 50, offset: 0 });
+  assert.equal(list.total, 36);
+  assert.equal(list.items.length, 36);
+  assert.ok(list.items.every((i) => !('paragraphs' in i)));
+  assert.ok(list.items.every((i) => i.hasFullText && i.contentNature === 'NON_BINDING_GUIDE' && !i.isRegulationText));
+  assert.ok(list.items.every((i) => i.meta?.kind === 'FDA_SEAFOOD_GUIDE_SECTION'));
+  assert.ok(list.items.every((i) => !i.part), 'guide full text must not carry part filter');
+  const orders = list.items.map((i) => Number(i.meta?.unitOrder));
+  assert.deepEqual(orders, [...orders].sort((a, b) => a - b));
+  assert.equal(orders[0], 1);
+  assert.equal(list.items[0].id, 'seafood-guide-intro');
+
+  // 每个章节锚点都能在目录中找到对应 21 CFR 123 法规正文条目
+  const { items } = getKnowledgeCatalog();
+  const ids = new Set(items.map((i) => i.id));
+  for (const u of tree.units) {
+    for (const a of u.cfrAnchors) assert.ok(ids.has(`cfr-123-${a}`), `missing 21 CFR §${a} for ${u.code}`);
+  }
+
+  const det = getKnowledgeItemDetail('seafood-guide-c11')!;
+  assert.ok(det);
+  assert.equal(det.paragraphs?.length, 45);
+  assert.ok(det.paragraphs![0].startsWith('[PDF p.214]'));
+  assert.equal(det.meta.fullTextSearch, true);
+  assert.ok(det.scopeNote.includes('非约束'));
+
+  // 指南全文与 21 CFR Part 123 法规正文严格隔离、原有计数口径不变
+  assert.equal(queryKnowledgeCenter({ part: '123', category: 'REGULATION_TEXT', limit: 50, offset: 0 }).total, 13);
+  const p123 = queryKnowledgeCenter({ part: '123', limit: 50, offset: 0 });
+  assert.ok(p123.items.every((i) => !String(i.meta?.kind ?? '').startsWith('FDA_SEAFOOD')));
+  assert.equal(queryKnowledgeCenter({ kind: 'GUIDE_OVERVIEW', limit: 10, offset: 0 }).total, 4);
+  assert.equal(queryKnowledgeCenter({ kind: 'SEAFOOD_MATRIX_ROW', limit: 1, offset: 0 }).total, 1028);
+  assert.equal(queryKnowledgeCenter({ kind: 'GUIDE_HAZARD_REF', limit: 1, offset: 0 }).total, 27);
+
+  const card = getKnowledgeItemDetail('guide-seafood-overview')!;
+  assert.equal(card.meta.seafoodGuideReader, true);
+  assert.equal(card.hasFullText, false);
+  assert.ok(card.summary.includes('36 个单元') && card.summary.includes('553 页'));
+  assert.ok(card.version?.includes('fulltext'));
+  assert.ok(card.meta.unitCount === 36 && card.meta.pdfPageCount === 553);
+
+  // 前端阅读器与接口路由就位
+  const comp = fs.readFileSync(path.join(process.cwd(), 'src/components/KnowledgeCenter.tsx'), 'utf8');
+  assert.ok(comp.includes('SeafoodGuideBrowseView') && comp.includes('seafoodTree=1') && comp.includes('FDA_SEAFOOD_GUIDE_SECTION'));
+  const view = fs.readFileSync(path.join(process.cwd(), 'src/components/SeafoodGuideViews.tsx'), 'utf8');
+  assert.ok(view.includes('非约束') && view.includes('21 CFR 123') && !view.includes('JSON.stringify(meta'));
+  const api = fs.readFileSync(path.join(process.cwd(), 'src/app/api/knowledge/catalog/route.ts'), 'utf8');
+  assert.ok(api.includes('seafoodTree') && api.includes('getSeafoodGuideTree'));
+});
+
+test('KC-29：水产品指南跨单元全文检索命中仅出现在英文正文的术语（氯霉素、副溶血性弧菌、异尖线虫等）', () => {
+  const hits = (q: string, kind = 'FDA_SEAFOOD_GUIDE_SECTION') => queryKnowledgeCenter({ q, kind, limit: 50, offset: 0 });
+  const chlor = hits('chloramphenicol');
+  assert.ok(chlor.total > 0);
+  assert.ok(chlor.items.some((i) => i.id === 'seafood-guide-c11'), 'C11 aquaculture drugs should hit chloramphenicol');
+  const vibrio = hits('Vibrio parahaemolyticus');
+  assert.ok(vibrio.items.some((i) => i.id === 'seafood-guide-c4'), 'C4 should hit Vibrio parahaemolyticus');
+  const anisakis = hits('Anisakis');
+  assert.equal(anisakis.items[0]?.id, 'seafood-guide-c5');
+  const saxitoxin = hits('saxitoxin');
+  assert.ok(saxitoxin.items.some((i) => i.id === 'seafood-guide-c6'));
+  const chloramine = hits('Chloramine-T');
+  assert.ok(chloramine.items.some((i) => i.id === 'seafood-guide-c11'));
+
+  // 中文危害关键词（关键词标注）同样可定位单元
+  const zh = hits('水产养殖用药');
+  assert.ok(zh.items.some((i) => i.id === 'seafood-guide-c11'));
+  const mer = hits('甲基汞');
+  assert.ok(mer.items.some((i) => i.id === 'seafood-guide-c10'));
+
+  // 全库检索命中该单元，且可回到阅读视图（列表不携带正文）
+  const all = queryKnowledgeCenter({ q: 'chloramphenicol', limit: 50, offset: 0 });
+  const c11 = all.items.find((i) => i.id === 'seafood-guide-c11');
+  assert.ok(c11, 'global search should surface seafood C11');
+  assert.equal('paragraphs' in c11!, false);
 });
