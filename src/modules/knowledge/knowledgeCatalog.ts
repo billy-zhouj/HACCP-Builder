@@ -9,6 +9,7 @@ import {
 import extraCfrData from './data/cfrExtraKnowledge.json';
 import { foodMaterialVariants } from './foodMaterialTaxonomy';
 import fdaPchfGuideData from './data/fdaPchfGuideKnowledge.json';
+import seafoodGuideData from './data/seafoodGuideKnowledge.json';
 import app1MatrixJson from './data/app1HazardMatrix.json';
 import fsisMatrixJson from './data/fsisHazardMatrix.json';
 import seafoodMatrixData from '@/modules/screening/data/seafoodGuideMatrix.json';
@@ -35,6 +36,7 @@ import {
   buildRegulationSectionTree,
   type RegulationTreeNode,
   type PchfGuideTreePayload,
+  type SeafoodGuideTreePayload,
   type App1MatrixPayload,
   type FsisMatrixPayload,
 } from '@/domain/knowledge/knowledgeCatalog';
@@ -490,20 +492,25 @@ function buildGuideItems(): KnowledgeItem[] {
       title: 'FDA 鱼类与渔业产品危害与控制指南（2022 年 6 月版）章节与矩阵导航',
       subtitle: seafood.title,
       authority: 'FDA（非约束性指南，非 21 CFR 123 法规正文）',
-      scopeNote: '非约束性参考指南：帮助水产品企业识别危害与常见控制思路，不是 21 CFR 123 法规正文，也不自动决定某危害显著或必须设为 CCP。收录的矩阵页码对应官方完整版 PDF。',
+      scopeNote: '非约束性参考指南：帮助水产品企业识别危害与常见控制思路，不是 21 CFR 123 法规正文，也不自动决定某危害显著或必须设为 CCP。已收录官方完整版 PDF（2022 年 6 月第 4 版，SGR 129）全部 36 个单元的英文原文（逐段标注 PDF 页码）以及表 3-2 / 3-3 / 3-4 共 1028 行物种/加工标记矩阵；表格与流程图在纯文本提取中可能不完整，引用前请核对官方 PDF 原件。',
       contentNature: 'NON_BINDING_GUIDE',
       isRegulationText: false,
-      summary: `已结构化收录指南表 3-2（脊椎动物物种危害）、表 3-3（无脊椎动物物种危害）与表 3-4（加工/包装相关危害）共 ${seafoodMatrixData.rowCount} 行物种/加工标记矩阵（PDF 页码、拉丁名、市售名与危害章节标记）。可搜索物种名（如 SALMON、tuna）、拉丁名、章节代码（如 C7 组胺、C6 天然毒素、C5 寄生虫）或中文危害词。空白标记不等于排除危害。`,
+      summary: `已收录指南 2022 年 6 月版（第 4 版，SGR 129）全部 ${seafoodGuideData.units.length} 个单元（导言、第 1–21 章、附录 1–12、增补 1–2）共 ${seafoodGuideData.pageCount} 页的英文全文（${seafoodGuideData.sections.reduce((a, s) => a + s.paragraphs.length, 0)} 段，逐段标注 PDF 页码），可在“水产品指南全文”阅读器中按单元阅读并跨全文检索；同时结构化收录表 3-2（脊椎动物物种危害）、表 3-3（无脊椎动物物种危害）与表 3-4（加工/包装相关危害）共 ${seafoodMatrixData.rowCount} 行物种/加工标记矩阵（PDF 页码、拉丁名、市售名与危害章节标记）。可搜索物种名（如 SALMON、tuna）、拉丁名、章节代码（如 C7 组胺、C6 天然毒素、C5 寄生虫）、中文危害词或英文正文术语（如 chloramphenicol、Vibrio parahaemolyticus）。空白标记不等于排除危害。`,
       sourceUrl: SEAFOOD_GUIDE_URL,
       sourceLabel: 'FDA 官方指南介绍页',
-      locator: 'Tables 3-2 / 3-3 / 3-4（对应 PDF 页码见各矩阵条目）',
+      locator: `官方 PDF 全部 ${seafoodGuideData.pageCount} 页（36 个单元全文阅读器）；Tables 3-2 / 3-3 / 3-4 见各矩阵条目`,
       sha256: seafood.sha256,
-      version: 'FDA-SEAFOOD-GUIDE-2022-06 / matrix 2026-12-29.1',
+      version: `FDA-SEAFOOD-GUIDE-2022-06 / fulltext ${seafoodGuideData.version}`,
       hasFullText: false,
-      keywords: ['水产品', 'FDA 水产品指南', 'Seafood', 'Fish', '组胺', '寄生虫', '天然毒素', '致病菌', '非约束性'],
+      keywords: ['水产品', 'FDA 水产品指南', 'Seafood', 'Fish', 'SGR 129', '全文', '组胺', '寄生虫', '天然毒素', '致病菌', '非约束性'],
       meta: {
         kind: 'GUIDE_OVERVIEW',
+        seafoodGuideReader: true,
         localArchiveVerified: safeGuideIntact({ file: seafood.file, sha256: seafood.sha256 }),
+        textSha256: seafoodGuideData.textSha256,
+        pdfPageCount: seafoodGuideData.pageCount,
+        unitCount: seafoodGuideData.units.length,
+        paragraphCount: seafoodGuideData.sections.reduce((a, s) => a + s.paragraphs.length, 0),
         sections: seafoodSections.map((s) => ({ id: s.id, first: s.first, last: s.last, label: s.label })),
       },
     }),
@@ -777,6 +784,58 @@ function buildPchfGuideSectionItems(): KnowledgeItem[] {
         sourceUrl: u.url,
         frNoticeUrl: u.frNoticeUrl,
         sourceSha256: u.sha256,
+        cfrAnchors: u.cfrAnchors,
+        fullTextSearch: true,
+      },
+    });
+  });
+}
+
+const SEAFOOD_SECTION_PAGE_COUNT = seafoodGuideData.sections.reduce((a, s) => a + s.paragraphs.length, 0);
+
+function buildSeafoodGuideSectionItems(): KnowledgeItem[] {
+  const unitMap = new Map(seafoodGuideData.units.map((u) => [u.id, u]));
+  return seafoodGuideData.sections.map((sec) => {
+    const u = unitMap.get(sec.unitId);
+    if (!u) throw new Error(`Seafood guide section ${sec.id} has unknown unit ${sec.unitId}`);
+    return makeItem({
+      id: sec.id,
+      category: 'GUIDE_HAZARD',
+      regimes: ['FDA'],
+      citation: sec.citation,
+      title: sec.titleZh,
+      subtitle: `${sec.titleEn} · PDF 第 ${sec.pdfPageStart}–${sec.pdfPageEnd} 页`,
+      authority: 'FDA（水产品指南 · 非约束性参考，非 21 CFR 123 法规正文）',
+      scopeNote: `FDA 水产品指南（2022 年 6 月第 4 版）全文（非约束性参考）：来源为 FDA 官网完整版 PDF 的英文原文逐页提取，复制日期 ${seafoodGuideData.snapshotDate}，逐段标注 PDF 页码；不构成强制法规义务，正式判断以 21 CFR Part 123 eCFR 现行正文为准。原文中的表、流程图与判断树在纯文本中可能不完整，请以官方 PDF 原件核对。`,
+      contentNature: 'NON_BINDING_GUIDE',
+      isRegulationText: false,
+      summary: sec.summaryExcerpt,
+      locator: `${sec.titleEn} — PDF pp. ${sec.pdfPageStart}–${sec.pdfPageEnd}`,
+      sourceUrl: seafoodGuideData.guideUrl,
+      sourceLabel: 'FDA 官方指南介绍页 ↗',
+      version: `FDA 水产品指南 2022-06 全文快照（复制日期 ${seafoodGuideData.snapshotDate}）`,
+      sha256: seafoodGuideData.pdfSha256,
+      snapshotDates: [seafoodGuideData.snapshotDate],
+      hasFullText: true,
+      paragraphsCount: sec.paragraphs.length,
+      keywords: [...u.keywordsZh, sec.unitCode, sec.secNum, u.titleEn, 'FDA 水产品指南', '水产品指南'],
+      paragraphs: sec.paragraphs,
+      meta: {
+        kind: 'FDA_SEAFOOD_GUIDE_SECTION',
+        unitCode: u.code,
+        unitKey: u.id,
+        unitId: u.id,
+        unitOrder: u.order,
+        unitKind: u.kind,
+        secNum: sec.secNum,
+        unitTitleZh: u.titleZh,
+        unitTitleEn: u.titleEn,
+        pdfPageStart: sec.pdfPageStart,
+        pdfPageEnd: sec.pdfPageEnd,
+        capturedOn: seafoodGuideData.snapshotDate,
+        sourceUrl: seafoodGuideData.guideUrl,
+        sourceSha256: seafoodGuideData.pdfSha256,
+        textSha256: seafoodGuideData.textSha256,
         cfrAnchors: u.cfrAnchors,
         fullTextSearch: true,
       },
@@ -1313,6 +1372,7 @@ export function getKnowledgeCatalog(): { items: KnowledgeItem[]; partsMeta: Regu
       ...buildPrpItems(),
       ...buildGuideItems(),
       ...buildPchfGuideSectionItems(),
+      ...buildSeafoodGuideSectionItems(),
       ...buildHazardMatrixItems(),
       ...buildControlBasisItems(),
     ];
@@ -1403,6 +1463,59 @@ export function getPchfGuideTree(): PchfGuideTreePayload {
     };
   }
   return cachedPchfTree;
+}
+
+let cachedSeafoodTree: SeafoodGuideTreePayload | null = null;
+
+export function getSeafoodGuideTree(): SeafoodGuideTreePayload {
+  if (!cachedSeafoodTree) {
+    cachedSeafoodTree = {
+      version: seafoodGuideData.version,
+      snapshotDate: seafoodGuideData.snapshotDate,
+      sourceTitle: seafoodGuideData.sourceTitle,
+      originalPdfName: seafoodGuideData.originalPdfName,
+      pdfFile: seafoodGuideData.pdfFile,
+      pdfSha256: seafoodGuideData.pdfSha256,
+      textSha256: seafoodGuideData.textSha256,
+      pageCount: seafoodGuideData.pageCount,
+      guideUrl: seafoodGuideData.guideUrl,
+      copyrightPolicy: seafoodGuideData.copyrightPolicy,
+      noticeZh: seafoodGuideData.noticeZh,
+      units: seafoodGuideData.units.map((u) => ({
+        unitId: u.id,
+        code: u.code,
+        order: u.order,
+        kind: u.kind,
+        num: u.num,
+        titleEn: u.titleEn,
+        titleZh: u.titleZh,
+        shortLabelZh: u.shortLabelZh,
+        firstPage: u.firstPage,
+        lastPage: u.lastPage,
+        pageCount: u.pageCount,
+        paragraphCount: u.paragraphCount,
+        methodNoteZh: u.methodNoteZh,
+        keywordsZh: u.keywordsZh,
+        cfrAnchors: u.cfrAnchors,
+        itemId: u.itemId,
+        citation: u.citation,
+        sections: seafoodGuideData.sections
+          .filter((s) => s.unitId === u.id)
+          .map((s) => ({
+            id: s.id,
+            secNum: s.secNum,
+            headingEn: s.titleEn,
+            headingZh: s.titleZh,
+            pdfPageStart: s.pdfPageStart,
+            pdfPageEnd: s.pdfPageEnd,
+          })),
+      })),
+      totalSections: seafoodGuideData.sections.length,
+      totalPdfPages: seafoodGuideData.pageCount,
+      totalParagraphs: SEAFOOD_SECTION_PAGE_COUNT,
+    };
+  }
+  return cachedSeafoodTree;
 }
 
 let cachedTree: { regulationTree: RegulationTreeNode[]; partsMeta: RegulationPartCardMeta[] } | null = null;
