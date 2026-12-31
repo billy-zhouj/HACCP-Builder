@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { knowledgeQueryCases } from './knowledge-query-regression.cases';
 import { classifyFoodMaterial, foodMaterialFamilies, foodMaterialVariants } from '../src/modules/knowledge/foodMaterialTaxonomy';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -592,6 +593,50 @@ test('KC-26：首批专业关系可检索并复用现有来源，不增加法规
   assert.equal(queryKnowledgeCenter({ q: '鲜茶叶 黄曲霉毒素', kind: 'PRACTICE_RELATION' }).total, 0);
 });
 
+test('KC-00D：知识整句编码不套工序闸门，保护共享向量，并显式返回降级状态', async () => {
+  const { embedKnowledgeQuery, knowledgeEmbeddingProfile } = await import('../src/modules/knowledge/knowledgeSemanticEmbedding');
+  const vector = new Float32Array(knowledgeEmbeddingProfile.dimensions);
+  vector[0] = 1;
+  const inputs: string[][] = [];
+  const deps = {
+    isAvailable: () => true,
+    embed: async (texts: string[]) => {
+      inputs.push(texts);
+      return new Map(texts.map((text) => [text, vector]));
+    },
+  };
+  assert.deepEqual(await embedKnowledgeQuery('　', deps), { status: 'skipped', reason: 'empty' });
+  assert.deepEqual(await embedKnowledgeQuery('茶'.repeat(513), deps), { status: 'skipped', reason: 'too-long' });
+  assert.deepEqual(await embedKnowledgeQuery('鲜茶叶', { ...deps, isAvailable: () => false }), { status: 'unavailable', reason: 'model-missing' });
+  assert.equal(inputs.length, 0);
+  const q = '未杀菌的鲜茶叶，验收时要看什么？';
+  const result = await embedKnowledgeQuery(`　${q}　`, deps);
+  assert.deepEqual(inputs, [[q.normalize('NFKC')]]);
+  assert.equal(result.status, 'ready');
+  if (result.status !== 'ready') throw new Error('Expected a knowledge vector');
+  assert.equal(result.profile.runtime, 'local-only');
+  result.vector[0] = 0;
+  assert.equal(vector[0], 1);
+  assert.deepEqual(await embedKnowledgeQuery(q, { ...deps, embed: async () => { throw new Error('ONNX'); } }), { status: 'unavailable', reason: 'inference-failed' });
+  for (const values of [new Float32Array(1), new Float32Array(knowledgeEmbeddingProfile.dimensions), new Float32Array(vector).fill(NaN)]) {
+    assert.deepEqual(await embedKnowledgeQuery(q, { ...deps, embed: async ([text]) => new Map([[text, values]]) }), { status: 'unavailable', reason: 'invalid-vector' });
+  }
+});
+
+test('KC-00D：真实本地模型对完整问句复用同一向量编码', async () => {
+  const engine = await import('../src/modules/embedding/stepEmbeddingEngine');
+  const { embedKnowledgeQuery } = await import('../src/modules/knowledge/knowledgeSemanticEmbedding');
+  assert.ok(engine.isLocalSemanticModelAvailable(), '请先运行 npm run model:semantic');
+  const question = '未杀菌的鲜茶叶，验收时要看什么？';
+  assert.equal(engine.checkSemanticGuard(question).ok, false);
+  const result = await embedKnowledgeQuery(question);
+  assert.equal(result.status, 'ready');
+  if (result.status !== 'ready') throw new Error('Expected local knowledge embedding');
+  const shared = (await engine.embedStepPhrases([question])).get(question);
+  assert.deepEqual(result.vector, shared);
+  assert.notEqual(result.vector, shared);
+});
+
 test('KC-00C：复用原条目分开对象、工序、危害、控制与待核证据', () => {
   const { items } = getKnowledgeCatalog();
   const linked = items.filter((item) => item.meta.practiceChain);
@@ -731,4 +776,154 @@ test('KC-25：矩阵检索精确不误召回未标记危害，专题直达与前
     assert.ok(mv.includes(phrase), `HazardMatrixViews missing boundary phrase: ${phrase}`);
   }
   assert.ok(!mv.includes('JSON.stringify(meta'));
+});
+
+test('KC-00E 先执行硬过滤，合并后按分类计数和分页，不改原关键词优先级', () => {
+  const q = '进货验收';
+  const lexical = queryKnowledgeCenter({ q, limit: 50 });
+  assert.ok(lexical.items.some(i => i.id === 'ctrl-basis-RECEIVE'));
+  const semantic = { status: 'hybrid' as const, maxHits: 6, scoreWindow: 0.075, scores: new Map([
+    ['ctrl-basis-RECEIVE', 0.99], ['kc-a6-05', 0.81], ['kc-a6-03a', 0.82], ['kc-a6-08', 0.79],
+    ['does-not-exist', 1],
+  ]) };
+  const all = queryKnowledgeCenter({ q, limit: 50 }, semantic);
+  assert.deepEqual(all.items.slice(0, lexical.items.length).map(i => i.id), lexical.items.map(i => i.id));
+  assert.deepEqual(all.retrieval?.semanticOnlyIds, ['kc-a6-03a', 'kc-a6-05', 'kc-a6-08']);
+  const filters = { q, regime: 'FSIS', kind: 'PRACTICE_RELATION', category: 'STANDARD_METHOD', limit: 1 };
+  const first = queryKnowledgeCenter(filters, semantic);
+  const second = queryKnowledgeCenter({ ...filters, offset: 1 }, semantic);
+  assert.equal(first.total, 2);
+  assert.equal(first.byCategory.STANDARD_METHOD, 2);
+  assert.equal(first.hasNext, true);
+  assert.equal(second.hasNext, false);
+  assert.deepEqual([first.items[0].id, second.items[0].id], ['kc-a6-03a', 'kc-a6-08']);
+  assert.deepEqual(second.retrieval?.semanticOnlyIds, ['kc-a6-08']);
+  assert.equal(queryKnowledgeCenter({ ...filters, part: '117' }, semantic).total, 0);
+});
+
+test('KC-00E 缺模型、推理失败和精确条款均不污染关键词结果', async () => {
+  const { createKnowledgeSemanticSearch } = await import('../src/modules/knowledge/knowledgeHybridSearch');
+  const { items } = getKnowledgeCatalog();
+  let calls = 0;
+  const embed = async () => { calls++; throw new Error('test inference failure'); };
+  const missing = createKnowledgeSemanticSearch({ isAvailable: () => false, embed });
+  const failed = createKnowledgeSemanticSearch({ isAvailable: () => true, embed });
+  const q = '过敏原';
+  const fallback = await missing(items, { q });
+  assert.deepEqual(fallback, { status: 'fallback' });
+  assert.equal(calls, 0);
+  const { retrieval, ...result } = queryKnowledgeCenter({ q }, fallback);
+  assert.deepEqual(result, queryKnowledgeCenter({ q }));
+  assert.deepEqual(retrieval, { mode: 'fallback', semanticOnlyIds: [] });
+  for (const [locator, id] of [['117.130', 'cfr-117-117.130'], ['２１ CFR § 117.130(a)', 'cfr-117-117.130'], ['9 CFR §417.2(e)', 'cfr-417-417.2']]) {
+    const state = await failed(items, { q: locator });
+    assert.deepEqual(state, { status: 'not-requested' });
+    assert.equal(queryKnowledgeCenter({ q: locator }, state).items[0]?.id, id);
+  }
+  assert.equal(queryKnowledgeCenter({ q: '21 CFR §417.2', regime: 'FSIS' }).total, 0);
+  assert.equal(calls, 0);
+  assert.deepEqual(await failed(items, { q }), { status: 'fallback' });
+  assert.equal(calls, 1);
+});
+
+test('KC-00E 本地真模型：鲜叶找通用参考，金检找证据链，不把错物料当命中', async () => {
+  const { retrieveKnowledgeSemantics } = await import('../src/modules/knowledge/knowledgeHybridSearch');
+  const { items } = getKnowledgeCatalog();
+  const run = async (q: string, regime?: string) => {
+    const query = { q, regime };
+    const semantic = await retrieveKnowledgeSemantics(items, query);
+    assert.equal(semantic.status, 'hybrid', q);
+    return queryKnowledgeCenter(query, semantic);
+  };
+  for (const q of ['原料鲜茶叶', '未杀菌的鲜茶叶，验收时要看什么？', '采下来的茶叶到厂收货前，要查供应商哪些资料？', '刚摘下来的茶树叶子，到厂后怎样查农残？']) {
+    const result = await run(q);
+    assert.ok(result.items.some(i => i.id === 'ctrl-basis-RECEIVE'), q);
+    assert.ok(result.items.every(i => i.id === 'ctrl-basis-RECEIVE' || i.id === 'ctrl-basis-SUPPLIER' || i.id === 'pchf-ch3-24-3.4.1.1'), q);
+    assert.equal(result.retrieval?.semanticOnlyIds.length, result.total, q);
+  }
+  assert.equal((await run('刚摘下来的茶树叶子，到厂后怎样查农残？', 'FDA')).items[0]?.id, 'pchf-ch3-24-3.4.1.1');
+  assert.equal((await run('鲜茶叶如何验收？', 'FSIS')).total, 0);
+  assert.equal((await run('齿轮磨损掉下来的碎屑，机器报警后还要确认什么？')).items[0]?.id, 'kc-r02');
+  assert.ok(!(await run('烤过的花生仁，收货时还用看黄曲霉毒素吗？')).items.some(i => i.id === 'kc-r01'));
+  assert.equal((await run('今天北京天气怎么样？')).total, 0);
+});
+
+test('KC-00F 生花生仁：区分未确认、交付状态冲突和供方批次资料待核', async () => {
+  const { assessKnowledgeApplicability: assess, getPracticeChain } = await import('../src/domain/knowledge/knowledgeApplicability');
+  const item = getKnowledgeItemDetail('kc-r01')!;
+  const chain = getPracticeChain(item);
+  const pending = assess(item.id, chain);
+  assert.equal(pending.status, 'needs-facts');
+  assert.deepEqual(pending.factGaps.map(row => row.id), ['fda-scope', 'material', 'storage', 'receiving']);
+  const facts = { 'fda-scope': 'yes', material: 'raw-kernel', storage: 'ambient', receiving: 'yes' };
+  for (const change of [{ material: 'other' }, { storage: 'other' }, { 'fda-scope': 'no' }, { receiving: 'no' }]) {
+    const result = assess(item.id, chain, { facts: { ...facts, ...change }, evidence: { 'supplier-lot-review': 'provided' } });
+    assert.equal(result.status, 'out-of-scope');
+    assert.equal(result.conflicts[0]?.id, Object.keys(change)[0]);
+    assert.deepEqual(result.evidenceGaps, []);
+    assert.deepEqual(result.suppliedEvidence, []);
+  }
+  assert.deepEqual(assess(item.id, chain, { facts }).evidenceGaps, [{ id: 'supplier-lot-review', state: 'unreviewed' }]);
+  assert.equal(assess(item.id, chain, { facts: { ...facts, material: 'legacy/unknown' } }).status, 'needs-facts');
+});
+
+test('KC-00F 串联金检逐点核查：报警不补剔除，剔除不补隔离，齐备也只进入复核', async () => {
+  const { assessKnowledgeApplicability: assess, getPracticeChain } = await import('../src/domain/knowledge/knowledgeApplicability');
+  const item = getKnowledgeItemDetail('kc-r02')!;
+  const chain = getPracticeChain(item);
+  const facts = { 'wear-path': 'yes', target: 'metal', detector: 'yes' };
+  const review = (evidence: Parameters<typeof assess>[2]) => assess(item.id, chain, evidence);
+  assert.equal(review({ facts: { ...facts, target: '' } }).status, 'needs-facts');
+  assert.equal(review({ facts: { ...facts, target: 'other' } }).status, 'out-of-scope');
+  assert.equal(review({ facts: { ...facts, detector: 'no' } }).status, 'out-of-scope');
+  const alarmOnly = review({ facts, evidence: { alarm: 'provided' } });
+  assert.equal(alarmOnly.evidenceGaps.length, 3);
+  assert.deepEqual(alarmOnly.suppliedEvidence, []);
+  assert.deepEqual(review({ facts, evidence: { detection: 'provided', 'reject-or-stop': 'provided', 'hold-and-trace': 'missing' } }).evidenceGaps, [{ id: 'hold-and-trace', state: 'missing' }]);
+  assert.equal(review({ facts, evidence: { detection: 'provided', 'reject-or-stop': 'provided', 'hold-and-trace': 'provided' } }).status, 'ready-for-review');
+  assert.equal(assess('kc-a6-05', undefined, { facts }).status, 'unassessed');
+});
+
+test('KC-00F 覆盖不足与模型结果分离，不把通用卡、无结果说成现场结论', async () => {
+  const { knowledgeCoverageNotice } = await import('../src/domain/knowledge/knowledgeApplicability');
+  const { mentionsFreshTea } = await import('../src/modules/knowledge/knowledgeHybridSearch');
+  for (const q of ['原料鲜茶叶', '刚摘下来的茶树叶子怎么查农残？']) {
+    assert.ok(mentionsFreshTea(q));
+    assert.match(knowledgeCoverageNotice({ total: 2, freshTea: mentionsFreshTea(q) })!, /没有鲜茶叶专项/);
+  }
+  assert.equal(mentionsFreshTea('采购干茶叶或速溶茶粉'), false);
+  assert.match(knowledgeCoverageNotice({ total: 0, freshTea: false })!, /未召回不等于没有危害/);
+  assert.equal(knowledgeCoverageNotice({ total: 1, freshTea: false }), undefined);
+});
+
+test('KC-00G 专业查询回归集', async (t) => {
+  const { retrieveKnowledgeSemantics, mentionsFreshTea, isLocatorQuery } = await import('../src/modules/knowledge/knowledgeHybridSearch');
+  const { knowledgeCoverageNotice } = await import('../src/domain/knowledge/knowledgeApplicability');
+  const { items } = getKnowledgeCatalog();
+  assert.equal(new Set(knowledgeQueryCases.map(row => row.id)).size, knowledgeQueryCases.length);
+  for (const row of knowledgeQueryCases) {
+    await t.test(`${row.id} ${row.intent}`, async () => {
+      const query = { ...row.query, limit: 50 };
+      const semantic = await retrieveKnowledgeSemantics(items, query);
+      const result = queryKnowledgeCenter(query, semantic);
+      assert.equal(result.retrieval?.mode, row.mode ?? 'hybrid', query.q);
+      const ids = result.items.map(item => item.id);
+      assert.equal(new Set(ids).size, ids.length);
+      if (query.regime) assert.ok(result.items.every(item => item.regimes.some(value => value === query.regime)));
+      if (row.first) assert.equal(ids[0], row.first);
+      if (row.empty) assert.equal(result.total, 0);
+      if (row.allKind) assert.ok(result.items.every(item => row.allKind!.includes(String(item.meta.kind))));
+      if (row.top) {
+        assert.ok(ids.slice(0, row.top.within).includes(row.top.id), `${query.q}: ${ids.join(', ')}`);
+        assert.equal(result.retrieval?.semanticOnlyIds.includes(row.top.id), row.top.via === 'semantic');
+      }
+      for (const forbidden of row.forbidden ?? []) assert.ok(!ids.includes(forbidden), forbidden);
+      assert.equal(result.items.some(item => 'paragraphs' in item), false);
+      if (row.coverage) {
+        assert.equal(isLocatorQuery(query.q), false);
+        const notice = knowledgeCoverageNotice({ total: result.total, freshTea: mentionsFreshTea(query.q) });
+        assert.match(notice ?? '', row.coverage === 'fresh-tea' ? /没有鲜茶叶专项/ : /未召回不等于没有危害/);
+      }
+    });
+  }
 });

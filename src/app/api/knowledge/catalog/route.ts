@@ -8,7 +8,10 @@ import {
   getPchfGuideTree,
   getRegulationSectionTree,
   queryKnowledgeCenter,
+  getKnowledgeCatalog,
 } from '@/modules/knowledge/knowledgeCatalog';
+import { isLocatorQuery, mentionsFreshTea, retrieveKnowledgeSemantics } from '@/modules/knowledge/knowledgeHybridSearch';
+import { knowledgeCoverageNotice } from '@/domain/knowledge/knowledgeApplicability';
 
 export const dynamic = 'force-dynamic';
 
@@ -44,15 +47,23 @@ export const GET = apiHandler(async (req: Request) => {
   const rawLimit = Number(url.searchParams.get('limit') ?? 20);
   const rawOffset = Number(url.searchParams.get('offset') ?? 0);
 
-  const result = queryKnowledgeCenter({
+  const hybrid = url.searchParams.get('mode') === 'hybrid';
+  const rawQuery = url.searchParams.get('q') ?? '';
+  const query = {
     category: url.searchParams.get('category'),
     regime: url.searchParams.get('regime'),
     part: url.searchParams.get('part'),
     kind: url.searchParams.get('kind'),
-    q: (url.searchParams.get('q') ?? '').slice(0, 160),
+    q: rawQuery.slice(0, 160),
     limit: Number.isFinite(rawLimit) ? rawLimit : 20,
     offset: Number.isFinite(rawOffset) ? rawOffset : 0,
-  });
-
-  return NextResponse.json(result);
+  };
+  const semantic = hybrid
+    ? await retrieveKnowledgeSemantics(getKnowledgeCatalog().items, { ...query, q: rawQuery })
+    : undefined;
+  const result = queryKnowledgeCenter(query, semantic);
+  const coverageNotice = hybrid && rawQuery.trim() && !isLocatorQuery(rawQuery)
+    ? knowledgeCoverageNotice({ total: result.total, freshTea: mentionsFreshTea(rawQuery.slice(0, 512)) })
+    : undefined;
+  return NextResponse.json({ ...result, ...(coverageNotice ? { coverageNotice } : {}) });
 });

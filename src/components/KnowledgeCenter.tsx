@@ -16,6 +16,7 @@ import {
 } from '@/domain/knowledge/knowledgeCatalog';
 
 import type { PracticeChain } from '@/domain/knowledge/knowledgeCatalog';
+import { applicabilityConditions, assessKnowledgeApplicability, getPracticeChain, type EvidenceState } from '@/domain/knowledge/knowledgeApplicability';
 
 type RegulationPartMeta = {
   part: string;
@@ -35,6 +36,8 @@ type CatalogResponse = {
   limit: number;
   hasNext: boolean;
   byCategory: Record<KnowledgeCategory, number>;
+  retrieval?: { mode: 'hybrid' | 'fallback' | 'not-requested'; semanticOnlyIds: string[] };
+  coverageNotice?: string;
   regulationParts: RegulationPartMeta[];
 };
 
@@ -224,6 +227,7 @@ export default function KnowledgeCenter({
     setError('');
     const qs = new URLSearchParams();
     qs.set('q', q);
+    qs.set('mode', 'hybrid');
     if (searchCategory !== 'ALL') qs.set('category', searchCategory);
     if (searchRegime !== 'ALL') qs.set('regime', searchRegime);
     qs.set('limit', String(SEARCH_PAGE_SIZE));
@@ -321,7 +325,7 @@ export default function KnowledgeCenter({
               aria-label="全库搜索"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="搜索法规条款号（如 117.130）或危害关键词…"
+              placeholder="输入条款号（如 117.130）或完整问题…"
               maxLength={160}
               className="w-full rounded-lg border border-slate-300 bg-slate-50 py-2 pl-3 pr-8 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none"
             />
@@ -864,7 +868,13 @@ function SearchResultsPane({
       </div>
 
       {loading && <p className="px-1 text-xs text-slate-500">正在检索…</p>}
-      {!loading && res && res.items.length === 0 && (
+      {!loading && res?.retrieval?.mode === 'fallback' && (
+        <p role="status" className="px-1 text-xs text-slate-600">本地语义检索暂不可用，当前仅显示关键词结果。</p>
+      )}
+      {!loading && res?.coverageNotice && (
+        <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">{res.coverageNotice}</p>
+      )}
+      {!loading && res && res.items.length === 0 && !res.coverageNotice && (
         <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
           未找到匹配条目。试试减少关键词、去掉法规部限制或切换“全部法域”。
         </div>
@@ -879,6 +889,9 @@ function SearchResultsPane({
           <article key={item.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <div className="flex flex-wrap items-center gap-2 text-[11px]">
               <span className={`rounded px-2 py-0.5 font-medium ${ns.cls}`}>{ns.label}</span>
+              {res.retrieval?.semanticOnlyIds.includes(item.id) && (
+                <span className="rounded bg-slate-100 px-2 py-0.5 text-slate-700">语义相关参考 · 适用性待核</span>
+              )}
               <span className="text-slate-500">{shortScopeLabel(item)}</span>
             </div>
             <h3 className="mt-1.5 text-sm font-semibold text-slate-900 sm:text-base">{item.title}</h3>
@@ -939,6 +952,7 @@ function SearchResultsPane({
                     <p className="mb-2 rounded bg-amber-50/70 p-2 leading-relaxed text-amber-950">
                       <span className="font-medium">适用边界：</span>{item.scopeNote}
                     </p>
+                    {getPracticeChain(item) && <ApplicabilityCheck key={`${q}:${regime}:${item.id}`} item={item} />}
                     <ReadableMeta meta={item.meta} />
                   </div>
                 )}
@@ -1157,6 +1171,7 @@ function ListBrowseView({ view }: { view: Extract<BrowseView, { kind: 'LIST' }> 
             {open && (
               <div className="mt-3 border-t border-slate-100 pt-3">
                 <p className="mb-2 text-[11px] leading-relaxed text-slate-500">适用边界：{item.scopeNote}</p>
+                {getPracticeChain(item) && <ApplicabilityCheck item={item} />}
                 <ReadableMeta meta={item.meta} />
               </div>
             )}
@@ -1388,6 +1403,54 @@ function ControlsGridView() {
 }
 
 /* ---------------- Readable Meta Details (never raw JSON dump) ---------------- */
+
+function ApplicabilityCheck({ item }: { item: KnowledgeListItem }) {
+  const [facts, setFacts] = useState<Record<string, string>>({});
+  const [evidence, setEvidence] = useState<Record<string, EvidenceState>>({});
+  const chain = getPracticeChain(item);
+  const conditions = applicabilityConditions(item.id);
+  if (!conditions || !chain) return null;
+  const result = assessKnowledgeApplicability(item.id, chain, { facts, evidence });
+  return (
+    <details className="mt-3 rounded-md border border-slate-200 p-3 text-xs text-slate-700">
+      <summary className="cursor-pointer font-semibold">核对这条指引是否适用</summary>
+      <p className="mt-2">请按现场事实选择，不从检索问句或法域筛选推定。此处不保存、不核验记录，也不判定合规或 CCP／OPRP。</p>
+      <div className="mt-2 grid gap-2 sm:grid-cols-2">
+        {conditions.map(row => (
+          <label key={row.id} className="grid gap-1">
+            <span>{row.label}</span>
+            <select className="rounded border border-slate-300 bg-white p-1" value={facts[row.id] ?? ''}
+              onChange={event => { const value = event.target.value; setFacts(prev => ({ ...prev, [row.id]: value })); setEvidence({}); }}>
+              <option value="">未确认／不清楚</option>
+              {row.options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+            </select>
+          </label>
+        ))}
+      </div>
+      <div className="mt-3 space-y-1" aria-live="polite">
+        {result.status === 'out-of-scope' && <p><strong>不套用该指引：</strong>{result.conflicts.map(row => row.label).join('；')}。这不是排除危害的结论。</p>}
+        {result.status === 'needs-facts' && <p><strong>现场事实待补：</strong>{result.factGaps.map(row => row.label).join('；')}。</p>}
+        {result.status === 'needs-evidence' && <p><strong>现场证据待核：</strong>{result.evidenceGaps.length} 项未查明或已知缺失。</p>}
+        {result.status === 'ready-for-review' && <p><strong>可进入人工复核：</strong>仅表示你已标记资料可提供，不证明资料充分、真实或控制有效。</p>}
+      </div>
+      {(result.status === 'needs-evidence' || result.status === 'ready-for-review') && (
+        <div className="mt-2 grid gap-2">
+          {chain.links.map(link => (
+            <label key={link.id} className="grid gap-1">
+              <span><strong>{link.control}：</strong>{link.evidence}</span>
+              <select className="rounded border border-slate-300 bg-white p-1" value={evidence[link.id] ?? 'unreviewed'}
+                onChange={event => { const value = event.target.value as EvidenceState; setEvidence(prev => ({ ...prev, [link.id]: value })); }}>
+                <option value="unreviewed">尚未核查</option>
+                <option value="missing">已核查，资料缺失</option>
+                <option value="provided">有资料可供人工复核</option>
+              </select>
+            </label>
+          ))}
+        </div>
+      )}
+    </details>
+  );
+}
 
 function ReadableMeta({ meta }: { meta: Record<string, unknown> }) {
   const anchorPrefix = useId();

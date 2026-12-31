@@ -30,6 +30,7 @@ import {
   type KnowledgeRegime,
   type KnowledgeQuery,
   type KnowledgeSearchResult,
+  type KnowledgeSemanticSearch,
   searchKnowledgeCatalog,
   buildRegulationSectionTree,
   type RegulationTreeNode,
@@ -1320,12 +1321,12 @@ export function getKnowledgeCatalog(): { items: KnowledgeItem[]; partsMeta: Regu
   return cachedCatalog;
 }
 
-export function queryKnowledgeCenter(query: KnowledgeQuery): KnowledgeSearchResult & {
+export function queryKnowledgeCenter(query: KnowledgeQuery, semantic?: KnowledgeSemanticSearch): KnowledgeSearchResult & {
   regulationParts: RegulationPartCardMeta[];
   categoryLabels: Record<KnowledgeCategory, string>;
 } {
   const { items, partsMeta } = getKnowledgeCatalog();
-  const result = searchKnowledgeCatalog(items, query);
+  const result = searchKnowledgeCatalog(items, query, semantic);
   return {
     ...result,
     regulationParts: partsMeta,
