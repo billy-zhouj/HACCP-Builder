@@ -11,7 +11,7 @@ import type { Screening } from '@/modules/professional/professionalEngine';
 interface MechanismSuggestionMeta {
   engineVersion?: string;
   ruleCode?: string;
-  controlLocation?: 'THIS_STEP' | 'DOWNSTREAM' | 'PRP_BASELINE';
+  controlLocation?: 'THIS_STEP' | 'DOWNSTREAM' | 'PRP_BASELINE' | 'REVIEW_REQUIRED';
   suggestedControlMode?: 'CCP' | 'OPRP';
   downstreamControlMode?: 'CCP' | 'OPRP';
   downstreamStepNames?: string[];
@@ -34,6 +34,7 @@ interface Hazard {
 
 function placementLabel(ms?: MechanismSuggestionMeta): string {
   if (!ms?.controlLocation) return '';
+  if (ms.controlLocation === 'REVIEW_REQUIRED') return '控制位置与分类待企业核实';
   if (ms.controlLocation === 'THIS_STEP') return `本步建议设 ${ms.suggestedControlMode ?? 'OPRP'}`;
   if (ms.controlLocation === 'DOWNSTREAM') {
     const ds = ms.downstreamStepNames?.length ? `（${ms.downstreamStepNames.join('、')}）` : '';

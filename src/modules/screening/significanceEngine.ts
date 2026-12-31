@@ -26,7 +26,7 @@ export type { SeverityKey, LikelihoodKey } from '@/domain/screening/planAssessme
 
 export const MECHANISM_ENGINE_VERSION = 'SIG.M2';
 
-export type ControlLocation = 'THIS_STEP' | 'DOWNSTREAM' | 'PRP_BASELINE';
+export type ControlLocation = 'THIS_STEP' | 'DOWNSTREAM' | 'PRP_BASELINE' | 'REVIEW_REQUIRED';
 
 export type SuggestedAssessment = {
   engineVersion: string;
@@ -120,7 +120,13 @@ function classifyFamily(input: HazardLikeInput, ctx: StepContext): string {
     return 'CROSS_CONTAM'; // covers 交叉污染/再污染/generic biological exposure
   }
   if (input.type === 'PHYSICAL') {
-    if (ctx.role === 'METAL_DETECTION' && /金属|异物/.test(d)) return 'METAL_AT_CD';
+    if (ctx.role === 'METAL_DETECTION') {
+      const target = d.replace(/[（(]另核检测能力、剔除和失效处置[）)]/g, '').normalize('NFKC');
+      const nonMetal = /非\s*金属|玻璃|砂石|石块|石子|虫体|塑料|橡胶|木屑|骨片|陶瓷|纸屑|薄膜|non[- ]?metal|glass|plastic|rubber|stone/i;
+      const metal = /金属\s*(?:异物|碎片|碎屑|屑|丝|断片|残留)|铁屑|铁丝|不锈钢\s*(?:屑|丝|碎片)|\bmetal\s+(?:fragments?|shards?|particles?)\b/i;
+      if (!nonMetal.test(target) && !/不含|未检出|无金属|无金属异物|no\s+metal/i.test(target) && (metal.test(target) || (k === 'phys.metal' || k === 'phys.metalAny') && !/异物|碎片/.test(target))) return 'METAL_AT_CD';
+      return 'FOREIGN_AT_CD_REVIEW';
+    }
     if (/玻璃/.test(d)) return 'PHYS_GLASS';
     if (/筛网/.test(d)) return 'MESH_FRAGMENT';
     if (k === 'phys.raw.foreign' || /外来异物/.test(d) || (/砂石|虫体/.test(d) && /金属屑|金属/.test(d))) return 'RAW_FOREIGN';
@@ -479,18 +485,33 @@ function draftFor(family: string, input: HazardLikeInput, ctx: StepContext, peer
         reasons: ['化学性污染物可能对人体健康产生急性或慢性损害（按一般化学毒理后果初评严重度 HIGH）。', `当前危害名称未指向具体农残/重金属/迁移物专项机理，且${ctx.role === 'RECEIVING' ? '在本步验收基础索证与来源审核条件下' : '在封闭或常规加工与卫生管理条件下'}，其进入产品的具体途径尚需结合物料清单核实。`, '本步暂按非显著（基础 PRP 管理）给出初评，但强调“未匹配专项不等于无化学风险”：使用方须核实具体化学物质名称、最大允许限量（食品添加剂对应 GB 2760-2024，真菌毒素对应 GB 2761、污染物对应 GB 2762、农残对应 GB 2763）与引入环节，一旦明确具体化学暴露途径应重新运行机理判定。'],
       };
 
-    case 'METAL_AT_CD':
+    case 'FOREIGN_AT_CD_REVIEW':
       return {
-        ruleCode: 'PHYS.METAL.CD_LAST',
+        ruleCode: 'PHYS.FOREIGN.CD_SCOPE_REVIEW',
         severity: 'HIGH',
         likelihood: 'POSSIBLE',
-        preferredMode: 'CCP',
+        placement: { location: 'REVIEW_REQUIRED', why: '先核实异物材质、尺寸、来源和暴露；混合异物应按机理拆分。不得将非金属或材质未明异物交由金检承接。' },
+        reasons: ['暂按可能存在致伤性硬质异物作保守筛查，不代表已确认异物材质或现场显著性。'],
+      };
+
+    case 'METAL_AT_CD': {
+      const downstream = ctx.downstreamMetalDetectNames;
+      return {
+        ruleCode: downstream.length ? 'PHYS.METAL.CD_MULTIPLE_REVIEW' : 'PHYS.METAL.CD_SCOPE_REVIEW',
+        severity: 'HIGH',
+        likelihood: 'POSSIBLE',
+        placement: {
+          location: 'REVIEW_REQUIRED',
+          why: downstream.length
+            ? `沿当前路线还识别到金检${names(downstream)}；逐点核对覆盖范围和有效性，不能假定本步是最后一道或由下游自动承接。`
+            : '当前路线未识别出下游金检，但不能据此确认本步是最后一道有效控制。',
+        },
         reasons: [
-          '混入成品的金属碎片（尤其具锐利边缘的碎片）可造成口腔、牙齿、消化道划伤或穿孔，需医疗干预，严重度为 HIGH。',
-          `不预置本步金属检测设备 100% 有效：上游机械磨损与原料夹杂使进入金属检测机的物料仍客观存在金属异物（到达可能性 POSSIBLE）。本步下游仅经包装、入库等无去除金属能力的环节，无其他下游金属拦截工序。`,
-          '金属检测作为最后一道金属防线须设 CCP：以目标金属类型（铁、非铁、不锈钢）与粒径对应的检测灵敏度限值为关键限值，通过标准测试块定时确认检出能力与自动剔除/报警锁定功能有效，并验证剔除后物料隔离处置。注意金属检测仅对达到灵敏度的金属有效，对砂石、玻璃、虫体等非金属异物不构成承接，也不应作为非金属危害降级理由。',
+          '锐利金属碎片可能造成严重机械性损伤；初筛不预扣本步或下游设备的拦截效果。',
+          '核实目标金属、尺寸与形状、产品及包装条件、各支路覆盖、检出能力确认、剔除或停线功能及隔离追溯证据，再确定控制位置和分类。不得由设备名称或排列顺序直接判为 CCP/OPRP。',
         ],
       };
+    }
 
     case 'METAL_WEAR': {
       const hasCd = ctx.downstreamMetalDetectNames.length > 0;
@@ -755,7 +776,9 @@ export function assessHazardSignificance(
 
   const baseTag = slTag(draft.severity, draft.likelihood, significance);
   const tail =
-    controlLocation === 'DOWNSTREAM'
+    controlLocation === 'REVIEW_REQUIRED'
+      ? `控制位置与分类待企业核实。${placementWhy}`
+      : controlLocation === 'DOWNSTREAM'
       ? `控制位置建议（判定树定落位）：本步不单独设 CCP/OPRP，由同一支路下游工序（${names(downstreamStepNames)}）承接对该危害的主要预防控制${downstreamControlMode ? `（下游建议按 ${downstreamControlMode} 配置关键限值/行动准则）` : ''}。${placementWhy}`
       : controlLocation === 'THIS_STEP'
         ? `控制位置建议（判定树定落位）：本步建议设 ${suggestedControlMode}。${placementWhy}`

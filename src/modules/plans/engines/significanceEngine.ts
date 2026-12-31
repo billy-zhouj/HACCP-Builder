@@ -20,6 +20,7 @@ function clip(text: string, max: number): string {
 }
 
 function placementText(a: SuggestedAssessment): string {
+  if (a.controlLocation === 'REVIEW_REQUIRED') return '控制位置与分类待企业核实，不建议直接设点或降为 PRP';
   if (a.controlLocation === 'THIS_STEP') return `本步建议设 ${a.suggestedControlMode ?? 'OPRP'}（分类仍待企业按判定树确认）`;
   if (a.controlLocation === 'DOWNSTREAM') {
     const names = a.downstreamStepNames.length ? a.downstreamStepNames.join('、') : '下游相关工序';
