@@ -12,6 +12,7 @@ import {
   getKnowledgeItemDetail,
   getPchfGuideTree,
   getSeafoodGuideTree,
+  getFsisGuideTree,
   getRegulationSectionTree,
   queryKnowledgeCenter,
 } from '../src/modules/knowledge/knowledgeCatalog';
@@ -245,7 +246,7 @@ test('KC-09：受版权保护标准无全文；指南均标非约束且非法规
     }
     if (i.category === 'GUIDE_HAZARD') {
       assert.equal(i.isRegulationText, false, i.id);
-      if (i.meta?.kind === 'FDA_PCHF_SECTION' || i.meta?.kind === 'FDA_SEAFOOD_GUIDE_SECTION') {
+      if (i.meta?.kind === 'FDA_PCHF_SECTION' || i.meta?.kind === 'FDA_SEAFOOD_GUIDE_SECTION' || i.meta?.kind === 'FSIS_GUIDE_SECTION') {
         // FDA website content is public domain; full-text snapshot is allowed ONLY with non-binding draft/guide status flagged.
         assert.equal(i.hasFullText, true, i.id);
         assert.ok(Array.isArray(i.paragraphs) && i.paragraphs.length > 0, i.id);
@@ -1064,4 +1065,189 @@ test('KC-29：水产品指南跨单元全文检索命中仅出现在英文正文
   const c11 = all.items.find((i) => i.id === 'seafood-guide-c11');
   assert.ok(c11, 'global search should surface seafood C11');
   assert.equal('paragraphs' in c11!, false);
+});
+
+test('KC-30：FSIS 2018-03 肉禽指南全文快照 JSON 来源锁定（8 单元 / 66 页 / 66 段）', () => {
+  const raw = fs.readFileSync(path.join(process.cwd(), 'src/modules/knowledge/data/fsisGuideKnowledge.json'), 'utf8');
+  const data = JSON.parse(raw) as {
+    version: string;
+    snapshotDate: string;
+    pdfFile: string;
+    pdfSha256: string;
+    textSha256: string;
+    indexSha256: string;
+    pageCount: number;
+    guideUrl: string;
+    units: { id: string; code: string; order: number; kind: string; firstPage: number; lastPage: number; pageCount: number; paragraphCount: number; methodNoteZh: string; keywordsZh: string[]; cfrAnchors: string[]; itemId: string }[];
+    sections: { id: string; unitId: string; unitCode: string; pdfPageStart: number; pdfPageEnd: number; paragraphs: string[]; titleZh: string; titleEn: string }[];
+  };
+  assert.equal(data.version, 'fulltext 2026-12-31.1');
+  assert.equal(data.snapshotDate, '2026-12-31');
+  assert.equal(data.pdfFile, 'guide-FSIS-201803.pdf');
+  assert.equal(data.pdfSha256, '5e043aad76b162a8a4da4f19f840dbd364c4ad3af8398c38b659d7b36c4a3e39');
+  assert.equal(data.textSha256, '5eecba4a395111eceed283dd1e2f786b54737e40fd2398f63241c64fbed37ed3');
+  assert.equal(data.indexSha256, '827fe69fa712ea46ebe5e641affe481fffc59610d8052f8656a9696c85b426fd');
+  assert.equal(data.pageCount, 66);
+  assert.ok(data.guideUrl.startsWith('https://www.fsis.usda.gov/'), 'guide URL must be official FSIS');
+  assert.equal(data.units.length, 8);
+  assert.equal(data.sections.length, 8);
+  assert.deepEqual(
+    data.units.map((u) => u.code),
+    ['FRONT', 'GENERAL', 'BEEF', 'SWINE', 'POULTRY', 'PROCESSING', 'GLOSSARY', 'REFERENCES'],
+  );
+  assert.deepEqual(
+    data.units.map((u) => [u.firstPage, u.lastPage]),
+    [[1, 5], [6, 6], [7, 14], [15, 24], [25, 33], [34, 58], [59, 62], [63, 66]],
+  );
+  assert.equal(data.units.reduce((a, u) => a + u.pageCount, 0), 66);
+  assert.equal(data.sections.reduce((a, s) => a + s.paragraphs.length, 0), 66);
+  for (const u of data.units) {
+    assert.ok(u.methodNoteZh.length > 10, `unit ${u.code} missing zh method note`);
+    assert.ok(u.keywordsZh.length > 0 && u.cfrAnchors.length > 0, `unit ${u.code} missing keywords/anchors`);
+    assert.equal(u.itemId, `fsis-guide-${u.id}`);
+    assert.equal(u.pageCount, u.lastPage - u.firstPage + 1);
+  }
+  for (const s of data.sections) {
+    assert.ok(s.titleZh.length > 2 && s.titleEn.length > 2);
+    assert.ok(s.paragraphs.length > 0, `empty paragraphs in ${s.id}`);
+    assert.ok(s.paragraphs.every((p) => p.startsWith('[PDF p.')), `every paragraph block must carry PDF page tag (${s.id})`);
+    assert.ok(s.paragraphs.every((p) => !/Guidance documents lack the force|USDA may not cite, use, or rely/i.test(p)), `repeated page footer must be stripped (${s.id})`);
+    assert.ok(s.pdfPageStart >= 1 && s.pdfPageEnd <= 66 && s.pdfPageEnd >= s.pdfPageStart);
+  }
+  const script = fs.readFileSync(path.join(process.cwd(), 'scripts/build-fsis-guide-knowledge.ts'), 'utf8');
+  assert.ok(script.includes('SHA-256 mismatch'));
+  assert.ok(script.includes('guide-FSIS-201803.pdf') && script.includes('extract-FS18'));
+  assert.ok(!script.includes('Date.now'), 'reproducible build must not embed runtime clock');
+});
+
+test('KC-31：FSIS 指南全文条目接入主目录、总览卡修本文案与 9 CFR 416/417 法规隔离', () => {
+  const tree = getFsisGuideTree();
+  assert.equal(tree.units.length, 8);
+  assert.equal(tree.totalSections, 8);
+  assert.equal(tree.totalPdfPages, 66);
+  assert.equal(tree.totalParagraphs, 66);
+  assert.equal(tree.pageCount, 66);
+  assert.equal(tree.pdfSha256, '5e043aad76b162a8a4da4f19f840dbd364c4ad3af8398c38b659d7b36c4a3e39');
+  assert.equal(tree.textSha256, '5eecba4a395111eceed283dd1e2f786b54737e40fd2398f63241c64fbed37ed3');
+  for (const u of tree.units) {
+    assert.equal(u.sections.length, 1, `${u.code} should have exactly one full-text section`);
+    assert.equal(u.sections[0].id, u.itemId);
+  }
+
+  const list = queryKnowledgeCenter({ kind: 'FSIS_GUIDE_SECTION', limit: 50, offset: 0 });
+  assert.equal(list.total, 8);
+  assert.equal(list.items.length, 8);
+  assert.ok(list.items.every((i) => !('paragraphs' in i)));
+  assert.ok(list.items.every((i) => i.hasFullText && i.contentNature === 'NON_BINDING_GUIDE' && !i.isRegulationText));
+  assert.ok(list.items.every((i) => i.regimes.includes('FSIS') && !i.part));
+  assert.ok(list.items.every((i) => i.meta?.kind === 'FSIS_GUIDE_SECTION'));
+  assert.deepEqual(list.items.map((i) => Number(i.meta?.unitOrder)), [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.equal(list.items[0].id, 'fsis-guide-front');
+  assert.equal(shortScopeLabel(list.items[0]), 'FSIS 肉禽指南（非约束）');
+  assert.ok(shortScopeLabel(list.items[0]).length <= 20);
+
+  // 每个对照锚点都能在目录中找到 9 CFR 416/417 法规正文条目
+  const { items } = getKnowledgeCatalog();
+  const ids = new Set(items.map((i) => i.id));
+  for (const u of tree.units) {
+    for (const a of u.cfrAnchors) {
+      const part = a.startsWith('416.') ? '416' : '417';
+      assert.ok(ids.has(`cfr-${part}-${a}`), `missing 9 CFR §${a} for ${u.code}`);
+    }
+  }
+
+  const det = getKnowledgeItemDetail('fsis-guide-beef')!;
+  assert.ok(det);
+  assert.equal(det.paragraphs?.length, 8);
+  assert.ok(det.paragraphs![0].startsWith('[PDF p.7]'));
+  assert.equal(det.meta.fullTextSearch, true);
+  assert.ok(det.scopeNote.includes('非约束') && det.scopeNote.includes('9 CFR Part 416 / 417'));
+  assert.ok(det.authority.includes('非约束'));
+
+  // 指南全文与 9 CFR Part 416/417 法规正文严格隔离、原有计数口径不变
+  assert.equal(queryKnowledgeCenter({ part: '417', category: 'REGULATION_TEXT', limit: 50, offset: 0 }).total, 8);
+  assert.equal(queryKnowledgeCenter({ part: '417', limit: 50, offset: 0 }).total, 8);
+  assert.equal(queryKnowledgeCenter({ part: '416', category: 'REGULATION_TEXT', limit: 50, offset: 0 }).total, 13);
+  const p417 = queryKnowledgeCenter({ part: '417', limit: 50, offset: 0 });
+  assert.ok(p417.items.every((i) => i.isRegulationText && i.hasFullText && !String(i.meta?.kind ?? '').startsWith('FSIS_GUIDE')));
+  assert.equal(queryKnowledgeCenter({ regime: 'FSIS', limit: 50, offset: 0 }).total, 235);
+  assert.equal(queryKnowledgeCenter({ kind: 'FSIS_STEP', limit: 1, offset: 0 }).total, 47);
+  assert.equal(queryKnowledgeCenter({ kind: 'FSIS_HAZARD_ROW', limit: 1, offset: 0 }).total, 145);
+  assert.equal(queryKnowledgeCenter({ kind: 'GUIDE_HAZARD_REF', limit: 1, offset: 0 }).total, 27);
+  assert.equal(queryKnowledgeCenter({ kind: 'GUIDE_OVERVIEW', limit: 10, offset: 0 }).total, 4);
+
+  // 总览卡已写清 47 组 / 145 行 / 235 问与全文边界
+  const card = getKnowledgeItemDetail('guide-fsis-2018-overview')!;
+  assert.equal(card.meta.fsisGuideReader, true);
+  assert.equal(card.hasFullText, false);
+  assert.equal(card.meta.matrixGroups, 47);
+  assert.equal(card.meta.matrixRows, 145);
+  assert.equal(card.meta.verificationQuestions, 235);
+  assert.equal(card.meta.generalQuestions, 11);
+  assert.equal(card.meta.productCategories, 8);
+  assert.equal(card.meta.fullTextPages, 66);
+  assert.equal(card.meta.fullTextUnits, 8);
+  assert.ok(card.summary.includes('47 个工序组') && card.summary.includes('145 行') && card.summary.includes('235 条') && card.summary.includes('66 页'));
+  assert.ok(card.scopeNote.includes('非约束性') && card.scopeNote.includes('9 CFR Part 416 / 417') && card.scopeNote.includes('No common hazard'));
+  assert.ok(card.version?.includes('fulltext'));
+  assert.ok(card.keywords.includes('145 行') && card.keywords.includes('235 条问题'));
+
+  // 前端阅读器与接口路由就位
+  const comp = fs.readFileSync(path.join(process.cwd(), 'src/components/KnowledgeCenter.tsx'), 'utf8');
+  assert.ok(comp.includes('FsisGuideBrowseView') && comp.includes('fsisTree=1') && comp.includes('FSIS_GUIDE_SECTION'));
+  const view = fs.readFileSync(path.join(process.cwd(), 'src/components/FsisGuideViews.tsx'), 'utf8');
+  assert.ok(view.includes('非约束') && view.includes('9 CFR') && view.includes('47 组 / 145 行') && !view.includes('JSON.stringify(meta'));
+  const api = fs.readFileSync(path.join(process.cwd(), 'src/app/api/knowledge/catalog/route.ts'), 'utf8');
+  assert.ok(api.includes('fsisTree') && api.includes('getFsisGuideTree'));
+});
+
+test('KC-32：FSIS 指南跨单元全文检索命中英文正文术语与中文关键词', () => {
+  const hits = (q: string) => queryKnowledgeCenter({ q, kind: 'FSIS_GUIDE_SECTION', limit: 50, offset: 0 });
+  const trich = hits('Trichinella spiralis');
+  assert.ok(trich.items.some((i) => i.id === 'fsis-guide-swine'), 'swine unit should hit Trichinella spiralis');
+  const campy = hits('Campylobacter');
+  assert.ok(campy.items.some((i) => i.id === 'fsis-guide-poultry'));
+  const listeria = hits('Listeria monocytogenes');
+  assert.ok(listeria.items.some((i) => i.id === 'fsis-guide-processing'));
+  assert.ok(listeria.items.some((i) => i.id === 'fsis-guide-glossary'));
+  const degree = hits('degree hours');
+  assert.equal(degree.items[0]?.id, 'fsis-guide-glossary');
+  const directive = hits('FSIS Directive 5000.6');
+  assert.ok(directive.items.some((i) => i.id === 'fsis-guide-front'));
+  const metal = hits('metal detector');
+  assert.ok(metal.items.some((i) => i.id === 'fsis-guide-processing'));
+  const shiga = hits('Shiga toxin');
+  assert.ok(shiga.items.some((i) => i.id === 'fsis-guide-glossary'));
+
+  // 中文危害关键词同样可定位对应单元
+  const zhSwine = hits('旋毛虫');
+  assert.ok(zhSwine.items.some((i) => i.id === 'fsis-guide-swine'));
+  const zhGloss = hits('术语表');
+  assert.ok(zhGloss.items.some((i) => i.id === 'fsis-guide-glossary'));
+
+  // 全库检索命中该单元，且列表不携带原文
+  const global = queryKnowledgeCenter({ q: 'Trichinella', limit: 50, offset: 0 });
+  const hit = global.items.find((i) => i.id === 'fsis-guide-swine');
+  assert.ok(hit, 'global search should surface FSIS swine unit');
+  assert.equal('paragraphs' in hit!, false);
+});
+
+test('KC-33：9 CFR Part 417（8 节）与 21 CFR Part 123（13 节）英文标题与逐段正文和官方 XML 零差异', () => {
+  const { items } = getKnowledgeCatalog();
+  for (const [part, expected] of [['417', 8], ['123', 13]] as const) {
+    const xml = fs.readFileSync(path.join(process.cwd(), 'benchmark/m0/sources', `${part}-2026-12-16.xml`), 'utf8');
+    const oracle = parseXmlOracle(xml);
+    assert.equal(oracle.length, expected, `part ${part} section count in XML`);
+    for (const row of oracle) {
+      const item = items.find((i) => i.id === `cfr-${part}-${row.num}`);
+      assert.ok(item, `缺少 cfr-${part}-${row.num}`);
+      assert.equal(item.hasFullText, true, `§${row.num} hasFullText`);
+      assert.equal(item.isRegulationText, true, `§${row.num} isRegulationText`);
+      assert.equal(item.contentNature, 'OFFICIAL_ECFR_TEXT', `§${row.num} contentNature`);
+      assert.equal(item.paragraphs?.length, row.paragraphs.length, `§${row.num} 段落数`);
+      assert.deepEqual(item.paragraphs, row.paragraphs, `§${row.num} 正文逐字一致`);
+      assert.equal(item.subtitle, row.headingEn, `§${row.num} 英文标题`);
+      assert.ok(item.summary.length >= 10, `§${row.num} 中文要点`);
+    }
+  }
 });
