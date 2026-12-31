@@ -33,6 +33,12 @@ function mentionsVariant(text: string, aliases: readonly string[]): boolean {
   const lower = text.toLowerCase();
   return aliases.some(alias => lower.includes(alias.toLowerCase()));
 }
+export function mentionsFreshTea(text: string): boolean {
+  const normalized = text.normalize('NFKC');
+  return mentionsVariant(normalized, FRESH_TEA.aliases)
+    || /(?:摘|采(?!购))(?:(?![，。！？]|干茶|速溶|即饮).){0,10}(?:茶叶|茶树叶[子]?)/u.test(normalized);
+}
+
 export function isLocatorQuery(text: string): boolean {
   const q = text.normalize('NFKC').trim();
   return /§|\bCFR\s+(?:Part\s+)?\d|\bPart\s+\d|\b(?:GB(?:\/T)?|ISO|CXC)\s*\d|^\d+(?:\.\d+[a-z]?)+(?:\s*\([\da-z]+\))*$|\b(?:Table|表)\s*\d+[a-z]?\b/i.test(q);
@@ -78,8 +84,7 @@ export function createKnowledgeSemanticSearch(options: Options = {}) {
       }
       const encoded = await request;
       if (encoded.status !== 'ready') return { status: 'fallback' };
-      const freshTea = mentionsVariant(text, FRESH_TEA.aliases)
-        || /(?:摘|采)[^，。！？]{0,10}(?:茶叶|茶树叶[子]?)/u.test(text);
+      const freshTea = mentionsFreshTea(text);
       const rawPeanut = mentionsVariant(text, RAW_PEANUT.aliases);
       const scores = new Map<string, number>();
       for (const row of rows) {

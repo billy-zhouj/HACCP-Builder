@@ -10,7 +10,8 @@ import {
   queryKnowledgeCenter,
   getKnowledgeCatalog,
 } from '@/modules/knowledge/knowledgeCatalog';
-import { retrieveKnowledgeSemantics } from '@/modules/knowledge/knowledgeHybridSearch';
+import { isLocatorQuery, mentionsFreshTea, retrieveKnowledgeSemantics } from '@/modules/knowledge/knowledgeHybridSearch';
+import { knowledgeCoverageNotice } from '@/domain/knowledge/knowledgeApplicability';
 
 export const dynamic = 'force-dynamic';
 
@@ -60,5 +61,9 @@ export const GET = apiHandler(async (req: Request) => {
   const semantic = hybrid
     ? await retrieveKnowledgeSemantics(getKnowledgeCatalog().items, { ...query, q: rawQuery })
     : undefined;
-  return NextResponse.json(queryKnowledgeCenter(query, semantic));
+  const result = queryKnowledgeCenter(query, semantic);
+  const coverageNotice = hybrid && rawQuery.trim() && !isLocatorQuery(rawQuery)
+    ? knowledgeCoverageNotice({ total: result.total, freshTea: mentionsFreshTea(rawQuery.slice(0, 512)) })
+    : undefined;
+  return NextResponse.json({ ...result, ...(coverageNotice ? { coverageNotice } : {}) });
 });
