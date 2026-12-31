@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { classifyFoodMaterial, foodMaterialFamilies, foodMaterialVariants } from '../src/modules/knowledge/foodMaterialTaxonomy';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,6 +23,50 @@ import {
 } from '../src/domain/knowledge/knowledgeCatalog';
 import { findForbiddenFieldsDeep } from '../src/domain/plan/knowledgeVersion';
 import { forbiddenGovernanceFields } from '../src/domain/plan/suggestionContracts';
+
+test('KC-00B 茶物料按交付形态分开，泛称不冒充细类', () => {
+  const names = ['鲜茶叶', '碾茶', '干茶', '抹茶粉', '速溶茶粉', '即饮茶'];
+  const rows = names.map(name => classifyFoodMaterial(name).candidates[0]);
+  assert.equal(new Set(rows.map(r => r.id)).size, names.length);
+  assert.ok(rows.every(r => r.sourceGroupId === 'drink.tea'));
+  assert.deepEqual(rows.map(r => r.form), ['leaf', 'leaf', 'leaf', 'powder', 'powder', 'liquid']);
+  assert.equal(classifyFoodMaterial('茶叶').candidates[0].id, 'drink.tea');
+  assert.equal(classifyFoodMaterial('茶叶').hints.state, undefined);
+  assert.equal(classifyFoodMaterial('速溶茶').hints.form, undefined);
+  for (const name of ['鲜叶', '非抹茶', '抹茶或碾茶', '鲜茶叶农残怎么查']) assert.equal(classifyFoodMaterial(name).status, 'UNKNOWN');
+});
+
+test('KC-00B 角色、用途、储存和物理形态独立，提示不等于证据', () => {
+  const received = classifyFoodMaterial('冷藏外购碾茶', { role: '主料', use: '非即食' });
+  const inProcess = classifyFoodMaterial('碾茶', { role: '半成品' });
+  assert.deepEqual(received.candidates, inProcess.candidates);
+  assert.equal(received.hints.storage, '冷藏');
+  assert.equal(inProcess.hints.storage, undefined);
+  assert.equal(received.supplied.storage, undefined);
+  assert.equal(classifyFoodMaterial('抹茶粉').supplied.use, undefined);
+  assert.equal(received.previewOnly, true);
+  const conflict = classifyFoodMaterial('冷藏碾茶', { storage: '常温', form: 'liquid', state: '鲜态' });
+  assert.equal(conflict.status, 'CONFLICT');
+  assert.deepEqual(conflict.conflicts, ['storage', 'form', 'state']);
+});
+
+test('KC-00B 区分花生制品、海产种属和歧义，不输出安全判断', () => {
+  const rows = ['花生', '生花生仁', '烘烤花生仁', '花生粉', '花生酱', '花生油'].map(name => classifyFoodMaterial(name).candidates[0]);
+  assert.equal(new Set(rows.map(r => r.id)).size, 6);
+  assert.ok(rows.every(r => r.sourceGroupId === 'nut.peanut'));
+  assert.deepEqual(rows.map(r => r.state), [undefined, '生制', '熟制', undefined, undefined, undefined]);
+  const shrimp = classifyFoodMaterial('速冻虾仁');
+  assert.equal(shrimp.candidates[0].id, 'aquatic.shrimp');
+  assert.equal(shrimp.hints.storage, '冷冻');
+  assert.equal(shrimp.supplied.species, undefined);
+  assert.equal(classifyFoodMaterial('冷冻海产').status, 'UNKNOWN');
+  assert.notEqual(classifyFoodMaterial('鲭鱼').candidates[0]?.id, classifyFoodMaterial('牡蛎').candidates[0]?.id);
+  assert.equal(classifyFoodMaterial('杏仁').status, 'AMBIGUOUS');
+  assert.equal(classifyFoodMaterial('杏仁').candidates.length, 2);
+  assert.equal(findForbiddenFieldsDeep(shrimp, forbiddenGovernanceFields).length, 0);
+  assert.equal(Object.keys(foodMaterialFamilies).length, 21);
+  assert.equal(new Set(foodMaterialVariants.map(v => v.id)).size, foodMaterialVariants.length);
+});
 
 function decodeXml(s: string): string {
   return s
@@ -534,7 +579,7 @@ test('KC-26：首批专业关系可检索并复用现有来源，不增加法规
     ['kc-r02', '金检 剔除 隔离', 4],
     ['kc-r03', '设备变更 再分析', 1],
   ] as const;
-  assert.equal(items.filter((item) => item.contentNature === 'PRACTICE_RELATION').length, 3);
+  assert.equal(items.filter((item) => /^kc-r\d+$/.test(item.id) && item.contentNature === 'PRACTICE_RELATION').length, 3);
   for (const [id, q, count] of cases) {
     const item = getKnowledgeItemDetail(id)!;
     assert.ok(queryKnowledgeCenter({ q, kind: 'PRACTICE_RELATION' }).items.some((row) => row.id === id));
@@ -545,6 +590,103 @@ test('KC-26：首批专业关系可检索并复用现有来源，不增加法规
     for (const source of sources) assert.equal(getKnowledgeItemDetail(source.id)?.contentNature, source.nature);
   }
   assert.equal(queryKnowledgeCenter({ q: '鲜茶叶 黄曲霉毒素', kind: 'PRACTICE_RELATION' }).total, 0);
+});
+
+test('KC-00C：复用原条目分开对象、工序、危害、控制与待核证据', () => {
+  const { items } = getKnowledgeCatalog();
+  const linked = items.filter((item) => item.meta.practiceChain);
+  assert.deepEqual(linked.map((item) => item.id), ['kc-r01', 'kc-r02']);
+  for (const item of linked) {
+    const chain = item.meta.practiceChain as import('../src/domain/knowledge/knowledgeCatalog').PracticeChain;
+    const sources = item.meta.relatedItems as { id: string }[];
+    assert.equal(item.isRegulationText, false);
+    assert.deepEqual(item.regimes, ['INTERNAL']);
+    assert.ok(chain.process.precondition);
+    assert.ok(chain.scope.exclusions.length);
+    assert.equal(new Set(chain.links.map((link) => link.id)).size, chain.links.length);
+    for (const link of [chain.hazard, ...chain.links]) {
+      assert.ok(link.basisIds.length);
+      assert.ok(link.basisIds.every((id) => sources.some((source) => source.id === id) && !!getKnowledgeItemDetail(id)));
+    }
+  }
+  const peanut = getKnowledgeItemDetail('kc-r01')!.meta.practiceChain as import('../src/domain/knowledge/knowledgeCatalog').PracticeChain;
+  assert.deepEqual(peanut.subject, { kind: 'MATERIAL_VARIANT', id: 'peanut.raw-kernel', label: '生花生仁' });
+  assert.equal(peanut.scope.kind, 'FDA_REFERENCE');
+  assert.match(peanut.scope.exclusions.join(' '), /不自动套用花生粉.+不推定每批必检/);
+  assert.match(peanut.links[0].evidence, /批次.+缺证则待核/);
+  const metal = getKnowledgeItemDetail('kc-r02')!.meta.practiceChain as import('../src/domain/knowledge/knowledgeCatalog').PracticeChain;
+  assert.equal(metal.subject.kind, 'CONDITIONAL_PRODUCT');
+  assert.equal(metal.scope.kind, 'PROJECT_METHOD');
+  assert.match(metal.process.precondition, /串联设备.+不按先后推定/);
+  assert.match(metal.scope.exclusions.join(' '), /玻璃、非金属或材质不明.+CCP／OPRP/);
+  assert.deepEqual(metal.links.map((link) => [link.id, ...link.basisIds]), [
+    ['detection', 'ctrl-basis-METAL'], ['reject-or-stop', 'ctrl-basis-REJECT'], ['hold-and-trace', 'ctrl-basis-HOLD'],
+  ]);
+  assert.match(metal.links[1].evidence, /仅有报警记录不够/);
+  for (const regime of ['FDA', 'FSIS'] as const) {
+    const found = queryKnowledgeCenter({ regime, kind: 'PRACTICE_RELATION' }).items;
+    assert.ok(found.every((item) => item.id !== 'kc-r01' && item.id !== 'kc-r02'));
+  }
+});
+
+test('KC-A6：获准新增及修订条目按监管范围检索，依据不混入正文目录', () => {
+  const { items, partsMeta } = getKnowledgeCatalog();
+  const cases = [
+    ['A6-01b', 'FDA', ['FSVP 进口商', '接收设施 入境申报'], ['cfr-117-117.405'], 5, /法规条款定位/],
+    ['A6-03a', 'FSIS', ['HACCP 初始验证', '初始验证 厂内证据'], ['cfr-417-417.4', 'cfr-417-417.5'], 1, /非约束性指南/],
+    ['A6-04b', 'FSIS', ['开工前卫生 自查', '开工前清洁 选点'], ['cfr-416-416.13'], 1, /检查员工作指令/],
+    ['A6-02b', 'FDA', ['低酸罐头 豁免', '酸化食品 PCHF'], ['cfr-117-117.5', 'cfr-117-117.130'], 2, /法规条款定位/],
+    ['A6-05', 'FDA', ['危害识别 发生概率', 'PCHF 环境病原体'], ['cfr-117-117.130', 'cfr-117-117.135'], 0, /./],
+    ['A6-06', 'FDA', ['化学危害 供应链控制', '婴幼儿食品 毒性元素'], ['cfr-117-117.130', 'cfr-117-117.135', 'cfr-117-117.405', 'pchf-ch12-7-12.3.5', 'pchf-ch12-20-12.3.13'], 0, /./],
+    ['A6-07', 'FDA', ['过敏原 纠正措施', '错标 及时纠正'], ['cfr-117-117.150', 'cfr-117-117.135'], 0, /./],
+    ['A6-08', 'FSIS', ['HACCP 体系不充分', 'FSIS 掺假'], ['cfr-417-417.6', 'cfr-417-417.2'], 0, /./],
+  ] as const;
+  assert.deepEqual(items.filter((i) => i.id.startsWith('kc-a6-')).map((i) => i.meta.decisionId).sort(), cases.map(([decisionId]) => decisionId).sort());
+  assert.equal(new Set(items.map((i) => i.id)).size, items.length);
+  assert.equal(partsMeta.some((part) => part.part === '1'), false);
+  for (const [decisionId, regime, queries, anchors, count, label] of cases) {
+    const id = `kc-${decisionId.toLowerCase()}`;
+    const item = getKnowledgeItemDetail(id)!;
+    assert.equal(item.contentNature, 'PRACTICE_RELATION');
+    assert.equal(item.isRegulationText, false);
+    assert.equal(item.hasFullText, false);
+    assert.equal(item.part, undefined);
+    assert.equal(item.paragraphs, undefined);
+    const sources = item.meta.relatedItems as { id: string; nature: string }[];
+    assert.deepEqual(sources.map((source) => source.id), [...anchors]);
+    for (const source of sources) {
+      const isRegulation = source.id.startsWith('cfr-');
+      assert.equal(source.nature, isRegulation ? 'OFFICIAL_ECFR_TEXT' : 'NON_BINDING_GUIDE');
+      assert.equal(getKnowledgeItemDetail(source.id)?.isRegulationText, isRegulation);
+    }
+    const external = (item.meta.externalBasis ?? []) as { url: string; locator: string; natureLabel: string }[];
+    assert.equal(external.length, count);
+    for (const source of external) {
+      assert.match(source.url, /^https:\/\/www\.(ecfr\.gov|fsis\.usda\.gov)\//);
+      assert.ok(source.locator);
+      assert.match(source.natureLabel, label);
+    }
+    for (const q of queries) {
+      assert.ok(queryKnowledgeCenter({ q, regime, kind: 'PRACTICE_RELATION' }).items.some((row) => row.id === id), q);
+      assert.ok(!queryKnowledgeCenter({ q, regime: regime === 'FDA' ? 'FSIS' : 'FDA' }).items.some((row) => row.id === id), q);
+    }
+  }
+  const revised = (suffix: string) => getKnowledgeItemDetail(`kc-a6-${suffix}`)!;
+  assert.match(revised('02b').summary, /符合其要求的活动.+管辖的微生物危害.+Subparts C\/G/);
+  assert.match(revised('05').summary, /无预防控制时的发生概率.+书面分析.+不等于必须设 CCP/);
+  assert.match(revised('06').summary, /不一律只走 CGMP.+不一律归为供应链控制.+证据不足/);
+  assert.match(revised('07').summary, /\(c\)\(1\).+不含.+标签控制.+\(c\)\(2\).+轻微、孤立、不直接影响产品安全/);
+  assert.match(revised('08').summary, /§417\.6.+可能被认定为不充分.+§417\.2\(e\) 才是 may render 的出处/);
+  const fsvp = getKnowledgeItemDetail('kc-a6-01b')!;
+  assert.match(fsvp.scopeNote, /境外供应商.+不因此成为 FSVP 进口商/);
+  assert.match(fsvp.summary, /条件之一.+§1\.509 的入境身份申报仍适用/);
+  const validation = getKnowledgeItemDetail('kc-a6-03a')!;
+  assert.doesNotMatch(validation.summary + validation.scopeNote, /90\s*天/);
+  assert.match(validation.summary, /无本厂执行证据.+待补/);
+  const preop = getKnowledgeItemDetail('kc-a6-04b')!;
+  assert.match(preop.scopeNote, /不是新增企业义务、固定抽查数量或频次/);
+  assert.match(preop.summary, /每日监控.+自查方法.+缺记录时标记待核实/);
+  assert.doesNotMatch(preop.summary, /封签|PHIS|不符合项报告/);
 });
 
 test('KC-25：矩阵检索精确不误召回未标记危害，专题直达与前端菜单就位', () => {

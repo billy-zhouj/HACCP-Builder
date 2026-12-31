@@ -37,6 +37,15 @@ export const CONTENT_NATURE_LABELS = {
 
 export type ContentNature = keyof typeof CONTENT_NATURE_LABELS;
 
+/** A reference chain, not a facility assessment or a record of control execution. */
+export type PracticeChain = {
+  subject: { kind: 'MATERIAL_VARIANT'; id: string; label: string } | { kind: 'CONDITIONAL_PRODUCT'; label: string };
+  process: { id: string; label: string; precondition: string };
+  hazard: { id: string; label: string; basisIds: string[] };
+  scope: { kind: 'FDA_REFERENCE' | 'PROJECT_METHOD'; exclusions: string[] };
+  links: { id: string; control: string; evidence: string; basisIds: string[] }[];
+};
+
 export interface KnowledgeItem {
   id: string;
   category: KnowledgeCategory;
