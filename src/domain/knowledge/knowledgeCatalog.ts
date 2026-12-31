@@ -92,8 +92,14 @@ export interface KnowledgeQuery {
   limit?: number;
 }
 
+export type KnowledgeSemanticSearch =
+  | { status: 'not-requested' | 'fallback' }
+  | { status: 'hybrid'; scores: ReadonlyMap<string, number>; maxHits: number; scoreWindow: number };
+
 export interface KnowledgeSearchResult {
   items: KnowledgeListItem[];
+  /** Only present when the caller requests hybrid search. IDs are limited to this page. */
+  retrieval?: { mode: KnowledgeSemanticSearch['status']; semanticOnlyIds: string[] };
   total: number;
   offset: number;
   limit: number;
@@ -569,9 +575,12 @@ export function shortScopeLabel(item: Pick<KnowledgeItem, 'part' | 'citation' | 
   return '控制方法复核提示';
 }
 
-export function searchKnowledgeCatalog(items: KnowledgeItem[], query: KnowledgeQuery): KnowledgeSearchResult {
+export function searchKnowledgeCatalog(
+  items: KnowledgeItem[], query: KnowledgeQuery, semantic?: KnowledgeSemanticSearch,
+): KnowledgeSearchResult {
   const rawQ = (query.q ?? '').trim().toLowerCase();
   const tokens = parseKnowledgeTokens(rawQ);
+  const sectionQuery = /^(?:(21|9)\s*cfr\s*)?§?\s*(\d+\.\d+[a-z]?)(?:\s*\([\da-z]+\))*$/i.exec(rawQ.normalize('NFKC'));
   const effectiveCategory: KnowledgeCategory | 'ALL' = KNOWLEDGE_CATEGORIES.includes(query.category as KnowledgeCategory)
     ? (query.category as KnowledgeCategory)
     : 'ALL';
@@ -586,15 +595,29 @@ export function searchKnowledgeCatalog(items: KnowledgeItem[], query: KnowledgeQ
 
   const groups = tokenGroupsOf(tokens);
   // Base filter applies query + regime + part + kind (so category tabs show counts consistent with current search).
-  const baseFiltered: { item: KnowledgeItem; score: number }[] = [];
+  const baseFiltered: { item: KnowledgeItem; score: number; semanticOnly?: boolean }[] = [];
+  const semanticOnly: typeof baseFiltered = [];
   for (const item of items) {
     if (effectiveRegime !== 'ALL' && !item.regimes.includes(effectiveRegime)) continue;
     if (partFilter && item.part !== partFilter) continue;
     if (kinds.length > 0 && !kinds.includes(String(item.meta?.kind ?? ''))) continue;
     const haystack = itemHaystack(item);
-    const matches = groups.every((g) => g.some((alt) => haystack.includes(alt)));
-    if (!matches) continue;
-    baseFiltered.push({ item, score: scoreItem(item, haystack, groups, rawQ) });
+    const exactSection = sectionQuery && item.isRegulationText
+      && item.citation.toLowerCase() === `§${sectionQuery[2]}`
+      && (!sectionQuery[1] || item.regimes.includes(sectionQuery[1] === '21' ? 'FDA' : 'FSIS'));
+    if (sectionQuery?.[1] && !item.regimes.includes(sectionQuery[1] === '21' ? 'FDA' : 'FSIS')) continue;
+    if (exactSection || groups.every((g) => g.some((alt) => haystack.includes(alt)))) {
+      baseFiltered.push({ item, score: exactSection ? 10_000 : scoreItem(item, haystack, groups, rawQ) });
+    } else if (!sectionQuery && semantic?.status === 'hybrid') {
+      const score = semantic.scores.get(item.id);
+      if (score !== undefined && Number.isFinite(score)) semanticOnly.push({ item, score, semanticOnly: true });
+    }
+  }
+  if (semantic?.status === 'hybrid') {
+    semanticOnly.sort((a, b) => b.score - a.score || compareCatalogDefault(a.item, b.item));
+    // Keep only near-leading semantic references after hard filters; never relax the floor.
+    const floor = (semanticOnly[0]?.score ?? 0) - semantic.scoreWindow;
+    baseFiltered.push(...semanticOnly.filter(hit => hit.score >= floor).slice(0, semantic.maxHits));
   }
 
   const byCategory: Record<KnowledgeCategory, number> = {
@@ -610,6 +633,8 @@ export function searchKnowledgeCatalog(items: KnowledgeItem[], query: KnowledgeQ
     ({ item }) => effectiveCategory === 'ALL' || item.category === effectiveCategory,
   );
   categoryFiltered.sort((a, b) => {
+    // Preserve lexical ordering; semantic-only references extend, not displace it.
+    if (!!a.semanticOnly !== !!b.semanticOnly) return a.semanticOnly ? 1 : -1;
     if (b.score !== a.score) return b.score - a.score;
     return compareCatalogDefault(a.item, b.item);
   });
@@ -622,6 +647,7 @@ export function searchKnowledgeCatalog(items: KnowledgeItem[], query: KnowledgeQ
 
   return {
     items: page.map(({ item }) => toListItem(item)),
+    ...(semantic ? { retrieval: { mode: semantic.status, semanticOnlyIds: page.filter(hit => hit.semanticOnly).map(hit => hit.item.id) } } : {}),
     total: categoryFiltered.length,
     offset,
     limit,

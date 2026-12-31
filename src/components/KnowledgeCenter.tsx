@@ -35,6 +35,7 @@ type CatalogResponse = {
   limit: number;
   hasNext: boolean;
   byCategory: Record<KnowledgeCategory, number>;
+  retrieval?: { mode: 'hybrid' | 'fallback' | 'not-requested'; semanticOnlyIds: string[] };
   regulationParts: RegulationPartMeta[];
 };
 
@@ -224,6 +225,7 @@ export default function KnowledgeCenter({
     setError('');
     const qs = new URLSearchParams();
     qs.set('q', q);
+    qs.set('mode', 'hybrid');
     if (searchCategory !== 'ALL') qs.set('category', searchCategory);
     if (searchRegime !== 'ALL') qs.set('regime', searchRegime);
     qs.set('limit', String(SEARCH_PAGE_SIZE));
@@ -321,7 +323,7 @@ export default function KnowledgeCenter({
               aria-label="全库搜索"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="搜索法规条款号（如 117.130）或危害关键词…"
+              placeholder="输入条款号（如 117.130）或完整问题…"
               maxLength={160}
               className="w-full rounded-lg border border-slate-300 bg-slate-50 py-2 pl-3 pr-8 text-sm text-slate-900 placeholder:text-slate-400 focus:border-brand-500 focus:bg-white focus:outline-none"
             />
@@ -864,6 +866,9 @@ function SearchResultsPane({
       </div>
 
       {loading && <p className="px-1 text-xs text-slate-500">正在检索…</p>}
+      {!loading && res?.retrieval?.mode === 'fallback' && (
+        <p role="status" className="px-1 text-xs text-slate-600">本地语义检索暂不可用，当前仅显示关键词结果。</p>
+      )}
       {!loading && res && res.items.length === 0 && (
         <div className="rounded-xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
           未找到匹配条目。试试减少关键词、去掉法规部限制或切换“全部法域”。
@@ -879,6 +884,9 @@ function SearchResultsPane({
           <article key={item.id} className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
             <div className="flex flex-wrap items-center gap-2 text-[11px]">
               <span className={`rounded px-2 py-0.5 font-medium ${ns.cls}`}>{ns.label}</span>
+              {res.retrieval?.semanticOnlyIds.includes(item.id) && (
+                <span className="rounded bg-slate-100 px-2 py-0.5 text-slate-700">语义相关参考 · 适用性待核</span>
+              )}
               <span className="text-slate-500">{shortScopeLabel(item)}</span>
             </div>
             <h3 className="mt-1.5 text-sm font-semibold text-slate-900 sm:text-base">{item.title}</h3>
