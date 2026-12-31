@@ -32,6 +32,7 @@ export const CONTENT_NATURE_LABELS = {
   AUDIT_PROMPT_CARD: '内部审核提示卡 · 非标准原文翻译',
   NON_BINDING_GUIDE: '非约束性参考指南 · 非法规正文',
   CONTROL_BASIS_CARD: '控制机理与依据方法卡 · 复核提示定位',
+  PRACTICE_RELATION: '专业关系 · 核查指引，非法规原文',
 } as const;
 
 export type ContentNature = keyof typeof CONTENT_NATURE_LABELS;

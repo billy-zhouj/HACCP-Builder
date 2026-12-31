@@ -1123,6 +1123,43 @@ function buildHazardMatrixItems(): KnowledgeItem[] {
   return items;
 }
 
+function buildPracticeRelations(existing: KnowledgeItem[]): KnowledgeItem[] {
+  const byId = new Map(existing.map((item) => [item.id, item]));
+  const definitions = [
+    {
+      id: 'kc-r01', title: '花生接收：如何核查黄曲霉毒素', subtitle: '物料状态 → 潜在危害 → 接收资料',
+      scopeNote: '用于核对与 FDA 草案表 2K 描述相符的花生及其接收场景；不能从草案推出每批必检、固定限值或现场显著性。其他花生制品须先核实物料状态和适用范围。',
+      summary: '先确认物料名称、加工及储存状态，再核对产地、收获和储存资料及已有供应商或批次证据。表 2K 脚注 1 将该行真菌毒素指向黄曲霉毒素；资料不足时标记待核实。',
+      keywords: ['花生', '花生接收', '原料验收', '黄曲霉毒素', '真菌毒素', 'peanuts', 'aflatoxin'],
+      sources: ['app1-row-fda-2k-91-1', 'guide-haz-AF-1', 'pchf-ch3-28-3.4.1.5'],
+    },
+    {
+      id: 'kc-r02', title: '设备磨损金属碎片：检测、剔除与隔离证据', subtitle: '危害路径 → 控制机理 → 证据',
+      scopeNote: '限于与检测机理匹配的金属目标，不覆盖非金属或材质未明的异物。工序名称、设备数量或位置本身不能证明有效，也不能决定 CCP／OPRP。',
+      summary: '分别核实：目标材质、尺寸与形状能否在实际产品和包装条件下检出；检出后剔除或停线能否可靠执行；异常品能否隔离并追溯。区分能力确认与日常监控、验证，另核变更后原证据是否仍适用。',
+      keywords: ['金属碎片', '金属检测', '金检', '设备磨损', '剔除', '隔离', '验证', 'metal detection'],
+      sources: ['ctrl-basis-METAL', 'ctrl-basis-REJECT', 'ctrl-basis-HOLD', 'pchf-ch3-43-3.5'],
+    },
+    {
+      id: 'kc-r03', title: '工艺或设备变更：再分析对象与记录', subtitle: '变更事件 → 复评范围 → 记录',
+      scopeNote: '§117.170 仅作为其适用范围内的 FDA 法规依据；下述核查顺序为项目方法，不作为其他体系的法定触发条件。',
+      summary: '区分 §117.170(a) 的周期性全计划再分析和 (b) 的事件触发。设备变更时，先记录新旧设备、磨损点和维护证据，再沿已确认路线核对可能受影响的后续控制及原依据。路线不明时人工核实，不推定下游或受影响批次。',
+      keywords: ['设备变更', '工艺变更', '再分析', '复评', '磨损', '维护记录', 'reanalysis'],
+      sources: ['cfr-117-117.170'],
+    },
+  ];
+  return definitions.map(({ sources, ...definition }) => makeItem({
+    ...definition,
+    category: 'STANDARD_METHOD', regimes: ['INTERNAL'], citation: definition.id.toUpperCase(),
+    authority: '项目专业核查指引', contentNature: 'PRACTICE_RELATION', isRegulationText: false, hasFullText: false,
+    meta: { kind: 'PRACTICE_RELATION', relatedItems: sources.map((id) => {
+      const item = byId.get(id);
+      if (!item) throw new Error(`Missing knowledge relation source: ${id}`);
+      return { id, title: item.title, locator: item.locator, nature: item.contentNature, natureLabel: item.natureLabel, sourceUrl: item.sourceUrl };
+    }) },
+  }));
+}
+
 let cachedCatalog: { items: KnowledgeItem[]; partsMeta: RegulationPartCardMeta[] } | null = null;
 
 export function getKnowledgeCatalog(): { items: KnowledgeItem[]; partsMeta: RegulationPartCardMeta[] } {
@@ -1137,7 +1174,7 @@ export function getKnowledgeCatalog(): { items: KnowledgeItem[]; partsMeta: Regu
       ...buildHazardMatrixItems(),
       ...buildControlBasisItems(),
     ];
-    cachedCatalog = { items, partsMeta: reg.partsMeta };
+    cachedCatalog = { items: [...items, ...buildPracticeRelations(items)], partsMeta: reg.partsMeta };
   }
   return cachedCatalog;
 }

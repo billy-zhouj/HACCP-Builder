@@ -1390,6 +1390,25 @@ function ControlsGridView() {
 function ReadableMeta({ meta }: { meta: Record<string, unknown> }) {
   if (!meta || Object.keys(meta).length === 0) return null;
 
+  if (meta.kind === 'PRACTICE_RELATION') {
+    const sources = meta.relatedItems as { id: string; title: string; locator?: string; natureLabel: string; sourceUrl?: string }[];
+    return (
+      <div className="space-y-1 text-xs">
+        <strong>关联依据（复用现有目录）</strong>
+        <ul className="list-disc space-y-1 pl-4">
+          {sources.map((source) => (
+            <li key={source.id}>
+              {source.sourceUrl ? (
+                <a href={source.sourceUrl} target="_blank" rel="noopener noreferrer" className="text-brand-700 underline">{source.title}</a>
+              ) : source.title}
+              <span> · {source.natureLabel}{source.locator ? ` · ${source.locator}` : ''}</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+
   if (meta.kind === 'FDA_PCHF_SECTION') {
     const anchors = Array.isArray(meta.cfrAnchors) ? (meta.cfrAnchors as string[]) : [];
     return (

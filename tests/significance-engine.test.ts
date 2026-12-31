@@ -190,6 +190,10 @@ test('general consistency invariants: inherent matrix, tree placement decoupled 
     } else if (s.controlLocation === 'DOWNSTREAM') {
       assert.equal(s.suggestedControlMode, undefined, `${tag}: downstream control must not set this-step mode`);
       assert.ok(s.downstreamStepNames.length > 0, `${tag}: downstream placement names carrying steps`);
+    } else if (s.controlLocation === 'REVIEW_REQUIRED') {
+      assert.equal(s.suggestedControlMode, undefined, tag);
+      assert.equal(s.downstreamControlMode, undefined, tag);
+      assert.deepEqual(s.downstreamStepIds, [], tag);
     } else {
       assert.equal(s.controlLocation, 'PRP_BASELINE', tag);
       assert.equal(s.suggestedControlMode, undefined, tag);
@@ -257,6 +261,29 @@ test('packaging coating notes GB 4806.10 distinction and inner-pack micro notes 
   const micro = assessHazardSignificance({ type: 'BIOLOGICAL', description: '内包材表面微生物污染（供方储运或防护不当沾染）' }, ctxAt(p, 's1'));
   assert.equal(micro.significance, 'YES');
   assert.match(micro.justification, /低水分.*抑制.*增殖/);
+});
+
+test('metal detection separates target material and leaves placement and classification for review', () => {
+  const product = {
+    name: '面粉', ingredients: [],
+    processSteps: [{ id: 'a', name: '金属检测', order: 1 }, { id: 'b', name: '金属检测', order: 2 }],
+  };
+  const first = ctxAt(product, 'a');
+  assert.equal(first.downstreamMetalDetectNames.length, 1);
+  for (const description of ['玻璃异物', '玻璃碎片', '异物', '非金属异物', '金属碎片（含玻璃）', '金属检测发现异物', '未检出金属碎片']) {
+    const r = assessHazardSignificance({ type: 'PHYSICAL', description, conceptKey: 'phys.metal' }, first);
+    assert.equal(r.ruleCode, 'PHYS.FOREIGN.CD_SCOPE_REVIEW', description);
+    assert.equal(r.controlLocation, 'REVIEW_REQUIRED', description);
+    assert.equal(r.suggestedControlMode, undefined, description);
+  }
+  for (const [id, code] of [['a', 'PHYS.METAL.CD_MULTIPLE_REVIEW'], ['b', 'PHYS.METAL.CD_SCOPE_REVIEW']]) {
+    const r = assessHazardSignificance({ type: 'PHYSICAL', description: '金属异物残留（另核检测能力、剔除和失效处置）' }, ctxAt(product, id));
+    assert.equal(r.ruleCode, code);
+    assert.equal(r.controlLocation, 'REVIEW_REQUIRED');
+    assert.equal(r.suggestedControlMode, undefined);
+    assert.equal(r.downstreamControlMode, undefined);
+    assert.deepEqual(r.downstreamStepIds, []);
+  }
 });
 
 test('physical interception matches mechanism: metal-only gold check cannot clear non-metal foreign body', () => {

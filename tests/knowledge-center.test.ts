@@ -527,6 +527,26 @@ test('KC-24：新矩阵条目接入主目录且保持原有计数与非约束/�
   assert.equal(queryKnowledgeCenter({ kind: 'SEAFOOD_MATRIX_ROW', limit: 1 }).total, 1028);
 });
 
+test('KC-26：首批专业关系可检索并复用现有来源，不增加法规或指南原文', () => {
+  const { items } = getKnowledgeCatalog();
+  const cases = [
+    ['kc-r01', '花生 黄曲霉毒素', 3],
+    ['kc-r02', '金检 剔除 隔离', 4],
+    ['kc-r03', '设备变更 再分析', 1],
+  ] as const;
+  assert.equal(items.filter((item) => item.contentNature === 'PRACTICE_RELATION').length, 3);
+  for (const [id, q, count] of cases) {
+    const item = getKnowledgeItemDetail(id)!;
+    assert.ok(queryKnowledgeCenter({ q, kind: 'PRACTICE_RELATION' }).items.some((row) => row.id === id));
+    assert.equal(item.isRegulationText, false);
+    assert.equal(item.hasFullText, false);
+    const sources = item.meta.relatedItems as { id: string; nature: string }[];
+    assert.equal(sources.length, count);
+    for (const source of sources) assert.equal(getKnowledgeItemDetail(source.id)?.contentNature, source.nature);
+  }
+  assert.equal(queryKnowledgeCenter({ q: '鲜茶叶 黄曲霉毒素', kind: 'PRACTICE_RELATION' }).total, 0);
+});
+
 test('KC-25：矩阵检索精确不误召回未标记危害，专题直达与前端菜单就位', () => {
   const rawMilk = queryKnowledgeCenter({ q: '生乳', kind: 'APP1_MATRIX_ROW', limit: 50, offset: 0 });
   assert.ok(rawMilk.total >= 1, '生乳 should find raw milk row');

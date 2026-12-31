@@ -255,6 +255,7 @@ function existingStepControlCodes(step: EngineProduct['processSteps'][number]): 
 
 function placementNote(candidate: EngineCandidate): string {
   const loc = candidate.assessment?.controlLocation;
+  if (loc === 'REVIEW_REQUIRED') return '控制位置与分类待核；候选措施不代表机理匹配或现场有效性已确认。';
   if (loc === 'THIS_STEP') return '与机理分级建议一致：机理建议本步控制，措施仍须确认参数与分类。';
   if (loc === 'DOWNSTREAM') return '注意交叉核对：机理分级建议由下游工序承接主要控制，本卡措施不应被误读为本步必须另设 CCP。';
   if (loc === 'PRP_BASELINE') return '注意交叉核对：机理分级建议本步按 PRP 基础前提管理，本卡措施属于候选管理活动而非强制 CCP/OPRP。';
@@ -275,7 +276,8 @@ export function buildControlSuggestionsForCandidate(params: {
   const conceptKey = extractConceptCode(candidate.key);
   const resolution = resolveMatrixHazard(candidate);
 
-  if (!resolution.matrixHazard) {
+  const scopePending = candidate.assessment?.ruleCode === 'PHYS.FOREIGN.CD_SCOPE_REVIEW';
+  if (scopePending || !resolution.matrixHazard) {
     const gap: EngineSuggestionDraft = {
       entryMode,
       scope: { type: 'PROCESS_STEP', id: step.id, label: clip(`${stepName} · 控制建议缺证`, 200) },
@@ -298,7 +300,7 @@ export function buildControlSuggestionsForCandidate(params: {
         description: candidate.description,
         targetStepId: step.id,
         targetStepName: step.name,
-        reason: resolution.mappingNote,
+        reason: scopePending ? '金检仅针对与机理匹配的金属；先明确异物材质，混合异物需拆分。' : resolution.mappingNote,
         manualReviewPrompts: [
           '确认该危害的主要发生/引入途径（原料带入、交叉污染、环境再污染、过程增殖或包装迁移等）。',
           '按机理检索适用的预防控制活动（前提方案 PRP、OPRP 或 CCP 候选）及配套确认/验证文献。',
